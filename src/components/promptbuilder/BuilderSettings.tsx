@@ -214,7 +214,7 @@ export default function BuilderSettings({ options, paid, type, tabs, save, cance
                           <span>{label(option)}</span>
                           {checked && <Icon name="check" size="16" />}
                         </button>
-                        {!checked && isCustomOption(option) && (
+                        {isCustomOption(option) && (
                           <button
                             type="button"
                             className="icon-button remove"
@@ -226,7 +226,7 @@ export default function BuilderSettings({ options, paid, type, tabs, save, cance
                               }))
                             }
                           >
-                            <Icon name="delete" size="16" />
+                            <Icon name="close" size="16" />
                           </button>
                         )}
                       </div>
