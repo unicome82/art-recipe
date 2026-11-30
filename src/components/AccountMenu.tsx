@@ -3,7 +3,11 @@ import { useTranslation } from 'react-i18next';
 import Icon from './Icon';
 import { supabase } from '../utils/supabase';
 import { freePlan } from '../utils/freePlan';
-import { filenamePrefix, maxFilenamePrefixLength } from '../utils/imageName';
+import {
+  filenamePrefix,
+  maxFilenamePrefixLength,
+  minFilenamePrefixLength,
+} from '../utils/imageName';
 
 type Usage = number | 'loading' | 'error';
 interface Props {
@@ -155,7 +159,8 @@ export default function AccountMenu({
           {prefixStatus === 'invalid' && (
             <p role="alert">
               {t(
-                'Use English letters, numbers, hyphens, or underscores. Start with a letter or number.',
+                'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.',
+                { min: minFilenamePrefixLength, max: maxFilenamePrefixLength },
               )}
             </p>
           )}

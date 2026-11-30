@@ -277,6 +277,8 @@ const translation: Record<string, string> = {
   'Filename prefix': 'Filename prefix',
   'Shown in new filenames, including public images. Leave blank to use the automatic prefix.':
     'Shown in new filenames, including public images. Leave blank to use the automatic prefix.',
+  'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.':
+    'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.',
   'Filename prefix saved.': 'Filename prefix saved.',
   'Could not save the filename prefix.': 'Could not save the filename prefix.',
   'Free plan usage': 'Free plan usage',

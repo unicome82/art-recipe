@@ -6,11 +6,14 @@ export function imageName(image: { fileName?: string; label: string; index?: num
     : `${image.label} ${String(image.index + 1).padStart(2, '0')}`;
 }
 
-export const maxFilenamePrefixLength = 32;
+export const minFilenamePrefixLength = 3;
+export const maxFilenamePrefixLength = 8;
 
 export function filenamePrefix(value: unknown) {
   const prefix = typeof value === 'string' ? value.trim() : '';
-  return prefix.length <= maxFilenamePrefixLength && /^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(prefix)
+  return prefix.length >= minFilenamePrefixLength &&
+    prefix.length <= maxFilenamePrefixLength &&
+    /^[A-Za-z0-9][A-Za-z0-9_-]*$/.test(prefix)
     ? prefix
     : '';
 }
