@@ -137,17 +137,15 @@ export default function BuilderSettings({ options, paid, type, tabs, save, cance
           <span>{t('Option description')}</span>
           <input name="description" required />
         </label>
-        <div className="prompt">
-          <label>
-            <span>{t('Option prompt')}</span>
-            <textarea name="prompt" required rows={4} />
-          </label>
-          {optionReady && (
-            <button className="primary action-button" type="submit">
-              {t(category ? 'Add option' : 'Add category')}
-            </button>
-          )}
-        </div>
+        <label className="prompt">
+          <span>{t('Option prompt')}</span>
+          <textarea name="prompt" required rows={4} />
+        </label>
+        {optionReady && (
+          <button className="primary action-button" type="submit">
+            {t(category ? 'Add option' : 'Add category')}
+          </button>
+        )}
       </form>
     );
   }

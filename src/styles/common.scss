@@ -615,30 +615,27 @@ textarea,
   // Gallery.tsx reads these to deal tiles row by row into the shortest column.
   --grid-column-width: 152px;
   --grid-columns: 0;
-  display: flex;
-  align-items: flex-start;
-  gap: 12px;
+  position: relative;
+  column-gap: 12px;
   &.large {
     --grid-column-width: 248px;
   }
   @media (max-width: $mobile) {
     --grid-columns: 2;
-    gap: 8px;
+    column-gap: 8px;
     &.large {
       --grid-columns: 1;
       --favorite-size: #{$favorite-size-wide};
     }
   }
 }
-.image-column {
-  flex: 1;
-  min-width: 0;
+.image-cell {
+  position: absolute;
 }
 .tile {
   position: relative;
   display: block;
   width: 100%;
-  margin-bottom: 12px;
   overflow: hidden;
   border-radius: 8px;
   &-upload {
@@ -731,9 +728,6 @@ textarea,
     &-bookmark {
       opacity: 1;
     }
-  }
-  @media (max-width: $mobile) {
-    margin-bottom: 8px;
   }
 }
 .empty-state {
@@ -2175,7 +2169,7 @@ textarea,
       gap: 12px;
       margin-top: 12px;
       padding: 16px;
-      border: 1px dashed $input-border;
+      border: 1px solid $input-border;
       border-radius: 8px;
       label {
         display: flex;
@@ -2189,20 +2183,11 @@ textarea,
       input {
         width: 100%;
       }
-      :is(.group, .prompt) {
+      :is(.group, .prompt, button) {
         grid-column: 1 / -1;
       }
-      .prompt {
-        position: relative;
-        textarea {
-          min-height: 96px;
-          padding-bottom: 44px;
-        }
-        > button {
-          position: absolute;
-          right: 4px;
-          bottom: 4px;
-        }
+      .prompt textarea {
+        min-height: 96px;
       }
     }
     &-dialog {

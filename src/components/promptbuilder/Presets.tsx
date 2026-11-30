@@ -21,7 +21,7 @@ interface Props {
   importing: boolean;
   importLocal: () => Promise<void>;
   copy: (prompt: string) => void;
-  gallery: (promptId: string) => ReactNode;
+  gallery: (promptId?: string) => ReactNode;
 }
 // The image type leads every title in English, whatever the UI language.
 const typePrefix = { illustration: 'Illust', photo: 'Photo', design: 'Design' };
@@ -30,7 +30,7 @@ export default function Presets(p: Props) {
   const { t } = useTranslation();
   const [deleting, setDeleting] = useState<string | null>(null);
   const [removing, setRemoving] = useState(false);
-  const [expanded, setExpanded] = useState<string[]>([]);
+  const [collapsed, setCollapsed] = useState<string[]>([]);
   const detailId = useId();
 
   // Rebuild from saved settings and the canonical catalog; never duplicate prompt bodies in storage.
@@ -78,7 +78,7 @@ export default function Presets(p: Props) {
       )}
       {items.map((item, index) => {
         const id = item.preset.id;
-        const isExpanded = expanded.includes(id);
+        const isExpanded = !collapsed.includes(id);
         const panelId = `${detailId}-${index}`;
         return (
           <article className="preset-item" key={id} aria-label={item.title}>
@@ -131,8 +131,8 @@ export default function Presets(p: Props) {
                   aria-expanded={isExpanded}
                   aria-controls={panelId}
                   onClick={() =>
-                    setExpanded((current) =>
-                      isExpanded ? current.filter((entry) => entry !== id) : [...current, id],
+                    setCollapsed((current) =>
+                      isExpanded ? [...current, id] : current.filter((entry) => entry !== id),
                     )
                   }
                 >
@@ -179,6 +179,7 @@ export default function Presets(p: Props) {
           </article>
         );
       })}
+      {p.loadState === 'ready' && p.gallery()}
     </section>
   );
 }

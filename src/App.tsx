@@ -6,6 +6,7 @@ import catalog from 'virtual:prompt-catalog';
 import Header from './components/Header';
 import Gallery from './components/Gallery';
 import CollectionSort from './components/CollectionSort';
+import type { GalleryTile } from './types';
 import type { GallerySort, CollectionSort as SortOrder } from './utils/collectionSort';
 import Filter, { SelectedFilters } from './components/Filter';
 import SelectionSummary from './components/SelectionSummary';
@@ -123,19 +124,15 @@ export default function App({
   const images = useImageGallery(userId);
   const publicGallery = usePublicGallery();
   const favorites = usePublicFavorites(onlySaved ? bookmarks : null);
-  const ownedPrivate = images.tiles.filter((tile) => tile.visibility === 'private');
-  const privateById = new Map(ownedPrivate.map((tile) => [tile.id, tile]));
+  const ownedById = new Map(images.tiles.map((tile) => [tile.id, tile]));
   const publicIds = new Set(publicGallery.tiles.map((tile) => tile.id));
   const galleryTiles = presetOpen
     ? images.tiles
     : onlySaved
-      ? [
-          ...images.tiles,
-          ...favorites.tiles.filter((tile) => !images.tiles.some((own) => own.id === tile.id)),
-        ]
+      ? [...images.tiles, ...favorites.tiles.filter((tile) => !ownedById.has(tile.id))]
       : [
-          ...publicGallery.tiles.map((tile) => privateById.get(tile.id) ?? tile),
-          ...ownedPrivate.filter((tile) => !publicIds.has(tile.id)),
+          ...publicGallery.tiles.map((tile) => ownedById.get(tile.id) ?? tile),
+          ...images.tiles.filter((tile) => !publicIds.has(tile.id)),
         ];
   const galleryState = presetOpen
     ? images.state
@@ -149,7 +146,7 @@ export default function App({
       : publicGallery.retry;
   const filtersOpen = builder;
   const selected = galleryTiles.find((tile) => tile.id === selectedId);
-  const owned = selected && images.tiles.find((tile) => tile.id === selected.id);
+  const owned = selected && ownedById.get(selected.id);
   const detail = owned ?? selected;
   const fullImage = useGalleryImage(detail && !detail.deleting ? detail.id : null, 'full', !owned);
   const detailThumbnail = useGalleryImage(
@@ -223,10 +220,12 @@ export default function App({
           : t('Untitled mockup')),
     };
   });
+  const savedPromptIds = new Set(presets.allPresets.map(({ id }) => id));
   const visiblePromptIds = new Set(presets.visiblePresets.map(({ id }) => id));
+  const unassigned = (tile: GalleryTile) => !tile.promptId || !savedPromptIds.has(tile.promptId);
   const promptTiles = promptView
     ? displayGroups[0].tiles.filter(
-        (tile) => !tile.deleting && tile.promptId && visiblePromptIds.has(tile.promptId),
+        (tile) => unassigned(tile) || (!tile.deleting && visiblePromptIds.has(tile.promptId ?? '')),
       )
     : [];
   const resultCount = promptView ? promptTiles.length : displayGroups[0].tiles.length;
@@ -523,27 +522,34 @@ export default function App({
                 return removed;
               }}
               copy={copy}
-              gallery={(promptId) => (
-                <Gallery
-                  largeThumbnails={largeThumbnails}
-                  groups={[
-                    {
-                      id: 'all',
-                      label: '',
-                      tiles: promptTiles.filter((tile) => tile.promptId === promptId),
-                    },
-                  ]}
-                  bookmarks={bookmarks}
-                  selectedId={selected?.promptId === promptId ? selected.id : undefined}
-                  emptyMessage="No images"
-                  upload={() => setUpload({ promptId })}
-                  select={(tile) => {
-                    if (compact) setBuilder(false);
-                    setSelectedId(tile.id);
-                  }}
-                  toggleBookmark={toggleBookmark}
-                />
-              )}
+              gallery={(promptId) => {
+                const belongs = promptId
+                  ? (tile: GalleryTile) => tile.promptId === promptId
+                  : unassigned;
+                const tiles = promptTiles.filter(belongs);
+                if (!promptId && !tiles.length) return null;
+                return (
+                  <Gallery
+                    largeThumbnails={largeThumbnails}
+                    groups={[
+                      {
+                        id: 'all',
+                        label: '',
+                        tiles,
+                      },
+                    ]}
+                    bookmarks={bookmarks}
+                    selectedId={selected && belongs(selected) ? selected.id : undefined}
+                    emptyMessage="No images"
+                    upload={promptId ? () => setUpload({ promptId }) : undefined}
+                    select={(tile) => {
+                      if (compact) setBuilder(false);
+                      setSelectedId(tile.id);
+                    }}
+                    toggleBookmark={toggleBookmark}
+                  />
+                );
+              }}
             />
           ) : galleryState !== 'ready' && galleryTiles.length === 0 ? (
             <div className="empty-state">
@@ -648,14 +654,8 @@ export default function App({
               }
               update={
                 owned && !owned.deleting
-                  ? async (name, visibility, promptId) => {
-                      const error = await images.update(owned.id, name, visibility, promptId);
-                      if (!error) {
-                        publicGallery.refresh();
-                        favorites.retry();
-                      }
-                      return error;
-                    }
+                  ? (name, visibility, promptId) =>
+                      images.update(owned.id, name, visibility, promptId)
                   : undefined
               }
               remove={

@@ -19,31 +19,7 @@ function Thumbnail({ id }: { id: string }) {
   const { url } = useGalleryImage(id, 'thumbnail');
   return url ? <img className="tile-image" src={url} alt="" decoding="async" /> : null;
 }
-// Column count follows the grid's CSS: a fixed --grid-columns on mobile, else as many
-// --grid-column-width columns as fit, matching the old CSS multi-column behavior.
-function useColumnCount(ref: RefObject<HTMLDivElement | null>, large: boolean) {
-  const [count, setCount] = useState(1);
-  useLayoutEffect(() => {
-    const grid = ref.current;
-    if (!grid) return;
-    const measure = () => {
-      const style = getComputedStyle(grid);
-      const fixed = parseInt(style.getPropertyValue('--grid-columns'), 10);
-      const width = parseFloat(style.getPropertyValue('--grid-column-width')) || 1;
-      const gap = parseFloat(style.columnGap) || 0;
-      setCount(
-        fixed > 0 ? fixed : Math.max(1, Math.floor((grid.clientWidth + gap) / (width + gap))),
-      );
-    };
-    const observer = new ResizeObserver(measure);
-    observer.observe(grid);
-    measure();
-    return () => observer.disconnect();
-  }, [ref, large]);
-  return count;
-}
-
-// Deals tiles in order into the shortest column, so the sort order reads left to right.
+// Keep each tile under the same React parent when the available columns change.
 function MasonryGrid({
   tiles,
   large,
@@ -56,23 +32,54 @@ function MasonryGrid({
   firstTile?: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
-  const count = useColumnCount(ref, large);
-  const columns: GalleryTile[][] = Array.from({ length: count }, () => []);
+  const [layout, setLayout] = useState({ count: 1, width: 0, gap: 0 });
+  useLayoutEffect(() => {
+    const grid = ref.current;
+    if (!grid) return;
+    const measure = () => {
+      const style = getComputedStyle(grid);
+      const fixed = Number(style.getPropertyValue('--grid-columns'));
+      const minimum = parseFloat(style.getPropertyValue('--grid-column-width'));
+      const gap = parseFloat(style.columnGap);
+      const count = fixed || Math.max(1, Math.floor((grid.clientWidth + gap) / (minimum + gap)));
+      const width = (grid.clientWidth - gap * (count - 1)) / count;
+      setLayout((previous) =>
+        previous.count === count && previous.width === width && previous.gap === gap
+          ? previous
+          : { count, width, gap },
+      );
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(grid);
+    return () => observer.disconnect();
+  }, [large]);
+
+  const { count, width, gap } = layout;
   const heights = new Array<number>(count).fill(0);
-  if (firstTile) heights[0] = 5 / 4;
-  for (const tile of tiles) {
-    const shortest = heights.indexOf(Math.min(...heights));
-    columns[shortest].push(tile);
-    heights[shortest] += tile.height / tile.width;
-  }
+  const entries = tiles.map((tile) => ({
+    key: tile.id,
+    ratio: tile.height / tile.width,
+    content: render(tile),
+  }));
+  if (firstTile) entries.unshift({ key: 'upload', ratio: 5 / 4, content: firstTile });
+  const cells = entries.map(({ key, ratio, content }) => {
+    const column = heights.indexOf(Math.min(...heights));
+    const top = heights[column];
+    heights[column] += width * ratio + gap;
+    return (
+      <div className="image-cell" key={key} style={{ top, left: column * (width + gap), width }}>
+        {content}
+      </div>
+    );
+  });
   return (
-    <div ref={ref} className={'image-grid' + (large ? ' large' : '')}>
-      {columns.map((column, index) => (
-        <div className="image-column" key={index}>
-          {index === 0 && firstTile}
-          {column.map(render)}
-        </div>
-      ))}
+    <div
+      ref={ref}
+      className={'image-grid' + (large ? ' large' : '')}
+      style={{ height: Math.max(0, ...heights) }}
+    >
+      {cells}
     </div>
   );
 }
