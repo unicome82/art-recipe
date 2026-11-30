@@ -6,6 +6,7 @@ export interface Option {
   prompt: string;
   /** One-line rule from the source MD, printed after the label in the prompt. */
   cue?: string;
+  groupLabel?: string;
 }
 export type Selection = Record<string, string[]>;
 export type ImageType = 'illustration' | 'photo' | 'design';
@@ -187,8 +188,18 @@ const promptCategory = (category: string) => promptNames[category] ?? category;
 // Option lines after Color: tone first, then the photo technique or graphic treatment.
 const mockupLineOrder = ['Tone', 'Photo Technique', 'Design Graphic'];
 // Each option prints its label plus the MD's one-line cue so the model gets the decisive rule.
+const customLine = (option: Option) =>
+  `${option.groupLabel ?? promptCategory(option.category)}: ${option.prompt}`;
 const optionLine = (o: Option) =>
   `${promptCategory(o.category)}: ${o.label}${o.cue ? ` — ${o.cue}` : ''}`;
+export const isCustomOption = (option: { id: string }) => option.id.startsWith('custom-');
+
+function selectedCustomOptions(catalog: Option[], selection: Selection) {
+  return catalog.filter(
+    (option) => isCustomOption(option) && selection[option.category]?.includes(option.id),
+  );
+}
+
 function chosenOptions(categories: string[], catalog: Option[], selection: Selection): Option[] {
   return categories.flatMap((category) =>
     (selection[category] ?? []).flatMap((id) =>
@@ -271,6 +282,7 @@ export function makeMockupPrompt(
   fields: Record<string, string>,
   type: ImageType,
 ) {
+  const custom = selectedCustomOptions(catalog, selection);
   const style = styleName(catalog, selection, type);
   // The style's cue spells out its form, line and surface; a design uses its Design Style cue.
   const styleCategory =
@@ -295,7 +307,13 @@ export function makeMockupPrompt(
   const depictionId = selection.Depiction?.[0] ?? defaultDepiction;
   const depiction = catalog.find((o) => o.category === 'Depiction' && o.id === depictionId);
   const detail = depictionPhrase(catalog, selection);
-  const headerText = [style, ...extras.map((o) => o.label), depiction?.label, depth?.label]
+  const headerText = [
+    style,
+    ...extras.map((o) => o.label),
+    depiction?.label,
+    depth?.label,
+    ...custom.filter((o) => o.groupLabel).map((o) => o.label),
+  ]
     .filter(Boolean)
     .join(' · ');
   return [
@@ -306,9 +324,11 @@ export function makeMockupPrompt(
       ? `All ${media} share one style: ${style}${styleCue ? ` — ${styleCue}` : ''}`
       : `All ${media} share one consistent style.`,
     mockupMood,
-    colorLine(extras.find((o) => o.category === 'Color')),
+    ...(!custom.some((option) => option.category === 'Color')
+      ? [colorLine(extras.find((o) => o.category === 'Color'))]
+      : []),
     ...extras
-      .filter((o) => o.category !== 'Color')
+      .filter((o) => o.category !== 'Color' && !isCustomOption(o))
       .sort((a, b) => mockupLineOrder.indexOf(a.category) - mockupLineOrder.indexOf(b.category))
       // A photo technique adds its cue so the capture look is spelled out, not just named.
       .map(
@@ -318,6 +338,7 @@ export function makeMockupPrompt(
     // The detail level explains how much each image holds; Balanced leaves it to the style.
     ...(detail ? [`Detail: ${detail}`] : []),
     ...(depth?.cue ? [`Depth: ${depth.cue}`] : []),
+    ...custom.map(customLine),
     ...typographyLines(catalog, fields, true),
     subjectLine(fields.Subject?.trim()),
   ].join('\n');
@@ -333,8 +354,11 @@ export function makeImagePrompt(
   return [
     `Create a standalone ${words[type].one} of ${subject ? `"${subject}"` : 'a subject you choose'}.`,
     ...chosenOptions(imageCategories(type === 'photo', type === 'design'), catalog, selection).map(
-      optionLine,
+      (option) => (isCustomOption(option) ? customLine(option) : optionLine(option)),
     ),
+    ...selectedCustomOptions(catalog, selection)
+      .filter((option) => option.groupLabel || option.category === 'Depiction')
+      .map(customLine),
     ...typographyLines(catalog, fields, false),
     `Aspect Ratio: ${fields['Aspect Ratio']?.trim() || '1:1'}`,
   ].join('\n');

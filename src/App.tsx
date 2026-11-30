@@ -14,11 +14,16 @@ import ImagePreview from './components/ImagePreview';
 import UploadImage from './components/UploadImage';
 import Presets from './components/promptbuilder/Presets';
 import Builder from './components/promptbuilder/Builder';
-import { builderCategories, makeImagePrompt } from './utils/promptBuilder';
+import { builderCategories, isCustomOption, makeImagePrompt } from './utils/promptBuilder';
 import { useImageGallery, usePrivateImage } from './utils/imageGallery';
 import { normalizeRatio } from './utils/filters';
 import { compactQuery, mobileQuery, useMediaQuery } from './utils/useMediaQuery';
 import { filterCatalog, useGalleryFilters } from './utils/useGalleryFilters';
+import {
+  readBuilderOptions,
+  visibleBuilderOptions,
+  type BuilderOptions,
+} from './utils/builderOptions';
 import { useBuilderDraft } from './utils/useBuilderDraft';
 import { optionLabelKey } from './utils/optionChoices';
 import { usePresets } from './utils/usePresets';
@@ -34,10 +39,12 @@ export default function App({
   userId,
   email,
   avatarUrl,
+  paid,
 }: {
   userId: string;
   email: string;
   avatarUrl?: string;
+  paid: boolean;
 }) {
   const bookmarkKey = `my-studio-bookmarks:${userId}`;
   const { t } = useTranslation();
@@ -114,7 +121,26 @@ export default function App({
     onChange: () => setSelectedId(null),
   });
   const { effectiveFilters, filterType, query, displayGroups } = gallery;
-  const draft = useBuilderDraft();
+  const settingsKey = `my-studio-builder-options:${userId}`;
+  const [builderOptions, setBuilderOptions] = useState(() => readBuilderOptions(settingsKey));
+  function builderCatalog(options: BuilderOptions) {
+    return visibleBuilderOptions(
+      [...catalog, ...options.custom.filter((option) => paid || !option.groupLabel)],
+      options.hidden,
+    );
+  }
+  const visibleCatalog = builderCatalog(builderOptions);
+  const draft = useBuilderDraft(visibleCatalog);
+  function saveBuilderOptions(options: BuilderOptions) {
+    try {
+      localStorage.setItem(settingsKey, JSON.stringify(options));
+    } catch {
+      return false;
+    }
+    setBuilderOptions(options);
+    draft.reset(builderCatalog(options));
+    return true;
+  }
   const presets = usePresets({ userId, filterType, query, effectiveFilters, showToast });
   const resultCount = presetOpen ? presets.visiblePresets.length : displayGroups[0].tiles.length;
   function openComposer() {
@@ -213,12 +239,14 @@ export default function App({
         design: selected.type === 'design',
         selection: selected.selection,
         fields: selected.fields,
+        customOptions: selected.customOptions,
       }
     : null;
+  const detailCatalog = [...catalog, ...(snapshot?.customOptions ?? [])];
   const detailPrompt =
     selected?.type && snapshot
       ? makeImagePrompt(
-          catalog,
+          detailCatalog,
           snapshot.selection,
           {
             ...snapshot.fields,
@@ -445,7 +473,7 @@ export default function App({
               retryImage={fullImage.retry}
               bookmarked={bookmarks.includes(selected.id)}
               stylePrompt={detailPrompt}
-              promptOptions={snapshot ? { catalog, ...snapshot } : null}
+              promptOptions={snapshot ? { catalog: detailCatalog, ...snapshot } : null}
               restore={
                 snapshot
                   ? () => {
@@ -493,7 +521,7 @@ export default function App({
           retryPrompts={presets.retry}
           prompts={presets.allPresets.map((preset) => {
             const category = builderCategories(preset.photo, preset.design)[0];
-            const option = catalog.find(
+            const option = [...catalog, ...(preset.customOptions ?? [])].find(
               (entry) =>
                 entry.category === category && entry.id === preset.selection[category]?.[0],
             );
@@ -501,14 +529,24 @@ export default function App({
               id: preset.id,
               name:
                 preset.fields.Subject?.trim() ||
-                (option ? t(optionLabelKey(option)) : t('Untitled mockup')),
+                (option
+                  ? isCustomOption(option)
+                    ? option.label
+                    : t(optionLabelKey(option))
+                  : t('Untitled mockup')),
             };
           })}
         />
       )}
       {composerOpen && (
         <Builder
-          catalog={catalog}
+          catalog={draft.catalog}
+          visibleCatalog={visibleCatalog}
+          settings={builderOptions}
+          paid={paid}
+          saveSettings={saveBuilderOptions}
+          hasDraft={draft.hasDraft}
+          resetDraft={() => draft.reset()}
           filterCatalog={filterCatalog}
           pending={draft.pendingChoices}
           pendingSelection={draft.pendingSelection}

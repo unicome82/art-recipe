@@ -8,6 +8,7 @@ import {
   builderCategories,
   imageType,
   makeMockupPrompt,
+  isCustomOption,
   type Option,
 } from '../../utils/promptBuilder';
 interface Props {
@@ -63,17 +64,24 @@ export default function Presets(p: Props) {
             p.presets.map((preset) => {
               // Rebuild from saved settings and the canonical catalog; never duplicate prompt bodies in storage.
               const type = imageType(preset.photo, preset.design);
-              const prompt = makeMockupPrompt(p.catalog, preset.selection, preset.fields, type);
+              const catalog = [...p.catalog, ...(preset.customOptions ?? [])];
+              const prompt = makeMockupPrompt(catalog, preset.selection, preset.fields, type);
               // A saved mockup is named after its Subject, or its lead style when the Subject is empty.
               const subject = preset.fields.Subject?.trim();
               const lead = builderCategories(preset.photo, preset.design)
                 .flatMap((category) =>
                   (preset.selection[category] ?? []).map((id) =>
-                    p.catalog.find((o) => o.category === category && o.id === id),
+                    catalog.find((o) => o.category === category && o.id === id),
                   ),
                 )
                 .find(Boolean);
-              const title = subject || (lead ? t(optionLabelKey(lead)) : t('Untitled mockup'));
+              const title =
+                subject ||
+                (lead
+                  ? isCustomOption(lead)
+                    ? lead.label
+                    : t(optionLabelKey(lead))
+                  : t('Untitled mockup'));
               return (
                 <article className="preset-item" key={preset.id} aria-label={title}>
                   <div className="preset-item-heading">
@@ -125,7 +133,7 @@ export default function Presets(p: Props) {
                   )}
                   <div className="preset-selected">
                     <SelectedOptions
-                      catalog={p.catalog}
+                      catalog={catalog}
                       selection={preset.selection}
                       fields={preset.fields}
                       photo={preset.photo}

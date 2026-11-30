@@ -22,6 +22,7 @@ export type IconName =
   | 'fullscreen_exit'
   | 'collections_bookmark'
   | 'save'
+  | 'settings'
   | 'edit'
   | 'delete'
   | 'more_horiz'

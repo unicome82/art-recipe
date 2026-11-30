@@ -56,6 +56,7 @@ export default function Panel({
           close();
       }}
       onCancel={(e) => {
+        if (e.target !== e.currentTarget) return;
         e.preventDefault();
         close();
       }}

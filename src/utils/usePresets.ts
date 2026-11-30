@@ -5,7 +5,13 @@ import { sortCollection, type CollectionSort } from './collectionSort';
 import { filterMetadata, matchesFilters, type FilterType } from './filters';
 import { optionLabelKey } from './optionChoices';
 import { parsePresets, presetKey, type StylePreset } from './presets';
-import { compactFields, imageType, isTypographyEnabled, type Selection } from './promptBuilder';
+import {
+  compactFields,
+  imageType,
+  isCustomOption,
+  isTypographyEnabled,
+  type Selection,
+} from './promptBuilder';
 import type { PresetSettings } from './useBuilderDraft';
 import { supabase } from './supabase';
 
@@ -41,7 +47,10 @@ function promptValues(settings: PresetSettings) {
   const fields = compactFields(settings.fields);
   return {
     type: imageType(settings.photo, settings.design),
-    options: settings.selection,
+    options: {
+      ...settings.selection,
+      ...(settings.customOptions?.length ? { __customOptions: settings.customOptions } : {}),
+    },
     subject: fields.Subject,
     typography: { enabled: isTypographyEnabled(fields), text: fields.Text ?? '' },
   };
@@ -103,9 +112,17 @@ export function usePresets({ userId, filterType, query, effectiveFilters, showTo
   const matchesQuery = (preset: StylePreset) => {
     const text = Object.entries(preset.selection)
       .flatMap(([category, ids]) =>
-        ids.map((id) => catalog.find((o) => o.category === category && o.id === id)),
+        ids.map((id) =>
+          [...catalog, ...(preset.customOptions ?? [])].find(
+            (o) => o.category === category && o.id === id,
+          ),
+        ),
       )
-      .flatMap((option) => (option ? [option.label, t(optionLabelKey(option))] : []))
+      .flatMap((option) =>
+        option
+          ? [option.label, isCustomOption(option) ? option.label : t(optionLabelKey(option))]
+          : [],
+      )
       .join(' ')
       .toLowerCase();
     return text.includes(query.trim().toLowerCase());

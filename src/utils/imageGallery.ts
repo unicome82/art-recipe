@@ -57,14 +57,16 @@ function asTile(row: ImageRow, index: number): GalleryTile {
     type: preset ? imageType(preset.photo, preset.design) : null,
     selection: preset?.selection ?? {},
     fields: preset?.fields ?? {},
+    customOptions: preset?.customOptions,
     index,
     color: '#f2f2f5',
     src: '',
     thumb: '',
     group,
     label:
-      catalog.find((entry) => entry.category === category && entry.id === group)?.label ??
-      row.file_name,
+      [...catalog, ...(preset?.customOptions ?? [])].find(
+        (entry) => entry.category === category && entry.id === group,
+      )?.label ?? row.file_name,
   };
 }
 

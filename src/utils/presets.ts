@@ -1,3 +1,4 @@
+import { readCustomOptions } from './builderOptions.ts';
 import {
   builderCategories,
   compactFields,
@@ -13,6 +14,7 @@ export interface StylePreset {
   design?: boolean;
   selection: Selection;
   fields: Record<string, string>;
+  customOptions?: Option[];
 }
 export const presetKey = 'my-studio-presets';
 // Older saves used these category names before they were aligned per image type.
@@ -65,8 +67,6 @@ const legacyOptions: Record<string, [string, string][]> = {
   'Outline:outlineonly': [['Illustration Style', 'outlineillustration']],
 };
 export function parsePresets(raw: string | null, catalog: Option[]): StylePreset[] {
-  const exists = (category: string, id: string) =>
-    catalog.some((o) => o.category === category && o.id === id);
   try {
     const value: unknown = JSON.parse(raw ?? '[]');
     if (!Array.isArray(value)) return [];
@@ -88,11 +88,20 @@ export function parsePresets(raw: string | null, catalog: Option[]): StylePreset
         Array.isArray(item.fields)
       )
         return [];
+      const { __customOptions, ...savedSelection } = item.selection;
+      const customOptions = readCustomOptions(__customOptions ?? item.customOptions);
+      const available = [...catalog, ...customOptions];
+      const exists = (category: string, id: string) =>
+        available.some((option) => option.category === category && option.id === id);
       let selection: Selection = {};
       const migrated: [string, string][] = [];
       // Only the categories the mockup Builder still offers are kept.
-      const categories = [...builderCategories(item.photo, item.design === true), 'Depiction'];
-      for (const [saved, ids] of Object.entries(item.selection)) {
+      const categories = [
+        ...builderCategories(item.photo, item.design === true),
+        'Depiction',
+        ...customOptions.filter((option) => option.groupLabel).map((option) => option.category),
+      ];
+      for (const [saved, ids] of Object.entries(savedSelection)) {
         if (!Array.isArray(ids)) return [];
         const category = legacyCategories[saved] ?? saved;
         for (const id of ids)
@@ -101,11 +110,7 @@ export function parsePresets(raw: string | null, catalog: Option[]): StylePreset
         if (!categories.includes(category)) continue;
         selection[category] = [
           ...new Set(
-            ids.filter(
-              (id): id is string =>
-                typeof id === 'string' &&
-                catalog.some((o) => o.category === category && o.id === id),
-            ),
+            ids.filter((id): id is string => typeof id === 'string' && exists(category, id)),
           ),
         ].slice(0, optionLimit());
       }
@@ -132,6 +137,7 @@ export function parsePresets(raw: string | null, catalog: Option[]): StylePreset
           ...(item.design === true ? { design: true } : {}),
           selection,
           fields,
+          ...(customOptions.length ? { customOptions } : {}),
         },
       ];
     });

@@ -12,7 +12,11 @@ export function selectedBuilderOptions(
   design = false,
   image = false,
 ): Option[] {
-  return (image ? imageCategories : builderCategories)(photo, design).flatMap((category) =>
+  const categories = new Set([
+    ...(image ? imageCategories : builderCategories)(photo, design),
+    ...catalog.filter((option) => option.groupLabel).map((option) => option.category),
+  ]);
+  return [...categories].flatMap((category) =>
     (selection[category] ?? []).flatMap((id) =>
       catalog.filter((option) => option.category === category && option.id === id),
     ),

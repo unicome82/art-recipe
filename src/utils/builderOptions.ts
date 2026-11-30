@@ -1,0 +1,84 @@
+import {
+  builderCategories,
+  defaultDepiction,
+  defaultLeadOptions,
+  requiredCategories,
+} from './promptBuilder.ts';
+import type { ImageType, Option, Selection } from './promptBuilder.ts';
+
+export interface BuilderOptions {
+  hidden: string[];
+  custom: Option[];
+}
+
+export const builderGroups = [
+  ...new Set([
+    ...builderCategories(false),
+    ...builderCategories(true),
+    ...builderCategories(false, true),
+    'Depiction',
+  ]),
+];
+
+export const optionKey = (option: Option) => JSON.stringify([option.category, option.id]);
+
+export function readCustomOptions(value: unknown): Option[] {
+  if (!Array.isArray(value)) return [];
+  return value.filter(
+    (option): option is Option =>
+      option &&
+      typeof option.id === 'string' &&
+      option.id.startsWith('custom-') &&
+      typeof option.category === 'string' &&
+      typeof option.label === 'string' &&
+      Boolean(option.label.trim()) &&
+      typeof option.prompt === 'string' &&
+      Boolean(option.prompt.trim()) &&
+      (builderGroups.includes(option.category) ||
+        (option.category.startsWith('custom-') &&
+          typeof option.groupLabel === 'string' &&
+          Boolean(option.groupLabel.trim()))),
+  );
+}
+
+export function readBuilderOptions(key: string): BuilderOptions {
+  try {
+    const value = JSON.parse(localStorage.getItem(key) ?? '{}');
+    return {
+      hidden: Array.isArray(value.hidden)
+        ? value.hidden.filter((id: unknown) => typeof id === 'string')
+        : [],
+      custom: readCustomOptions(value.custom),
+    };
+  } catch {
+    return { hidden: [], custom: [] };
+  }
+}
+
+export function visibleBuilderOptions(catalog: Option[], hidden: string[]) {
+  const groups = new Map<string, Option[]>();
+  for (const option of catalog) {
+    const group = groups.get(option.category);
+    if (group) group.push(option);
+    else groups.set(option.category, [option]);
+  }
+  return [...groups.values()].flatMap((options) => {
+    const visible = options.filter((option) => !hidden.includes(optionKey(option)));
+    return visible.length ? visible : options.slice(0, 1);
+  });
+}
+
+export function builderDefaults(type: ImageType, catalog: Option[]): Selection {
+  const categories = [...builderCategories(type === 'photo', type === 'design'), 'Depiction'];
+  return Object.fromEntries(
+    categories
+      .filter((category) => requiredCategories.includes(category))
+      .flatMap((category) => {
+        const preferred =
+          category === 'Depiction' ? defaultDepiction : defaultLeadOptions[category]?.[0];
+        const options = catalog.filter((option) => option.category === category);
+        const id = options.find((option) => option.id === preferred)?.id ?? options[0]?.id;
+        return id ? [[category, [id]]] : [];
+      }),
+  );
+}

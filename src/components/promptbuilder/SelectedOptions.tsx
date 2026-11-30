@@ -2,6 +2,7 @@ import { useTranslation } from 'react-i18next';
 import Icon from '../Icon';
 import {
   defaultDepiction,
+  isCustomOption,
   isTypographyEnabled,
   requiredCategories,
   type Option,
@@ -37,6 +38,9 @@ export default function SelectedOptions({
       option.category === 'Depiction' &&
       option.id === (selection.Depiction?.[0] ?? defaultDepiction),
   );
+  const optionLabel = (option: Option) =>
+    isCustomOption(option) ? option.label : t(optionLabelKey(option));
+  const categoryLabel = (option: Option) => option.groupLabel ?? t(option.category);
   const fixedOptions = [
     {
       key: 'type',
@@ -51,16 +55,15 @@ export default function SelectedOptions({
       ? [{ key: 'typography', title: t('Typography'), label: t('Typography') }]
       : []),
     ...(mockup && depiction
-      ? [{ key: 'depiction', title: t('Depiction'), label: t(optionLabelKey(depiction)) }]
+      ? [{ key: 'depiction', title: t('Depiction'), label: optionLabel(depiction) }]
       : []),
   ];
-  const optionLabel = (option: Option) => t(optionLabelKey(option));
   if (!remove) {
     const tags = [
       ...fixedOptions,
       ...options.map((option) => ({
         key: `${option.category}:${option.id}`,
-        title: `${t(option.category)}: ${optionLabel(option)}`,
+        title: `${categoryLabel(option)}: ${optionLabel(option)}`,
         label: optionLabel(option),
       })),
     ];
@@ -88,7 +91,7 @@ export default function SelectedOptions({
           <span
             className={'selected-option' + (required ? ' fixed-option' : '')}
             key={`${option.category}:${option.id}`}
-            title={`${t(option.category)}: ${label}`}
+            title={`${categoryLabel(option)}: ${label}`}
           >
             <span className="selected-option-label">{label}</span>
             {/* Required styles always keep a choice, so their chips cannot be removed. */}

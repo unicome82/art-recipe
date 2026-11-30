@@ -1,3 +1,5 @@
+import type { Option } from './utils/promptBuilder';
+
 export interface GalleryTile {
   fileName: string;
   // Generated image URL; the placeholder color shows until it loads.
@@ -20,6 +22,7 @@ export interface GalleryTile {
   // Builder fields and options that produced the image.
   fields: Record<string, string>;
   selection: Record<string, string[]>;
+  customOptions?: Option[];
 }
 export interface GallerySection {
   id: string;

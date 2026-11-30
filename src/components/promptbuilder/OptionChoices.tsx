@@ -1,15 +1,18 @@
 import { useTranslation } from 'react-i18next';
 import { optionLabelKey } from '../../utils/optionChoices';
 import Icon from '../Icon';
+import { isCustomOption } from '../../utils/promptBuilder';
 import OptionSummary from './OptionSummary';
 import { useEffect, useLayoutEffect, useId, useRef, useState, type ReactNode } from 'react';
 interface Choice {
   id: string;
   label: string;
   category?: string;
+  prompt?: string;
 }
 interface Props {
   title: string;
+  customTitle?: boolean;
   headerControl?: ReactNode;
   /** Catalog category whose option definitions open from a help button beside the title. */
   helpCategory?: string;
@@ -25,6 +28,7 @@ interface Props {
 }
 export default function OptionChoices({
   title,
+  customTitle,
   options,
   selected,
   choose,
@@ -41,7 +45,9 @@ export default function OptionChoices({
   const [expanded, setExpanded] = useState(true);
   const isExpanded = !collapsible || expanded;
   const canCollapse = collapsible && showOptions && options.length > 0;
-  const label = (option: Choice) => t(optionLabelKey(option));
+  const heading = customTitle ? title : t(title);
+  const label = (option: Choice) =>
+    isCustomOption(option) ? option.label : t(optionLabelKey(option));
   const labels = options.filter((option) => selected.includes(option.id)).map(label);
   const helpId = useId();
   const helpRef = useRef<HTMLSpanElement>(null);
@@ -92,7 +98,7 @@ export default function OptionChoices({
   );
   return (
     <>
-      <h3 className="option-heading" aria-label={t(title)}>
+      <h3 className="option-heading" aria-label={heading}>
         {canCollapse ? (
           <button
             className="option-heading-label"
@@ -100,16 +106,16 @@ export default function OptionChoices({
             aria-controls={rowId}
             onClick={() => setExpanded(!expanded)}
           >
-            {t(title)}
+            {heading}
           </button>
         ) : (
-          t(title)
+          heading
         )}
         {helpCategory && (
           <span className="option-heading-actions option-help" ref={helpRef}>
             <button
               className="option-help-button"
-              aria-label={t('Show {{title}} definitions', { title: t(title) })}
+              aria-label={t('Show {{title}} definitions', { title: heading })}
               aria-expanded={helpOpen}
               aria-controls={helpId}
               onClick={() => setHelpOpen(!helpOpen)}
@@ -129,7 +135,7 @@ export default function OptionChoices({
                       {options.map((option) => (
                         <tr key={option.id}>
                           <th scope="row">{label(option)}</th>
-                          <td>{t(`Help ${helpCategory} ${option.id}`)}</td>
+                          <td>{option.prompt ?? t(`Help ${helpCategory} ${option.id}`)}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -145,7 +151,7 @@ export default function OptionChoices({
           <button
             className="choice-toggle"
             aria-label={t(expanded ? 'Collapse {{title}} options' : 'Expand {{title}} options', {
-              title: t(title),
+              title: heading,
             })}
             aria-expanded={expanded}
             aria-controls={rowId}
@@ -157,7 +163,7 @@ export default function OptionChoices({
       </h3>
       {showOptions && isExpanded && afterHeading}
       {showOptions && (isExpanded || !summaryInHeading) && (
-        <div className="option-choices" id={rowId} role="group" aria-label={t(title)}>
+        <div className="option-choices" id={rowId} role="group" aria-label={heading}>
           {isExpanded ? (
             <div className="option-list">
               {options.map((option) => (

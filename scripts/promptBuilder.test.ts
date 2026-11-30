@@ -348,3 +348,42 @@ test('typography picks a different typeface and weight per image from the catalo
   assert.deepEqual(preset.selection, { 'Photo Style': ['editorial'] });
   assert.deepEqual(preset.fields, { Subject: '', 'Typography Enabled': 'true', Text: 'HI' });
 });
+
+test('custom names and multiline prompts survive saving and prompt generation', () => {
+  const custom = {
+    id: 'custom-pencil',
+    category: 'Illustration Style',
+    label: ' Modern 연필',
+    prompt: '  Soft lines, 종이 질감\n두 번째 줄  ',
+    path: '',
+  };
+  const lighting = {
+    ...custom,
+    id: 'custom-backlight',
+    category: 'custom-lighting',
+    groupLabel: '조명',
+    label: '역광',
+  };
+  const [preset] = parsePresets(
+    JSON.stringify([
+      {
+        id: 'custom-test',
+        photo: false,
+        selection: {
+          'Illustration Style': [custom.id],
+          [lighting.category]: [lighting.id],
+          __customOptions: [custom, lighting],
+        },
+        fields: {},
+      },
+    ]),
+    [],
+  );
+  const options = preset.customOptions ?? [];
+  assert.deepEqual(options, [custom, lighting]);
+  for (const makePrompt of [makeMockupPrompt, makeImagePrompt]) {
+    const prompt = makePrompt(options, preset.selection, preset.fields, 'illustration');
+    assert.ok(prompt.includes(custom.prompt));
+    assert.ok(prompt.includes(`조명: ${lighting.prompt}`));
+  }
+});

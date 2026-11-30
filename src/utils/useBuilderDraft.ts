@@ -1,10 +1,12 @@
 import { useRef, useState } from 'react';
-import catalog from 'virtual:prompt-catalog';
+import baseCatalog from 'virtual:prompt-catalog';
+import { builderDefaults } from './builderOptions';
 import { pendingBuilderFilters, type FilterType } from './filters';
 import type { StylePreset } from './presets';
 import {
   builderCategories,
-  defaultLeadOptions,
+  type Option,
+  isCustomOption,
   imageType,
   makeMockupPrompt,
   optionLimit,
@@ -15,24 +17,26 @@ import {
 } from './promptBuilder';
 
 export type BuilderType = ImageType;
-export type PresetSettings = Pick<StylePreset, 'photo' | 'design' | 'selection' | 'fields'>;
+export type PresetSettings = Pick<
+  StylePreset,
+  'photo' | 'design' | 'selection' | 'fields' | 'customOptions'
+>;
 
 const defaultFields: Record<string, string> = { Subject: '' };
 
-export function useBuilderDraft() {
+export function useBuilderDraft(visibleCatalog: Option[]) {
   const [builderType, setBuilderType] = useState<BuilderType>('illustration');
   const photo = builderType === 'photo';
   const design = builderType === 'design';
-  const [illustrationSelection, setIllustrationSelection] = useState<Selection>({
-    'Illustration Style': defaultLeadOptions['Illustration Style'],
-  });
-  const [photoSelection, setPhotoSelection] = useState<Selection>({
-    'Photo Style': defaultLeadOptions['Photo Style'],
-  });
-  const [designSelection, setDesignSelection] = useState<Selection>({
-    'Design Format': defaultLeadOptions['Design Format'],
-    'Design Style': defaultLeadOptions['Design Style'],
-  });
+  const [illustrationSelection, setIllustrationSelection] = useState<Selection>(() =>
+    builderDefaults('illustration', visibleCatalog),
+  );
+  const [photoSelection, setPhotoSelection] = useState<Selection>(() =>
+    builderDefaults('photo', visibleCatalog),
+  );
+  const [designSelection, setDesignSelection] = useState<Selection>(() =>
+    builderDefaults('design', visibleCatalog),
+  );
   const [fields, setFields] = useState<Record<string, string>>(defaultFields);
   const [pendingChoices, setPendingChoices] = useState<Selection>({});
   const [pendingSelection, setPendingSelection] = useState<Selection>({});
@@ -43,6 +47,38 @@ export function useBuilderDraft() {
     design: [designSelection, setDesignSelection],
   } as const;
   const [selection, setSelection] = selections[builderType];
+  const [restoredOptions, setRestoredOptions] = useState<Option[]>([]);
+  const catalog = [
+    ...restoredOptions,
+    ...visibleCatalog.filter(
+      (option) =>
+        !restoredOptions.some(
+          (saved) => saved.category === option.category && saved.id === option.id,
+        ),
+    ),
+  ];
+  const hasDraft =
+    builderType !== 'illustration' ||
+    Object.entries(fields).some(([key, value]) =>
+      key === 'Typography Enabled' ? value === 'true' : Boolean(value),
+    ) ||
+    Object.entries(selections).some(([type, [values]]) => {
+      const defaults = builderDefaults(type as ImageType, visibleCatalog);
+      return Object.entries(values).some(
+        ([category, ids]) => ids.length && ids[0] !== defaults[category]?.[0],
+      );
+    }) ||
+    Object.keys(pendingChoices).length > 0;
+  function reset(options = visibleCatalog) {
+    setBuilderType('illustration');
+    setIllustrationSelection(builderDefaults('illustration', options));
+    setPhotoSelection(builderDefaults('photo', options));
+    setDesignSelection(builderDefaults('design', options));
+    setFields(defaultFields);
+    setPendingChoices({});
+    setPendingSelection({});
+    setRestoredOptions([]);
+  }
   const pending = Object.keys(pendingChoices).length > 0;
   const mockupPrompt = pending ? '' : makeMockupPrompt(catalog, selection, fields, builderType);
 
@@ -52,6 +88,14 @@ export function useBuilderDraft() {
     const composerDesign = filterType === 'design';
     const signature = JSON.stringify([effectiveFilters, filterType]);
     if (signature !== appliedFilters.current) {
+      effectiveFilters = Object.fromEntries(
+        Object.entries(effectiveFilters).flatMap(([category, ids]) => {
+          const visible = ids.filter((id) =>
+            visibleCatalog.some((option) => option.category === category && option.id === id),
+          );
+          return visible.length ? [[category, visible]] : [];
+        }),
+      );
       const relevant = Object.fromEntries(
         Object.entries(effectiveFilters).filter(
           ([category, ids]) =>
@@ -106,14 +150,30 @@ export function useBuilderDraft() {
   }
   function restore(preset: PresetSettings) {
     const type = imageType(preset.photo, preset.design);
+    setRestoredOptions([
+      ...(preset.customOptions ?? []),
+      ...baseCatalog.filter(
+        (option) =>
+          preset.selection[option.category]?.includes(option.id) &&
+          !visibleCatalog.some(
+            (visible) => visible.category === option.category && visible.id === option.id,
+          ),
+      ),
+    ]);
     setBuilderType(type);
     selections[type][1](structuredClone(preset.selection));
     setFields({ ...defaultFields, ...preset.fields });
     setPendingChoices({});
     setPendingSelection({});
   }
-  const settings: PresetSettings = { photo, design, selection, fields };
+  const customOptions = catalog.filter(
+    (option) => isCustomOption(option) && selection[option.category]?.includes(option.id),
+  );
+  const settings: PresetSettings = { photo, design, selection, fields, customOptions };
   return {
+    catalog,
+    hasDraft,
+    reset,
     type: builderType,
     setType: setBuilderType,
     photo,

@@ -105,6 +105,7 @@ export default function AuthGate() {
           userId={session.user.id}
           email={session.user.email ?? ''}
           avatarUrl={googleAvatar(session.user)}
+          paid={session.user.app_metadata.plan === 'paid'}
         />
       </Suspense>
     );

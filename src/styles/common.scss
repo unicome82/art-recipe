@@ -143,6 +143,20 @@
   &::backdrop {
     @include popup-backdrop;
   }
+  &.builder-warning {
+    padding: 24px;
+    h2 {
+      margin-bottom: 12px;
+      font-size: 16px;
+      font-weight: 700;
+    }
+    p {
+      margin-bottom: 20px;
+    }
+    .prompt-actions {
+      padding: 0;
+    }
+  }
   .prompt-textarea {
     height: 352px;
     margin: 16px 0 16px;
@@ -2018,6 +2032,52 @@ textarea,
     .prompt-textarea {
       flex: 0 1 auto;
       min-height: 0;
+    }
+  }
+  &-composer-close {
+    @include flex-row($gap: 4px);
+  }
+  &-settings {
+    display: grid;
+    gap: 12px;
+    max-width: 652px;
+    margin-inline: auto;
+    > details,
+    &-category {
+      padding: 12px;
+      border: 1px solid $line;
+      border-radius: 8px;
+    }
+    summary {
+      cursor: pointer;
+      font-weight: 500;
+    }
+    details details,
+    &-category p {
+      margin-top: 8px;
+    }
+    .visibility {
+      @include flex-row($gap: 12px);
+      justify-content: space-between;
+      min-height: 36px;
+      white-space: pre-wrap;
+      input {
+        width: 20px;
+        height: 20px;
+        accent-color: $ink;
+      }
+    }
+    form {
+      display: grid;
+      gap: 8px;
+      margin-top: 12px;
+      label {
+        display: grid;
+        gap: 4px;
+      }
+    }
+    .prompt-actions {
+      padding: 0;
     }
   }
   &-resolution {
