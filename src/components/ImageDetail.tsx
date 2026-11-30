@@ -105,9 +105,9 @@ export default function ImageDetail(p: Props) {
         )}
         {image.deleting && <p className="detail-status">{t('Deletion incomplete')}</p>}
         {!editing && (
-          <div className="detail-name">
-            <h2 className="detail-title">{imageName(image)}</h2>
-            <div className="name-actions">
+          <h2 className="detail-title">
+            {imageName(image)}
+            <span className="name-actions">
               <button
                 className="icon-button"
                 aria-label={t('Copy image name')}
@@ -132,8 +132,8 @@ export default function ImageDetail(p: Props) {
                   <Icon name="edit" size="16" />
                 </button>
               )}
-            </div>
-          </div>
+            </span>
+          </h2>
         )}
         {editing && p.update && (
           <form
@@ -201,8 +201,16 @@ export default function ImageDetail(p: Props) {
         )}
         {p.promptOptions ? (
           <>
-            <div className="detail-prompt-heading">
-              <h3>Prompt</h3>
+            <h3 className="detail-prompt-heading">Prompt</h3>
+            <div className="prompt-box">
+              <div
+                className="detail-prompt"
+                aria-label={t('Selected style prompt')}
+                role="region"
+                tabIndex={0}
+              >
+                {p.stylePrompt}
+              </div>
               <button
                 className="icon-button"
                 aria-label={t('Copy style prompt')}
@@ -211,14 +219,6 @@ export default function ImageDetail(p: Props) {
               >
                 <Icon name="content_copy" size="16" />
               </button>
-            </div>
-            <div
-              className="detail-prompt"
-              aria-label={t('Selected style prompt')}
-              role="region"
-              tabIndex={0}
-            >
-              {p.stylePrompt}
             </div>
             <SelectedOptions {...p.promptOptions} english />
           </>

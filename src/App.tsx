@@ -123,6 +123,9 @@ export default function App({
   const images = useImageGallery(userId);
   const publicGallery = usePublicGallery();
   const favorites = usePublicFavorites(onlySaved ? bookmarks : null);
+  const ownedPrivate = images.tiles.filter((tile) => tile.visibility === 'private');
+  const privateById = new Map(ownedPrivate.map((tile) => [tile.id, tile]));
+  const publicIds = new Set(publicGallery.tiles.map((tile) => tile.id));
   const galleryTiles = presetOpen
     ? images.tiles
     : onlySaved
@@ -130,7 +133,10 @@ export default function App({
           ...images.tiles,
           ...favorites.tiles.filter((tile) => !images.tiles.some((own) => own.id === tile.id)),
         ]
-      : publicGallery.tiles;
+      : [
+          ...publicGallery.tiles.map((tile) => privateById.get(tile.id) ?? tile),
+          ...ownedPrivate.filter((tile) => !publicIds.has(tile.id)),
+        ];
   const galleryState = presetOpen
     ? images.state
     : onlySaved

@@ -157,7 +157,7 @@ const translation: Record<string, string> = {
   'Builder settings': '빌더 설정',
   Category: '카테고리',
   'Category name': '카테고리 이름',
-  'Option name': '옵션 제목',
+  'Option name': '옵션명',
   'Option prompt': '프롬프트',
   'Option description': '옵션 설명',
   'Cancel adding option': '옵션 추가 취소',

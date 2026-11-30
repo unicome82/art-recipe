@@ -32,7 +32,12 @@ export default function BuilderSettings({ options, paid, type, tabs, save, cance
   const { t } = useTranslation();
   const [settings, setSettings] = useState(options);
   const [error, setError] = useState(false);
-  const [adding, setAdding] = useState<string | null>(null);
+  const [adding, setAddingCategory] = useState<string | null>(null);
+  const [optionReady, setOptionReady] = useState(false);
+  function setAdding(category: string | null) {
+    setOptionReady(false);
+    setAddingCategory(category);
+  }
   const [showPaywall, setShowPaywall] = useState(false);
   const paywallTimer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(paywallTimer.current), []);
@@ -87,6 +92,7 @@ export default function BuilderSettings({ options, paid, type, tabs, save, cance
     if (
       !label.trim() ||
       !prompt.trim() ||
+      !description ||
       (!category && !groupLabel?.trim()) ||
       (!category && !paid)
     )
@@ -107,7 +113,16 @@ export default function BuilderSettings({ options, paid, type, tabs, save, cance
 
   function optionForm(category?: string) {
     return (
-      <form className="option-form" onSubmit={(event) => addOption(event, category)}>
+      <form
+        className="option-form"
+        onInput={(event) => {
+          const values = new FormData(event.currentTarget);
+          setOptionReady(
+            [...values.values()].every((value) => typeof value === 'string' && value.trim()),
+          );
+        }}
+        onSubmit={(event) => addOption(event, category)}
+      >
         {!category && (
           <label className="group">
             <span>{t('Category name')}</span>
@@ -118,17 +133,21 @@ export default function BuilderSettings({ options, paid, type, tabs, save, cance
           <span>{t('Option name')}</span>
           <input name="label" required />
         </label>
-        <label className="prompt">
-          <span>{t('Option prompt')}</span>
-          <textarea name="prompt" required rows={3} />
-        </label>
         <label className="description">
           <span>{t('Option description')}</span>
-          <input name="description" />
+          <input name="description" required />
         </label>
-        <button className="secondary" type="submit">
-          {t(category ? 'Add option' : 'Add category')}
-        </button>
+        <div className="prompt">
+          <label>
+            <span>{t('Option prompt')}</span>
+            <textarea name="prompt" required rows={4} />
+          </label>
+          {optionReady && (
+            <button className="primary action-button" type="submit">
+              {t(category ? 'Add option' : 'Add category')}
+            </button>
+          )}
+        </div>
       </form>
     );
   }
@@ -247,11 +266,11 @@ export default function BuilderSettings({ options, paid, type, tabs, save, cance
       </div>
       <div className="builder-settings-output">
         {error && <p role="alert">{t('Could not save builder settings.')}</p>}
-        <div className="prompt-actions">
-          <button className="secondary" onClick={cancel}>
+        <div className="prompt-actions builder-actions">
+          <button className="secondary action-button" onClick={cancel}>
             {t('Cancel')}
           </button>
-          <button className="primary" onClick={() => setError(!save(settings))}>
+          <button className="primary action-button" onClick={() => setError(!save(settings))}>
             {t('Save settings')}
           </button>
         </div>

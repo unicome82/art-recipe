@@ -859,35 +859,6 @@ textarea,
     font-size: 11px;
     pointer-events: none;
   }
-  &-name {
-    position: relative;
-    margin-top: 16px;
-    .name-actions {
-      position: absolute;
-      top: 0;
-      right: 0;
-      @include flex-row;
-      border-radius: 6px;
-      @include sticky-surface(rgba($black, 0.2));
-      .icon-button {
-        --icon-button-size: 24px;
-        @media (max-width: $mobile) {
-          --icon-button-size: 36px;
-        }
-      }
-    }
-    @media (hover: hover) {
-      .name-actions {
-        opacity: 0;
-        pointer-events: none;
-        transition: opacity var(--transition-duration);
-      }
-      &:is(:hover, :focus-within) .name-actions {
-        opacity: 1;
-        pointer-events: auto;
-      }
-    }
-  }
   &-title {
     min-width: 0;
     font-family: Georgia, serif;
@@ -898,6 +869,19 @@ textarea,
     text-transform: none;
     letter-spacing: normal;
     word-break: break-all;
+    margin-top: 16px;
+    .name-actions {
+      @include flex-row($display: inline-flex);
+      margin-inline-start: 4px;
+      vertical-align: middle;
+      background: $page;
+      .icon-button {
+        --icon-button-size: 24px;
+        @media (max-width: $mobile) {
+          --icon-button-size: 36px;
+        }
+      }
+    }
   }
   .option-tags > span {
     padding: 4px 8px;
@@ -915,23 +899,15 @@ textarea,
     }
   }
   &-prompt-heading {
-    @include flex-row($justify: space-between);
-    min-height: 28px;
-    margin: 24px 0 8px;
-    h3 {
-      @include builder-option-heading;
-      margin-bottom: 0;
-    }
-    .icon-button {
-      @include sticky-surface(rgba($black, 0.2));
-      --icon-button-size: 28px;
-      @media (max-width: $mobile) {
-        --icon-button-size: 36px;
-      }
-    }
+    @include builder-option-heading;
+    margin-top: 24px;
+  }
+  .prompt-box > .icon-button {
+    opacity: 1;
   }
   &-prompt {
     @include prompt-surface;
+    padding-right: calc(var(--icon-button-size, 32px) + 8px);
     color: $prompt-text;
     font-size: 11px;
     line-height: 1.3;
@@ -1660,9 +1636,6 @@ textarea,
     display: grid;
     gap: 12px;
     margin-top: 16px;
-    padding: 16px;
-    border-radius: 8px;
-    background: $gray-50;
     h3 {
       font-size: 14px;
       font-weight: 700;
@@ -2085,13 +2058,15 @@ textarea,
     > .prompt-actions {
       flex-shrink: 0;
       padding: $content-padding;
-      background: transparent;
-      button {
-        @include prompt-action-button;
-        @include uppercase-text;
-        flex: 1 1 0;
-        min-width: 0;
-      }
+    }
+  }
+  &-actions {
+    align-items: stretch;
+    > .action-button {
+      @include uppercase-text;
+      flex: 1 1 0;
+      min-width: 0;
+      word-break: keep-all;
     }
   }
   &-fullscreen-prompt {
@@ -2119,7 +2094,7 @@ textarea,
   }
   &-warning {
     position: relative;
-    width: min(360px, calc(100% - 32px));
+    width: min(400px, calc(100% - 32px));
     margin: auto;
     padding: 20px;
     > .close-button {
@@ -2144,22 +2119,6 @@ textarea,
     }
     .prompt-actions {
       flex-direction: column;
-    }
-  }
-  &-warning,
-  &-settings-output {
-    .prompt-actions {
-      align-items: stretch;
-    }
-    .prompt-actions > button {
-      @include prompt-action-button;
-      flex: 1 1 0;
-      min-width: 0;
-      min-height: var(--action-height, 36px);
-      height: auto;
-      padding-block: 4px;
-      white-space: normal;
-      word-break: keep-all;
     }
   }
   &-settings {
@@ -2212,12 +2171,11 @@ textarea,
     }
     .option-form {
       display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-columns: minmax(0, 3fr) minmax(0, 7fr);
       gap: 12px;
       margin-top: 12px;
       padding: 16px;
-      background: $gray-50;
-      border: 1px solid $line;
+      border: 1px dashed $input-border;
       border-radius: 8px;
       label {
         display: flex;
@@ -2231,21 +2189,20 @@ textarea,
       input {
         width: 100%;
       }
-      .group {
+      :is(.group, .prompt) {
         grid-column: 1 / -1;
       }
       .prompt {
-        grid-column: 2;
-        grid-row: span 2;
+        position: relative;
         textarea {
-          flex: 1;
+          min-height: 96px;
+          padding-bottom: 44px;
         }
-      }
-      > button {
-        grid-column: 1 / -1;
-        justify-self: end;
-        @include prompt-action-button;
-        background: $page;
+        > button {
+          position: absolute;
+          right: 4px;
+          bottom: 4px;
+        }
       }
     }
     &-dialog {

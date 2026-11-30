@@ -370,13 +370,13 @@ export default function Builder(p: Props) {
                 {t(saveError)}
               </p>
             )}
-            <div className="prompt-actions">
-              <button className="secondary" onClick={() => p.copy(prompt)}>
+            <div className="prompt-actions builder-actions">
+              <button className="secondary action-button" onClick={() => p.copy(prompt)}>
                 <Icon name="content_copy" size="16" />
                 {t('Copy prompt')}
               </button>
               <button
-                className="primary"
+                className="primary action-button"
                 disabled={saving || confirming}
                 onClick={() => void savePrompt()}
               >
@@ -417,11 +417,15 @@ export default function Builder(p: Props) {
             {t('Your draft prompt and selected options will be reset. Save before continuing?')}
           </h3>
           {saveError && <p role="alert">{t(saveError)}</p>}
-          <div className="prompt-actions">
-            <button className="secondary" disabled={saving} onClick={confirmSettings}>
+          <div className="prompt-actions builder-actions">
+            <button className="secondary action-button" disabled={saving} onClick={confirmSettings}>
               {t('Reset and open settings')}
             </button>
-            <button className="primary" disabled={saving} onClick={() => void saveAndConfigure()}>
+            <button
+              className="primary action-button"
+              disabled={saving}
+              onClick={() => void saveAndConfigure()}
+            >
               {t(saving ? 'Saving…' : 'Save and open settings')}
             </button>
           </div>
