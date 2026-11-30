@@ -34,7 +34,8 @@
 1. **Single Select:** 모든 카테고리는 단일 선택이다. Illustration Style·Photo Style·Design Format·Design Style·Depiction은 항상 하나를 유지하고 나머지는 다시 누르면 해제된다.
 2. **Live Prompt:** 선택 즉시 갤러리 시안 프롬프트를 갱신한다.
 3. **입력:** 시안에는 무엇을 그릴지 적는 대상(갤러리에 보여 줄 테마를 분위기·단어로 쉼표 나열, 입력 예시는 언어별 8개 중 빌더를 열 때마다 무작위로 placeholder에 표시, 예: `cozy kitchen, morning light, coffee`·`아늑한 부엌, 아침 햇살, 커피`, 비우면 subject)과 묘사 정도만 쓴다. 각 이미지 설명이나 이미지 번호는 받지 않는다.
-4. **저장한 프롬프트:** 유형·옵션 ID·묘사 정도·주제·타이포그래피를 Supabase에 사용자별로 저장한다. 카드에는 대표 스타일과 태그, 설정에서 재구성한 프롬프트를 표시하고 삭제·복사와 해당 설정을 기본으로 선택한 이미지 업로드를 제공한다.
+4. **옵션 설정:** 빌더 설정에서 카테고리별 옵션을 숨기거나 기존 카테고리에 커스텀 옵션(표시명·프롬프트 문구, ID `custom-…`)을 추가한다. 커스텀 카테고리는 유료 플랜(`app_metadata.plan = paid`)만 추가한다. 설정은 계정별 브라우저 저장소에 보관한다. 커스텀 Color를 고르면 기본 Color 줄을 빼고, 모든 커스텀 옵션은 Depth 다음 `{카테고리}: {문구}` 줄로 출력한다.
+5. **저장한 프롬프트:** 유형·옵션 ID·묘사 정도·주제·타이포그래피를 Supabase에 사용자별로 저장한다. 카드에는 대표 스타일과 태그, 설정에서 재구성한 프롬프트를 표시하고 삭제·복사와 해당 설정을 기본으로 선택한 이미지 업로드를 제공한다.
 
 ## 4. 생성 규칙
 
@@ -56,15 +57,16 @@
   {Graphic: 표시명 — 선택한 경우만}
   {Detail: Depiction Cue — Balanced가 아닌 경우만}
   {Depth: Depth Cue — 선택한 경우만}
+  {커스텀 옵션: {카테고리 | 커스텀 카테고리명}: {사용자 문구} — 선택한 경우만}
   {Typography: a different typeface and lettering style for each image, picked at random from {Typography 목록}, in a thin or bold weight — 스위치를 켠 경우만}
   {Text: 문구 | Not specified. Choose suitable wording freely to complement each image. — 스위치를 켠 경우만}
   All images explore the same theme: {대상}. Each image shows a different person, scene or object from that theme, and all share one consistent style and mood.
   (대상이 비면) All images explore one shared theme of your choice. Each image shows a different person, scene or object from that theme, and all share one consistent style and mood.
   ```
-  헤더 텍스트는 선택한 값의 표시명만 ` · `로 잇고 미선택 항목은 뺀다. Texture는 넣지 않는다. 시안 이미지 비율은 자유롭게 두고, 마지막 줄에서 읽는 순서대로 번호와 가장 가까운 1:1·2:3·3:4·16:9 비율을 텍스트로 나열하게 한다. 대표 스타일이 없으면 `All {…} share one consistent style.`로 쓴다.
+  헤더 텍스트는 선택한 값의 표시명만 ` · `로 잇고 미선택 항목은 뺀다. Texture는 넣지 않는다. 시안에는 비율 지시나 비율 목록 요청을 넣지 않는다. 대표 스타일이 없으면 `All {…} share one consistent style.`로 쓴다.
 - **갤러리 상세 (단독 사용):** `Create a standalone {…} of "{Subject}".`, 옵션 줄, `Aspect Ratio: {비율}` 순서다.
 - 입력·Subject는 원문 그대로 유지한다. 피할 대상을 나열하는 부정문, 완성도 강조 문구, 파일 읽기 지시·경로는 출력하지 않는다.
-- 저장소에는 선택 ID·입력값(대상·타이포 스위치·문구)만 저장하고 프롬프트 본문을 복제하지 않는다.
+- 저장소에는 선택 ID·입력값(대상·타이포 스위치·문구)과 선택한 커스텀 옵션만 저장하고 카탈로그 프롬프트 본문을 복제하지 않는다.
 - 삭제한 ID는 저장된 시안을 불러올 때 흡수한 옵션으로 바꾼다: Jewel Tones→Vivid(Color), Color High Key→Tone High Key, Color Low Key→Tone Low Key, Tone Bright→High Key, Tone Dark·Deep→Low Key, Tone Subtle→Low Contrast, Low Poly→Geometric Illustration, Constructivism·Bauhaus·Memphis Design(일러스트)→Geometric Illustration, Art Deco·Art Nouveau·Brutalism(일러스트)→일러스트 기본 스타일, Suprematism·Cubism·Optical Art·Swiss Graphic Design(일러스트)→Geometric Illustration, Dadaism→Surrealism, Fauvism→Expressionism, Retro Graphic Design(일러스트)→Mid-century Modern, Cel-shaded Anime→Contemporary Flat Illustration, Storybook Illustration→Naive Folk Art, Technique Risograph·Linocut·Woodcut·Screen Printing·Halftone Printing→Illustration Style Risograph, Vintage Faded·Mid-century Palette→Muted, 사진 Style Film·Analog→Photo Technique Film, 사진 Monochrome→Color Grayscale, 사진 Portrait→Editorial, Landscape→Fine Art, Architectural→Minimal, Documentary→Street, Food·Product→Still Life, Design Style Bauhaus→Swiss, Memphis Design→Postmodernism, Bold Geometric→Graphic Geometric, Gradient & Glass→Graphic Glassmorphism(Design Style은 기본 Minimalism), 저장된 Typography·Weight 선택은 지우고 스위치·문구만 유지한다, Rendering Mode(Outline) 선택은 지운다(Outline Only는 빈 경우 Illustration Style Outline Illustration), Rough Print·Distressed·Ink Bleed→Paper Grain. 변환 값은 비어 있는 카테고리에만 채우고, 제공하지 않는 카테고리는 지운다.
 
 ## 5. 연동 및 UI
