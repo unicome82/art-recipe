@@ -23,6 +23,7 @@ interface QueuedImage {
   id: string;
   file: File;
   name: string;
+  prefix: string;
   promptId: string;
   visibility: ImageVisibility;
   retry?: boolean;
@@ -45,7 +46,7 @@ function nextName(filename: string, prefix: string, used: Set<string>) {
     baseName(filename)
       .replace(/[^A-Za-z0-9_-]+/g, '-')
       .replace(/^[-_]+|[-_]+$/g, '') || 'image';
-  const base = (prefix ? `${prefix}-${original}` : original).slice(0, maxNameLength);
+  const base = (prefix + original).slice(0, maxNameLength);
   let name = base;
   for (let count = 2; used.has(name.toLowerCase()); count++) {
     const suffix = `-${count}`;
@@ -112,7 +113,7 @@ export default function UploadImage({
     countNames.set(name, (countNames.get(name) ?? 0) + 1);
   }
   function nameError(image: QueuedImage) {
-    if (!validName.test(image.name)) return invalidName;
+    if (image.name.length <= image.prefix.length || !validName.test(image.name)) return invalidName;
     const name = image.name.toLowerCase();
     if ((countNames.get(name) ?? 0) > 1 || (!image.retry && assignedNames.has(name)))
       return duplicateName;
@@ -137,11 +138,13 @@ export default function UploadImage({
     );
     const remaining = maxBatch - queue.length;
     const used = new Set([...assignedNames, ...countNames.keys()]);
+    const prefix = uploadPrefix ? `${uploadPrefix}-` : '';
     const additions = valid.slice(0, remaining).map((file) => ({
       id: crypto.randomUUID(),
       visibility: 'public' as const,
       file,
-      name: nextName(file.name, uploadPrefix, used),
+      name: nextName(file.name, prefix, used),
+      prefix,
       promptId:
         initialPromptId && prompts.some((prompt) => prompt.id === initialPromptId)
           ? initialPromptId
@@ -309,20 +312,26 @@ export default function UploadImage({
                       prompts={prompts}
                     />
                     <span className="image-name-input">
+                      {image.prefix && <span id={`${nameId}-prefix`}>{image.prefix}</span>}
                       <input
                         type="text"
                         name="filename"
                         aria-label={t('Filename')}
                         placeholder={t('Filename')}
-                        value={image.name}
-                        maxLength={maxNameLength}
+                        value={image.name.slice(image.prefix.length)}
+                        maxLength={maxNameLength - image.prefix.length}
                         spellCheck={false}
                         autoComplete="off"
                         disabled={uploading || image.retry}
                         aria-invalid={!!nameError(image)}
-                        aria-describedby={errorMessage ? nameId : undefined}
+                        aria-describedby={
+                          [image.prefix && `${nameId}-prefix`, errorMessage && nameId]
+                            .filter(Boolean)
+                            .join(' ') || undefined
+                        }
                         onChange={(event) => {
-                          const name = event.currentTarget.value.replace(/[^A-Za-z0-9_-]/g, '');
+                          const name =
+                            image.prefix + event.currentTarget.value.replace(/[^A-Za-z0-9_-]/g, '');
                           setQueue((current) =>
                             current.map((item) =>
                               item.id === image.id ? { ...item, name, error: undefined } : item,
