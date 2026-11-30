@@ -37,7 +37,6 @@ interface Props {
   mockupPrompt: string;
   copy: (text: string) => void;
   save: () => Promise<string | null>;
-  editing?: boolean;
 }
 export default function Builder(p: Props) {
   const { t } = useTranslation();
@@ -289,7 +288,6 @@ export default function Builder(p: Props) {
             <div className="prompt-actions">
               <SavePrompt
                 save={p.save}
-                editing={p.editing}
                 iconOnly
                 prompt={p.mockupPrompt}
                 selected={{

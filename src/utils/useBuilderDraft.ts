@@ -37,8 +37,6 @@ export function useBuilderDraft() {
   const [pendingChoices, setPendingChoices] = useState<Selection>({});
   const [pendingSelection, setPendingSelection] = useState<Selection>({});
   const appliedFilters = useRef('');
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const backup = useRef<(() => void) | null>(null);
   const selections = {
     illustration: [illustrationSelection, setIllustrationSelection],
     photo: [photoSelection, setPhotoSelection],
@@ -106,31 +104,6 @@ export function useBuilderDraft() {
   function changeFields(next: Record<string, string>) {
     setFields(next);
   }
-  // Load a saved mockup, keeping the current draft to restore after editing.
-  function startEdit(preset: StylePreset) {
-    if (!editingId) {
-      const draft = {
-        builderType,
-        illustrationSelection,
-        photoSelection,
-        designSelection,
-        fields,
-        pendingChoices,
-        pendingSelection,
-      };
-      backup.current = () => {
-        setBuilderType(draft.builderType);
-        setIllustrationSelection(draft.illustrationSelection);
-        setPhotoSelection(draft.photoSelection);
-        setDesignSelection(draft.designSelection);
-        setFields(draft.fields);
-        setPendingChoices(draft.pendingChoices);
-        setPendingSelection(draft.pendingSelection);
-      };
-    }
-    restore(preset);
-    setEditingId(preset.id);
-  }
   function restore(preset: PresetSettings) {
     const type = imageType(preset.photo, preset.design);
     setBuilderType(type);
@@ -138,12 +111,6 @@ export function useBuilderDraft() {
     setFields({ ...defaultFields, ...preset.fields });
     setPendingChoices({});
     setPendingSelection({});
-  }
-  function endEdit() {
-    if (!editingId) return;
-    backup.current?.();
-    backup.current = null;
-    setEditingId(null);
   }
   const settings: PresetSettings = { photo, design, selection, fields };
   return {
@@ -158,14 +125,11 @@ export function useBuilderDraft() {
     pending,
     mockupPrompt,
     settings,
-    editingId,
     applyFilters,
     choosePending,
     applyPending,
     toggle,
     removeOption,
-    startEdit,
     restore,
-    endEdit,
   };
 }

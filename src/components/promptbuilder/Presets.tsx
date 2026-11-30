@@ -13,7 +13,7 @@ import {
 interface Props {
   presets: StylePreset[];
   catalog: Option[];
-  edit: (preset: StylePreset) => void;
+  upload: (id: string) => void;
   remove: (id: string) => Promise<boolean>;
   loadState: 'loading' | 'ready' | 'error';
   retry: () => void;
@@ -106,28 +106,23 @@ export default function Presets(p: Props) {
                           </button>
                         </>
                       ) : (
-                        <>
-                          <button
-                            className="icon-button"
-                            aria-label={t('Edit {{name}} settings', { name: title })}
-                            title={t('Edit mockup')}
-                            onClick={() => p.edit(preset)}
-                          >
-                            <Icon name="edit" size="16" />
-                          </button>
-                          <button
-                            className="icon-button"
-                            aria-label={t('Delete {{name}}', { name: title })}
-                            title={t('Delete mockup')}
-                            disabled={removing}
-                            onClick={() => setDeleting(preset.id)}
-                          >
-                            <Icon name="delete" size="16" />
-                          </button>
-                        </>
+                        <button
+                          className="icon-button"
+                          aria-label={t('Delete {{name}}', { name: title })}
+                          title={t('Delete mockup')}
+                          disabled={removing}
+                          onClick={() => setDeleting(preset.id)}
+                        >
+                          <Icon name="delete" size="16" />
+                        </button>
                       )}
                     </div>
                   </div>
+                  {deleting === preset.id && (
+                    <p className="preset-delete-note" role="status">
+                      {t('Linked images and their saved settings will stay in your gallery.')}
+                    </p>
+                  )}
                   <div className="preset-selected">
                     <SelectedOptions
                       catalog={p.catalog}
@@ -156,6 +151,12 @@ export default function Presets(p: Props) {
                       <Icon name="content_copy" size="16" />
                     </button>
                   </div>
+                  <footer className="preset-item-footer">
+                    <button type="button" className="secondary" onClick={() => p.upload(preset.id)}>
+                      <Icon name="image" size="20" />
+                      {t('Upload images')}
+                    </button>
+                  </footer>
                 </article>
               );
             })

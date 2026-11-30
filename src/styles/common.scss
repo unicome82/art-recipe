@@ -1593,8 +1593,15 @@ textarea,
   }
 }
 .upload-dialog {
+  width: min(760px, calc(100vw - 28px));
   > .panel-heading {
-    margin-bottom: 12px;
+    min-height: 56px;
+    margin-bottom: 16px;
+    border-bottom: 1px solid $line;
+    h2 {
+      font-size: 16px;
+      font-weight: 700;
+    }
   }
   > form {
     gap: 12px;
@@ -1602,68 +1609,38 @@ textarea,
       color: $muted;
     }
   }
-  .upload-queue {
+  .upload-columns {
     display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 12px;
-    padding: 0;
-    list-style: none;
-    > li {
-      min-width: 0;
-      display: grid;
-      align-content: start;
-      gap: 8px;
-    }
+    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    align-items: start;
+    gap: 16px;
     @media (max-width: $mobile) {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-  .upload-filename {
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-  .upload-preview {
-    position: relative;
-    aspect-ratio: 1;
-    border-radius: 8px;
-    overflow: hidden;
-    background: $gray-50;
-    img {
-      display: block;
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-    }
-    &-remove {
-      position: absolute;
-      inset: 8px 8px auto auto;
-      background: $page;
-      color: $ink;
-      border-radius: 6px;
+      grid-template-columns: minmax(0, 1fr);
     }
   }
   .upload-picker {
     display: grid;
+    align-content: center;
     justify-items: center;
-    gap: 12px;
-    padding: 24px 12px;
+    min-height: 184px;
+    gap: 16px;
+    padding: 20px 12px;
     border: 1px dashed $input-border;
     border-radius: 8px;
     background: $gray-50;
     text-align: center;
-    p {
-      color: $muted;
-      overflow-wrap: anywhere;
-      min-width: 0;
-      max-width: 100%;
-    }
-    &-actions {
-      @include flex-row($gap: 8px, $justify: center);
-      flex-wrap: wrap;
+    .upload-instructions {
+      display: grid;
+      gap: 4px;
+      p + p {
+        color: $muted;
+        font-size: 12px;
+      }
     }
     &-file {
+      @include prompt-action-button;
       position: relative;
+      background: $page;
       cursor: pointer;
       &:focus-within {
         outline: 2px solid $field-focus-border;
@@ -1683,14 +1660,62 @@ textarea,
       }
     }
   }
+  .upload-queue {
+    display: grid;
+    gap: 8px;
+    padding: 0;
+    list-style: none;
+    > li {
+      display: grid;
+      grid-template-columns: 64px minmax(0, 1fr) auto;
+      align-items: start;
+      gap: 12px;
+      min-width: 0;
+      padding: 12px;
+      border: 1px solid $line;
+      border-radius: 8px;
+    }
+  }
+  .upload-preview {
+    aspect-ratio: 1;
+    border-radius: 6px;
+    overflow: hidden;
+    background: $gray-50;
+    img {
+      display: block;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+  }
+  .upload-preview-remove {
+    color: $ink;
+  }
+  .upload-row-fields {
+    display: grid;
+    min-width: 0;
+    gap: 8px;
+    p {
+      color: $muted;
+    }
+  }
+  .upload-name-input {
+    @include flex-row($gap: 4px);
+    min-width: 0;
+    > span {
+      color: $muted;
+      white-space: nowrap;
+    }
+  }
   .upload-file,
   .upload-progress {
     display: grid;
-    gap: 8px;
+    gap: 4px;
     input,
     select,
     progress {
       width: 100%;
+      min-width: 0;
     }
   }
 }
@@ -1761,6 +1786,13 @@ textarea,
     @include flex-row($gap: 4px);
     min-height: 32px;
   }
+  &-footer {
+    margin-top: 12px;
+    .secondary {
+      @include prompt-action-button;
+      width: 100%;
+    }
+  }
   &-actions {
     @include flex-row($gap: 4px);
     flex-shrink: 0;
@@ -1777,6 +1809,10 @@ textarea,
       color: $ink;
     }
   }
+}
+.preset-delete-note {
+  margin-top: 8px;
+  color: $muted;
 }
 .preset-name {
   min-width: 0;

@@ -248,15 +248,9 @@ const translation: Record<string, string> = {
   'Usage unavailable': 'Usage unavailable',
   'Delete an image to make room for another upload.':
     'Delete an image to make room for another upload.',
-  'Paste image': 'Paste image',
-  'Copy a JPEG, PNG, or WebP image first.': 'Copy a JPEG, PNG, or WebP image first.',
-  'Clipboard access is unavailable. Press Ctrl+V or ⌘V in this window.':
-    'Clipboard access is unavailable. Press Ctrl+V or ⌘V in this window.',
   'Or use email': 'Or use email',
   'Upload images': 'Upload images',
   'Choose images': 'Choose images',
-  'Drop images here · Up to 5': 'Drop images here · Up to 5',
-  'JPEG, PNG, or WebP · Up to 10 MB each': 'JPEG, PNG, or WebP · Up to 10 MB each',
   'You can attach up to five images at a time.': 'You can attach up to five images at a time.',
   'Remove {{name}}': 'Remove {{name}}',
   'Saved prompt for {{name}}': 'Saved prompt for {{name}}',
@@ -265,6 +259,15 @@ const translation: Record<string, string> = {
   'Upload {{count}} images_one': 'Upload 1 image',
   'Upload {{count}} images_other': 'Upload {{count}} images',
   'Upload complete.': 'Upload complete.',
+  'Linked images and their saved settings will stay in your gallery.':
+    'Linked images and their saved settings will stay in your gallery.',
+  Filename: 'Filename',
+  'Paste an image or drag files here.': 'Paste an image or drag files here.',
+  'Up to 5 images · JPEG, PNG, WebP · 10 MB each': 'Up to 5 images · JPEG, PNG, WebP · 10 MB each',
+  'Use English letters, numbers, hyphens, or underscores. Start with a letter or number.':
+    'Use English letters, numbers, hyphens, or underscores. Start with a letter or number.',
+  'This filename is already in use. Choose another name.':
+    'This filename is already in use. Choose another name.',
   'No images': 'No images',
   'My Studio — Your private AI gallery': 'My Studio — Your private AI gallery',
   'Expand {{title}} options': 'Expand {{title}} options',

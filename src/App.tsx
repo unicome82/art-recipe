@@ -72,7 +72,7 @@ export default function App({
     const timer = setTimeout(finishFilterClose, 350);
     return () => clearTimeout(timer);
   }, [filterClosing]);
-  const [uploadOpen, setUploadOpen] = useState(false);
+  const [upload, setUpload] = useState<{ promptId?: string } | null>(null);
   const [composerOpen, setComposerOpen] = useState(false);
   const [presetOpen, setPresetOpen] = useState(false);
   const [favoriteSort, setFavoriteSort] = useState<SortOrder>('newest');
@@ -202,14 +202,10 @@ export default function App({
   }
   async function saveDraft() {
     if (draft.pending) return 'Could not save the prompt. Try again.';
-    const id = draft.editingId ?? undefined;
-    const error = await presets.save(draft.settings, id);
-    if (!error && id) closeComposer();
-    return error;
+    return presets.save(draft.settings);
   }
   function closeComposer() {
     setComposerOpen(false);
-    draft.endEdit();
   }
   const snapshot = selected?.type
     ? {
@@ -383,10 +379,7 @@ export default function App({
               importing={presets.importing}
               importLocal={presets.importLocal}
               catalog={catalog}
-              edit={(preset) => {
-                draft.startEdit(preset);
-                setComposerOpen(true);
-              }}
+              upload={(promptId) => setUpload({ promptId })}
               remove={presets.remove}
               copy={copy}
             />
@@ -416,7 +409,7 @@ export default function App({
                     ? 'No bookmarks'
                     : 'No images'
               }
-              upload={onlySaved ? undefined : () => setUploadOpen(true)}
+              upload={onlySaved ? undefined : () => setUpload({})}
               select={(tile) => {
                 if (compact) setBuilder(false);
                 setSelectedId(tile.id);
@@ -482,14 +475,16 @@ export default function App({
           </>
         )}
       </div>
-      {uploadOpen && (
+      {upload && (
         <UploadImage
+          initialPromptId={upload.promptId}
+          existingFileNames={images.tiles.map((tile) => tile.fileName)}
           close={() => {
-            setUploadOpen(false);
+            setUpload(null);
             images.refresh();
           }}
           saved={() => {
-            setUploadOpen(false);
+            setUpload(null);
             images.refresh();
             showToast('Upload complete.');
           }}
@@ -531,7 +526,6 @@ export default function App({
           mockupPrompt={draft.mockupPrompt}
           copy={copy}
           save={saveDraft}
-          editing={!!draft.editingId}
         />
       )}
       <dialog

@@ -25,6 +25,7 @@ async function encodeWebP(image: ImageBitmap, edge: number, quality: number) {
 export async function uploadImage(
   file: File,
   id: string,
+  fileName: string,
   promptId: string,
   onProgress: (percent: number) => void,
 ) {
@@ -51,15 +52,16 @@ export async function uploadImage(
     image_width: full.width,
     image_height: full.height,
     image_bytes: full.blob.size + thumb.blob.size,
-    original_name: file.name,
+    original_name: fileName,
   });
   if (reserved.error) {
+    const errors: Record<string, string> = {
+      image_limit_reached: 'limit',
+      duplicate_image_name: 'duplicate-name',
+      invalid_image_name: 'invalid-name',
+    };
     throw new Error(
-      reserved.error.message === 'image_limit_reached'
-        ? 'limit'
-        : reserved.error.code === 'PT404'
-          ? 'prompt'
-          : 'service',
+      errors[reserved.error.message] ?? (reserved.error.code === 'PT404' ? 'prompt' : 'service'),
     );
   }
   if (reserved.data === 'ready') return;

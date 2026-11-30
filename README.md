@@ -73,6 +73,8 @@ Supabase Auth를 설정하고 `supabase/migrations/`의 SQL 파일을 파일명 
 
 Supabase SQL Editor에서 기존 3개 마이그레이션에 이어 [Storage 전환 SQL](supabase/migrations/202611300004_supabase_image_storage.sql)을 한 번 실행한 뒤 이 버전으로 Pages를 재배포합니다. SQL이 비공개 버킷과 접근 정책을 생성합니다. Google 로그인에 쓰는 두 Supabase 환경 변수를 그대로 사용합니다. 브라우저 변환과 Supabase Storage는 `VITE_IMAGE_UPLOAD_URL` 없이 작동합니다.
 
+업로드 파일명은 영문·숫자·하이픈·밑줄을 사용하며 저장 확장자는 `.webp`입니다. 같은 계정에서 대소문자와 확장자를 제외한 이름을 고유하게 유지하려면 [파일명 검증 마이그레이션](supabase/migrations/202611300005_unique_image_names.sql)을 적용합니다.
+
 실패한 업로드는 같은 화면에서 재시도할 수 있습니다. 화면을 닫은 뒤에는 갤러리에 표시되는 미완료 항목을 삭제해 한도와 파일을 정리할 수 있습니다. 이전 R2 이미지 행은 Storage 갤러리에서 제외됩니다.
 
 [외부 서비스 목록](EXTERNAL-SERVICES.md)

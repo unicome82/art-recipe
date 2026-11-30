@@ -5,13 +5,12 @@ import { useEffect, useId, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 interface Props {
   save: () => Promise<string | null>;
-  editing?: boolean;
   prompt: string;
   selected: Omit<SelectedOptionsProps, 'remove'>;
   disabled?: boolean;
   iconOnly?: boolean;
 }
-function SaveDialog({ save, prompt, selected, editing, close }: Props & { close: () => void }) {
+function SaveDialog({ save, prompt, selected, close }: Props & { close: () => void }) {
   const { t } = useTranslation();
   const ref = useRef<HTMLDialogElement>(null);
   const fieldId = useId();
@@ -31,7 +30,7 @@ function SaveDialog({ save, prompt, selected, editing, close }: Props & { close:
     <dialog
       ref={ref}
       className="save-style-dialog"
-      aria-label={t(editing ? 'Update mockup' : 'Save mockup')}
+      aria-label={t('Save mockup')}
       onCancel={(e) => {
         e.preventDefault();
         e.stopPropagation();
@@ -51,7 +50,7 @@ function SaveDialog({ save, prompt, selected, editing, close }: Props & { close:
       }}
     >
       <div className="panel-heading">
-        <span>{t(editing ? 'Update mockup' : 'Save mockup')}</span>
+        <span>{t('Save mockup')}</span>
         <button
           className="icon-button close-button"
           aria-label={t('Close save style')}
@@ -113,7 +112,6 @@ export default function SavePrompt({
   save,
   prompt,
   selected,
-  editing,
   disabled = false,
   iconOnly = false,
 }: Props) {
@@ -133,13 +131,7 @@ export default function SavePrompt({
         {iconOnly ? <Icon name="bookmark_add" size="20" /> : t('Save')}
       </button>
       {open && (
-        <SaveDialog
-          save={save}
-          prompt={prompt}
-          selected={selected}
-          editing={editing}
-          close={() => setOpen(false)}
-        />
+        <SaveDialog save={save} prompt={prompt} selected={selected} close={() => setOpen(false)} />
       )}
     </div>
   );

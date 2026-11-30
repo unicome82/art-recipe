@@ -249,15 +249,9 @@ const translation: Record<string, string> = {
   'Usage unavailable': '사용량을 불러오지 못했습니다',
   'Delete an image to make room for another upload.':
     '새 이미지를 올리려면 기존 이미지를 삭제해 주세요.',
-  'Paste image': '이미지 붙여넣기',
-  'Copy a JPEG, PNG, or WebP image first.': '먼저 JPEG, PNG 또는 WebP 이미지를 복사해 주세요.',
-  'Clipboard access is unavailable. Press Ctrl+V or ⌘V in this window.':
-    '클립보드에 접근할 수 없습니다. 이 창에서 Ctrl+V 또는 ⌘V를 눌러 주세요.',
   'Or use email': '또는 이메일로 로그인',
   'Upload images': '이미지 업로드',
   'Choose images': '이미지 선택',
-  'Drop images here · Up to 5': '이미지를 여기에 놓으세요 · 최대 5장',
-  'JPEG, PNG, or WebP · Up to 10 MB each': 'JPEG, PNG, WebP · 장당 최대 10MB',
   'You can attach up to five images at a time.': '한 번에 최대 5장까지 첨부할 수 있습니다.',
   'Remove {{name}}': '{{name}} 제거',
   'Saved prompt for {{name}}': '{{name}}에 연결할 프롬프트',
@@ -266,6 +260,15 @@ const translation: Record<string, string> = {
   'Upload {{count}} images_one': '이미지 1장 업로드',
   'Upload {{count}} images_other': '{{count}}장 업로드',
   'Upload complete.': '업로드가 완료됐습니다.',
+  'Linked images and their saved settings will stay in your gallery.':
+    '연결된 이미지와 업로드 당시 설정은 갤러리에 남습니다.',
+  Filename: '파일명',
+  'Paste an image or drag files here.': '이미지를 붙여넣거나 여기에 끌어다 놓으세요.',
+  'Up to 5 images · JPEG, PNG, WebP · 10 MB each': '최대 5장 · JPEG, PNG, WebP · 장당 10MB',
+  'Use English letters, numbers, hyphens, or underscores. Start with a letter or number.':
+    '영문, 숫자, 하이픈(-), 밑줄(_)만 사용할 수 있습니다. 첫 글자는 영문이나 숫자로 입력하세요.',
+  'This filename is already in use. Choose another name.':
+    '이미 사용 중인 파일명입니다. 다른 이름을 입력하세요.',
   'No images': '이미지가 없습니다',
   'My Studio — Your private AI gallery': '마이 스튜디오 — 나만의 AI 갤러리',
   'Expand {{title}} options': '{{title}} 옵션 펼치기',
