@@ -824,6 +824,26 @@ textarea,
       border-radius: inherit;
     }
   }
+  &-copy-image {
+    position: absolute;
+    right: 8px;
+    bottom: 8px;
+    z-index: 2;
+    color: $white;
+    @include sticky-surface($image-overlay);
+    opacity: 0;
+    pointer-events: none;
+    &:focus-visible {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
+  @media (hover: hover) {
+    &-preview:hover &-copy-image {
+      opacity: 1;
+      pointer-events: auto;
+    }
+  }
   &-photo-actions {
     position: absolute;
     top: 8px;
@@ -1120,29 +1140,15 @@ textarea,
     bottom: max(16px, env(safe-area-inset-bottom));
   }
 }
-.upload-floating {
-  --icon-button-size: 48px;
-  @include sticky-surface(rgba($white, 0.76));
-  border-radius: 50%;
-  border: 1px solid $line;
-  box-shadow: 0 4px 20px rgba($black, 0.16);
-  &:focus-visible {
-    background: $white;
-  }
-  @media (hover: hover) {
-    &:hover {
-      background: $white;
-    }
-  }
-}
-.compose-floating {
-  --compose-reveal: 0;
+.gallery-action {
+  --action-reveal: 0;
   max-width: 100%;
-  flex-direction: row;
-  column-gap: calc(var(--compose-reveal) * 8px);
+  @include flex-row($justify: center, $display: inline-flex);
+  font-size: $button-font-size;
+  column-gap: calc(var(--action-reveal) * 8px);
   min-width: 48px;
   height: 48px;
-  padding: 0 calc(12px + var(--compose-reveal) * 12px) 0 12px;
+  padding: 0 calc(12px + var(--action-reveal) * 12px) 0 12px;
   border: 0;
   border-radius: 24px;
   box-shadow: 0 4px 20px rgba($black, 0.16);
@@ -1155,9 +1161,9 @@ textarea,
   }
   &-label {
     min-width: 0;
-    max-width: calc(var(--compose-reveal) * 16em);
+    max-width: calc(var(--action-reveal) * 16em);
     overflow: hidden;
-    transform: translateX(calc((var(--compose-reveal) - 1) * 12px));
+    transform: translateX(calc((var(--action-reveal) - 1) * 12px));
     white-space: nowrap;
     transition:
       max-width var(--transition-duration) ease,
@@ -1165,14 +1171,25 @@ textarea,
     @include uppercase-text;
   }
   &:focus-visible {
-    --compose-reveal: 1;
-  }
-  &:hover:not(:disabled) {
-    background: $ink;
+    --action-reveal: 1;
   }
   @media (hover: hover) {
     &:hover {
-      --compose-reveal: 1;
+      --action-reveal: 1;
+    }
+  }
+}
+.compose-floating:hover:not(:disabled) {
+  background: $ink;
+}
+.upload-floating {
+  @include sticky-surface(rgba($white, 0.76));
+  &:focus-visible {
+    background: $white;
+  }
+  @media (hover: hover) {
+    &:hover {
+      background: $white;
     }
   }
 }

@@ -12,6 +12,7 @@ interface Props {
   image: GalleryTile;
   bookmarked: boolean;
   stylePrompt: string;
+  copyImage: () => void;
   promptOptions: Omit<SelectedOptionsProps, 'remove'> | null;
   restore?: () => void;
   remove?: () => Promise<boolean>;
@@ -70,6 +71,17 @@ export default function ImageDetail(p: Props) {
             onClick={p.preview}
             disabled={!image.src}
           />
+          {image.src && (
+            <button
+              type="button"
+              className="icon-button detail-copy-image"
+              aria-label={t('Copy image')}
+              title={t('Copy image')}
+              onClick={p.copyImage}
+            >
+              <Icon name="content_copy" size="20" />
+            </button>
+          )}
           <p className="detail-photo-info">
             {t('Image dimensions and size', {
               width: image.width,

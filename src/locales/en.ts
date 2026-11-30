@@ -65,6 +65,7 @@ const translation: Record<string, string> = {
   'Apply choices': 'Next',
 
   '{{count}} results': '{{count}} results',
+  'Image Upload label': 'Image Upload',
   'Generate Prompt label': 'Generate Prompt',
   Filter: 'Filter',
   'Reset filters': 'Reset filters',
@@ -105,6 +106,8 @@ const translation: Record<string, string> = {
   'Selected options': 'Selected options',
   'Expand prompt': 'Expand prompt',
   'Collapse prompt': 'Collapse prompt',
+  'Copy image': 'Copy image',
+  'Could not copy the image.': 'Could not copy the image.',
   'Copy image name': 'Copy image name',
   'Remove {{name}} from favorites': 'Remove {{name}} from favorites',
   'Add {{name}} to favorites': 'Add {{name}} to favorites',

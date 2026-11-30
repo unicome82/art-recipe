@@ -325,6 +325,30 @@ export default function App({
       setModal('prompt');
     }
   }
+  async function copyImage() {
+    if (!fullImage.url) return;
+    try {
+      if (!navigator.clipboard?.write || typeof ClipboardItem === 'undefined') throw new Error();
+      const image = new Image();
+      image.src = fullImage.url;
+      const png = image.decode().then(() => {
+        const canvas = document.createElement('canvas');
+        canvas.width = image.naturalWidth;
+        canvas.height = image.naturalHeight;
+        const context = canvas.getContext('2d');
+        if (!context) throw new Error();
+        context.drawImage(image, 0, 0);
+        return new Promise<Blob>((resolve, reject) => {
+          canvas.toBlob((blob) => (blob ? resolve(blob) : reject(new Error())), 'image/png');
+        });
+      });
+      // Start the clipboard write during the click, before the image finishes decoding.
+      await navigator.clipboard.write([new ClipboardItem({ 'image/png': png })]);
+      showToast('Copied to clipboard');
+    } catch {
+      showToast('Could not copy the image.');
+    }
+  }
   // Staying keeps the builder open, as when saving before opening builder settings.
   async function saveDraft(stay = false) {
     if (draft.pending) return 'Could not save the prompt. Try again.';
@@ -630,20 +654,23 @@ export default function App({
           <div className="gallery-actions">
             <button
               type="button"
-              className="icon-button upload-floating"
+              className="gallery-action upload-floating"
               onClick={openUpload}
               aria-label={t('Upload images')}
               title={t('Upload images')}
             >
               <Icon name="cloud_upload" size="24" />
+              <span className="gallery-action-label" aria-hidden="true">
+                {t('Image Upload label')}
+              </span>
             </button>
             <button
-              className="primary compose-floating"
+              className="primary gallery-action compose-floating"
               onClick={openComposer}
               aria-label={t('Generate prompt')}
             >
               <Icon name="auto_awesome" size="24" className="fill" />
-              <span className="compose-floating-label" aria-hidden="true">
+              <span className="gallery-action-label" aria-hidden="true">
                 {t('Generate Prompt label')}
               </span>
             </button>
@@ -669,6 +696,7 @@ export default function App({
               retryImage={fullImage.retry}
               bookmarked={bookmarks.includes(selected.id)}
               stylePrompt={detailPrompt}
+              copyImage={copyImage}
               promptOptions={snapshot ? { catalog: detailCatalog, ...snapshot } : null}
               restore={
                 snapshot

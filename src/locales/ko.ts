@@ -65,6 +65,7 @@ const translation: Record<string, string> = {
   'Apply choices': '다음',
 
   '{{count}} results': '{{count}}개',
+  'Image Upload label': 'Image Upload',
   'Generate Prompt label': 'Generate Prompt',
   Filter: '필터',
   'Reset filters': '필터 초기화',
@@ -105,6 +106,8 @@ const translation: Record<string, string> = {
   'Selected options': '선택한 옵션',
   'Expand prompt': '프롬프트 펼치기',
   'Collapse prompt': '프롬프트 접기',
+  'Copy image': '이미지 복사',
+  'Could not copy the image.': '이미지를 복사하지 못했습니다.',
   'Copy image name': '이미지명 복사',
   'Remove {{name}} from favorites': '{{name}} 즐겨찾기 제거',
   'Add {{name}} to favorites': '{{name}} 즐겨찾기 추가',

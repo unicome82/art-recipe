@@ -236,6 +236,7 @@ export default function UploadImage({
         addFiles(Array.from(event.dataTransfer.files));
       }}
       onCancel={(event) => {
+        if (event.target !== event.currentTarget) return;
         event.preventDefault();
         if (!uploading) close();
       }}
