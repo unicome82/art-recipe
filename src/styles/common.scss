@@ -638,22 +638,6 @@ textarea,
   width: 100%;
   overflow: hidden;
   border-radius: 8px;
-  &-upload {
-    @include grid-center;
-    aspect-ratio: 4 / 5;
-    padding: 0;
-    border: 1px dashed $input-border;
-    background: $gray-50;
-    color: $muted;
-    &:focus-visible {
-      outline-offset: -2px;
-    }
-    @media (hover: hover) {
-      &:hover {
-        background: $gray-100;
-      }
-    }
-  }
   &-image {
     position: absolute;
     inset: 0;
@@ -1930,6 +1914,7 @@ textarea,
   align-items: center;
   gap: 4px;
   > .icon-button {
+    margin-inline-start: -8px;
     color: $muted;
     &[aria-pressed='true'] {
       color: $ink;

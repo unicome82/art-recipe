@@ -293,6 +293,7 @@ const translation: Record<string, string> = {
   'Delete an image to make room for another upload.':
     'Delete an image to make room for another upload.',
   'Or use email': 'Or use email',
+  'Upload images for {{name}}': 'Upload images for {{name}}',
   'Upload images': 'Upload images',
   'Choose images': 'Choose images',
   'You can attach up to five images at a time.': 'You can attach up to five images at a time.',

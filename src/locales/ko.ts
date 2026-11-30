@@ -293,6 +293,7 @@ const translation: Record<string, string> = {
   'Delete an image to make room for another upload.':
     '새 이미지를 올리려면 기존 이미지를 삭제해 주세요.',
   'Or use email': '또는 이메일로 로그인',
+  'Upload images for {{name}}': '{{name}}에 이미지 업로드',
   'Upload images': '이미지 업로드',
   'Choose images': '이미지 선택',
   'You can attach up to five images at a time.': '한 번에 최대 5장까지 첨부할 수 있습니다.',

@@ -553,6 +553,7 @@ export default function App({
               importing={presets.importing}
               importLocal={presets.importLocal}
               catalog={catalog}
+              upload={(promptId) => setUpload({ promptId })}
               edit={(preset) => {
                 draft.startEdit(preset);
                 setComposerOpen(true);
@@ -568,7 +569,7 @@ export default function App({
                   ? (tile: GalleryTile) => tile.promptId === promptId
                   : unassigned;
                 const tiles = promptTiles.filter(belongs);
-                if (!promptId && !tiles.length) return null;
+                if (!tiles.length) return null;
                 return (
                   <Gallery
                     largeThumbnails={largeThumbnails}
@@ -582,7 +583,6 @@ export default function App({
                     bookmarks={bookmarks}
                     selectedId={selected && belongs(selected) ? selected.id : undefined}
                     emptyMessage="No images"
-                    upload={promptId ? () => setUpload({ promptId }) : undefined}
                     select={(tile) => {
                       if (compact) setBuilder(false);
                       setSelectedId(tile.id);
@@ -618,7 +618,6 @@ export default function App({
                     ? 'No bookmarks'
                     : 'No images'
               }
-              upload={onlySaved ? undefined : openUpload}
               select={(tile) => {
                 if (compact) setBuilder(false);
                 setSelectedId(tile.id);

@@ -1,7 +1,6 @@
 import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import FavoriteButton from './FavoriteButton';
-import Icon from './Icon';
 import { useGalleryImage } from '../utils/imageGallery';
 import { imageName } from '../utils/imageName';
 import type { GallerySection, GalleryTile } from '../types';
@@ -11,7 +10,6 @@ interface Props {
   bookmarks: string[];
   selectedId?: string;
   emptyMessage: string;
-  upload?: () => void;
   select: (tile: GalleryTile) => void;
   toggleBookmark: (id: string) => void;
 }
@@ -24,12 +22,10 @@ function MasonryGrid({
   tiles,
   large,
   render,
-  firstTile,
 }: {
   tiles: GalleryTile[];
   large: boolean;
   render: (tile: GalleryTile) => ReactNode;
-  firstTile?: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [layout, setLayout] = useState({ count: 1, width: 0, gap: 0 });
@@ -57,19 +53,17 @@ function MasonryGrid({
 
   const { count, width, gap } = layout;
   const heights = new Array<number>(count).fill(0);
-  const entries = tiles.map((tile) => ({
-    key: tile.id,
-    ratio: tile.height / tile.width,
-    content: render(tile),
-  }));
-  if (firstTile) entries.unshift({ key: 'upload', ratio: 5 / 4, content: firstTile });
-  const cells = entries.map(({ key, ratio, content }) => {
+  const cells = tiles.map((tile) => {
     const column = heights.indexOf(Math.min(...heights));
     const top = heights[column];
-    heights[column] += width * ratio + gap;
+    heights[column] += width * (tile.height / tile.width) + gap;
     return (
-      <div className="image-cell" key={key} style={{ top, left: column * (width + gap), width }}>
-        {content}
+      <div
+        className="image-cell"
+        key={tile.id}
+        style={{ top, left: column * (width + gap), width }}
+      >
+        {render(tile)}
       </div>
     );
   });
@@ -137,20 +131,6 @@ export default function Gallery(p: Props) {
           <MasonryGrid
             tiles={group.tiles}
             large={p.largeThumbnails}
-            firstTile={
-              group.id === 'all' &&
-              p.upload && (
-                <button
-                  type="button"
-                  className="tile tile-upload"
-                  aria-label={t('Upload images')}
-                  title={t('Upload images')}
-                  onClick={p.upload}
-                >
-                  <Icon name="add" size="36" className="w200" />
-                </button>
-              )
-            }
             render={(tile) => (
               <article
                 className={'tile ' + (p.selectedId === tile.id ? 'selected' : '')}
@@ -205,7 +185,7 @@ export default function Gallery(p: Props) {
           />
         </section>
       ))}
-      {!total && (!p.upload || p.emptyMessage !== 'No images') && (
+      {!total && (
         <div className="empty-state" role="status">
           <h2>{t(p.emptyMessage)}</h2>
           <p>

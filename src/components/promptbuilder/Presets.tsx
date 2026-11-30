@@ -14,6 +14,7 @@ import {
 interface Props {
   presets: StylePreset[];
   catalog: Option[];
+  upload: (promptId: string) => void;
   edit: (preset: StylePreset) => void;
   remove: (id: string) => Promise<boolean>;
   loadState: 'loading' | 'ready' | 'error';
@@ -80,6 +81,7 @@ export default function Presets(p: Props) {
       {items.map((item, index) => {
         const id = item.preset.id;
         const isExpanded = !collapsed.includes(id);
+        const gallery = p.gallery(id);
         const panelId = `${detailId}-${index}`;
         return (
           <article className="preset-item" key={id} aria-label={item.title}>
@@ -114,6 +116,16 @@ export default function Presets(p: Props) {
                   </>
                 ) : (
                   <>
+                    <button
+                      type="button"
+                      className="icon-button"
+                      aria-label={t('Upload images for {{name}}', { name: item.title })}
+                      title={t('Upload images')}
+                      disabled={removing}
+                      onClick={() => p.upload(id)}
+                    >
+                      <Icon name="cloud_upload" size="16" />
+                    </button>
                     <button
                       className="icon-button"
                       aria-label={t('Edit {{name}} settings', { name: item.title })}
@@ -187,7 +199,7 @@ export default function Presets(p: Props) {
                 </button>
               </div>
             </div>
-            <div className="preset-gallery">{p.gallery(id)}</div>
+            {gallery && <div className="preset-gallery">{gallery}</div>}
           </article>
         );
       })}
