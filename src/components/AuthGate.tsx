@@ -1,3 +1,4 @@
+import { filenamePrefix } from '../utils/imageName';
 import googleLogo from '../assets/google-logo.svg';
 import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
@@ -131,6 +132,7 @@ export default function AuthGate() {
           key={session?.user.id ?? 'public'}
           userId={session?.user.id}
           email={session?.user.email ?? ''}
+          uploadPrefix={filenamePrefix(session?.user.user_metadata.filename_prefix)}
           avatarUrl={session ? googleAvatar(session.user) : undefined}
           paid={session?.user.app_metadata.plan === 'paid'}
           initialAction={loginAction}

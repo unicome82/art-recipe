@@ -274,6 +274,11 @@ const translation: Record<string, string> = {
   'Make again with these settings': 'Make again with these settings',
   'Delete image': 'Delete image',
   'Image deleted.': 'Image deleted.',
+  'Filename prefix': 'Filename prefix',
+  'Shown in new filenames, including public images. Leave blank for no prefix.':
+    'Shown in new filenames, including public images. Leave blank for no prefix.',
+  'Filename prefix saved.': 'Filename prefix saved.',
+  'Could not save the filename prefix.': 'Could not save the filename prefix.',
   'Free plan usage': 'Free plan usage',
   'Saved images': 'Saved images',
   'Limit reached': 'Limit reached',

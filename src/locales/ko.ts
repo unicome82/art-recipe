@@ -274,6 +274,11 @@ const translation: Record<string, string> = {
   'Make again with these settings': '이 설정으로 다시 만들기',
   'Delete image': '이미지 삭제',
   'Image deleted.': '이미지를 삭제했습니다.',
+  'Filename prefix': '파일명 앞머리',
+  'Shown in new filenames, including public images. Leave blank for no prefix.':
+    '공개 이미지를 포함해 새 파일명에 표시됩니다. 비워 두면 앞머리를 붙이지 않습니다.',
+  'Filename prefix saved.': '파일명 앞머리를 저장했습니다.',
+  'Could not save the filename prefix.': '파일명 앞머리를 저장하지 못했습니다.',
   'Free plan usage': 'Free 요금제 사용량',
   'Saved images': '저장한 이미지',
   'Limit reached': '한도에 도달했습니다',

@@ -11,6 +11,7 @@ interface Props {
   close: () => void;
   saved: () => void;
   initialPromptId?: string;
+  uploadPrefix: string;
   existingFileNames: string[];
   prompts: { id: string; name: string }[];
   imageCount?: number;
@@ -39,12 +40,12 @@ function baseName(filename: string) {
   return filename.replace(/\.[^.]+$/, '');
 }
 
-function nextName(filename: string, used: Set<string>) {
-  const base =
+function nextName(filename: string, prefix: string, used: Set<string>) {
+  const original =
     baseName(filename)
       .replace(/[^A-Za-z0-9_-]+/g, '-')
-      .replace(/^[-_]+|[-_]+$/g, '')
-      .slice(0, maxNameLength) || 'image';
+      .replace(/^[-_]+|[-_]+$/g, '') || 'image';
+  const base = (prefix ? `${prefix}-${original}` : original).slice(0, maxNameLength);
   let name = base;
   for (let count = 2; used.has(name.toLowerCase()); count++) {
     const suffix = `-${count}`;
@@ -80,6 +81,7 @@ export default function UploadImage({
   close,
   saved,
   initialPromptId,
+  uploadPrefix,
   existingFileNames,
   prompts,
   imageCount,
@@ -139,7 +141,7 @@ export default function UploadImage({
       id: crypto.randomUUID(),
       visibility: 'public' as const,
       file,
-      name: nextName(file.name, used),
+      name: nextName(file.name, uploadPrefix, used),
       promptId:
         initialPromptId && prompts.some((prompt) => prompt.id === initialPromptId)
           ? initialPromptId

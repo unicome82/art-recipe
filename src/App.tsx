@@ -52,6 +52,7 @@ export type SignInAction =
 export default function App({
   userId,
   email,
+  uploadPrefix,
   avatarUrl,
   paid,
   signIn,
@@ -60,6 +61,7 @@ export default function App({
 }: {
   userId?: string;
   email: string;
+  uploadPrefix: string;
   avatarUrl?: string;
   paid: boolean;
   signIn: (action: SignInAction) => void;
@@ -365,6 +367,7 @@ export default function App({
           userId
             ? {
                 email,
+                uploadPrefix,
                 avatarUrl,
                 imageUsage: images.state === 'ready' ? images.tiles.length : images.state,
                 promptUsage:
@@ -691,6 +694,7 @@ export default function App({
       {upload && (
         <UploadImage
           initialPromptId={upload.promptId}
+          uploadPrefix={uploadPrefix}
           existingFileNames={images.tiles.map((tile) => tile.fileName)}
           close={() => {
             setUpload(null);

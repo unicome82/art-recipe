@@ -1,12 +1,14 @@
-import { useRef, useState } from 'react';
+import { useId, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import Icon from './Icon';
 import { supabase } from '../utils/supabase';
 import { freePlan } from '../utils/freePlan';
+import { filenamePrefix, maxFilenamePrefixLength } from '../utils/imageName';
 
 type Usage = number | 'loading' | 'error';
 interface Props {
   email: string;
+  uploadPrefix: string;
   avatarUrl?: string;
   imageUsage: Usage;
   promptUsage: Usage;
@@ -30,6 +32,7 @@ function AccountAvatar({ url }: { url?: string }) {
 
 export default function AccountMenu({
   email,
+  uploadPrefix,
   avatarUrl,
   imageUsage,
   promptUsage,
@@ -40,6 +43,34 @@ export default function AccountMenu({
   const dialog = useRef<HTMLDialogElement>(null);
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
+
+  const prefixId = useId();
+  const [prefixInput, setPrefixInput] = useState(uploadPrefix);
+  const [savingPrefix, setSavingPrefix] = useState(false);
+  const [prefixStatus, setPrefixStatus] = useState<'saved' | 'invalid' | 'error' | null>(null);
+
+  async function savePrefix(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase || savingPrefix) return;
+    const entered = prefixInput.trim();
+    const prefix = filenamePrefix(entered);
+    if (entered && !prefix) {
+      setPrefixStatus('invalid');
+      return;
+    }
+    setSavingPrefix(true);
+    setPrefixStatus(null);
+    try {
+      const { error } = await supabase.auth.updateUser({ data: { filename_prefix: prefix } });
+      if (error) throw error;
+      setPrefixInput(prefix);
+      setPrefixStatus('saved');
+    } catch {
+      setPrefixStatus('error');
+    } finally {
+      setSavingPrefix(false);
+    }
+  }
 
   async function signOut() {
     if (!supabase || pending) return;
@@ -60,7 +91,11 @@ export default function AccountMenu({
         className="icon-button account-trigger"
         aria-label={t('Account')}
         aria-haspopup="dialog"
-        onClick={() => dialog.current?.showModal()}
+        onClick={() => {
+          setPrefixInput(uploadPrefix);
+          setPrefixStatus(null);
+          dialog.current?.showModal();
+        }}
       >
         <AccountAvatar key={avatarUrl} url={avatarUrl} />
       </button>
@@ -83,6 +118,46 @@ export default function AccountMenu({
             <p>{email}</p>
           </div>
         )}
+        <form className="account-filename" onSubmit={(event) => void savePrefix(event)}>
+          <label htmlFor={prefixId}>{t('Filename prefix')}</label>
+          <div>
+            <input
+              id={prefixId}
+              value={prefixInput}
+              maxLength={maxFilenamePrefixLength}
+              aria-describedby={`${prefixId}-help`}
+              aria-invalid={prefixStatus === 'invalid'}
+              autoComplete="off"
+              spellCheck={false}
+              disabled={savingPrefix}
+              onChange={(event) => {
+                setPrefixInput(event.currentTarget.value);
+                setPrefixStatus(null);
+              }}
+            />
+            <button
+              className="secondary"
+              type="submit"
+              disabled={savingPrefix || prefixInput.trim() === uploadPrefix}
+            >
+              {t(savingPrefix ? 'Saving…' : 'Save')}
+            </button>
+          </div>
+          <p id={`${prefixId}-help`}>
+            {t('Shown in new filenames, including public images. Leave blank for no prefix.')}
+          </p>
+          {prefixStatus === 'saved' && <p role="status">{t('Filename prefix saved.')}</p>}
+          {prefixStatus === 'invalid' && (
+            <p role="alert">
+              {t(
+                'Use English letters, numbers, hyphens, or underscores. Start with a letter or number.',
+              )}
+            </p>
+          )}
+          {prefixStatus === 'error' && (
+            <p role="alert">{t('Could not save the filename prefix.')}</p>
+          )}
+        </form>
         <section className="account-usage" aria-label={t('Free plan usage')}>
           <h3>{t('Free plan usage')}</h3>
           {(
