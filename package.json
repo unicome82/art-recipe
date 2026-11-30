@@ -12,6 +12,7 @@
     "format:check": "prettier --check \"src/**/*.{ts,tsx,scss}\" \"scripts/**/*.ts\" vite.config.ts package.json tsconfig.json .prettierrc.json \".github/workflows/*.yml\" index.html \"worker/**/*.{ts,json,jsonc}\" \"*.md\" \"src/assets/*.md\""
   },
   "dependencies": {
+    "@jsquash/webp": "1.5.0",
     "@supabase/supabase-js": "^2.119.2",
     "i18next": "^26.7.1",
     "react": "^19.0.0",

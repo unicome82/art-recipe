@@ -19,10 +19,19 @@ async function encodeWebP(image: ImageBitmap | HTMLImageElement, edge: number, q
   const context = canvas.getContext('2d');
   if (!context) throw new Error('webp-encoding');
   context.drawImage(image, 0, 0, canvas.width, canvas.height);
-  const blob = await new Promise<Blob | null>((resolve) =>
+  let blob = await new Promise<Blob | null>((resolve) =>
     canvas.toBlob(resolve, 'image/webp', quality),
-  );
-  if (blob?.type !== 'image/webp') throw new Error('webp-encoding');
+  ).catch(() => null);
+  if (blob?.type !== 'image/webp') {
+    try {
+      const { default: encode } = await import('@jsquash/webp/encode.js');
+      const pixels = context.getImageData(0, 0, canvas.width, canvas.height);
+      const bytes = await encode(pixels, { quality: Math.round(quality * 100) });
+      blob = new Blob([bytes], { type: 'image/webp' });
+    } catch {
+      throw new Error('webp-encoding');
+    }
+  }
   if (blob.size > 3 * 1024 * 1024) throw new Error('size');
   return { blob, width: canvas.width, height: canvas.height };
 }
