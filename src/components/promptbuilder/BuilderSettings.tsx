@@ -1,4 +1,12 @@
-import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import {
+  useEffect,
+  useId,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type FormEvent,
+  type ReactNode,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 import catalog from 'virtual:prompt-catalog';
 import { optionKey, visibleBuilderOptions, type BuilderOptions } from '../../utils/builderOptions';
@@ -28,6 +36,14 @@ export default function BuilderSettings({ options, paid, type, tabs, save, cance
   const [showPaywall, setShowPaywall] = useState(false);
   const paywallTimer = useRef<number | undefined>(undefined);
   useEffect(() => () => window.clearTimeout(paywallTimer.current), []);
+  const titleId = useId();
+  const dialogRef = useRef<HTMLDialogElement>(null);
+  useLayoutEffect(() => {
+    const dialog = dialogRef.current;
+    if (!dialog) return;
+    dialog.showModal();
+    return () => dialog.close();
+  }, []);
 
   function openCustomCategory() {
     if (paid) {
@@ -111,46 +127,38 @@ export default function BuilderSettings({ options, paid, type, tabs, save, cance
     );
   }
 
-  const previous = [...catalog, ...options.custom.filter((option) => paid || !option.groupLabel)];
-  const current = [...catalog, ...settings.custom.filter((option) => paid || !option.groupLabel)];
-  const previousVisible = new Set(visibleBuilderOptions(previous, options.hidden).map(optionKey));
-  const changes = new Map<
-    string,
-    { title: string; groups: Record<'Active' | 'Inactive' | 'Deleted', Option[]> }
-  >();
-  const previousKeys = new Set(previous.map(optionKey));
-  const currentKeys = new Set(current.map(optionKey));
-
-  function addChange(option: Option, status: 'Active' | 'Inactive' | 'Deleted') {
-    const category = option.category;
-    const heading = category.match(/^(Illustration|Photo|Design) (.+)$/);
-    const title =
-      option.groupLabel ??
-      (heading
-        ? `${t(heading[1])} > ${t(heading[2] === 'Style' ? 'Style' : category)}`
-        : t(category));
-    const change = changes.get(category) ?? {
-      title,
-      groups: { Active: [], Inactive: [], Deleted: [] },
-    };
-    change.groups[status].push(option);
-    changes.set(category, change);
-  }
-
-  for (const option of current) {
-    const key = optionKey(option);
-    if (!previousKeys.has(key) || visible.has(key) !== previousVisible.has(key))
-      addChange(option, visible.has(key) ? 'Active' : 'Inactive');
-  }
-  for (const option of previous)
-    if (!currentKeys.has(optionKey(option))) addChange(option, 'Deleted');
   const label = (option: Option) =>
     isCustomOption(option) ? option.label : t(optionLabelKey(option));
 
   return (
-    <>
-      <div className="builder-scroll">
-        <div className="builder-wrap builder-settings">
+    <dialog
+      ref={dialogRef}
+      className="modal builder-settings-dialog"
+      aria-labelledby={titleId}
+      onKeyDown={(event) => {
+        if (event.key !== 'Escape') return;
+        event.preventDefault();
+        event.stopPropagation();
+        cancel();
+      }}
+      onCancel={(event) => {
+        event.preventDefault();
+        event.stopPropagation();
+        cancel();
+      }}
+    >
+      <div className="builder-settings-heading">
+        <h2 id={titleId}>{t('Builder settings')}</h2>
+        <button
+          className="icon-button close-button"
+          aria-label={t('Close dialog')}
+          onClick={cancel}
+        >
+          <Icon name="close" size="24" className="w200" />
+        </button>
+      </div>
+      <div className="builder-settings-scroll">
+        <div className="builder-settings">
           {tabs}
           {[...groups].map(([category, title]) => {
             const groupOptions = available.filter((option) => option.category === category);
@@ -180,7 +188,7 @@ export default function BuilderSettings({ options, paid, type, tabs, save, cance
                             }));
                           }}
                         >
-                          {label(option)}
+                          <span>{label(option)}</span>
                           {checked && <Icon name="check" size="16" />}
                         </button>
                         {!checked && isCustomOption(option) && (
@@ -227,39 +235,8 @@ export default function BuilderSettings({ options, paid, type, tabs, save, cance
           </section>
         </div>
       </div>
-      <div className="builder-fullscreen-output builder-settings-output">
-        <div className="builder-fullscreen-output-scroll">
-          <h3>{t('Settings changes')}</h3>
-          {changes.size ? (
-            <div className="changes">
-              {[...changes].map(([category, { title, groups }]) => (
-                <section key={category}>
-                  <h4>{title}</h4>
-                  <dl>
-                    {Object.entries(groups).map(
-                      ([status, options]) =>
-                        options.length > 0 && (
-                          <div key={status}>
-                            <dt>{t(status)}</dt>
-                            <dd>
-                              <ul>
-                                {options.map((option) => (
-                                  <li key={optionKey(option)}>{label(option)}</li>
-                                ))}
-                              </ul>
-                            </dd>
-                          </div>
-                        ),
-                    )}
-                  </dl>
-                </section>
-              ))}
-            </div>
-          ) : (
-            <p>{t('No settings changes yet.')}</p>
-          )}
-          {error && <p role="alert">{t('Could not save builder settings.')}</p>}
-        </div>
+      <div className="builder-settings-output">
+        {error && <p role="alert">{t('Could not save builder settings.')}</p>}
         <div className="prompt-actions">
           <button className="secondary" onClick={cancel}>
             {t('Cancel')}
@@ -274,6 +251,6 @@ export default function BuilderSettings({ options, paid, type, tabs, save, cance
           <span className="toast-message">{t('Custom categories require a paid plan.')}</span>
         </div>
       )}
-    </>
+    </dialog>
   );
 }

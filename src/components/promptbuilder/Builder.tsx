@@ -155,14 +155,10 @@ export default function Builder(p: Props) {
       />
     </section>
   );
-  const tabs = (
+  const typeTabs = (active: ImageType, choose: (type: ImageType) => void) => (
     <div className="type-tabs" role="group" aria-label={t('Type')}>
       {types.map((type) => (
-        <button
-          key={type.id}
-          aria-pressed={(settingsType ?? p.type) === type.id}
-          onClick={() => (settingsOpen ? setSettingsType : p.setType)(type.id)}
-        >
+        <button key={type.id} aria-pressed={active === type.id} onClick={() => choose(type.id)}>
           {t(type.label)}
         </button>
       ))}
@@ -170,7 +166,7 @@ export default function Builder(p: Props) {
   );
   return (
     <Panel
-      className={'builder builder-fullscreen' + (resolving && !settingsOpen ? ' no-output' : '')}
+      className={'builder builder-fullscreen' + (resolving ? ' no-output' : '')}
       label={t('Prompt Builder')}
       fullscreen
       close={close}
@@ -178,27 +174,21 @@ export default function Builder(p: Props) {
       <div className="builder-viewport" ref={viewportRef}>
         <div className="builder-wrap builder-heading sticky-heading" ref={headingRef}>
           <h2 className="builder-title">
-            {settingsOpen
-              ? t('Builder settings')
-              : resolving
-                ? t('Refine filter choices')
-                : t('Which style should we make?')}
+            {resolving ? t('Refine filter choices') : t('Which style should we make?')}
           </h2>
           <div className="builder-composer-close">
-            {!settingsOpen && (
-              <button
-                className="icon-button"
-                aria-label={t('Builder settings')}
-                onClick={() => setConfirming(true)}
-                aria-haspopup="dialog"
-                disabled={saving}
-              >
-                <Icon name="settings" size="24" className="fill" />
-              </button>
-            )}
+            <button
+              className="icon-button"
+              aria-label={t('Builder settings')}
+              onClick={() => setConfirming(true)}
+              aria-haspopup="dialog"
+              disabled={saving}
+            >
+              <Icon name="settings" size="24" className="fill" />
+            </button>
             <button
               className="icon-button close-button"
-              aria-label={t(settingsOpen ? 'Close dialog' : 'Close Builder')}
+              aria-label={t('Close Builder')}
               onClick={close}
               disabled={saving}
             >
@@ -206,129 +196,114 @@ export default function Builder(p: Props) {
             </button>
           </div>
         </div>
-        {settingsType ? (
-          <BuilderSettings
-            options={p.settings}
-            paid={p.paid}
-            type={settingsType}
-            tabs={tabs}
-            cancel={exitSettings}
-            save={(options) => {
-              if (!p.saveSettings(options)) return false;
-              exitSettings();
-              return true;
-            }}
-          />
-        ) : (
-          <div className="builder-scroll">
-            <div className="builder-wrap">
-              {resolving ? (
-                <section className="builder-resolution">
-                  <p>{t('Choose builder options to generate a prompt.')}</p>
-                  {pending.map(([category, ids]) => (
-                    <section className="option-section" key={category}>
-                      <OptionChoices
-                        title={
-                          ['Illustration Style', 'Photo Style'].includes(category)
-                            ? 'Style'
-                            : category
-                        }
-                        options={ids.map((id) => ({
-                          id,
-                          label: (
-                            p.filterCatalog.find(
-                              (option) => option.category === category && option.id === id,
-                            )?.label ?? id
-                          ).replace(' Modern', ''),
-                          category,
-                        }))}
-                        selected={p.pendingSelection[category] ?? []}
-                        choose={(id) => p.choosePending(category, id)}
-                        collapsible={false}
-                      />
-                    </section>
-                  ))}
-                  <button
-                    className="primary builder-resolution-action"
-                    disabled={!canApply}
-                    onClick={p.applyPending}
-                  >
-                    {t('Apply choices')}
-                  </button>
-                </section>
-              ) : (
-                <>
-                  <section className="option-section">
-                    <h3>
-                      <label htmlFor={`${tabsId}-subject`}>{t('Subject')}</label>
-                    </h3>
-                    <input
-                      id={`${tabsId}-subject`}
-                      className="builder-subject"
-                      placeholder={t('Mockup subject placeholder', {
-                        example: t(`Mockup subject example ${subjectExample}`),
-                      })}
-                      value={p.fields.Subject ?? ''}
-                      onChange={(e) => p.setFields({ ...p.fields, Subject: e.target.value })}
-                    />
-                  </section>
-                  {tabs}
-                  {lead.map((category) => choices(category))}
-                  <section className="option-section">
+        <div className="builder-scroll">
+          <div className="builder-wrap">
+            {resolving ? (
+              <section className="builder-resolution">
+                <p>{t('Choose builder options to generate a prompt.')}</p>
+                {pending.map(([category, ids]) => (
+                  <section className="option-section" key={category}>
                     <OptionChoices
-                      title="Depiction"
-                      options={p.visibleCatalog
-                        .filter((o) => o.category === 'Depiction')
-                        .sort(
-                          (a, b) =>
-                            Number(isCustomOption(a)) - Number(isCustomOption(b)) ||
-                            depictionLevels.indexOf(a.id) - depictionLevels.indexOf(b.id),
-                        )}
-                      selected={p.selection.Depiction ?? [defaultDepiction]}
-                      choose={(id) => p.toggle('Depiction', id)}
-                      helpCategory="Depiction"
-                      summaryInHeading
+                      title={
+                        ['Illustration Style', 'Photo Style'].includes(category)
+                          ? 'Style'
+                          : category
+                      }
+                      options={ids.map((id) => ({
+                        id,
+                        label: (
+                          p.filterCatalog.find(
+                            (option) => option.category === category && option.id === id,
+                          )?.label ?? id
+                        ).replace(' Modern', ''),
+                        category,
+                      }))}
+                      selected={p.pendingSelection[category] ?? []}
+                      choose={(id) => p.choosePending(category, id)}
+                      collapsible={false}
                     />
                   </section>
-                  {rest.map((category) => choices(category))}
-                  {/* Typography only adds an optional text; each image picks its own typeface. */}
-                  <section className="option-section">
-                    <h3 className="option-heading">
-                      {t('Typography')}
-                      <span className="option-heading-actions">
-                        <button
-                          className="option-switch"
-                          role="switch"
-                          aria-label={t('Typography')}
-                          aria-checked={typography}
-                          onClick={() =>
-                            p.setFields({
-                              ...p.fields,
-                              'Typography Enabled': typography ? 'false' : 'true',
-                            })
-                          }
-                        >
-                          <span />
-                        </button>
-                      </span>
-                    </h3>
-                    {typography && (
-                      <input
-                        className="typography-input"
-                        aria-label={t('Typography text')}
-                        placeholder={t('Text (random if empty)')}
-                        value={p.fields.Text ?? ''}
-                        onChange={(e) => p.setFields({ ...p.fields, Text: e.target.value })}
-                      />
-                    )}
-                  </section>
-                  {[...customGroups].map(([category, label]) => choices(category, label))}
-                </>
-              )}
-            </div>
+                ))}
+                <button
+                  className="primary builder-resolution-action"
+                  disabled={!canApply}
+                  onClick={p.applyPending}
+                >
+                  {t('Apply choices')}
+                </button>
+              </section>
+            ) : (
+              <>
+                <section className="option-section">
+                  <h3>
+                    <label htmlFor={`${tabsId}-subject`}>{t('Subject')}</label>
+                  </h3>
+                  <input
+                    id={`${tabsId}-subject`}
+                    className="builder-subject"
+                    placeholder={t('Mockup subject placeholder', {
+                      example: t(`Mockup subject example ${subjectExample}`),
+                    })}
+                    value={p.fields.Subject ?? ''}
+                    onChange={(e) => p.setFields({ ...p.fields, Subject: e.target.value })}
+                  />
+                </section>
+                {typeTabs(p.type, p.setType)}
+                {lead.map((category) => choices(category))}
+                <section className="option-section">
+                  <OptionChoices
+                    title="Depiction"
+                    options={p.visibleCatalog
+                      .filter((o) => o.category === 'Depiction')
+                      .sort(
+                        (a, b) =>
+                          Number(isCustomOption(a)) - Number(isCustomOption(b)) ||
+                          depictionLevels.indexOf(a.id) - depictionLevels.indexOf(b.id),
+                      )}
+                    selected={p.selection.Depiction ?? [defaultDepiction]}
+                    choose={(id) => p.toggle('Depiction', id)}
+                    helpCategory="Depiction"
+                    summaryInHeading
+                  />
+                </section>
+                {rest.map((category) => choices(category))}
+                {/* Typography only adds an optional text; each image picks its own typeface. */}
+                <section className="option-section">
+                  <h3 className="option-heading">
+                    {t('Typography')}
+                    <span className="option-heading-actions">
+                      <button
+                        className="option-switch"
+                        role="switch"
+                        aria-label={t('Typography')}
+                        aria-checked={typography}
+                        onClick={() =>
+                          p.setFields({
+                            ...p.fields,
+                            'Typography Enabled': typography ? 'false' : 'true',
+                          })
+                        }
+                      >
+                        <span />
+                      </button>
+                    </span>
+                  </h3>
+                  {typography && (
+                    <input
+                      className="typography-input"
+                      aria-label={t('Typography text')}
+                      placeholder={t('Text (random if empty)')}
+                      value={p.fields.Text ?? ''}
+                      onChange={(e) => p.setFields({ ...p.fields, Text: e.target.value })}
+                    />
+                  )}
+                </section>
+                {[...customGroups].map(([category, label]) => choices(category, label))}
+              </>
+            )}
           </div>
-        )}
-        {!resolving && !settingsOpen && (
+        </div>
+        {!resolving && (
           <div className="builder-fullscreen-output">
             <div className="builder-fullscreen-output-scroll">
               <SelectionSummary label={t('Selected')}>
@@ -420,25 +395,33 @@ export default function Builder(p: Props) {
             setConfirming(false);
           }}
         >
-          <h3 id={`${tabsId}-warning`}>
-            {t(p.hasDraft ? 'Reset your draft prompt?' : 'Builder settings')}
-          </h3>
+          <h3 id={`${tabsId}-warning`}>{t('Builder settings')}</h3>
           <p id={`${tabsId}-warning-message`}>
-            {t(
-              p.hasDraft
-                ? 'Opening settings clears your draft prompt and selected options. Closing settings without saving will not restore your draft.'
-                : 'Choose which options appear in the builder or add your own.',
-            )}
+            {t('Setting builder options resets your selected options. Do you want to continue?')}
           </p>
           <div className="prompt-actions">
             <button className="secondary" autoFocus onClick={() => setConfirming(false)}>
               {t('Cancel')}
             </button>
             <button className="primary" onClick={confirmSettings}>
-              {t(p.hasDraft ? 'Reset and open settings' : 'Open settings')}
+              {t('Configure')}
             </button>
           </div>
         </dialog>
+      )}
+      {settingsType && (
+        <BuilderSettings
+          options={p.settings}
+          paid={p.paid}
+          type={settingsType}
+          tabs={typeTabs(settingsType, setSettingsType)}
+          cancel={exitSettings}
+          save={(options) => {
+            if (!p.saveSettings(options)) return false;
+            exitSettings();
+            return true;
+          }}
+        />
       )}
     </Panel>
   );
