@@ -1,3 +1,4 @@
+import googleLogo from '../assets/google-logo.svg';
 import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import { useTranslation } from 'react-i18next';
@@ -143,13 +144,13 @@ export default function AuthGate() {
   return (
     <main className="auth-page">
       <div className="auth-panel">
+        <button className="auth-back" onClick={() => showLogin(null)}>
+          {t('Back to gallery')}
+        </button>
         <div className="auth-language">
           <LanguageMenu />
         </div>
         <section className="auth-card" aria-labelledby="auth-title">
-          <button className="auth-back" onClick={() => showLogin(null)}>
-            {t('Back to gallery')}
-          </button>
           <header className="auth-heading">
             <Logo />
             <h1 id="auth-title">My Studio</h1>
@@ -162,10 +163,11 @@ export default function AuthGate() {
           ) : (
             <>
               <button
-                className="primary auth-google"
+                className="secondary auth-google"
                 disabled={Boolean(pending)}
                 onClick={() => void signIn('google')}
               >
+                <img src={googleLogo} alt="" width="20" height="20" />
                 {t(pending === 'google' ? 'Opening Google…' : 'Continue with Google')}
               </button>
               <div className="auth-divider">{t('Or use email')}</div>
@@ -179,7 +181,12 @@ export default function AuthGate() {
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
                 />
-                <button className="secondary" disabled={Boolean(pending)} type="submit">
+                <button
+                  className="secondary"
+                  hidden={!email.trim()}
+                  disabled={Boolean(pending)}
+                  type="submit"
+                >
                   {t(pending === 'email' ? 'Sending link…' : 'Send sign-in link')}
                 </button>
               </form>

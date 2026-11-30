@@ -1550,6 +1550,17 @@ textarea,
   @include grid-center;
   min-width: 0;
   padding: 76px 24px 156px;
+  .auth-back {
+    position: absolute;
+    inset: 16px auto auto 24px;
+    min-height: 36px;
+    padding: 0 8px;
+    font-size: 12px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-transform: none;
+    letter-spacing: normal;
+  }
   .auth-language {
     position: absolute;
     inset: 16px 32px auto auto;
@@ -1559,6 +1570,9 @@ textarea,
   }
   @media (max-width: $mobile) {
     padding: 64px 24px 48px;
+    .auth-back {
+      inset: 12px auto auto 16px;
+    }
     .auth-language {
       inset: 12px 16px auto auto;
     }
@@ -1566,34 +1580,24 @@ textarea,
 }
 .auth-card {
   @include flex-column;
-  width: min(100%, 356px);
-  .auth-back {
-    align-self: center;
-    min-height: 36px;
-    padding: 0 8px;
-    font-size: 16px;
-    text-decoration: underline;
-    text-underline-offset: 3px;
-    text-transform: none;
-    letter-spacing: normal;
-  }
+  width: min(100%, 268px);
   .auth-heading {
     display: grid;
     justify-items: center;
-    gap: 12px;
-    margin: 52px 0 44px;
+    gap: 8px;
+    margin-bottom: 32px;
     text-align: center;
     .brand-logo {
-      width: 48px;
-      height: 40px;
+      width: 32px;
+      height: 28px;
       margin-bottom: 8px;
     }
     p {
-      font-size: 20px;
+      font-size: 14px;
     }
   }
   h1 {
-    font-size: 36px;
+    font-size: 28px;
     line-height: 1.15;
     font-weight: 800;
   }
@@ -1606,9 +1610,9 @@ textarea,
   }
   .auth-divider {
     @include flex-row($gap: 16px);
-    margin: 36px 0 40px;
+    margin: 24px 0 28px;
     color: $muted;
-    font-size: 14px;
+    font-size: 12px;
     &::before,
     &::after {
       content: '';
@@ -1621,16 +1625,24 @@ textarea,
     @include flex-column;
     gap: 8px;
     label {
-      font-size: 16px;
+      font-size: 13px;
     }
     button {
       margin-top: 8px;
+      border-radius: 8px;
+      &[hidden] {
+        display: inline-flex;
+        visibility: hidden;
+      }
     }
   }
-  :is(.primary, .secondary) {
-    min-height: 48px;
+  .secondary {
+    min-height: 44px;
     padding-block: 8px;
-    font-size: 16px;
+    font-size: 13px;
+  }
+  .auth-google {
+    background: $white;
   }
   input {
     min-height: 44px;
@@ -1638,10 +1650,7 @@ textarea,
   }
   @media (max-width: $mobile) {
     .auth-heading {
-      margin-block: 24px 28px;
-      p {
-        font-size: 16px;
-      }
+      margin-bottom: 24px;
     }
     .auth-divider {
       margin-block: 24px;
