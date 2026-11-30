@@ -220,7 +220,7 @@ const translation: Record<string, string> = {
   'Sign-in setup is required.': '로그인 설정이 필요합니다.',
   'Sign in to your private gallery.': '나만의 갤러리에 로그인하세요.',
   'We sent a sign-in link to {{email}}. Open it in this browser.':
-    '{{email}}로 로그인 링크를 보냈습니다. 이 브라우저에서 링크를 열어 주세요.',
+    '{{email}}로 로그인 링크를 보냈습니다.\n이 브라우저에서 링크를 열어 주세요.',
   'Could not send a sign-in link.': '로그인 링크를 보내지 못했습니다.',
   'Could not start Google sign-in.': 'Google 로그인을 시작하지 못했습니다.',
   'The sign-in link could not be verified.':

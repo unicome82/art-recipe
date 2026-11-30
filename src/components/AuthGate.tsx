@@ -190,7 +190,7 @@ export default function AuthGate() {
                 </button>
               </form>
               {sentTo && (
-                <p role="status">
+                <p className="auth-sent" role="status">
                   {t('We sent a sign-in link to {{email}}. Open it in this browser.', {
                     email: sentTo,
                   })}

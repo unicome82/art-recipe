@@ -220,7 +220,7 @@ const translation: Record<string, string> = {
   'Sign-in setup is required.': 'Sign-in setup is required.',
   'Sign in to your private gallery.': 'Sign in to your private gallery.',
   'We sent a sign-in link to {{email}}. Open it in this browser.':
-    'We sent a sign-in link to {{email}}. Open it in this browser.',
+    'We sent a sign-in link to {{email}}.\nOpen it in this browser.',
   'Could not send a sign-in link.': 'Could not send a sign-in link.',
   'Could not start Google sign-in.': 'Could not start Google sign-in.',
   'The sign-in link could not be verified.': 'The sign-in link could not be verified.',

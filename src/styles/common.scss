@@ -1608,6 +1608,10 @@ textarea,
   > p {
     margin-top: 12px;
   }
+  .auth-sent {
+    text-align: center;
+    white-space: pre-line;
+  }
   .auth-divider {
     @include flex-row($gap: 16px);
     margin: 24px 0 28px;
