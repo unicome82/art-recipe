@@ -2,6 +2,7 @@ import type { ImageVisibility } from '../types';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Icon from './Icon';
+import BuilderSelect from './promptbuilder/BuilderSelect';
 import { freePlan } from '../utils/freePlan';
 import { imageFormats, maxUploadBytes } from '../utils/uploadLimits';
 import { uploadImage } from '../utils/uploadImage';
@@ -334,28 +335,23 @@ export default function UploadImage({
                         />
                       </button>
                     </div>
-                    <div className="upload-file">
-                      <select
-                        aria-label={t('Saved prompt for {{name}}', { name: image.name })}
-                        value={image.promptId}
-                        disabled={uploading || image.retry || promptState !== 'ready'}
-                        onChange={(event) => {
-                          const promptId = event.target.value;
-                          setQueue((current) =>
-                            current.map((item) =>
-                              item.id === image.id ? { ...item, promptId, error: undefined } : item,
-                            ),
-                          );
-                        }}
-                      >
-                        <option value="">{t('No prompt')}</option>
-                        {prompts.map((prompt) => (
-                          <option key={prompt.id} value={prompt.id}>
-                            {prompt.name}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
+                    <BuilderSelect
+                      className="upload-prompt-select"
+                      label={t('Saved prompt for {{name}}', { name: image.name })}
+                      value={image.promptId}
+                      disabled={uploading || image.retry || promptState !== 'ready'}
+                      change={(promptId) =>
+                        setQueue((current) =>
+                          current.map((item) =>
+                            item.id === image.id ? { ...item, promptId, error: undefined } : item,
+                          ),
+                        )
+                      }
+                      options={[
+                        { value: '', label: t('No prompt') },
+                        ...prompts.map((prompt) => ({ value: prompt.id, label: prompt.name })),
+                      ]}
+                    />
                     {errorMessage && (
                       <p id={nameId} role="alert">
                         {t(errorMessage)}

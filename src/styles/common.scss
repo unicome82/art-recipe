@@ -1806,12 +1806,24 @@ textarea,
   }
   .upload-visibility {
     flex-shrink: 0;
-    border: 1px solid $input-border;
+    border: 1px solid $gray-100;
     border-radius: 6px;
-    color: $muted;
+    color: $gray-300;
+    // Public is the default, so the open lock stays faint until the image is made private.
     &[aria-pressed='true'] {
+      border-color: $input-border;
       color: $ink;
     }
+  }
+  .upload-prompt-select .builder-select-trigger {
+    max-width: 100%;
+    height: 32px;
+    color: $ink;
+    font-size: 12px;
+    // Prompt names are user Subjects, so they keep their own case.
+    text-transform: none;
+    letter-spacing: normal;
+    overflow: hidden;
   }
   .upload-name-input {
     @include flex-row($gap: 4px);

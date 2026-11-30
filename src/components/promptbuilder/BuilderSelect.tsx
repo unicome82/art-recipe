@@ -78,6 +78,7 @@ export default function BuilderSelect({
       }}
     >
       <button
+        type="button"
         className="builder-select-trigger"
         ref={trigger}
         disabled={disabled}
@@ -131,6 +132,7 @@ export default function BuilderSelect({
         >
           {options.map((option) => (
             <button
+              type="button"
               key={option.value}
               className="dropdown-option"
               role="menuitemradio"
