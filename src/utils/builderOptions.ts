@@ -32,6 +32,7 @@ export function readCustomOptions(value: unknown): Option[] {
       typeof option.category === 'string' &&
       typeof option.label === 'string' &&
       Boolean(option.label.trim()) &&
+      (option.description === undefined || typeof option.description === 'string') &&
       typeof option.prompt === 'string' &&
       Boolean(option.prompt.trim()) &&
       (builderGroups.includes(option.category) ||

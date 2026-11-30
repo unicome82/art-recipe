@@ -236,12 +236,12 @@ export default function UploadImage({
       <header className="panel-heading">
         <h2 id={titleId}>{t('Upload images')}</h2>
         <button
-          className="icon-button close-button"
+          className="icon-button upload-close"
           aria-label={t('Close')}
           onClick={close}
           disabled={uploading}
         >
-          <Icon name="close" size="24" className="w200" />
+          <Icon name="close" size="20" className="w200" />
         </button>
       </header>
       <form
@@ -282,6 +282,23 @@ export default function UploadImage({
                     <UploadThumbnail file={image.file} />
                   </div>
                   <div className="upload-row-fields">
+                    <BuilderSelect
+                      className="upload-prompt-select"
+                      label={t('Saved prompt for {{name}}', { name: image.name })}
+                      value={image.promptId}
+                      disabled={uploading || image.retry || promptState !== 'ready'}
+                      change={(promptId) =>
+                        setQueue((current) =>
+                          current.map((item) =>
+                            item.id === image.id ? { ...item, promptId, error: undefined } : item,
+                          ),
+                        )
+                      }
+                      options={[
+                        { value: '', label: t('No prompt') },
+                        ...prompts.map((prompt) => ({ value: prompt.id, label: prompt.name })),
+                      ]}
+                    />
                     <div className="upload-name-row">
                       <span className="upload-name-input">
                         <input
@@ -335,23 +352,6 @@ export default function UploadImage({
                         />
                       </button>
                     </div>
-                    <BuilderSelect
-                      className="upload-prompt-select"
-                      label={t('Saved prompt for {{name}}', { name: image.name })}
-                      value={image.promptId}
-                      disabled={uploading || image.retry || promptState !== 'ready'}
-                      change={(promptId) =>
-                        setQueue((current) =>
-                          current.map((item) =>
-                            item.id === image.id ? { ...item, promptId, error: undefined } : item,
-                          ),
-                        )
-                      }
-                      options={[
-                        { value: '', label: t('No prompt') },
-                        ...prompts.map((prompt) => ({ value: prompt.id, label: prompt.name })),
-                      ]}
-                    />
                     {errorMessage && (
                       <p id={nameId} role="alert">
                         {t(errorMessage)}
@@ -360,7 +360,7 @@ export default function UploadImage({
                   </div>
                   <button
                     type="button"
-                    className="icon-button close-button upload-preview-remove"
+                    className="icon-button upload-preview-remove"
                     aria-label={t('Remove {{name}}', { name: image.name || image.file.name })}
                     disabled={uploading}
                     onClick={() => {
@@ -369,7 +369,7 @@ export default function UploadImage({
                       requestAnimationFrame(() => fileInput.current?.focus());
                     }}
                   >
-                    <Icon name="close" size="24" className="w200" />
+                    <Icon name="close" size="20" className="w200" />
                   </button>
                 </li>
               );
@@ -393,10 +393,19 @@ export default function UploadImage({
           </div>
         )}
         <div className="save-style-actions">
-          <button className="secondary" type="button" onClick={close} disabled={uploading}>
+          <button
+            className="secondary action-button"
+            type="button"
+            onClick={close}
+            disabled={uploading}
+          >
             {t('Cancel')}
           </button>
-          <button className="primary" type="submit" disabled={!canUpload || uploading}>
+          <button
+            className="primary action-button"
+            type="submit"
+            disabled={!canUpload || uploading}
+          >
             {t('Upload {{count}} images', { count: queue.length })}
           </button>
         </div>

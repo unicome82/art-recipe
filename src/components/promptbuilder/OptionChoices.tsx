@@ -136,9 +136,8 @@ export default function OptionChoices({
                         <tr key={option.id}>
                           <th scope="row">{label(option)}</th>
                           <td>
-                            {/* Catalog options also carry their MD body; only custom ones show it. */}
                             {isCustomOption(option)
-                              ? option.prompt
+                              ? (option.description ?? option.prompt)
                               : t(`Help ${helpCategory} ${option.id}`)}
                           </td>
                         </tr>

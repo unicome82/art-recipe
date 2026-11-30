@@ -103,29 +103,31 @@ export default function ImageDetail(p: Props) {
         {!editing && (
           <div className="detail-name">
             <h2 className="detail-title">{imageName(image)}</h2>
-            <button
-              className="detail-name-copy"
-              aria-label={t('Copy image name')}
-              onClick={() => p.copy(imageName(image))}
-            >
-              <Icon name="content_copy" size="16" />
-            </button>
-            {p.update && (
+            <div className="name-actions">
               <button
-                type="button"
-                className="detail-name-copy"
-                aria-label={t('Edit image details')}
-                title={t('Edit image details')}
-                onClick={() => {
-                  setName(image.fileName);
-                  setVisibility(image.visibility ?? 'private');
-                  setUpdateError('');
-                  setEditing(true);
-                }}
+                className="icon-button"
+                aria-label={t('Copy image name')}
+                onClick={() => p.copy(imageName(image))}
               >
-                <Icon name="edit" size="16" />
+                <Icon name="content_copy" size="16" />
               </button>
-            )}
+              {p.update && (
+                <button
+                  type="button"
+                  className="icon-button"
+                  aria-label={t('Edit image details')}
+                  title={t('Edit image details')}
+                  onClick={() => {
+                    setName(image.fileName);
+                    setVisibility(image.visibility ?? 'private');
+                    setUpdateError('');
+                    setEditing(true);
+                  }}
+                >
+                  <Icon name="edit" size="16" />
+                </button>
+              )}
+            </div>
           </div>
         )}
         {editing && p.update && (
@@ -230,7 +232,7 @@ export default function ImageDetail(p: Props) {
           {confirm ? (
             <>
               <button
-                className="secondary"
+                className="secondary action-button"
                 disabled={deleting}
                 onClick={() => {
                   setConfirm(false);
@@ -239,20 +241,24 @@ export default function ImageDetail(p: Props) {
               >
                 {t('Cancel')}
               </button>
-              <button className="primary" disabled={deleting} onClick={() => void remove()}>
+              <button
+                className="primary action-button"
+                disabled={deleting}
+                onClick={() => void remove()}
+              >
                 {t(deleting ? 'Deleting image…' : 'Confirm image deletion')}
               </button>
             </>
           ) : (
             <>
               {p.restore && (
-                <button className="primary" onClick={p.restore}>
+                <button className="primary action-button" onClick={p.restore}>
                   {t('Make again with these settings')}
                 </button>
               )}
               <button
                 type="button"
-                className="icon-button detail-delete"
+                className="icon-button action-button"
                 aria-label={t('Delete image')}
                 title={t('Delete image')}
                 onClick={() => setConfirm(true)}

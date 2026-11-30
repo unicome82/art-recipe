@@ -363,6 +363,7 @@ test('custom names and multiline prompts survive saving and prompt generation', 
     category: 'custom-lighting',
     groupLabel: '조명',
     label: '역광',
+    description: '툴팁에만 표시되는 설명',
   };
   const [preset] = parsePresets(
     JSON.stringify([
@@ -385,5 +386,6 @@ test('custom names and multiline prompts survive saving and prompt generation', 
     const prompt = makePrompt(options, preset.selection, preset.fields, 'illustration');
     assert.ok(prompt.includes(custom.prompt));
     assert.ok(prompt.includes(`조명: ${lighting.prompt}`));
+    assert.ok(!prompt.includes(lighting.description));
   }
 });

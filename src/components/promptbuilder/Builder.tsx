@@ -198,7 +198,7 @@ export default function Builder(p: Props) {
               aria-haspopup="dialog"
               disabled={saving}
             >
-              <Icon name="settings" size="24" className="fill" />
+              <Icon name="settings" size="20" className="fill" />
             </button>
             <button
               className="icon-button close-button"
@@ -371,17 +371,17 @@ export default function Builder(p: Props) {
               </p>
             )}
             <div className="prompt-actions">
+              <button className="secondary" onClick={() => p.copy(prompt)}>
+                <Icon name="content_copy" size="16" />
+                {t('Copy prompt')}
+              </button>
               <button
-                className="secondary"
+                className="primary"
                 disabled={saving || confirming}
                 onClick={() => void savePrompt()}
               >
                 <Icon name="bookmark_add" size="16" />
                 {t(saving ? 'Saving…' : 'Save prompt')}
-              </button>
-              <button className="primary" onClick={() => p.copy(prompt)}>
-                <Icon name="content_copy" size="16" />
-                {t('Copy prompt')}
               </button>
             </div>
           </div>

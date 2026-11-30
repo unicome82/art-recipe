@@ -7,6 +7,7 @@ export interface Option {
   /** One-line rule from the source MD, printed after the label in the prompt. */
   cue?: string;
   groupLabel?: string;
+  description?: string;
 }
 export type Selection = Record<string, string[]>;
 export type ImageType = 'illustration' | 'photo' | 'design';

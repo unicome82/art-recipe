@@ -82,6 +82,7 @@ export default function BuilderSettings({ options, paid, type, tabs, save, cance
     const data = new FormData(event.currentTarget);
     const label = String(data.get('label') ?? '');
     const prompt = String(data.get('prompt') ?? '');
+    const description = String(data.get('description') ?? '').trim();
     const groupLabel = category ? customGroups.get(category) : String(data.get('group') ?? '');
     if (
       !label.trim() ||
@@ -95,6 +96,7 @@ export default function BuilderSettings({ options, paid, type, tabs, save, cance
       category: category ?? `custom-${crypto.randomUUID()}`,
       label,
       prompt,
+      description,
       path: '',
       ...(groupLabel ? { groupLabel } : {}),
     };
@@ -105,20 +107,24 @@ export default function BuilderSettings({ options, paid, type, tabs, save, cance
 
   function optionForm(category?: string) {
     return (
-      <form onSubmit={(event) => addOption(event, category)}>
+      <form className="option-form" onSubmit={(event) => addOption(event, category)}>
         {!category && (
-          <label>
-            {t('Category name')}
+          <label className="group">
+            <span>{t('Category name')}</span>
             <input name="group" required />
           </label>
         )}
-        <label>
-          {t('Option name')}
+        <label className="title">
+          <span>{t('Option name')}</span>
           <input name="label" required />
         </label>
-        <label>
-          {t('Option prompt')}
+        <label className="prompt">
+          <span>{t('Option prompt')}</span>
           <textarea name="prompt" required rows={3} />
+        </label>
+        <label className="description">
+          <span>{t('Option description')}</span>
+          <textarea name="description" rows={2} />
         </label>
         <button className="secondary" type="submit">
           {t(category ? 'Add option' : 'Add category')}
@@ -211,11 +217,14 @@ export default function BuilderSettings({ options, paid, type, tabs, save, cance
                   })}
                   <button
                     className="secondary add-option"
-                    aria-label={t('Add option to {{category}}', { category: title })}
+                    aria-label={t(
+                      adding === category ? 'Cancel adding option' : 'Add option to {{category}}',
+                      { category: title },
+                    )}
                     aria-expanded={adding === category}
                     onClick={() => setAdding(adding === category ? null : category)}
                   >
-                    <Icon name="add" size="20" />
+                    <Icon name={adding === category ? 'remove' : 'add'} size="20" />
                   </button>
                 </div>
                 {adding === category && optionForm(category)}
@@ -229,7 +238,7 @@ export default function BuilderSettings({ options, paid, type, tabs, save, cance
               aria-expanded={paid ? adding === '' : undefined}
               onClick={openCustomCategory}
             >
-              <Icon name="add" size="20" />
+              <Icon name={adding === '' ? 'remove' : 'add'} size="20" />
               {t('Category')}
             </button>
             {paid && adding === '' && optionForm()}
