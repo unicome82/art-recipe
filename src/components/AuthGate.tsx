@@ -182,9 +182,8 @@ export default function AuthGate() {
                   onChange={(event) => setEmail(event.target.value)}
                 />
                 <button
-                  className="secondary"
-                  hidden={!email.trim()}
-                  disabled={Boolean(pending)}
+                  className="primary"
+                  disabled={!email.trim() || Boolean(pending)}
                   type="submit"
                 >
                   {t(pending === 'email' ? 'Sending link…' : 'Send sign-in link')}

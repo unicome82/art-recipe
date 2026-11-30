@@ -1533,7 +1533,7 @@ textarea,
 }
 .auth-page {
   display: grid;
-  grid-template-columns: 56fr 44fr;
+  grid-template-columns: 67fr 33fr;
   min-height: 100dvh;
   background: $page;
   &::before {
@@ -1580,7 +1580,7 @@ textarea,
 }
 .auth-card {
   @include flex-column;
-  width: min(100%, 268px);
+  width: min(100%, 356px);
   .auth-heading {
     display: grid;
     justify-items: center;
@@ -1590,7 +1590,7 @@ textarea,
     .brand-logo {
       width: 32px;
       height: 28px;
-      margin-bottom: 8px;
+      margin-bottom: calc(15dvh - 8px);
     }
     p {
       font-size: 14px;
@@ -1630,19 +1630,16 @@ textarea,
     button {
       margin-top: 8px;
       border-radius: 8px;
-      &[hidden] {
-        display: inline-flex;
-        visibility: hidden;
-      }
     }
   }
-  .secondary {
+  :is(.primary, .secondary) {
     min-height: 44px;
     padding-block: 8px;
     font-size: 13px;
   }
   .auth-google {
     background: $white;
+    text-transform: none;
   }
   input {
     min-height: 44px;
