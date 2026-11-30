@@ -224,12 +224,13 @@ export default function BuilderSettings({ options, paid, type, tabs, save, cance
           })}
           <section className="builder-settings-category">
             <button
-              className="secondary add-option"
+              className="secondary add-category"
               aria-label={t('Add custom category')}
               aria-expanded={paid ? adding === '' : undefined}
               onClick={openCustomCategory}
             >
               <Icon name="add" size="20" />
+              {t('Category')}
             </button>
             {paid && adding === '' && optionForm()}
           </section>

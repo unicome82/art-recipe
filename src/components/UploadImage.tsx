@@ -281,12 +281,13 @@ export default function UploadImage({
                     <UploadThumbnail file={image.file} />
                   </div>
                   <div className="upload-row-fields">
-                    <label className="upload-file">
-                      <span>{t('Filename')}</span>
+                    <div className="upload-name-row">
                       <span className="upload-name-input">
                         <input
                           type="text"
                           name="filename"
+                          aria-label={t('Filename')}
+                          placeholder={t('Filename')}
                           value={image.name}
                           maxLength={maxNameLength}
                           spellCheck={false}
@@ -305,9 +306,35 @@ export default function UploadImage({
                         />
                         <span>.webp</span>
                       </span>
-                    </label>
-                    <label className="upload-file">
-                      <span>{t('Saved prompt')}</span>
+                      <button
+                        type="button"
+                        className="icon-button upload-visibility"
+                        aria-label={t('Private (only me)')}
+                        title={t(image.visibility === 'private' ? 'Private (only me)' : 'Public')}
+                        aria-pressed={image.visibility === 'private'}
+                        disabled={uploading || image.retry}
+                        onClick={() =>
+                          setQueue((current) =>
+                            current.map((item) =>
+                              item.id === image.id
+                                ? {
+                                    ...item,
+                                    visibility:
+                                      item.visibility === 'private' ? 'public' : 'private',
+                                  }
+                                : item,
+                            ),
+                          )
+                        }
+                      >
+                        <Icon
+                          name={image.visibility === 'private' ? 'lock' : 'lock_open'}
+                          size="20"
+                          className={image.visibility === 'private' ? 'fill' : ''}
+                        />
+                      </button>
+                    </div>
+                    <div className="upload-file">
                       <select
                         aria-label={t('Saved prompt for {{name}}', { name: image.name })}
                         value={image.promptId}
@@ -328,26 +355,7 @@ export default function UploadImage({
                           </option>
                         ))}
                       </select>
-                    </label>
-                    <label className="upload-file">
-                      <span>{t('Image visibility')}</span>
-                      <select
-                        value={image.visibility}
-                        disabled={uploading || image.retry}
-                        onChange={(event) => {
-                          const visibility =
-                            event.currentTarget.value === 'private' ? 'private' : 'public';
-                          setQueue((current) =>
-                            current.map((item) =>
-                              item.id === image.id ? { ...item, visibility } : item,
-                            ),
-                          );
-                        }}
-                      >
-                        <option value="public">{t('Public')}</option>
-                        <option value="private">{t('Private (only me)')}</option>
-                      </select>
-                    </label>
+                    </div>
                     {errorMessage && (
                       <p id={nameId} role="alert">
                         {t(errorMessage)}

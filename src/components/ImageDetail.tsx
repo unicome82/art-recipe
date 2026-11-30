@@ -110,6 +110,22 @@ export default function ImageDetail(p: Props) {
             >
               <Icon name="content_copy" size="16" />
             </button>
+            {p.update && (
+              <button
+                type="button"
+                className="detail-name-copy"
+                aria-label={t('Edit image details')}
+                title={t('Edit image details')}
+                onClick={() => {
+                  setName(image.fileName);
+                  setVisibility(image.visibility ?? 'private');
+                  setUpdateError('');
+                  setEditing(true);
+                }}
+              >
+                <Icon name="edit" size="16" />
+              </button>
+            )}
           </div>
         )}
         {editing && p.update && (
@@ -234,25 +250,9 @@ export default function ImageDetail(p: Props) {
                   {t('Make again with these settings')}
                 </button>
               )}
-              {p.update && (
-                <button
-                  type="button"
-                  className="icon-button"
-                  aria-label={t('Edit image details')}
-                  title={t('Edit image details')}
-                  onClick={() => {
-                    setName(image.fileName);
-                    setVisibility(image.visibility ?? 'private');
-                    setUpdateError('');
-                    setEditing(true);
-                  }}
-                >
-                  <Icon name="edit" size="20" />
-                </button>
-              )}
               <button
                 type="button"
-                className="icon-button"
+                className="icon-button detail-delete"
                 aria-label={t('Delete image')}
                 title={t('Delete image')}
                 onClick={() => setConfirm(true)}
