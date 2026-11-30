@@ -781,25 +781,14 @@ textarea,
   &-edit {
     display: grid;
     gap: 8px;
-    padding-block: 12px;
-    label {
-      display: grid;
-      gap: 4px;
-    }
+    margin-top: 16px;
+    padding: 12px;
+    border: 1px solid $line;
+    border-radius: 8px;
     --field-font-size: var(--text-input);
     .prompt-actions > button {
       @include prompt-action-button;
       flex: 1;
-    }
-  }
-  &-visibility-field {
-    @include flex-row($gap: 8px);
-    min-height: 36px;
-    > span:first-child {
-      margin-right: auto;
-    }
-    > span:nth-child(2) {
-      color: $muted;
     }
   }
   &-scroll {
@@ -879,7 +868,7 @@ textarea,
       right: 0;
       @include flex-row;
       border-radius: 6px;
-      background: $page;
+      @include sticky-surface(rgba($black, 0.2));
       .icon-button {
         --icon-button-size: 24px;
         @media (max-width: $mobile) {
@@ -924,22 +913,30 @@ textarea,
       gap: 8px;
       margin-top: 16px;
     }
-    > h3 {
+  }
+  &-prompt-heading {
+    @include flex-row($justify: space-between);
+    min-height: 28px;
+    margin: 24px 0 8px;
+    h3 {
       @include builder-option-heading;
-      margin-top: 16px;
+      margin-bottom: 0;
     }
-    .prompt-box > .icon-button {
-      top: 0;
-      right: 0;
-      background: $page;
+    .icon-button {
+      @include sticky-surface(rgba($black, 0.2));
+      --icon-button-size: 28px;
+      @media (max-width: $mobile) {
+        --icon-button-size: 36px;
+      }
     }
   }
   &-prompt {
+    @include prompt-surface;
     color: $prompt-text;
     font-size: 11px;
     line-height: 1.3;
     white-space: pre-wrap;
-    overflow-wrap: anywhere;
+    word-break: break-all;
     user-select: text;
   }
   &-status {
@@ -1775,6 +1772,7 @@ textarea,
     }
   }
   .upload-preview {
+    position: relative;
     aspect-ratio: 1;
     border-radius: 6px;
     overflow: hidden;
@@ -1784,7 +1782,8 @@ textarea,
       max-width: calc(100% - 40px);
     }
     img {
-      display: block;
+      position: absolute;
+      inset: 0;
       width: 100%;
       height: 100%;
       object-fit: cover;
@@ -1796,13 +1795,10 @@ textarea,
       --icon-button-size: 36px;
     }
   }
-  .upload-close {
-    margin-right: 4px;
-  }
   .upload-preview-remove {
     position: absolute;
     top: 8px;
-    right: 12px;
+    right: 8px;
     color: $ink;
   }
   .upload-row-fields {
@@ -1811,47 +1807,6 @@ textarea,
     gap: 8px;
     p {
       color: $muted;
-    }
-  }
-  .upload-name-row {
-    @include flex-row($gap: 8px);
-    min-width: 0;
-    .upload-name-input {
-      flex: 1;
-    }
-    input {
-      flex: 1;
-      height: 36px;
-      min-width: 0;
-    }
-  }
-  .upload-visibility {
-    flex-shrink: 0;
-    border: 1px solid $gray-100;
-    border-radius: 6px;
-    color: $gray-300;
-    // Public is the default, so the open lock stays faint until the image is made private.
-    &[aria-pressed='true'] {
-      border-color: $input-border;
-      color: $ink;
-    }
-  }
-  .upload-prompt-select .builder-select-trigger {
-    max-width: 100%;
-    height: 32px;
-    color: $ink;
-    font-size: 12px;
-    // Prompt names are user Subjects, so they keep their own case.
-    text-transform: none;
-    letter-spacing: normal;
-    overflow: hidden;
-  }
-  .upload-name-input {
-    @include flex-row($gap: 4px);
-    min-width: 0;
-    > span {
-      color: $muted;
-      white-space: nowrap;
     }
   }
   .upload-file :is(input, select) {
@@ -1867,6 +1822,41 @@ textarea,
       width: 100%;
       min-width: 0;
     }
+  }
+}
+.image-prompt-field {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 4px;
+  > .icon-button {
+    color: $muted;
+    &[aria-pressed='true'] {
+      color: $ink;
+    }
+  }
+  .builder-select-trigger {
+    width: 100%;
+    min-width: 0;
+    height: 32px;
+    color: $ink;
+    font-size: 12px;
+    text-transform: none;
+    letter-spacing: normal;
+    overflow: hidden;
+  }
+}
+.image-name-input {
+  @include flex-row($gap: 4px);
+  min-width: 0;
+  input {
+    flex: 1;
+    height: 36px;
+    min-width: 0;
+  }
+  > span {
+    color: $muted;
+    white-space: nowrap;
   }
 }
 .save-style-actions {
@@ -2251,7 +2241,7 @@ textarea,
         &[aria-pressed='false'] {
           border-color: $gray-100;
           background: $gray-50;
-          color: $gray-500;
+          color: $gray-400;
         }
         .material-symbol {
           flex-shrink: 0;
@@ -2274,9 +2264,10 @@ textarea,
     .option-form {
       display: grid;
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 8px;
+      gap: 12px;
       margin-top: 12px;
-      padding: 12px;
+      padding: 16px;
+      background: $gray-50;
       border: 1px solid $line;
       border-radius: 8px;
       label {
@@ -2287,6 +2278,9 @@ textarea,
           @include builder-option-heading;
           margin-bottom: 4px;
         }
+      }
+      input {
+        width: 100%;
       }
       .group {
         grid-column: 1 / -1;
@@ -2301,6 +2295,8 @@ textarea,
       > button {
         grid-column: 1 / -1;
         justify-self: end;
+        @include prompt-action-button;
+        background: $page;
       }
     }
     &-dialog {
@@ -2341,7 +2337,7 @@ textarea,
       flex-shrink: 0;
       display: grid;
       gap: 8px;
-      padding: 12px 20px 20px;
+      padding: 20px;
       border-top: 1px solid $line;
       [role='alert'] {
         color: $muted;

@@ -249,6 +249,8 @@ const translation: Record<string, string> = {
   'The selected prompt is unavailable. Choose another prompt or continue without one.':
     '선택한 프롬프트를 사용할 수 없습니다. 다른 프롬프트를 선택하거나 연결 없이 진행해 주세요.',
   'Could not upload the image. Try again.': '이미지를 업로드하지 못했습니다. 다시 시도해 주세요.',
+  'Current prompt': '현재 프롬프트',
+  'Edit image': '수정',
   'No prompt': '프롬프트 연결 안 함',
   'Reload saved prompts': '저장한 프롬프트 다시 불러오기',
   'Image upload setup is required.': '이미지 업로드 설정이 필요합니다.',

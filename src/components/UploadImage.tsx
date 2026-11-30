@@ -1,8 +1,8 @@
 import type { ImageVisibility } from '../types';
-import { useEffect, useId, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Icon from './Icon';
-import BuilderSelect from './promptbuilder/BuilderSelect';
+import ImagePromptField from './ImagePromptField';
 import { freePlan } from '../utils/freePlan';
 import { imageFormats, maxUploadBytes } from '../utils/uploadLimits';
 import { uploadImage } from '../utils/uploadImage';
@@ -66,7 +66,7 @@ const uploadErrors: Record<string, string> = {
 
 function UploadThumbnail({ file }: { file: File }) {
   const [src, setSrc] = useState('');
-  useEffect(() => {
+  useLayoutEffect(() => {
     const url = URL.createObjectURL(file);
     setSrc(url);
     return () => URL.revokeObjectURL(url);
@@ -282,76 +282,52 @@ export default function UploadImage({
                     <UploadThumbnail file={image.file} />
                   </div>
                   <div className="upload-row-fields">
-                    <BuilderSelect
-                      className="upload-prompt-select"
-                      label={t('Saved prompt for {{name}}', { name: image.name })}
-                      value={image.promptId}
-                      disabled={uploading || image.retry || promptState !== 'ready'}
-                      change={(promptId) =>
+                    <ImagePromptField
+                      filename={image.name}
+                      visibility={image.visibility}
+                      setVisibility={(visibility) =>
+                        setQueue((current) =>
+                          current.map((item) =>
+                            item.id === image.id ? { ...item, visibility } : item,
+                          ),
+                        )
+                      }
+                      promptId={image.promptId}
+                      disabled={uploading || image.retry}
+                      promptDisabled={promptState !== 'ready'}
+                      setPromptId={(promptId) =>
                         setQueue((current) =>
                           current.map((item) =>
                             item.id === image.id ? { ...item, promptId, error: undefined } : item,
                           ),
                         )
                       }
-                      options={[
-                        { value: '', label: t('No prompt') },
-                        ...prompts.map((prompt) => ({ value: prompt.id, label: prompt.name })),
-                      ]}
+                      prompts={prompts}
                     />
-                    <div className="upload-name-row">
-                      <span className="upload-name-input">
-                        <input
-                          type="text"
-                          name="filename"
-                          aria-label={t('Filename')}
-                          placeholder={t('Filename')}
-                          value={image.name}
-                          maxLength={maxNameLength}
-                          spellCheck={false}
-                          autoComplete="off"
-                          disabled={uploading || image.retry}
-                          aria-invalid={!!nameError(image)}
-                          aria-describedby={errorMessage ? nameId : undefined}
-                          onChange={(event) => {
-                            const name = event.currentTarget.value.replace(/[^A-Za-z0-9_-]/g, '');
-                            setQueue((current) =>
-                              current.map((item) =>
-                                item.id === image.id ? { ...item, name, error: undefined } : item,
-                              ),
-                            );
-                          }}
-                        />
-                        <span>.webp</span>
-                      </span>
-                      <button
-                        type="button"
-                        className="icon-button upload-visibility"
-                        aria-label={t('Private (only me)')}
-                        title={t(image.visibility === 'private' ? 'Private (only me)' : 'Public')}
-                        aria-pressed={image.visibility === 'private'}
+                    <span className="image-name-input">
+                      <input
+                        type="text"
+                        name="filename"
+                        aria-label={t('Filename')}
+                        placeholder={t('Filename')}
+                        value={image.name}
+                        maxLength={maxNameLength}
+                        spellCheck={false}
+                        autoComplete="off"
                         disabled={uploading || image.retry}
-                        onClick={() =>
+                        aria-invalid={!!nameError(image)}
+                        aria-describedby={errorMessage ? nameId : undefined}
+                        onChange={(event) => {
+                          const name = event.currentTarget.value.replace(/[^A-Za-z0-9_-]/g, '');
                           setQueue((current) =>
                             current.map((item) =>
-                              item.id === image.id
-                                ? {
-                                    ...item,
-                                    visibility:
-                                      item.visibility === 'private' ? 'public' : 'private',
-                                  }
-                                : item,
+                              item.id === image.id ? { ...item, name, error: undefined } : item,
                             ),
-                          )
-                        }
-                      >
-                        <Icon
-                          name={image.visibility === 'private' ? 'lock' : 'lock_open'}
-                          size="20"
-                          className={image.visibility === 'private' ? 'fill' : ''}
-                        />
-                      </button>
-                    </div>
+                          );
+                        }}
+                      />
+                      <span>.webp</span>
+                    </span>
                     {errorMessage && (
                       <p id={nameId} role="alert">
                         {t(errorMessage)}

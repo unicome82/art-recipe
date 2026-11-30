@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Icon from './Icon';
+import ImagePromptField from './ImagePromptField';
 import FavoriteButton from './FavoriteButton';
 import { imageName } from '../utils/imageName';
 import { imageStyle } from '../utils/imageStyle';
@@ -14,7 +15,9 @@ interface Props {
   promptOptions: Omit<SelectedOptionsProps, 'remove'> | null;
   restore?: () => void;
   remove?: () => Promise<boolean>;
-  update?: (name: string, visibility: ImageVisibility) => Promise<string | null>;
+  update?: (name: string, visibility: ImageVisibility, promptId?: string) => Promise<string | null>;
+  prompts: { id: string; name: string }[];
+  promptsReady: boolean;
   imageError: boolean;
   retryImage: () => void;
   copy: (text: string) => void;
@@ -28,6 +31,7 @@ export default function ImageDetail(p: Props) {
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(image.fileName);
   const [visibility, setVisibility] = useState<ImageVisibility>(image.visibility ?? 'private');
+  const [promptId, setPromptId] = useState(image.promptId ?? '');
   const [updating, setUpdating] = useState(false);
   const [updateError, setUpdateError] = useState('');
   const [confirm, setConfirm] = useState(image.deleting);
@@ -118,7 +122,8 @@ export default function ImageDetail(p: Props) {
                   aria-label={t('Edit image details')}
                   title={t('Edit image details')}
                   onClick={() => {
-                    setName(image.fileName);
+                    setName(image.fileName.replace(/\.[^.]+$/, ''));
+                    setPromptId(image.promptId ?? '');
                     setVisibility(image.visibility ?? 'private');
                     setUpdateError('');
                     setEditing(true);
@@ -139,7 +144,12 @@ export default function ImageDetail(p: Props) {
               setUpdating(true);
               setUpdateError('');
               try {
-                const error = await p.update(name, visibility);
+                const extension = image.fileName.match(/\.[^.]+$/)?.[0] ?? '.webp';
+                const error = await p.update(
+                  name + extension,
+                  visibility,
+                  promptId === (image.promptId ?? '') ? undefined : promptId,
+                );
                 if (error) setUpdateError(error);
                 else setEditing(false);
               } catch {
@@ -149,31 +159,30 @@ export default function ImageDetail(p: Props) {
               }
             }}
           >
-            <label>
-              {t('Filename')}
+            <ImagePromptField
+              filename={name}
+              visibility={visibility}
+              setVisibility={setVisibility}
+              promptId={promptId}
+              setPromptId={setPromptId}
+              prompts={p.prompts}
+              disabled={updating}
+              promptDisabled={!p.promptsReady}
+            />
+            <span className="image-name-input">
               <input
+                aria-label={t('Filename')}
+                placeholder={t('Filename')}
                 value={name}
-                maxLength={125}
+                maxLength={120}
                 required
                 disabled={updating}
-                onChange={(event) => setName(event.currentTarget.value)}
+                onChange={(event) =>
+                  setName(event.currentTarget.value.replace(/[^A-Za-z0-9_-]/g, ''))
+                }
               />
-            </label>
-            <div className="detail-visibility-field">
-              <span>{t('Image visibility')}</span>
-              <span>{t(visibility === 'public' ? 'Public' : 'Private (only me)')}</span>
-              <button
-                type="button"
-                className="option-switch"
-                role="switch"
-                aria-label={t('Public')}
-                aria-checked={visibility === 'public'}
-                disabled={updating}
-                onClick={() => setVisibility(visibility === 'public' ? 'private' : 'public')}
-              >
-                <span />
-              </button>
-            </div>
+              <span>{image.fileName.match(/\.[^.]+$/)?.[0] ?? '.webp'}</span>
+            </span>
             {updateError && <p role="alert">{t(updateError)}</p>}
             <div className="prompt-actions">
               <button
@@ -185,23 +194,15 @@ export default function ImageDetail(p: Props) {
                 {t('Cancel')}
               </button>
               <button className="primary" type="submit" disabled={updating}>
-                {t(updating ? 'Saving…' : 'Save')}
+                {t(updating ? 'Saving…' : 'Edit image')}
               </button>
             </div>
           </form>
         )}
         {p.promptOptions ? (
           <>
-            <h3>{t('Prompt')}</h3>
-            <div className="prompt-box">
-              <div
-                className="detail-prompt"
-                aria-label={t('Selected style prompt')}
-                role="region"
-                tabIndex={0}
-              >
-                {p.stylePrompt}
-              </div>
+            <div className="detail-prompt-heading">
+              <h3>Prompt</h3>
               <button
                 className="icon-button"
                 aria-label={t('Copy style prompt')}
@@ -210,6 +211,14 @@ export default function ImageDetail(p: Props) {
               >
                 <Icon name="content_copy" size="16" />
               </button>
+            </div>
+            <div
+              className="detail-prompt"
+              aria-label={t('Selected style prompt')}
+              role="region"
+              tabIndex={0}
+            >
+              {p.stylePrompt}
             </div>
             <SelectedOptions {...p.promptOptions} english />
           </>

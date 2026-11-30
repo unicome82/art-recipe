@@ -147,6 +147,10 @@ export default function App({
   const owned = selected && images.tiles.find((tile) => tile.id === selected.id);
   const detail = owned ?? selected;
   const fullImage = useGalleryImage(detail && !detail.deleting ? detail.id : null, 'full', !owned);
+  const detailThumbnail = useGalleryImage(
+    owned && !owned.deleting && !selected?.thumb ? owned.id : null,
+    'thumbnail',
+  );
   // Compact screens show the filter and the detail as overlays, so only one stays open.
   const compact = useMediaQuery(compactQuery);
   useEffect(() => {
@@ -198,6 +202,22 @@ export default function App({
     return true;
   }
   const presets = usePresets({ userId, filterType, query, effectiveFilters, showToast });
+  const promptChoices = presets.allPresets.map((preset) => {
+    const category = builderCategories(preset.photo, preset.design)[0];
+    const option = [...catalog, ...(preset.customOptions ?? [])].find(
+      (entry) => entry.category === category && entry.id === preset.selection[category]?.[0],
+    );
+    return {
+      id: preset.id,
+      name:
+        preset.fields.Subject?.trim() ||
+        (option
+          ? isCustomOption(option)
+            ? option.label
+            : t(optionLabelKey(option))
+          : t('Untitled mockup')),
+    };
+  });
   // The saved prompts view shows the user's images, narrowed to the chosen prompt tab.
   const activePrompt = presets.visiblePresets.some((preset) => preset.id === promptFilter)
     ? promptFilter
@@ -601,7 +621,13 @@ export default function App({
             />
             <ImageDetail
               key={selected.id}
-              image={{ ...(detail ?? selected), src: fullImage.url }}
+              image={{
+                ...(detail ?? selected),
+                thumb: selected.thumb || detailThumbnail.url,
+                src: fullImage.url,
+              }}
+              prompts={promptChoices}
+              promptsReady={presets.loadState === 'ready'}
               imageError={fullImage.error}
               retryImage={fullImage.retry}
               bookmarked={bookmarks.includes(selected.id)}
@@ -619,8 +645,8 @@ export default function App({
               }
               update={
                 owned && !owned.deleting
-                  ? async (name, visibility) => {
-                      const error = await images.update(owned.id, name, visibility);
+                  ? async (name, visibility, promptId) => {
+                      const error = await images.update(owned.id, name, visibility, promptId);
                       if (!error) {
                         publicGallery.refresh();
                         favorites.retry();
@@ -671,23 +697,7 @@ export default function App({
           imageCount={images.state === 'ready' ? images.tiles.length : undefined}
           promptState={presets.loadState}
           retryPrompts={presets.retry}
-          prompts={presets.allPresets.map((preset) => {
-            const category = builderCategories(preset.photo, preset.design)[0];
-            const option = [...catalog, ...(preset.customOptions ?? [])].find(
-              (entry) =>
-                entry.category === category && entry.id === preset.selection[category]?.[0],
-            );
-            return {
-              id: preset.id,
-              name:
-                preset.fields.Subject?.trim() ||
-                (option
-                  ? isCustomOption(option)
-                    ? option.label
-                    : t(optionLabelKey(option))
-                  : t('Untitled mockup')),
-            };
-          })}
+          prompts={promptChoices}
         />
       )}
       {composerOpen && (

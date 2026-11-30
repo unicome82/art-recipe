@@ -151,13 +151,18 @@ export function useImageGallery(userId?: string) {
     setTiles((current) => current.filter((tile) => tile.id !== id));
   }
 
-  async function update(id: string, name: string, visibility: ImageVisibility) {
-    const result = await supabase?.rpc('update_studio_image', {
-      image_id: id,
-      display_name: name,
-      image_visibility: visibility,
-    });
+  async function update(id: string, name: string, visibility: ImageVisibility, promptId?: string) {
+    const fields = { image_id: id, display_name: name, image_visibility: visibility };
+    const result =
+      promptId === undefined
+        ? await supabase?.rpc('update_studio_image', fields)
+        : await supabase?.rpc('update_studio_image_prompt', {
+            ...fields,
+            linked_prompt: promptId || null,
+          });
     if (!result || result.error || !result.data) {
+      if (result?.error?.message === 'upload_prompt_not_found')
+        return 'The selected prompt is unavailable. Choose another prompt or continue without one.';
       if (result?.error?.message === 'duplicate_image_name')
         return 'This filename is already in use. Choose another name.';
       if (result?.error?.message === 'invalid_image_name')
@@ -167,6 +172,7 @@ export function useImageGallery(userId?: string) {
     setTiles((current) =>
       current.map((tile) => (tile.id === id ? { ...tile, fileName: name, visibility } : tile)),
     );
+    if (promptId !== undefined) refresh();
     return null;
   }
 

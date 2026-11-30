@@ -124,7 +124,7 @@ export default function BuilderSettings({ options, paid, type, tabs, save, cance
         </label>
         <label className="description">
           <span>{t('Option description')}</span>
-          <textarea name="description" rows={2} />
+          <input name="description" />
         </label>
         <button className="secondary" type="submit">
           {t(category ? 'Add option' : 'Add category')}

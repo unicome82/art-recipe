@@ -248,6 +248,8 @@ const translation: Record<string, string> = {
   'The selected prompt is unavailable. Choose another prompt or continue without one.':
     'The selected prompt is unavailable. Choose another prompt or continue without one.',
   'Could not upload the image. Try again.': 'Could not upload the image. Try again.',
+  'Current prompt': 'Current prompt',
+  'Edit image': 'Edit',
   'No prompt': 'No prompt',
   'Reload saved prompts': 'Reload saved prompts',
   'Image upload setup is required.': 'Image upload setup is required.',
