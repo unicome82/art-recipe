@@ -11,7 +11,7 @@ interface Props {
   bookmarks: string[];
   selectedId?: string;
   emptyMessage: string;
-  upload: () => void;
+  upload?: () => void;
   select: (tile: GalleryTile) => void;
   toggleBookmark: (id: string) => void;
 }
@@ -48,15 +48,18 @@ function MasonryGrid({
   tiles,
   large,
   render,
+  firstTile,
 }: {
   tiles: GalleryTile[];
   large: boolean;
   render: (tile: GalleryTile) => ReactNode;
+  firstTile?: ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const count = useColumnCount(ref, large);
   const columns: GalleryTile[][] = Array.from({ length: count }, () => []);
   const heights = new Array<number>(count).fill(0);
+  if (firstTile) heights[0] = 5 / 4;
   for (const tile of tiles) {
     const shortest = heights.indexOf(Math.min(...heights));
     columns[shortest].push(tile);
@@ -66,6 +69,7 @@ function MasonryGrid({
     <div ref={ref} className={'image-grid' + (large ? ' large' : '')}>
       {columns.map((column, index) => (
         <div className="image-column" key={index}>
+          {index === 0 && firstTile}
           {column.map(render)}
         </div>
       ))}
@@ -83,6 +87,23 @@ export default function Gallery(p: Props) {
           <MasonryGrid
             tiles={group.tiles}
             large={p.largeThumbnails}
+            firstTile={
+              group.id === 'all' &&
+              p.upload && (
+                <button
+                  type="button"
+                  className="tile tile-upload"
+                  aria-label={t('Upload images')}
+                  title={t('Upload images')}
+                  onClick={p.upload}
+                >
+                  <Icon name="image" size="24" />
+                  <span className="tile-upload-add" aria-hidden="true">
+                    <Icon name="add" size="16" />
+                  </span>
+                </button>
+              )
+            }
             render={(tile) => (
               <article
                 className={'tile ' + (p.selectedId === tile.id ? 'selected' : '')}
@@ -125,7 +146,7 @@ export default function Gallery(p: Props) {
           />
         </section>
       ))}
-      {!total && (
+      {!total && (!p.upload || p.emptyMessage !== 'No images') && (
         <div className="empty-state" role="status">
           <h2>{t(p.emptyMessage)}</h2>
           <p>
@@ -137,12 +158,6 @@ export default function Gallery(p: Props) {
                   : 'Your saved images will appear here.',
             )}
           </p>
-          {p.emptyMessage === 'No images' && (
-            <button type="button" className="primary" onClick={p.upload}>
-              <Icon name="cloud_upload" size="20" />
-              {t('Upload image')}
-            </button>
-          )}
         </div>
       )}
     </>

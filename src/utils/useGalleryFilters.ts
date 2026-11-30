@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import catalog from 'virtual:prompt-catalog';
 import { sortCollection, type CollectionSort, type GallerySort } from './collectionSort';
@@ -17,6 +17,7 @@ import {
 import type { Selection } from './promptBuilder';
 import type { GalleryTile } from '../types';
 
+const emptyTiles: GalleryTile[] = [];
 const typeLabel = { illustration: 'Illustration', photo: 'Photo', design: 'Design' };
 export const filterCatalog = [
   // Image types are multi-select buttons like any other filter category.
@@ -34,7 +35,7 @@ interface Options {
 }
 
 export function useGalleryFilters({
-  tiles = [],
+  tiles = emptyTiles,
   onlySaved,
   bookmarks,
   favoriteSort,
@@ -42,7 +43,34 @@ export function useGalleryFilters({
   onChange,
 }: Options) {
   const { t } = useTranslation();
-  const [filters, setFilters] = useState<Selection>({});
+  const [selected, setFilters] = useState<Selection>({});
+  const imageOptions = useMemo(() => {
+    const present = new Map<string, Set<string>>();
+    for (const tile of tiles) {
+      if (!tile.type || tile.deleting) continue;
+      const metadata = filterMetadata(
+        tile.selection,
+        tile.type === 'photo',
+        tile.type === 'design',
+      );
+      for (const [category, ids] of Object.entries(metadata)) {
+        const values = present.get(category) ?? new Set<string>();
+        for (const id of ids) values.add(id);
+        present.set(category, values);
+      }
+    }
+    return present;
+  }, [tiles]);
+  const availableCatalog = useMemo(
+    () => filterCatalog.filter((option) => imageOptions.get(option.category)?.has(option.id)),
+    [imageOptions],
+  );
+  const filters = Object.fromEntries(
+    Object.entries(selected).flatMap(([category, ids]) => {
+      const matching = ids.filter((id) => imageOptions.get(category)?.has(id));
+      return matching.length ? [[category, matching]] : [];
+    }),
+  );
   const filterType = filterTypeOf(filters);
   const [query, setQuery] = useState('');
   const effectiveFilters = activeFilters(filters, filterCatalog);
@@ -54,12 +82,7 @@ export function useGalleryFilters({
     .filter(Boolean);
   const label = (option?: { label: string; category?: string }) =>
     option ? [option.label, t(optionLabelKey(option))] : [];
-  // Categories some image actually carries; the filter panel hides the rest.
-  const availableCategories = new Set<string>();
   const visible = tiles.filter((tile) => {
-    [...Object.keys(tile.selection), ...(tile.type ? ['Type'] : [])].forEach((category) =>
-      availableCategories.add(category),
-    );
     const applied = Object.entries(tile.selection).flatMap(([category, ids]) =>
       ids.map((id) => catalog.find((o) => o.category === category && o.id === id)),
     );
@@ -106,7 +129,7 @@ export function useGalleryFilters({
   return {
     filters,
     effectiveFilters,
-    availableCategories: [...availableCategories],
+    availableCatalog,
     filterType,
     query,
     displayGroups,

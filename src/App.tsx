@@ -30,7 +30,15 @@ function storedBookmarks(key: string): string[] {
     return [];
   }
 }
-export default function App({ userId, email }: { userId: string; email: string }) {
+export default function App({
+  userId,
+  email,
+  avatarUrl,
+}: {
+  userId: string;
+  email: string;
+  avatarUrl?: string;
+}) {
   const bookmarkKey = `my-studio-bookmarks:${userId}`;
   const { t } = useTranslation();
   const [copyFallback, setCopyFallback] = useState('');
@@ -228,6 +236,7 @@ export default function App({ userId, email }: { userId: string; email: string }
       <Header
         account={{
           email,
+          avatarUrl,
           imageUsage: images.state === 'ready' ? images.tiles.length : images.state,
           promptUsage:
             presets.loadState === 'ready' ? presets.allPresets.length : presets.loadState,
@@ -282,9 +291,9 @@ export default function App({ userId, email }: { userId: string; email: string }
             <Filter
               width={builderWidth}
               resize={setBuilderWidth}
-              catalog={filterCatalog}
+              catalog={gallery.availableCatalog}
               filters={gallery.filters}
-              available={gallery.availableCategories}
+              effectiveFilters={effectiveFilters}
               toggle={gallery.toggle}
               reset={gallery.reset}
               close={() => closeFilter()}
@@ -320,16 +329,6 @@ export default function App({ userId, email }: { userId: string; email: string }
                 </span>
               </div>
               <div className="gallery-heading-actions">
-                {!presetOpen && !onlySaved && images.tiles.length > 0 && (
-                  <button
-                    className="icon-button"
-                    aria-label={t('Upload image')}
-                    title={t('Upload image')}
-                    onClick={() => setUploadOpen(true)}
-                  >
-                    <Icon name="cloud_upload" size="20" />
-                  </button>
-                )}
                 {presetOpen ? (
                   <CollectionSort value={presets.presetSort} change={presets.setPresetSort} />
                 ) : onlySaved ? (
@@ -368,7 +367,7 @@ export default function App({ userId, email }: { userId: string; email: string }
             {Object.keys(effectiveFilters).length > 0 && (
               <SelectionSummary label={t('Selected filters')}>
                 <SelectedFilters
-                  catalog={filterCatalog}
+                  catalog={gallery.availableCatalog}
                   filters={effectiveFilters}
                   remove={gallery.toggle}
                 />
@@ -417,7 +416,7 @@ export default function App({ userId, email }: { userId: string; email: string }
                     ? 'No bookmarks'
                     : 'No images'
               }
-              upload={() => setUploadOpen(true)}
+              upload={onlySaved ? undefined : () => setUploadOpen(true)}
               select={(tile) => {
                 if (compact) setBuilder(false);
                 setSelectedId(tile.id);
@@ -492,7 +491,7 @@ export default function App({ userId, email }: { userId: string; email: string }
           saved={() => {
             setUploadOpen(false);
             images.refresh();
-            showToast('Image uploaded.');
+            showToast('Upload complete.');
           }}
           imageCount={images.state === 'ready' ? images.tiles.length : undefined}
           promptState={presets.loadState}

@@ -5,7 +5,7 @@ import Icon from './Icon';
 import OptionChoices from './promptbuilder/OptionChoices';
 import ResizeHandle from './promptbuilder/ResizeHandle';
 import type { Option, Selection } from '../utils/promptBuilder';
-import { activeFilters, filterCategories } from '../utils/filters';
+import { filterCategories } from '../utils/filters';
 import { mobileQuery, useMediaQuery } from '../utils/useMediaQuery';
 import { optionLabelKey } from '../utils/optionChoices';
 
@@ -14,8 +14,7 @@ interface Props {
   resize: (width: number) => void;
   catalog: Option[];
   filters: Selection;
-  // Categories that at least one gallery image carries.
-  available: string[];
+  effectiveFilters: Selection;
   toggle: (category: string, id: string) => void;
   reset: () => void;
   close: () => void;
@@ -34,7 +33,7 @@ const filterTitles: Record<string, string> = {
 export default function Filter(p: Props) {
   const { t } = useTranslation();
   const mobile = useMediaQuery(mobileQuery);
-  const selectedFilters = activeFilters(p.filters, p.catalog);
+  const selectedFilters = p.effectiveFilters;
   return (
     <Panel
       className="builder filter-panel"
@@ -71,7 +70,7 @@ export default function Filter(p: Props) {
         <div className="builder-scroll">
           <div className="builder-wrap">
             {filterCategories(p.filters)
-              .filter((category) => p.available.includes(category))
+              .filter((category) => p.catalog.some((option) => option.category === category))
               .map((category) => (
                 <section className="option-section" key={category}>
                   <OptionChoices
@@ -84,7 +83,7 @@ export default function Filter(p: Props) {
                         label: option.label.replace(' Modern', ''),
                         category,
                       }))}
-                    allIsUnfiltered
+                    allIsUnfiltered={!selectedFilters[category]?.length}
                     selected={p.filters[category] ?? []}
                     choose={(id) => p.toggle(category, id)}
                   />

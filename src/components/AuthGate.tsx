@@ -1,5 +1,5 @@
 import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react';
-import type { Session } from '@supabase/supabase-js';
+import type { Session, User } from '@supabase/supabase-js';
 import { useTranslation } from 'react-i18next';
 import { authRedirect, supabase } from '../utils/supabase';
 import LanguageMenu from './LanguageMenu';
@@ -12,6 +12,24 @@ function callbackFailed() {
   return [url.searchParams, new URLSearchParams(url.hash.slice(1))].some(
     (params) => params.has('error') || params.has('error_code'),
   );
+}
+
+function googleAvatar(user: User) {
+  const identity = user.identities?.find((entry) => entry.provider === 'google');
+  if (!identity && user.app_metadata.provider !== 'google') return undefined;
+  const picture =
+    identity?.identity_data?.avatar_url ??
+    identity?.identity_data?.picture ??
+    user.user_metadata.avatar_url ??
+    user.user_metadata.picture;
+  if (typeof picture !== 'string') return undefined;
+  try {
+    const url = new URL(picture);
+    if (url.protocol === 'https:' && url.hostname.endsWith('.googleusercontent.com'))
+      return url.href;
+  } catch {
+    return undefined;
+  }
 }
 
 export default function AuthGate() {
@@ -82,7 +100,12 @@ export default function AuthGate() {
           </p>
         }
       >
-        <App key={session.user.id} userId={session.user.id} email={session.user.email ?? ''} />
+        <App
+          key={session.user.id}
+          userId={session.user.id}
+          email={session.user.email ?? ''}
+          avatarUrl={googleAvatar(session.user)}
+        />
       </Suspense>
     );
   }

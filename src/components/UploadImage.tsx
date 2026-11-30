@@ -14,6 +14,16 @@ interface Props {
   retryPrompts: () => void;
 }
 
+interface QueuedImage {
+  id: string;
+  file: File;
+  promptId: string;
+  retry?: boolean;
+  error?: string;
+}
+
+const maxBatch = 5;
+
 const uploadErrors: Record<string, string> = {
   image: 'Choose a valid JPEG, PNG, or WebP image.',
   size: 'Choose an image no larger than 10 MB.',
@@ -21,6 +31,16 @@ const uploadErrors: Record<string, string> = {
   limit: 'Your gallery has reached the 50-image limit.',
   prompt: 'The selected prompt is unavailable. Choose another prompt or continue without one.',
 };
+
+function UploadThumbnail({ file }: { file: File }) {
+  const [src, setSrc] = useState('');
+  useEffect(() => {
+    const url = URL.createObjectURL(file);
+    setSrc(url);
+    return () => URL.revokeObjectURL(url);
+  }, [file]);
+  return src ? <img src={src} alt="" /> : null;
+}
 
 export default function UploadImage({
   close,
@@ -33,20 +53,19 @@ export default function UploadImage({
   const { t } = useTranslation();
   const dialog = useRef<HTMLDialogElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
-  const uploadId = useRef('');
   const titleId = useId();
-  const [file, setFile] = useState<File | null>(null);
-  const [preview, setPreview] = useState('');
-  const [pasted, setPasted] = useState(false);
+  const [queue, setQueue] = useState<QueuedImage[]>([]);
   const [reading, setReading] = useState(false);
-  const [promptId, setPromptId] = useState('');
-  const [invalid, setInvalid] = useState(false);
-  const [ready, setReady] = useState(false);
   const [error, setError] = useState('');
-  const [progress, setProgress] = useState<number | null>(null);
+  const [progress, setProgress] = useState<{
+    current: number;
+    total: number;
+    percent: number;
+  } | null>(null);
   const uploading = progress !== null;
-  const hasPastedImage = pasted && !!file && !invalid;
-  const atLimit = imageCount !== undefined && imageCount >= freePlan.images && !uploadId.current;
+  const atLimit = imageCount !== undefined && imageCount >= freePlan.images;
+  const full = queue.length >= maxBatch;
+  const canUpload = queue.length > 0 && (!atLimit || queue.some((image) => image.retry));
 
   useEffect(() => {
     const element = dialog.current;
@@ -54,45 +73,45 @@ export default function UploadImage({
     return () => element?.close();
   }, []);
 
-  useEffect(() => {
-    if (!file) {
-      setPreview('');
-      return;
-    }
-    const url = URL.createObjectURL(file);
-    setPreview(url);
-    return () => URL.revokeObjectURL(url);
-  }, [file]);
-
-  function selectFile(next: File | null, fromClipboard = false) {
-    uploadId.current = '';
-    setReady(false);
-    setInvalid(false);
-    const problem =
-      next &&
-      (!next.size || (next.type && !imageFormats.includes(next.type))
-        ? uploadErrors.image
-        : next.size > maxUploadBytes
+  function addFiles(files: File[]) {
+    if (uploading || !files.length) return;
+    const valid = files.filter(
+      (file) =>
+        file.size > 0 &&
+        file.size <= maxUploadBytes &&
+        (!file.type || imageFormats.includes(file.type)),
+    );
+    const remaining = maxBatch - queue.length;
+    const additions = valid.slice(0, remaining).map((file) => ({
+      id: crypto.randomUUID(),
+      file,
+      promptId: '',
+    }));
+    setQueue([...queue, ...additions]);
+    setError(
+      valid.length > remaining
+        ? 'You can attach up to five images at a time.'
+        : files.some((file) => file.size > maxUploadBytes)
           ? uploadErrors.size
-          : '');
-    setError(problem || '');
-    setFile(problem ? null : next);
-    setPasted(fromClipboard && !problem);
-    if (fromClipboard && fileInput.current) fileInput.current.value = '';
+          : files.length !== valid.length
+            ? uploadErrors.image
+            : '',
+    );
   }
 
   async function readClipboard() {
     setReading(true);
     try {
-      const items = await navigator.clipboard.read();
-      for (const item of items) {
+      const files = [];
+      for (const item of await navigator.clipboard.read()) {
         const type = item.types.find((format) => imageFormats.includes(format));
-        if (!type) continue;
-        const blob = await item.getType(type);
-        selectFile(new File([blob], `clipboard.${type.split('/')[1]}`, { type }), true);
-        return;
+        if (type)
+          files.push(
+            new File([await item.getType(type)], `clipboard.${type.split('/')[1]}`, { type }),
+          );
       }
-      setError('Copy a JPEG, PNG, or WebP image first.');
+      if (files.length) addFiles(files);
+      else setError('Copy a JPEG, PNG, or WebP image first.');
     } catch {
       setError('Clipboard access is unavailable. Press Ctrl+V or ⌘V in this window.');
     } finally {
@@ -101,18 +120,37 @@ export default function UploadImage({
   }
 
   async function submit() {
-    if (!file || !ready || invalid || uploading || reading || atLimit) return;
-    uploadId.current ||= crypto.randomUUID();
+    if (!canUpload || uploading || reading) return;
+    const batch = atLimit ? queue.filter((image) => image.retry) : queue;
     setError('');
-    setProgress(0);
-    try {
-      await uploadImage(file, uploadId.current, promptId, setProgress);
-      saved();
-    } catch (failure) {
-      const code = failure instanceof Error ? failure.message : '';
-      setError(uploadErrors[code] ?? 'Could not upload the image. Try again.');
-      setProgress(null);
+    for (const [index, image] of batch.entries()) {
+      const step = { current: index + 1, total: batch.length };
+      setProgress({ ...step, percent: 0 });
+      try {
+        await uploadImage(image.file, image.id, image.promptId, (percent) =>
+          setProgress({ ...step, percent }),
+        );
+        setQueue((current) => current.filter((item) => item.id !== image.id));
+      } catch (failure) {
+        const code = failure instanceof Error ? failure.message : '';
+        setQueue((current) =>
+          current.map((item) =>
+            item.id === image.id
+              ? {
+                  ...item,
+                  retry: item.retry || !['image', 'size', 'limit', 'prompt', 'auth'].includes(code),
+                  error: uploadErrors[code] ?? 'Could not upload the image. Try again.',
+                }
+              : item,
+          ),
+        );
+        // Keep the failed image and the rest of the batch for retry.
+        setProgress(null);
+        return;
+      }
     }
+    setProgress(null);
+    if (batch.length === queue.length) saved();
   }
 
   return (
@@ -121,13 +159,23 @@ export default function UploadImage({
       className="save-style-dialog upload-dialog"
       aria-labelledby={titleId}
       onPaste={(event) => {
-        const files = Array.from(event.clipboardData.files);
-        const image =
-          files.find((item) => imageFormats.includes(item.type)) ??
-          files.find((item) => item.type.startsWith('image/'));
-        if (!image) return;
+        const files = Array.from(event.clipboardData.files).filter((file) =>
+          file.type.startsWith('image/'),
+        );
+        if (!files.length) return;
         event.preventDefault();
-        if (!uploading && !reading) selectFile(image, true);
+        if (!reading) addFiles(files);
+      }}
+      onDragOver={(event) => {
+        if (event.dataTransfer.types.includes('Files')) {
+          event.preventDefault();
+          event.dataTransfer.dropEffect = uploading || reading || full ? 'none' : 'copy';
+        }
+      }}
+      onDrop={(event) => {
+        if (!event.dataTransfer.files.length) return;
+        event.preventDefault();
+        if (!reading) addFiles(Array.from(event.dataTransfer.files));
       }}
       onCancel={(event) => {
         event.preventDefault();
@@ -135,7 +183,7 @@ export default function UploadImage({
       }}
     >
       <header className="panel-heading">
-        <h2 id={titleId}>{t('Upload image')}</h2>
+        <h2 id={titleId}>{t('Upload images')}</h2>
         <button
           className="icon-button close-button"
           aria-label={t('Close')}
@@ -151,106 +199,107 @@ export default function UploadImage({
           void submit();
         }}
       >
-        {!hasPastedImage && (
-          <div className="upload-picker">
-            <Icon name="cloud_upload" size="24" />
-            <div className="upload-picker-actions">
-              <label className="primary upload-picker-file">
-                <span>{t('Choose an image')}</span>
-                <input
-                  type="file"
-                  accept={imageFormats.join(',')}
-                  disabled={uploading || reading}
-                  ref={fileInput}
-                  onChange={(event) => selectFile(event.currentTarget.files?.[0] ?? null)}
-                />
-              </label>
-              <button
-                type="button"
-                className="secondary"
-                disabled={uploading || reading}
-                onClick={() => void readClipboard()}
-              >
-                {t('Paste image')}
-              </button>
-            </div>
-            <p>{t('JPEG, PNG, or WebP · Up to 10 MB')}</p>
-            {file && <p className="upload-picker-name">{file.name}</p>}
-          </div>
-        )}
-        {hasPastedImage && <p role="status">{t('Pasted image ready to preview.')}</p>}
-        {preview && !invalid && (
-          <div className="upload-preview">
-            <img
-              key={preview}
-              src={preview}
-              alt={t('Image preview')}
-              onLoad={() => setReady(true)}
-              onError={() => {
-                setInvalid(true);
-                setError('This image could not be opened.');
-              }}
-            />
-            {hasPastedImage && (
-              <button
-                type="button"
-                className="icon-button upload-preview-remove"
-                aria-label={t('Remove pasted image')}
-                title={t('Remove pasted image')}
-                disabled={uploading}
-                onClick={() => {
-                  selectFile(null);
-                  requestAnimationFrame(() => fileInput.current?.focus());
+        <div className="upload-picker">
+          <Icon name="cloud_upload" size="24" />
+          <div className="upload-picker-actions">
+            <label className="primary upload-picker-file">
+              <span>{t('Choose images')}</span>
+              <input
+                type="file"
+                multiple
+                accept={imageFormats.join(',')}
+                disabled={uploading || reading || full}
+                ref={fileInput}
+                onChange={(event) => {
+                  addFiles(Array.from(event.currentTarget.files ?? []));
+                  event.currentTarget.value = '';
                 }}
-              >
-                <Icon name="close" size="20" />
-              </button>
-            )}
+              />
+            </label>
+            <button
+              type="button"
+              className="secondary"
+              disabled={uploading || reading || full}
+              onClick={() => void readClipboard()}
+            >
+              {t('Paste image')}
+            </button>
           </div>
-        )}
-        <label className="upload-file">
-          <span>{t('Saved prompt')}</span>
-          <select
-            value={promptId}
-            disabled={uploading || promptState !== 'ready'}
-            onChange={(event) => {
-              setPromptId(event.target.value);
-              uploadId.current = '';
-              setError('');
-            }}
-          >
-            <option value="">{t('No prompt')}</option>
-            {prompts.map((prompt) => (
-              <option key={prompt.id} value={prompt.id}>
-                {prompt.name}
-              </option>
+          <p>{t('Drop images here · Up to 5')}</p>
+          <p>{t('JPEG, PNG, or WebP · Up to 10 MB each')}</p>
+        </div>
+        {queue.length > 0 && (
+          <ul className="upload-queue">
+            {queue.map((image) => (
+              <li key={image.id}>
+                <div className="upload-preview">
+                  <UploadThumbnail file={image.file} />
+                  <button
+                    type="button"
+                    className="icon-button upload-preview-remove"
+                    aria-label={t('Remove {{name}}', { name: image.file.name })}
+                    disabled={uploading || reading}
+                    onClick={() => {
+                      setQueue((current) => current.filter((item) => item.id !== image.id));
+                      setError('');
+                      requestAnimationFrame(() => fileInput.current?.focus());
+                    }}
+                  >
+                    <Icon name="close" size="20" />
+                  </button>
+                </div>
+                <label className="upload-file">
+                  <span className="upload-filename" title={image.file.name}>
+                    {image.file.name}
+                  </span>
+                  <select
+                    aria-label={t('Saved prompt for {{name}}', { name: image.file.name })}
+                    value={image.promptId}
+                    disabled={uploading || image.retry || promptState !== 'ready'}
+                    onChange={(event) => {
+                      const promptId = event.target.value;
+                      setQueue((current) =>
+                        current.map((item) =>
+                          item.id === image.id ? { ...item, promptId, error: undefined } : item,
+                        ),
+                      );
+                    }}
+                  >
+                    <option value="">{t('No prompt')}</option>
+                    {prompts.map((prompt) => (
+                      <option key={prompt.id} value={prompt.id}>
+                        {prompt.name}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                {image.error && <p role="alert">{t(image.error)}</p>}
+              </li>
             ))}
-          </select>
-        </label>
-        {promptState === 'loading' && <p role="status">{t('Loading saved prompts…')}</p>}
-        {promptState === 'error' && (
+          </ul>
+        )}
+        {promptState === 'loading' && queue.length > 0 && (
+          <p role="status">{t('Loading saved prompts…')}</p>
+        )}
+        {promptState === 'error' && queue.length > 0 && (
           <button type="button" className="secondary" onClick={retryPrompts} disabled={uploading}>
             {t('Reload saved prompts')}
           </button>
         )}
         {atLimit && <p role="status">{t('Delete an image to make room for another upload.')}</p>}
         {error && <p role="alert">{t(error)}</p>}
-        {progress !== null && (
+        {progress && (
           <div className="upload-progress">
-            <p role="status">{progress === 0 ? t('Processing image…') : t('Uploading image…')}</p>
-            <progress aria-label={t('Upload progress')} max={100} value={progress} />
+            <p role="status">{t('Uploading image {{current}} of {{total}}', { ...progress })}</p>
+            <progress aria-label={t('Upload progress')} max={100} value={progress.percent} />
           </div>
         )}
         <div className="save-style-actions">
           <button className="secondary" type="button" onClick={close} disabled={uploading}>
             {t('Cancel')}
           </button>
-          <button
-            className="primary"
-            type="submit"
-            disabled={!ready || invalid || uploading || reading || atLimit}
-          >
-            {t('Upload image')}
+          <button className="primary" type="submit" disabled={!canUpload || uploading || reading}>
+            {t('Upload {{count}} images', { count: queue.length })}
           </button>
         </div>
       </form>

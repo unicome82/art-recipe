@@ -7,12 +7,34 @@ import { freePlan } from '../utils/freePlan';
 type Usage = number | 'loading' | 'error';
 interface Props {
   email: string;
+  avatarUrl?: string;
   imageUsage: Usage;
   promptUsage: Usage;
   retryUsage: () => void;
 }
 
-export default function AccountMenu({ email, imageUsage, promptUsage, retryUsage }: Props) {
+function AccountAvatar({ url }: { url?: string }) {
+  const [failed, setFailed] = useState(false);
+  return url && !failed ? (
+    <img
+      className="account-photo"
+      src={url}
+      alt=""
+      referrerPolicy="no-referrer"
+      onError={() => setFailed(true)}
+    />
+  ) : (
+    <Icon name="person" size="20" />
+  );
+}
+
+export default function AccountMenu({
+  email,
+  avatarUrl,
+  imageUsage,
+  promptUsage,
+  retryUsage,
+}: Props) {
   const { t, i18n } = useTranslation();
   const format = new Intl.NumberFormat(i18n.resolvedLanguage);
   const dialog = useRef<HTMLDialogElement>(null);
@@ -35,12 +57,12 @@ export default function AccountMenu({ email, imageUsage, promptUsage, retryUsage
   return (
     <>
       <button
-        className="icon-button"
+        className="icon-button account-trigger"
         aria-label={t('Account')}
         aria-haspopup="dialog"
         onClick={() => dialog.current?.showModal()}
       >
-        <Icon name="person" size="20" />
+        <AccountAvatar key={avatarUrl} url={avatarUrl} />
       </button>
       <dialog ref={dialog} className="save-style-dialog account-dialog" aria-label={t('Account')}>
         <header className="panel-heading">
@@ -56,7 +78,7 @@ export default function AccountMenu({ email, imageUsage, promptUsage, retryUsage
         {email && (
           <div className="account-identity">
             <span className="account-avatar">
-              <Icon name="person" size="20" />
+              <AccountAvatar key={avatarUrl} url={avatarUrl} />
             </span>
             <p>{email}</p>
           </div>
