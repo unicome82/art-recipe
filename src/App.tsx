@@ -233,6 +233,11 @@ export default function App({
       )
     : [];
   const resultCount = promptView ? promptTiles.length : displayGroups[0].tiles.length;
+  function openUpload() {
+    if (!userId) return signIn('upload');
+    setUpload({});
+  }
+
   function openComposer() {
     if (!userId) return signIn('builder');
     draft.applyFilters(effectiveFilters, filterType);
@@ -589,7 +594,7 @@ export default function App({
                     ? 'No bookmarks'
                     : 'No images'
               }
-              upload={onlySaved ? undefined : () => (userId ? setUpload({}) : signIn('upload'))}
+              upload={onlySaved ? undefined : openUpload}
               select={(tile) => {
                 if (compact) setBuilder(false);
                 setSelectedId(tile.id);
@@ -622,16 +627,27 @@ export default function App({
           <footer className="site-footer">
             {t('Copyright notice', { year: new Date().getFullYear() })}
           </footer>
-          <button
-            className="primary compose-floating"
-            onClick={openComposer}
-            aria-label={t('Generate prompt')}
-          >
-            <Icon name="auto_awesome" size="24" className="fill" />
-            <span className="compose-floating-label" aria-hidden="true">
-              {t('Generate Prompt label')}
-            </span>
-          </button>
+          <div className="gallery-actions">
+            <button
+              type="button"
+              className="icon-button upload-floating"
+              onClick={openUpload}
+              aria-label={t('Upload images')}
+              title={t('Upload images')}
+            >
+              <Icon name="cloud_upload" size="24" />
+            </button>
+            <button
+              className="primary compose-floating"
+              onClick={openComposer}
+              aria-label={t('Generate prompt')}
+            >
+              <Icon name="auto_awesome" size="24" className="fill" />
+              <span className="compose-floating-label" aria-hidden="true">
+                {t('Generate Prompt label')}
+              </span>
+            </button>
+          </div>
         </main>
         {selected && (
           <>

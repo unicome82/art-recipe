@@ -42,7 +42,7 @@
       grid-template-columns: minmax(0, 1fr);
     }
     --gallery-padding: 32px;
-    &.with-detail .compose-floating {
+    &.with-detail .gallery-actions {
       visibility: hidden;
     }
   }

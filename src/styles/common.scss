@@ -1104,8 +1104,11 @@ textarea,
     min-height: 28px;
   }
 }
-.compose-floating {
-  --compose-reveal: 0;
+.gallery-actions {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 8px;
   position: fixed;
   right: calc(var(--gallery-right, 0px) + var(--gallery-padding, 32px));
   bottom: max(24px, env(safe-area-inset-bottom));
@@ -1113,6 +1116,28 @@ textarea,
     100vw - var(--gallery-left, 0px) - var(--gallery-right, 0px) - 2 * var(--gallery-padding, 32px)
   );
   z-index: 30;
+  @media (max-width: $mobile) {
+    bottom: max(16px, env(safe-area-inset-bottom));
+  }
+}
+.upload-floating {
+  --icon-button-size: 48px;
+  @include sticky-surface(rgba($white, 0.76));
+  border-radius: 50%;
+  border: 1px solid $line;
+  box-shadow: 0 4px 20px rgba($black, 0.16);
+  &:focus-visible {
+    background: $white;
+  }
+  @media (hover: hover) {
+    &:hover {
+      background: $white;
+    }
+  }
+}
+.compose-floating {
+  --compose-reveal: 0;
+  max-width: 100%;
   flex-direction: row;
   column-gap: calc(var(--compose-reveal) * 8px);
   min-width: 48px;
@@ -1149,9 +1174,6 @@ textarea,
     &:hover {
       --compose-reveal: 1;
     }
-  }
-  @media (max-width: $mobile) {
-    bottom: max(16px, env(safe-area-inset-bottom));
   }
 }
 .filter-panel {
