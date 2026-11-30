@@ -9,6 +9,7 @@ interface Choice {
   label: string;
   category?: string;
   prompt?: string;
+  description?: string;
 }
 interface Props {
   title: string;

@@ -1,5 +1,6 @@
 export type IconName =
   | 'add'
+  | 'remove'
   | 'grid_view'
   | 'image'
   | 'view_agenda'
