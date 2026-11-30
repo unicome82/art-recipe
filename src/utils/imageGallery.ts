@@ -290,26 +290,6 @@ export function usePublicGallery() {
   };
 }
 
-export function useImageNote(userId: string | undefined, id: string | undefined) {
-  const [result, setResult] = useState<{ id: string; note: string } | null>(null);
-  useEffect(() => {
-    if (!supabase || !userId || !id) return;
-    let active = true;
-    void supabase.storage
-      .from(imageBucket)
-      .info(imagePath(userId, id, 'full'))
-      .then(({ data }) => {
-        const note = data?.metadata?.note;
-        if (active) setResult({ id, note: typeof note === 'string' ? note : '' });
-      })
-      .catch(() => {});
-    return () => {
-      active = false;
-    };
-  }, [userId, id]);
-  return userId && id && result?.id === id ? result.note : '';
-}
-
 export function useGalleryImage(id: string | null, rendition: Rendition, publicImage = false) {
   const [image, setImage] = useState<{ id: string; url?: string; error?: boolean } | null>(null);
   const [retry, setRetry] = useState(0);

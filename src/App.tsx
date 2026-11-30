@@ -19,7 +19,6 @@ import { builderCategories, isCustomOption, makeImagePrompt } from './utils/prom
 import {
   useGalleryImage,
   useImageGallery,
-  useImageNote,
   usePublicFavorites,
   usePublicGallery,
 } from './utils/imageGallery';
@@ -149,7 +148,6 @@ export default function App({
   const selected = galleryTiles.find((tile) => tile.id === selectedId);
   const owned = selected && ownedById.get(selected.id);
   const detail = owned ?? selected;
-  const imageNote = useImageNote(userId, owned && !owned.deleting ? owned.id : undefined);
   const fullImage = useGalleryImage(detail && !detail.deleting ? detail.id : null, 'full', !owned);
   const detailThumbnail = useGalleryImage(
     owned && !owned.deleting && !selected?.thumb ? owned.id : null,
@@ -649,7 +647,6 @@ export default function App({
               retryImage={fullImage.retry}
               bookmarked={bookmarks.includes(selected.id)}
               stylePrompt={detailPrompt}
-              note={imageNote}
               promptOptions={snapshot ? { catalog: detailCatalog, ...snapshot } : null}
               restore={
                 snapshot

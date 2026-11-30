@@ -12,7 +12,6 @@ interface Props {
   image: GalleryTile;
   bookmarked: boolean;
   stylePrompt: string;
-  note: string;
   promptOptions: Omit<SelectedOptionsProps, 'remove'> | null;
   restore?: () => void;
   remove?: () => Promise<boolean>;
@@ -200,7 +199,6 @@ export default function ImageDetail(p: Props) {
             </div>
           </form>
         )}
-        {p.note && <p className="detail-status">{p.note}</p>}
         {p.promptOptions ? (
           <>
             <h3 className="detail-prompt-heading">Prompt</h3>

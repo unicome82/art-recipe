@@ -30,7 +30,6 @@ const translation: Record<string, string> = {
   'Edit mockup': 'Edit mockup',
   'Delete mockup': 'Delete mockup',
   'Mockup updated': 'Mockup updated',
-  'Image note (optional)': 'Image note (optional)',
   'Save changes': 'Save changes',
   'Mockup saved': 'Mockup saved',
   'Mockup deleted': 'Mockup deleted',
