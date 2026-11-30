@@ -1515,6 +1515,11 @@ textarea,
       color: $muted;
     }
   }
+  .upload-clipboard {
+    @include flex-row($gap: 8px);
+    flex-wrap: wrap;
+    color: $muted;
+  }
   .upload-file,
   .upload-progress {
     display: grid;

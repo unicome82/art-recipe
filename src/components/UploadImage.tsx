@@ -32,10 +32,13 @@ export default function UploadImage({
 }: Props) {
   const { t } = useTranslation();
   const dialog = useRef<HTMLDialogElement>(null);
+  const fileInput = useRef<HTMLInputElement>(null);
   const uploadId = useRef('');
   const titleId = useId();
   const [file, setFile] = useState<File | null>(null);
   const [preview, setPreview] = useState('');
+  const [pasted, setPasted] = useState(false);
+  const [reading, setReading] = useState(false);
   const [promptId, setPromptId] = useState('');
   const [invalid, setInvalid] = useState(false);
   const [ready, setReady] = useState(false);
@@ -60,8 +63,44 @@ export default function UploadImage({
     return () => URL.revokeObjectURL(url);
   }, [file]);
 
+  function selectFile(next: File | null, fromClipboard = false) {
+    uploadId.current = '';
+    setReady(false);
+    setInvalid(false);
+    const problem =
+      next &&
+      (!next.size || (next.type && !imageFormats.includes(next.type))
+        ? uploadErrors.image
+        : next.size > maxUploadBytes
+          ? uploadErrors.size
+          : '');
+    setError(problem || '');
+    setFile(problem ? null : next);
+    setPasted(fromClipboard && !problem);
+    if (fromClipboard && fileInput.current) fileInput.current.value = '';
+  }
+
+  async function readClipboard() {
+    setReading(true);
+    try {
+      const items = await navigator.clipboard.read();
+      for (const item of items) {
+        const type = item.types.find((format) => imageFormats.includes(format));
+        if (!type) continue;
+        const blob = await item.getType(type);
+        selectFile(new File([blob], `clipboard.${type.split('/')[1]}`, { type }), true);
+        return;
+      }
+      setError('Copy a JPEG, PNG, or WebP image first.');
+    } catch {
+      setError('Clipboard access is unavailable. Press Ctrl+V or ⌘V in this window.');
+    } finally {
+      setReading(false);
+    }
+  }
+
   async function submit() {
-    if (!file || !ready || invalid || uploading || atLimit) return;
+    if (!file || !ready || invalid || uploading || reading || atLimit) return;
     uploadId.current ||= crypto.randomUUID();
     setError('');
     setProgress(0);
@@ -80,6 +119,15 @@ export default function UploadImage({
       ref={dialog}
       className="save-style-dialog upload-dialog"
       aria-labelledby={titleId}
+      onPaste={(event) => {
+        const files = Array.from(event.clipboardData.files);
+        const image =
+          files.find((item) => imageFormats.includes(item.type)) ??
+          files.find((item) => item.type.startsWith('image/'));
+        if (!image) return;
+        event.preventDefault();
+        if (!uploading && !reading) selectFile(image, true);
+      }}
       onCancel={(event) => {
         event.preventDefault();
         if (!uploading) close();
@@ -107,24 +155,23 @@ export default function UploadImage({
           <input
             type="file"
             accept={imageFormats.join(',')}
-            disabled={uploading}
-            onChange={(event) => {
-              const next = event.currentTarget.files?.[0] ?? null;
-              uploadId.current = '';
-              setReady(false);
-              setInvalid(false);
-              const problem =
-                next &&
-                (!next.size || (next.type && !imageFormats.includes(next.type))
-                  ? uploadErrors.image
-                  : next.size > maxUploadBytes
-                    ? uploadErrors.size
-                    : '');
-              setError(problem || '');
-              setFile(problem ? null : next);
-            }}
+            disabled={uploading || reading}
+            ref={fileInput}
+            onChange={(event) => selectFile(event.currentTarget.files?.[0] ?? null)}
           />
         </label>
+        <div className="upload-clipboard">
+          <button
+            type="button"
+            className="secondary"
+            disabled={uploading || reading}
+            onClick={() => void readClipboard()}
+          >
+            {t('Paste image')}
+          </button>
+          <span>{t('Ctrl+V or ⌘V')}</span>
+        </div>
+        {pasted && file && <p role="status">{t('Pasted image ready to preview.')}</p>}
         {preview && !invalid && (
           <img
             key={preview}
@@ -177,7 +224,7 @@ export default function UploadImage({
           <button
             className="primary"
             type="submit"
-            disabled={!ready || invalid || uploading || atLimit}
+            disabled={!ready || invalid || uploading || reading || atLimit}
           >
             {t('Upload image')}
           </button>

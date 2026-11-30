@@ -250,6 +250,12 @@ const translation: Record<string, string> = {
   'Usage unavailable': '사용량을 불러오지 못했습니다',
   'Delete an image to make room for another upload.':
     '새 이미지를 올리려면 기존 이미지를 삭제해 주세요.',
+  'Paste image': '이미지 붙여넣기',
+  'Ctrl+V or ⌘V': 'Ctrl+V 또는 ⌘V',
+  'Pasted image ready to preview.': '붙여넣은 이미지가 첨부되었습니다.',
+  'Copy a JPEG, PNG, or WebP image first.': '먼저 JPEG, PNG 또는 WebP 이미지를 복사해 주세요.',
+  'Clipboard access is unavailable. Press Ctrl+V or ⌘V in this window.':
+    '클립보드에 접근할 수 없습니다. 이 창에서 Ctrl+V 또는 ⌘V를 눌러 주세요.',
   'No images': '이미지가 없습니다',
   'My Studio — Your private AI gallery': '마이 스튜디오 — 나만의 AI 갤러리',
   'Expand {{title}} options': '{{title}} 옵션 펼치기',
