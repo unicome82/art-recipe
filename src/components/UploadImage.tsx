@@ -45,6 +45,7 @@ export default function UploadImage({
   const [error, setError] = useState('');
   const [progress, setProgress] = useState<number | null>(null);
   const uploading = progress !== null;
+  const hasPastedImage = pasted && !!file && !invalid;
   const atLimit = imageCount !== undefined && imageCount >= freePlan.images && !uploadId.current;
 
   useEffect(() => {
@@ -150,39 +151,62 @@ export default function UploadImage({
           void submit();
         }}
       >
-        <label className="upload-file">
-          <span>{t('Choose an image')}</span>
-          <input
-            type="file"
-            accept={imageFormats.join(',')}
-            disabled={uploading || reading}
-            ref={fileInput}
-            onChange={(event) => selectFile(event.currentTarget.files?.[0] ?? null)}
-          />
-        </label>
-        <div className="upload-clipboard">
-          <button
-            type="button"
-            className="secondary"
-            disabled={uploading || reading}
-            onClick={() => void readClipboard()}
-          >
-            {t('Paste image')}
-          </button>
-          <span>{t('Ctrl+V or ⌘V')}</span>
-        </div>
-        {pasted && file && <p role="status">{t('Pasted image ready to preview.')}</p>}
+        {!hasPastedImage && (
+          <div className="upload-picker">
+            <Icon name="cloud_upload" size="24" />
+            <div className="upload-picker-actions">
+              <label className="primary upload-picker-file">
+                <span>{t('Choose an image')}</span>
+                <input
+                  type="file"
+                  accept={imageFormats.join(',')}
+                  disabled={uploading || reading}
+                  ref={fileInput}
+                  onChange={(event) => selectFile(event.currentTarget.files?.[0] ?? null)}
+                />
+              </label>
+              <button
+                type="button"
+                className="secondary"
+                disabled={uploading || reading}
+                onClick={() => void readClipboard()}
+              >
+                {t('Paste image')}
+              </button>
+            </div>
+            <p>{t('JPEG, PNG, or WebP · Up to 10 MB')}</p>
+            {file && <p className="upload-picker-name">{file.name}</p>}
+          </div>
+        )}
+        {hasPastedImage && <p role="status">{t('Pasted image ready to preview.')}</p>}
         {preview && !invalid && (
-          <img
-            key={preview}
-            src={preview}
-            alt={t('Image preview')}
-            onLoad={() => setReady(true)}
-            onError={() => {
-              setInvalid(true);
-              setError('This image could not be opened.');
-            }}
-          />
+          <div className="upload-preview">
+            <img
+              key={preview}
+              src={preview}
+              alt={t('Image preview')}
+              onLoad={() => setReady(true)}
+              onError={() => {
+                setInvalid(true);
+                setError('This image could not be opened.');
+              }}
+            />
+            {hasPastedImage && (
+              <button
+                type="button"
+                className="icon-button upload-preview-remove"
+                aria-label={t('Remove pasted image')}
+                title={t('Remove pasted image')}
+                disabled={uploading}
+                onClick={() => {
+                  selectFile(null);
+                  requestAnimationFrame(() => fileInput.current?.focus());
+                }}
+              >
+                <Icon name="close" size="20" />
+              </button>
+            )}
+          </div>
         )}
         <label className="upload-file">
           <span>{t('Saved prompt')}</span>

@@ -3,6 +3,7 @@ import type { Session } from '@supabase/supabase-js';
 import { useTranslation } from 'react-i18next';
 import { authRedirect, supabase } from '../utils/supabase';
 import LanguageMenu from './LanguageMenu';
+import Logo from './Logo';
 
 const App = lazy(() => import('../App'));
 
@@ -92,14 +93,25 @@ export default function AuthGate() {
         <LanguageMenu />
       </div>
       <section className="auth-card" aria-labelledby="auth-title">
-        <h1 id="auth-title">My Studio</h1>
+        <header className="auth-heading">
+          <Logo />
+          <h1 id="auth-title">My Studio</h1>
+          {!loading && supabase && <p>{t('Sign in to your private gallery.')}</p>}
+        </header>
         {loading ? (
           <p role="status">{t('Restoring your session…')}</p>
         ) : !supabase ? (
           <p>{t('Sign-in setup is required.')}</p>
         ) : (
           <>
-            <p>{t('Sign in to your private gallery.')}</p>
+            <button
+              className="primary auth-google"
+              disabled={Boolean(pending)}
+              onClick={() => void signIn('google')}
+            >
+              {t(pending === 'google' ? 'Opening Google…' : 'Continue with Google')}
+            </button>
+            <div className="auth-divider">{t('Or use email')}</div>
             <form onSubmit={(event) => void signIn('email', event)}>
               <label htmlFor="auth-email">{t('Email address')}</label>
               <input
@@ -110,17 +122,10 @@ export default function AuthGate() {
                 value={email}
                 onChange={(event) => setEmail(event.target.value)}
               />
-              <button className="primary" disabled={Boolean(pending)} type="submit">
+              <button className="secondary" disabled={Boolean(pending)} type="submit">
                 {t(pending === 'email' ? 'Sending link…' : 'Send sign-in link')}
               </button>
             </form>
-            <button
-              className="secondary"
-              disabled={Boolean(pending)}
-              onClick={() => void signIn('google')}
-            >
-              {t(pending === 'google' ? 'Opening Google…' : 'Continue with Google')}
-            </button>
             {sentTo && (
               <p role="status">
                 {t('We sent a sign-in link to {{email}}. Open it in this browser.', {

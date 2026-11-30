@@ -249,12 +249,14 @@ const translation: Record<string, string> = {
   'Usage unavailable': 'Usage unavailable',
   'Delete an image to make room for another upload.':
     'Delete an image to make room for another upload.',
+  'Remove pasted image': 'Remove pasted image',
   'Paste image': 'Paste image',
-  'Ctrl+V or ⌘V': 'Ctrl+V or ⌘V',
   'Pasted image ready to preview.': 'Pasted image ready to preview.',
   'Copy a JPEG, PNG, or WebP image first.': 'Copy a JPEG, PNG, or WebP image first.',
   'Clipboard access is unavailable. Press Ctrl+V or ⌘V in this window.':
     'Clipboard access is unavailable. Press Ctrl+V or ⌘V in this window.',
+  'Or use email': 'Or use email',
+  'JPEG, PNG, or WebP · Up to 10 MB': 'JPEG, PNG, or WebP · Up to 10 MB',
   'No images': 'No images',
   'My Studio — Your private AI gallery': 'My Studio — Your private AI gallery',
   'Expand {{title}} options': 'Expand {{title}} options',

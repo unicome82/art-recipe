@@ -2,7 +2,6 @@ import { useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Icon from './Icon';
 import { supabase } from '../utils/supabase';
-
 import { freePlan } from '../utils/freePlan';
 
 type Usage = number | 'loading' | 'error';
@@ -54,7 +53,14 @@ export default function AccountMenu({ email, imageUsage, promptUsage, retryUsage
             <Icon name="close" size="20" />
           </button>
         </header>
-        {email && <p>{email}</p>}
+        {email && (
+          <div className="account-identity">
+            <span className="account-avatar">
+              <Icon name="person" size="20" />
+            </span>
+            <p>{email}</p>
+          </div>
+        )}
         <section className="account-usage" aria-label={t('Free plan usage')}>
           <h3>{t('Free plan usage')}</h3>
           {(
@@ -67,7 +73,7 @@ export default function AccountMenu({ email, imageUsage, promptUsage, retryUsage
               <div>
                 <span>{t(label)}</span>
                 {typeof count === 'number' && (
-                  <span>
+                  <span className="account-count">
                     {format.format(count)} / {format.format(limit)}
                   </span>
                 )}

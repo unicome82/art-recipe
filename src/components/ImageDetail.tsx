@@ -158,8 +158,14 @@ export default function ImageDetail(p: Props) {
                 {t('Make again with these settings')}
               </button>
             )}
-            <button className="secondary" onClick={() => setConfirm(true)}>
-              {t('Delete image')}
+            <button
+              type="button"
+              className="icon-button"
+              aria-label={t('Delete image')}
+              title={t('Delete image')}
+              onClick={() => setConfirm(true)}
+            >
+              <Icon name="delete" size="20" />
             </button>
           </>
         )}

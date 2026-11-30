@@ -809,7 +809,7 @@ textarea,
     padding: 20px;
     flex-wrap: wrap;
     gap: 8px;
-    button {
+    > :is(.primary, .secondary) {
       min-height: 36px;
       height: auto;
       white-space: normal;
@@ -1448,15 +1448,41 @@ textarea,
 .auth-card {
   @include flex-column;
   width: min(100%, 400px);
-  gap: 16px;
-  padding: 24px;
+  gap: 20px;
+  padding: 32px;
   border: 1px solid $dialog-border;
   border-radius: 8px;
+  background: $page;
+  .auth-heading {
+    display: grid;
+    justify-items: start;
+    gap: 8px;
+    .brand-logo {
+      width: 36px;
+      height: 28px;
+      margin-bottom: 4px;
+    }
+  }
   h1 {
-    font-size: 28px;
+    font-size: 32px;
+    line-height: 1.15;
+    font-weight: 800;
   }
   p {
     color: $muted;
+    overflow-wrap: anywhere;
+  }
+  .auth-divider {
+    @include flex-row($gap: 12px);
+    color: $muted;
+    font-size: 12px;
+    &::before,
+    &::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: $line;
+    }
   }
   form {
     @include flex-column;
@@ -1467,6 +1493,7 @@ textarea,
     min-height: 36px;
   }
   @media (max-width: $mobile) {
+    padding: 24px;
     input,
     button {
       min-height: 44px;
@@ -1474,19 +1501,41 @@ textarea,
   }
 }
 .account-dialog {
+  width: min(400px, calc(100vw - 28px));
+  > .panel-heading {
+    margin-bottom: 12px;
+  }
   p {
     overflow-wrap: anywhere;
+  }
+  .account-identity {
+    @include flex-row($gap: 12px);
+    min-width: 0;
+    padding-bottom: 16px;
+    border-bottom: 1px solid $line;
+  }
+  .account-avatar {
+    @include grid-center;
+    flex-shrink: 0;
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    background: $gray-50;
   }
   .account-usage {
     display: grid;
     gap: 12px;
     margin-top: 16px;
+    padding: 16px;
+    border-radius: 8px;
+    background: $gray-50;
     h3 {
       font-size: 14px;
+      font-weight: 700;
     }
     &-row {
       display: grid;
-      gap: 4px;
+      gap: 8px;
       > div {
         display: flex;
         justify-content: space-between;
@@ -1494,8 +1543,14 @@ textarea,
       }
       progress {
         width: 100%;
+        height: 6px;
         accent-color: $ink;
       }
+    }
+    .account-count {
+      color: $muted;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
   }
 }
@@ -1505,20 +1560,67 @@ textarea,
   }
   > form {
     gap: 12px;
-    > img {
-      max-width: 100%;
-      max-height: 40dvh;
-      align-self: center;
-      object-fit: contain;
-    }
     > p {
       color: $muted;
     }
   }
-  .upload-clipboard {
-    @include flex-row($gap: 8px);
-    flex-wrap: wrap;
-    color: $muted;
+  .upload-preview {
+    position: relative;
+    align-self: center;
+    max-width: 100%;
+    img {
+      display: block;
+      max-width: 100%;
+      max-height: 40dvh;
+      object-fit: contain;
+    }
+    &-remove {
+      position: absolute;
+      inset: 8px 8px auto auto;
+      background: $page;
+      color: $ink;
+      border-radius: 6px;
+    }
+  }
+  .upload-picker {
+    display: grid;
+    justify-items: center;
+    gap: 12px;
+    padding: 24px 12px;
+    border: 1px dashed $input-border;
+    border-radius: 8px;
+    background: $gray-50;
+    text-align: center;
+    p {
+      color: $muted;
+      overflow-wrap: anywhere;
+      min-width: 0;
+      max-width: 100%;
+    }
+    &-actions {
+      @include flex-row($gap: 8px, $justify: center);
+      flex-wrap: wrap;
+    }
+    &-file {
+      position: relative;
+      cursor: pointer;
+      &:focus-within {
+        outline: 2px solid $field-focus-border;
+        outline-offset: 2px;
+      }
+      &:has(input:disabled) {
+        opacity: 0.55;
+        cursor: default;
+      }
+      input {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        opacity: 0;
+        cursor: inherit;
+      }
+    }
   }
   .upload-file,
   .upload-progress {
