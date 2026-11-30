@@ -146,19 +146,22 @@ export function usePresets({ userId, filterType, query, effectiveFilters, showTo
     presetSort,
     (preset) => -presets.indexOf(preset),
   );
-  async function save(settings: PresetSettings): Promise<string | null> {
+  async function save(settings: PresetSettings, id?: string): Promise<string | null> {
     if (!supabase || !userId || loadState !== 'ready') return saveError;
     try {
-      const { data, error } = await supabase
-        .from('prompts')
-        .insert(promptValues(settings))
-        .select(columns)
-        .single<PromptRow>();
+      const table = supabase.from('prompts');
+      const values = promptValues(settings);
+      const request = id
+        ? table.update(values).eq('id', id).eq('user_id', userId)
+        : table.insert(values);
+      const { data, error } = await request.select(columns).single<PromptRow>();
       if (error) return error.code === 'PT409' ? limitError : saveError;
       const [value] = readPresets([data]);
       if (!value) return saveError;
-      setPresets((current) => [value, ...current]);
-      showToast('Mockup saved');
+      setPresets((current) =>
+        id ? current.map((item) => (item.id === id ? value : item)) : [value, ...current],
+      );
+      showToast(id ? 'Mockup updated' : 'Mockup saved');
       return null;
     } catch {
       return saveError;

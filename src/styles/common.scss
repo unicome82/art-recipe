@@ -912,6 +912,7 @@ textarea,
   &-status {
     margin-block: 12px;
     color: $muted;
+    overflow-wrap: anywhere;
   }
   &-actions {
     position: sticky;

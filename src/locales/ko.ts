@@ -30,6 +30,8 @@ const translation: Record<string, string> = {
   'Edit mockup': '시안 수정',
   'Delete mockup': '시안 삭제',
   'Mockup updated': '시안을 수정했습니다',
+  'Image note (optional)': '이미지 메모 (선택)',
+  'Save changes': '변경 사항 저장',
   'Mockup saved': '시안을 저장했습니다',
   'Mockup deleted': '시안을 삭제했습니다',
   'Update mockup': '시안 수정',

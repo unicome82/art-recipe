@@ -19,6 +19,7 @@ import { builderCategories, isCustomOption, makeImagePrompt } from './utils/prom
 import {
   useGalleryImage,
   useImageGallery,
+  useImageNote,
   usePublicFavorites,
   usePublicGallery,
 } from './utils/imageGallery';
@@ -148,6 +149,7 @@ export default function App({
   const selected = galleryTiles.find((tile) => tile.id === selectedId);
   const owned = selected && ownedById.get(selected.id);
   const detail = owned ?? selected;
+  const imageNote = useImageNote(userId, owned && !owned.deleting ? owned.id : undefined);
   const fullImage = useGalleryImage(detail && !detail.deleting ? detail.id : null, 'full', !owned);
   const detailThumbnail = useGalleryImage(
     owned && !owned.deleting && !selected?.thumb ? owned.id : null,
@@ -319,9 +321,10 @@ export default function App({
   // Staying keeps the builder open, as when saving before opening builder settings.
   async function saveDraft(stay = false) {
     if (draft.pending) return 'Could not save the prompt. Try again.';
-    const error = await presets.save(draft.settings);
+    const error = await presets.save(draft.settings, draft.editingId ?? undefined);
     if (error || stay) return error;
-    setComposerOpen(false);
+    closeComposer();
+    if (draft.editingId) return null;
     setPresetOpen(true);
     setOnlySaved(false);
     setSelectedId(null);
@@ -331,6 +334,7 @@ export default function App({
     return null;
   }
   function closeComposer() {
+    draft.endEdit();
     setComposerOpen(false);
   }
   const snapshot = owned?.type
@@ -516,6 +520,10 @@ export default function App({
               importing={presets.importing}
               importLocal={presets.importLocal}
               catalog={catalog}
+              edit={(preset) => {
+                draft.startEdit(preset);
+                setComposerOpen(true);
+              }}
               remove={async (id) => {
                 const removed = await presets.remove(id);
                 if (removed && selected?.promptId === id) setSelectedId(null);
@@ -641,6 +649,7 @@ export default function App({
               retryImage={fullImage.retry}
               bookmarked={bookmarks.includes(selected.id)}
               stylePrompt={detailPrompt}
+              note={imageNote}
               promptOptions={snapshot ? { catalog: detailCatalog, ...snapshot } : null}
               restore={
                 snapshot
@@ -729,6 +738,7 @@ export default function App({
           mockupPrompt={draft.mockupPrompt}
           copy={copy}
           save={saveDraft}
+          editing={Boolean(draft.editingId)}
         />
       )}
       <dialog

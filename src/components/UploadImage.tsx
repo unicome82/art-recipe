@@ -22,6 +22,7 @@ interface QueuedImage {
   id: string;
   file: File;
   name: string;
+  note: string;
   promptId: string;
   visibility: ImageVisibility;
   retry?: boolean;
@@ -140,6 +141,7 @@ export default function UploadImage({
       visibility: 'public' as const,
       file,
       name: nextName(file.name, used),
+      note: '',
       promptId:
         initialPromptId && prompts.some((prompt) => prompt.id === initialPromptId)
           ? initialPromptId
@@ -170,6 +172,7 @@ export default function UploadImage({
           `${image.name}.webp`,
           image.promptId,
           image.visibility,
+          image.note,
           (percent) => setProgress({ ...step, percent }),
         );
         setCompletedNames((current) => [...current, image.name]);
@@ -330,6 +333,21 @@ export default function UploadImage({
                       />
                       <span>.webp</span>
                     </span>
+                    <input
+                      type="text"
+                      name="note"
+                      aria-label={t('Image note (optional)')}
+                      placeholder={t('Image note (optional)')}
+                      maxLength={500}
+                      value={image.note}
+                      disabled={uploading || image.retry}
+                      onChange={(event) => {
+                        const note = event.currentTarget.value;
+                        setQueue((current) =>
+                          current.map((item) => (item.id === image.id ? { ...item, note } : item)),
+                        );
+                      }}
+                    />
                     {errorMessage && (
                       <p id={nameId} role="alert">
                         {t(errorMessage)}

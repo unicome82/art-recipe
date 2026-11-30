@@ -14,6 +14,7 @@ import {
 interface Props {
   presets: StylePreset[];
   catalog: Option[];
+  edit: (preset: StylePreset) => void;
   remove: (id: string) => Promise<boolean>;
   loadState: 'loading' | 'ready' | 'error';
   retry: () => void;
@@ -112,15 +113,26 @@ export default function Presets(p: Props) {
                     </button>
                   </>
                 ) : (
-                  <button
-                    className="icon-button"
-                    aria-label={t('Delete {{name}}', { name: item.title })}
-                    title={t('Delete mockup')}
-                    disabled={removing}
-                    onClick={() => setDeleting(id)}
-                  >
-                    <Icon name="delete" size="16" />
-                  </button>
+                  <>
+                    <button
+                      className="icon-button"
+                      aria-label={t('Edit {{name}} settings', { name: item.title })}
+                      title={t('Edit mockup')}
+                      disabled={removing}
+                      onClick={() => p.edit(item.preset)}
+                    >
+                      <Icon name="edit" size="16" />
+                    </button>
+                    <button
+                      className="icon-button"
+                      aria-label={t('Delete {{name}}', { name: item.title })}
+                      title={t('Delete mockup')}
+                      disabled={removing}
+                      onClick={() => setDeleting(id)}
+                    >
+                      <Icon name="delete" size="16" />
+                    </button>
+                  </>
                 )}
                 <button
                   className="choice-toggle"

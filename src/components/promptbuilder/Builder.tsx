@@ -44,6 +44,7 @@ interface Props {
   close: () => void;
   mockupPrompt: string;
   copy: (text: string) => void;
+  editing: boolean;
   save: (stay?: boolean) => Promise<string | null>;
 }
 export default function Builder(p: Props) {
@@ -381,7 +382,7 @@ export default function Builder(p: Props) {
                 onClick={() => void savePrompt()}
               >
                 <Icon name="bookmark_add" size="16" />
-                {t(saving ? 'Saving…' : 'Save prompt')}
+                {t(saving ? 'Saving…' : p.editing ? 'Save changes' : 'Save prompt')}
               </button>
             </div>
           </div>

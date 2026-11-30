@@ -40,6 +40,8 @@ export function useBuilderDraft(visibleCatalog: Option[]) {
   const [fields, setFields] = useState<Record<string, string>>(defaultFields);
   const [pendingChoices, setPendingChoices] = useState<Selection>({});
   const [pendingSelection, setPendingSelection] = useState<Selection>({});
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const backup = useRef<(() => void) | null>(null);
   const appliedFilters = useRef('');
   const selections = {
     illustration: [illustrationSelection, setIllustrationSelection],
@@ -166,6 +168,25 @@ export function useBuilderDraft(visibleCatalog: Option[]) {
     setPendingChoices({});
     setPendingSelection({});
   }
+  function startEdit(preset: StylePreset) {
+    backup.current ??= () => {
+      setBuilderType(builderType);
+      setIllustrationSelection(illustrationSelection);
+      setPhotoSelection(photoSelection);
+      setDesignSelection(designSelection);
+      setFields(fields);
+      setPendingChoices(pendingChoices);
+      setPendingSelection(pendingSelection);
+      setRestoredOptions(restoredOptions);
+    };
+    restore(preset);
+    setEditingId(preset.id);
+  }
+  function endEdit() {
+    backup.current?.();
+    backup.current = null;
+    setEditingId(null);
+  }
   const customOptions = catalog.filter(
     (option) => isCustomOption(option) && selection[option.category]?.includes(option.id),
   );
@@ -191,5 +212,8 @@ export function useBuilderDraft(visibleCatalog: Option[]) {
     toggle,
     removeOption,
     restore,
+    editingId,
+    startEdit,
+    endEdit,
   };
 }

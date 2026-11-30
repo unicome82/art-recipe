@@ -42,6 +42,7 @@ export async function uploadImage(
   fileName: string,
   promptId: string,
   visibility: ImageVisibility,
+  note: string,
   onProgress: (percent: number) => void,
 ) {
   if (!supabase) throw new Error('configuration');
@@ -101,6 +102,7 @@ export async function uploadImage(
     const result = await bucket.upload(imagePath(userId, id, rendition), blob, {
       contentType: 'image/webp',
       upsert: true,
+      ...(rendition === 'full' && note.trim() ? { metadata: { note: note.trim() } } : {}),
     });
     if (result.error) throw result.error;
     onProgress(rendition === 'full' ? 75 : 95);
