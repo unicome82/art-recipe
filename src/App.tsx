@@ -31,6 +31,7 @@ import {
   type BuilderOptions,
 } from './utils/builderOptions';
 import { useBuilderDraft } from './utils/useBuilderDraft';
+import { automaticFilenamePrefix } from './utils/imageName';
 import { optionLabelKey } from './utils/optionChoices';
 import { usePresets } from './utils/usePresets';
 function storedBookmarks(key: string): string[] {
@@ -71,6 +72,7 @@ export default function App({
   useEffect(() => {
     if (userId && initialAction) onInitialActionHandled();
   }, [userId, initialAction, onInitialActionHandled]);
+  const automaticPrefix = userId ? automaticFilenamePrefix(userId) : '';
   const bookmarkKey = `my-studio-bookmarks:${userId}`;
   const { t } = useTranslation();
   const [copyFallback, setCopyFallback] = useState('');
@@ -368,6 +370,7 @@ export default function App({
             ? {
                 email,
                 uploadPrefix,
+                automaticPrefix,
                 avatarUrl,
                 imageUsage: images.state === 'ready' ? images.tiles.length : images.state,
                 promptUsage:
@@ -694,7 +697,7 @@ export default function App({
       {upload && (
         <UploadImage
           initialPromptId={upload.promptId}
-          uploadPrefix={uploadPrefix}
+          uploadPrefix={uploadPrefix || automaticPrefix}
           existingFileNames={images.tiles.map((tile) => tile.fileName)}
           close={() => {
             setUpload(null);

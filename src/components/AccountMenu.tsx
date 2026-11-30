@@ -9,6 +9,7 @@ type Usage = number | 'loading' | 'error';
 interface Props {
   email: string;
   uploadPrefix: string;
+  automaticPrefix: string;
   avatarUrl?: string;
   imageUsage: Usage;
   promptUsage: Usage;
@@ -33,6 +34,7 @@ function AccountAvatar({ url }: { url?: string }) {
 export default function AccountMenu({
   email,
   uploadPrefix,
+  automaticPrefix,
   avatarUrl,
   imageUsage,
   promptUsage,
@@ -124,6 +126,7 @@ export default function AccountMenu({
             <input
               id={prefixId}
               value={prefixInput}
+              placeholder={automaticPrefix}
               maxLength={maxFilenamePrefixLength}
               aria-describedby={`${prefixId}-help`}
               aria-invalid={prefixStatus === 'invalid'}
@@ -144,7 +147,9 @@ export default function AccountMenu({
             </button>
           </div>
           <p id={`${prefixId}-help`}>
-            {t('Shown in new filenames, including public images. Leave blank for no prefix.')}
+            {t(
+              'Shown in new filenames, including public images. Leave blank to use the automatic prefix.',
+            )}
           </p>
           {prefixStatus === 'saved' && <p role="status">{t('Filename prefix saved.')}</p>}
           {prefixStatus === 'invalid' && (

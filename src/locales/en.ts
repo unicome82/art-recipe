@@ -275,8 +275,8 @@ const translation: Record<string, string> = {
   'Delete image': 'Delete image',
   'Image deleted.': 'Image deleted.',
   'Filename prefix': 'Filename prefix',
-  'Shown in new filenames, including public images. Leave blank for no prefix.':
-    'Shown in new filenames, including public images. Leave blank for no prefix.',
+  'Shown in new filenames, including public images. Leave blank to use the automatic prefix.':
+    'Shown in new filenames, including public images. Leave blank to use the automatic prefix.',
   'Filename prefix saved.': 'Filename prefix saved.',
   'Could not save the filename prefix.': 'Could not save the filename prefix.',
   'Free plan usage': 'Free plan usage',

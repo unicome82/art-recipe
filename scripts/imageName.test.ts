@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { imageName } from '../src/utils/imageName.ts';
+import { automaticFilenamePrefix, imageName } from '../src/utils/imageName.ts';
 test('Image names preserve exact filenames instead of translating labels or adding sequence numbers', () => {
   assert.equal(
     imageName({ fileName: 'Summer.Flowers-01.PNG', label: 'Botanical Illustration', index: 3 }),
@@ -8,4 +8,11 @@ test('Image names preserve exact filenames instead of translating labels or addi
   );
   assert.equal(imageName({ label: 'Naive Folk Art', index: 0 }), 'Naive Folk Art 01');
   assert.equal(imageName({ label: 'Untitled' }), 'Untitled');
+});
+
+test('Automatic filename prefixes are stable per account and contain only letters', () => {
+  const first = automaticFilenamePrefix('account-one');
+  assert.match(first, /^[a-z]{7}$/);
+  assert.equal(automaticFilenamePrefix('account-one'), first);
+  assert.notEqual(automaticFilenamePrefix('account-two'), first);
 });

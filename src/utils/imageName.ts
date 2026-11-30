@@ -14,3 +14,18 @@ export function filenamePrefix(value: unknown) {
     ? prefix
     : '';
 }
+
+// Derive a stable fallback from the random account ID, without using the email.
+export function automaticFilenamePrefix(userId: string) {
+  let hash = 2166136261;
+  for (let index = 0; index < userId.length; index++) {
+    hash = Math.imul(hash ^ userId.charCodeAt(index), 16777619);
+  }
+  let value = hash >>> 0;
+  let prefix = '';
+  for (let index = 0; index < 7; index++) {
+    prefix = String.fromCharCode(97 + (value % 26)) + prefix;
+    value = Math.floor(value / 26);
+  }
+  return prefix;
+}
