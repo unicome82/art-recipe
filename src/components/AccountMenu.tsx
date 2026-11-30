@@ -151,9 +151,9 @@ export default function AccountMenu({
             </button>
           </div>
           <p id={`${prefixId}-help`}>
-            {t(
-              'Shown in new filenames, including public images. Leave blank to use the automatic prefix.',
-            )}
+            {t('Shown in new filenames, including public images.')}
+            <br />
+            {t('Leave blank to use the automatic prefix.')}
           </p>
           {prefixStatus === 'saved' && <p role="status">{t('Filename prefix saved.')}</p>}
           {prefixStatus === 'invalid' && (
