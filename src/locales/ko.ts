@@ -149,9 +149,11 @@ const translation: Record<string, string> = {
   'Builder prompt': '빌더 프롬프트',
   Copy: '복사',
   Save: '저장',
-  'Setting builder options resets your selected options. Do you want to continue?':
-    '빌더 옵션 설정 시 선택된 옵션값이 초기화됩니다. 계속 진행하시겠습니까?',
-  Configure: '설정하기',
+  'Your draft prompt and selected options will be reset. Save before continuing?':
+    '작성 중인 프롬프트와 선택한 옵션이 초기화돼요.\n저장 후 계속할까요?',
+  'Reset and open settings': '초기화하고 설정 열기',
+  'Save and open settings': '저장하고 설정 열기',
+  'Create your own options': '나만의 옵션값을 만들어보세요',
   'Builder settings': '빌더 설정',
   Category: '카테고리',
   'Category name': '카테고리 이름',

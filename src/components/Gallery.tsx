@@ -77,13 +77,56 @@ function MasonryGrid({
   );
 }
 
+// Opening or closing the detail panel narrows or widens the grid, which reflows the columns and
+// can clamp the scroll position. Keep the selected tile at the same place on screen instead.
+function useScrollAnchor(firstSection: RefObject<HTMLElement | null>, selectedId?: string) {
+  const anchor = useRef<{ id: string; top: number; until: number } | null>(null);
+  const previous = useRef(selectedId);
+  const tileTop = (id: string) =>
+    firstSection.current?.parentElement
+      ?.querySelector(`[data-tile-id="${CSS.escape(id)}"]`)
+      ?.getBoundingClientRect().top;
+  // Measured while rendering, before the new layout is committed.
+  if (previous.current !== selectedId) {
+    const id = selectedId ?? previous.current;
+    const top = id ? tileTop(id) : undefined;
+    if (id && top !== undefined) anchor.current = { id, top, until: performance.now() + 1000 };
+    previous.current = selectedId;
+  }
+  useLayoutEffect(() => {
+    const root = firstSection.current?.parentElement;
+    if (!root) return;
+    const scroller = getComputedStyle(root).overflowY === 'auto' ? root : null;
+    const restore = () => {
+      const current = anchor.current;
+      if (!current || performance.now() > current.until) return;
+      const top = tileTop(current.id);
+      if (top === undefined || Math.abs(top - current.top) < 1) return;
+      const target = scroller ?? document.scrollingElement;
+      target?.scrollTo({ top: target.scrollTop + top - current.top, behavior: 'instant' });
+    };
+    const observer = new ResizeObserver(restore);
+    root.querySelectorAll('.gallery-section').forEach((section) => observer.observe(section));
+    observer.observe(root);
+    restore();
+    return () => observer.disconnect();
+  });
+}
+
 export default function Gallery(p: Props) {
   const { t } = useTranslation();
   const total = p.groups.reduce((sum, group) => sum + group.tiles.length, 0);
+  const firstSection = useRef<HTMLElement>(null);
+  useScrollAnchor(firstSection, p.selectedId);
   return (
     <>
-      {p.groups.map((group) => (
-        <section className="gallery-section" id={'section-' + group.id} key={group.id}>
+      {p.groups.map((group, index) => (
+        <section
+          className="gallery-section"
+          id={'section-' + group.id}
+          key={group.id}
+          ref={index === 0 ? firstSection : undefined}
+        >
           <MasonryGrid
             tiles={group.tiles}
             large={p.largeThumbnails}
@@ -105,6 +148,7 @@ export default function Gallery(p: Props) {
               <article
                 className={'tile ' + (p.selectedId === tile.id ? 'selected' : '')}
                 key={tile.id}
+                data-tile-id={tile.id}
                 style={{
                   backgroundColor: tile.color,
                   aspectRatio: `${tile.width} / ${tile.height}`,

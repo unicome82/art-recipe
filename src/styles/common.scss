@@ -2142,7 +2142,7 @@ textarea,
     @include flex-row($gap: 4px);
   }
   &-warning {
-    width: min(440px, calc(100% - 32px));
+    width: min(520px, calc(100% - 32px));
     margin: auto;
     padding: 20px;
     &[open] {
@@ -2151,8 +2151,10 @@ textarea,
     }
     h3 {
       font-size: 16px;
+      line-height: 1.5;
       letter-spacing: normal;
       text-transform: none;
+      white-space: pre-line;
     }
     p {
       color: $muted;
@@ -2171,6 +2173,7 @@ textarea,
       height: auto;
       padding-block: 4px;
       white-space: normal;
+      word-break: keep-all;
     }
   }
   &-settings {

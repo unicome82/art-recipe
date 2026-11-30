@@ -148,7 +148,7 @@ export default function BuilderSettings({ options, paid, type, tabs, save, cance
       }}
     >
       <div className="builder-settings-heading">
-        <h2 id={titleId}>{t('Builder settings')}</h2>
+        <h2 id={titleId}>{t('Create your own options')}</h2>
         <button
           className="icon-button close-button"
           aria-label={t('Close dialog')}

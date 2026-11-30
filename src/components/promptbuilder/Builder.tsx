@@ -44,7 +44,7 @@ interface Props {
   close: () => void;
   mockupPrompt: string;
   copy: (text: string) => void;
-  save: () => Promise<string | null>;
+  save: (stay?: boolean) => Promise<string | null>;
 }
 export default function Builder(p: Props) {
   const { t } = useTranslation();
@@ -62,10 +62,24 @@ export default function Builder(p: Props) {
     else if (settingsOpen) exitSettings();
     else p.close();
   }
+  // A draft is kept only by saving it first; otherwise settings open on a clean draft.
+  function openSettings() {
+    if (p.hasDraft) setConfirming(true);
+    else setSettingsType(p.type);
+  }
   function confirmSettings() {
     setConfirming(false);
     setSettingsType(p.type);
-    if (p.hasDraft) p.resetDraft();
+    p.resetDraft();
+  }
+  async function saveAndConfigure() {
+    if (saving) return;
+    setSaving(true);
+    setSaveError('');
+    const error = await p.save(true);
+    setSaving(false);
+    if (error) setSaveError(error);
+    else confirmSettings();
   }
   async function savePrompt() {
     if (saving) return;
@@ -180,7 +194,7 @@ export default function Builder(p: Props) {
             <button
               className="icon-button"
               aria-label={t('Builder settings')}
-              onClick={() => setConfirming(true)}
+              onClick={openSettings}
               aria-haspopup="dialog"
               disabled={saving}
             >
@@ -378,7 +392,6 @@ export default function Builder(p: Props) {
           ref={warningRef}
           className="modal builder-warning"
           aria-labelledby={`${tabsId}-warning`}
-          aria-describedby={`${tabsId}-warning-message`}
           onKeyDown={(event) => {
             if (event.key !== 'Escape') return;
             event.preventDefault();
@@ -391,16 +404,24 @@ export default function Builder(p: Props) {
             setConfirming(false);
           }}
         >
-          <h3 id={`${tabsId}-warning`}>{t('Builder settings')}</h3>
-          <p id={`${tabsId}-warning-message`}>
-            {t('Setting builder options resets your selected options. Do you want to continue?')}
-          </p>
+          <h3 id={`${tabsId}-warning`}>
+            {t('Your draft prompt and selected options will be reset. Save before continuing?')}
+          </h3>
+          {saveError && <p role="alert">{t(saveError)}</p>}
           <div className="prompt-actions">
-            <button className="secondary" autoFocus onClick={() => setConfirming(false)}>
+            <button
+              className="secondary"
+              autoFocus
+              disabled={saving}
+              onClick={() => setConfirming(false)}
+            >
               {t('Cancel')}
             </button>
-            <button className="primary" onClick={confirmSettings}>
-              {t('Configure')}
+            <button className="secondary" disabled={saving} onClick={confirmSettings}>
+              {t('Reset and open settings')}
+            </button>
+            <button className="primary" disabled={saving} onClick={() => void saveAndConfigure()}>
+              {t(saving ? 'Saving…' : 'Save and open settings')}
             </button>
           </div>
         </dialog>

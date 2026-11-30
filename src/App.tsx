@@ -293,10 +293,11 @@ export default function App({
       setModal('prompt');
     }
   }
-  async function saveDraft() {
+  // Staying keeps the builder open, as when saving before opening builder settings.
+  async function saveDraft(stay = false) {
     if (draft.pending) return 'Could not save the prompt. Try again.';
     const error = await presets.save(draft.settings);
-    if (error) return error;
+    if (error || stay) return error;
     setComposerOpen(false);
     setPresetOpen(true);
     setPromptFilter(null);

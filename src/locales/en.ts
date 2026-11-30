@@ -149,9 +149,11 @@ const translation: Record<string, string> = {
   'Builder prompt': 'Builder prompt',
   Copy: 'Copy',
   Save: 'Save',
-  'Setting builder options resets your selected options. Do you want to continue?':
-    'Setting builder options resets your selected options. Do you want to continue?',
-  Configure: 'Configure',
+  'Your draft prompt and selected options will be reset. Save before continuing?':
+    'Your draft prompt and selected options will be reset.\nSave before continuing?',
+  'Reset and open settings': 'Reset and open settings',
+  'Save and open settings': 'Save and open settings',
+  'Create your own options': 'Create your own options',
   'Builder settings': 'Builder settings',
   Category: 'Category',
   'Category name': 'Category name',
