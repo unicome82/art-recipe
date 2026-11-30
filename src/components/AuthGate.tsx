@@ -121,7 +121,7 @@ export default function AuthGate() {
     return (
       <Suspense
         fallback={
-          <p className="auth-page" role="status">
+          <p className="auth-loading" role="status">
             {t('Opening your gallery…')}
           </p>
         }
@@ -142,57 +142,59 @@ export default function AuthGate() {
 
   return (
     <main className="auth-page">
-      <div className="auth-language">
-        <LanguageMenu />
-      </div>
-      <section className="auth-card" aria-labelledby="auth-title">
-        <header className="auth-heading">
-          <Logo />
-          <h1 id="auth-title">My Studio</h1>
-          {!loading && supabase && <p>{t('Sign in to your private gallery.')}</p>}
-        </header>
-        <button className="secondary" onClick={() => showLogin(null)}>
-          {t('Back to public gallery')}
-        </button>
-        {loading ? (
-          <p role="status">{t('Restoring your session…')}</p>
-        ) : !supabase ? (
-          <p>{t('Sign-in setup is required.')}</p>
-        ) : (
-          <>
-            <button
-              className="primary auth-google"
-              disabled={Boolean(pending)}
-              onClick={() => void signIn('google')}
-            >
-              {t(pending === 'google' ? 'Opening Google…' : 'Continue with Google')}
-            </button>
-            <div className="auth-divider">{t('Or use email')}</div>
-            <form onSubmit={(event) => void signIn('email', event)}>
-              <label htmlFor="auth-email">{t('Email address')}</label>
-              <input
-                id="auth-email"
-                type="email"
-                autoComplete="email"
-                required
-                value={email}
-                onChange={(event) => setEmail(event.target.value)}
-              />
-              <button className="secondary" disabled={Boolean(pending)} type="submit">
-                {t(pending === 'email' ? 'Sending link…' : 'Send sign-in link')}
+      <div className="auth-panel">
+        <div className="auth-language">
+          <LanguageMenu />
+        </div>
+        <section className="auth-card" aria-labelledby="auth-title">
+          <button className="auth-back" onClick={() => showLogin(null)}>
+            {t('Back to gallery')}
+          </button>
+          <header className="auth-heading">
+            <Logo />
+            <h1 id="auth-title">My Studio</h1>
+            {!loading && supabase && <p>{t('Sign in to your private gallery.')}</p>}
+          </header>
+          {loading ? (
+            <p role="status">{t('Restoring your session…')}</p>
+          ) : !supabase ? (
+            <p>{t('Sign-in setup is required.')}</p>
+          ) : (
+            <>
+              <button
+                className="primary auth-google"
+                disabled={Boolean(pending)}
+                onClick={() => void signIn('google')}
+              >
+                {t(pending === 'google' ? 'Opening Google…' : 'Continue with Google')}
               </button>
-            </form>
-            {sentTo && (
-              <p role="status">
-                {t('We sent a sign-in link to {{email}}. Open it in this browser.', {
-                  email: sentTo,
-                })}
-              </p>
-            )}
-            {error && <p role="alert">{t(error)}</p>}
-          </>
-        )}
-      </section>
+              <div className="auth-divider">{t('Or use email')}</div>
+              <form onSubmit={(event) => void signIn('email', event)}>
+                <label htmlFor="auth-email">{t('Email address')}</label>
+                <input
+                  id="auth-email"
+                  type="email"
+                  autoComplete="email"
+                  required
+                  value={email}
+                  onChange={(event) => setEmail(event.target.value)}
+                />
+                <button className="secondary" disabled={Boolean(pending)} type="submit">
+                  {t(pending === 'email' ? 'Sending link…' : 'Send sign-in link')}
+                </button>
+              </form>
+              {sentTo && (
+                <p role="status">
+                  {t('We sent a sign-in link to {{email}}. Open it in this browser.', {
+                    email: sentTo,
+                  })}
+                </p>
+              )}
+              {error && <p role="alert">{t(error)}</p>}
+            </>
+          )}
+        </section>
+      </div>
     </main>
   );
 }

@@ -1527,37 +1527,73 @@ textarea,
     padding-inline: 20px;
   }
 }
+.auth-loading {
+  @include grid-center;
+  min-height: 100dvh;
+}
 .auth-page {
   display: grid;
+  grid-template-columns: 56fr 44fr;
   min-height: 100dvh;
-  place-items: center;
-  padding: 56px 20px;
+  background: $page;
+  &::before {
+    content: '';
+    background: #c54c1c url('../assets/login-art.webp') center / cover no-repeat;
+  }
+  @media (max-width: $mobile) {
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: clamp(144px, 26dvh, 248px) 1fr;
+  }
+}
+.auth-panel {
   position: relative;
+  @include grid-center;
+  min-width: 0;
+  padding: 76px 24px 156px;
   .auth-language {
     position: absolute;
-    inset: 16px 16px auto auto;
+    inset: 16px 32px auto auto;
+  }
+  button {
+    border-radius: 999px;
+  }
+  @media (max-width: $mobile) {
+    padding: 64px 24px 48px;
+    .auth-language {
+      inset: 12px 16px auto auto;
+    }
   }
 }
 .auth-card {
   @include flex-column;
-  width: min(100%, 400px);
-  gap: 20px;
-  padding: 32px;
-  border: 1px solid $dialog-border;
-  border-radius: 8px;
-  background: $page;
+  width: min(100%, 356px);
+  .auth-back {
+    align-self: center;
+    min-height: 36px;
+    padding: 0 8px;
+    font-size: 16px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-transform: none;
+    letter-spacing: normal;
+  }
   .auth-heading {
     display: grid;
-    justify-items: start;
-    gap: 8px;
+    justify-items: center;
+    gap: 12px;
+    margin: 52px 0 44px;
+    text-align: center;
     .brand-logo {
-      width: 36px;
-      height: 28px;
-      margin-bottom: 4px;
+      width: 48px;
+      height: 40px;
+      margin-bottom: 8px;
+    }
+    p {
+      font-size: 20px;
     }
   }
   h1 {
-    font-size: 32px;
+    font-size: 36px;
     line-height: 1.15;
     font-weight: 800;
   }
@@ -1565,10 +1601,14 @@ textarea,
     color: $muted;
     overflow-wrap: anywhere;
   }
+  > p {
+    margin-top: 12px;
+  }
   .auth-divider {
-    @include flex-row($gap: 12px);
+    @include flex-row($gap: 16px);
+    margin: 36px 0 40px;
     color: $muted;
-    font-size: 12px;
+    font-size: 14px;
     &::before,
     &::after {
       content: '';
@@ -1580,16 +1620,31 @@ textarea,
   form {
     @include flex-column;
     gap: 8px;
+    label {
+      font-size: 16px;
+    }
+    button {
+      margin-top: 8px;
+    }
   }
-  input,
-  button {
-    min-height: 36px;
+  :is(.primary, .secondary) {
+    min-height: 48px;
+    padding-block: 8px;
+    font-size: 16px;
+  }
+  input {
+    min-height: 44px;
+    border-radius: 8px;
   }
   @media (max-width: $mobile) {
-    padding: 24px;
-    input,
-    button {
-      min-height: 44px;
+    .auth-heading {
+      margin-block: 24px 28px;
+      p {
+        font-size: 16px;
+      }
+    }
+    .auth-divider {
+      margin-block: 24px;
     }
   }
 }

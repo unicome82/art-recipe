@@ -174,7 +174,7 @@ const translation: Record<string, string> = {
   'Private (only me)': '비공개 (나만 보기)',
   'My gallery': '내 갤러리',
   'Load more images': '이미지 더 보기',
-  'Back to public gallery': '공개 갤러리로 돌아가기',
+  'Back to gallery': '갤러리로 돌아가기',
   'Edit image details': '이미지 정보 수정',
   'Could not update the image. Try again.': '이미지 정보를 수정하지 못했어요. 다시 시도해 주세요.',
   'Sign in': '로그인',

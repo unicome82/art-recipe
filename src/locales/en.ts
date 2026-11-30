@@ -174,7 +174,7 @@ const translation: Record<string, string> = {
   'Private (only me)': 'Private (only me)',
   'My gallery': 'My gallery',
   'Load more images': 'Load more images',
-  'Back to public gallery': 'Back to public gallery',
+  'Back to gallery': 'Back to gallery',
   'Edit image details': 'Edit image details',
   'Could not update the image. Try again.': 'Could not update the image. Try again.',
   'Sign in': 'Sign in',
