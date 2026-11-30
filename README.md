@@ -78,3 +78,9 @@ Supabase SQL Editor에서 기존 3개 마이그레이션에 이어 [Storage 전�
 실패한 업로드는 같은 화면에서 재시도할 수 있습니다. 화면을 닫은 뒤에는 갤러리에 표시되는 미완료 항목을 삭제해 한도와 파일을 정리할 수 있습니다. 이전 R2 이미지 행은 Storage 갤러리에서 제외됩니다.
 
 [외부 서비스 목록](EXTERNAL-SERVICES.md)
+
+## 공개 갤러리 배포
+
+1. 기존 마이그레이션 다음으로 [공개 갤러리 SQL](supabase/migrations/202611300006_public_gallery.sql)을 적용합니다.
+2. 같은 Supabase 프로젝트에 `supabase functions deploy public-image --project-ref <project-ref> --no-verify-jwt`로 이미지 제공 함수를 배포합니다.
+3. Cloudflare Pages를 배포합니다. 새 업로드 화면의 기본값은 공개이며, 기존 이미지와 이전 클라이언트의 업로드는 기존 공개 범위를 유지합니다. Storage 버킷은 비공개 상태를 유지합니다.

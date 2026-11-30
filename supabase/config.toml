@@ -1,0 +1,4 @@
+project_id = "my-studio"
+
+[functions.public-image]
+verify_jwt = false

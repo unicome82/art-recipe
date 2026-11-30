@@ -1,3 +1,4 @@
+import type { ImageVisibility } from '../types';
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Icon from './Icon';
@@ -21,6 +22,7 @@ interface QueuedImage {
   file: File;
   name: string;
   promptId: string;
+  visibility: ImageVisibility;
   retry?: boolean;
   error?: string;
 }
@@ -132,6 +134,7 @@ export default function UploadImage({
     const used = new Set([...assignedNames, ...countNames.keys()]);
     const additions = valid.slice(0, remaining).map((file) => ({
       id: crypto.randomUUID(),
+      visibility: 'public' as const,
       file,
       name: nextName(file.name, used),
       promptId:
@@ -158,8 +161,13 @@ export default function UploadImage({
       const step = { current: index + 1, total: batch.length };
       setProgress({ ...step, percent: 0 });
       try {
-        await uploadImage(image.file, image.id, `${image.name}.webp`, image.promptId, (percent) =>
-          setProgress({ ...step, percent }),
+        await uploadImage(
+          image.file,
+          image.id,
+          `${image.name}.webp`,
+          image.promptId,
+          image.visibility,
+          (percent) => setProgress({ ...step, percent }),
         );
         setCompletedNames((current) => [...current, image.name]);
         setQueue((current) => current.filter((item) => item.id !== image.id));
@@ -241,114 +249,129 @@ export default function UploadImage({
           void submit();
         }}
       >
-        <div className="upload-columns">
-          <div className="upload-picker">
-            <label className="secondary upload-picker-file">
-              <Icon name="cloud_upload" size="16" />
-              <span>{t('Choose images')}</span>
-              <input
-                type="file"
-                multiple
-                accept={imageFormats.join(',')}
-                disabled={uploading || full}
-                ref={fileInput}
-                onChange={(event) => {
-                  addFiles(Array.from(event.currentTarget.files ?? []));
-                  event.currentTarget.value = '';
-                }}
-              />
-            </label>
-            <div className="upload-instructions">
-              <p>{t('Paste an image or drag files here.')}</p>
-              <p>{t('Up to 5 images · JPEG, PNG, WebP · 10 MB each')}</p>
-            </div>
+        <div className="upload-picker">
+          <label className="secondary upload-picker-file">
+            <Icon name="cloud_upload" size="16" />
+            <span>{t('Choose images')}</span>
+            <input
+              type="file"
+              multiple
+              accept={imageFormats.join(',')}
+              disabled={uploading || full}
+              ref={fileInput}
+              onChange={(event) => {
+                addFiles(Array.from(event.currentTarget.files ?? []));
+                event.currentTarget.value = '';
+              }}
+            />
+          </label>
+          <div className="upload-instructions">
+            <p>{t('Paste an image or drag files here.')}</p>
+            <p>{t('Up to 5 images · JPEG, PNG, WebP · 10 MB each')}</p>
           </div>
-          {queue.length > 0 && (
-            <ul className="upload-queue">
-              {queue.map((image) => {
-                const errorMessage = nameError(image) || image.error;
-                const nameId = `${titleId}-${image.id}`;
-                return (
-                  <li key={image.id}>
-                    <div className="upload-preview">
-                      <UploadThumbnail file={image.file} />
-                    </div>
-                    <div className="upload-row-fields">
-                      <label className="upload-file">
-                        <span>{t('Filename')}</span>
-                        <span className="upload-name-input">
-                          <input
-                            type="text"
-                            name="filename"
-                            value={image.name}
-                            maxLength={maxNameLength}
-                            spellCheck={false}
-                            autoComplete="off"
-                            disabled={uploading || image.retry}
-                            aria-invalid={!!nameError(image)}
-                            aria-describedby={errorMessage ? nameId : undefined}
-                            onChange={(event) => {
-                              const name = event.currentTarget.value.replace(/[^A-Za-z0-9_-]/g, '');
-                              setQueue((current) =>
-                                current.map((item) =>
-                                  item.id === image.id ? { ...item, name, error: undefined } : item,
-                                ),
-                              );
-                            }}
-                          />
-                          <span>.webp</span>
-                        </span>
-                      </label>
-                      <label className="upload-file">
-                        <span>{t('Saved prompt')}</span>
-                        <select
-                          aria-label={t('Saved prompt for {{name}}', { name: image.name })}
-                          value={image.promptId}
-                          disabled={uploading || image.retry || promptState !== 'ready'}
+        </div>
+        {queue.length > 0 && (
+          <ul className="upload-queue">
+            {queue.map((image) => {
+              const errorMessage = nameError(image) || image.error;
+              const nameId = `${titleId}-${image.id}`;
+              return (
+                <li key={image.id}>
+                  <div className="upload-preview">
+                    <UploadThumbnail file={image.file} />
+                  </div>
+                  <div className="upload-row-fields">
+                    <label className="upload-file">
+                      <span>{t('Filename')}</span>
+                      <span className="upload-name-input">
+                        <input
+                          type="text"
+                          name="filename"
+                          value={image.name}
+                          maxLength={maxNameLength}
+                          spellCheck={false}
+                          autoComplete="off"
+                          disabled={uploading || image.retry}
+                          aria-invalid={!!nameError(image)}
+                          aria-describedby={errorMessage ? nameId : undefined}
                           onChange={(event) => {
-                            const promptId = event.target.value;
+                            const name = event.currentTarget.value.replace(/[^A-Za-z0-9_-]/g, '');
                             setQueue((current) =>
                               current.map((item) =>
-                                item.id === image.id
-                                  ? { ...item, promptId, error: undefined }
-                                  : item,
+                                item.id === image.id ? { ...item, name, error: undefined } : item,
                               ),
                             );
                           }}
-                        >
-                          <option value="">{t('No prompt')}</option>
-                          {prompts.map((prompt) => (
-                            <option key={prompt.id} value={prompt.id}>
-                              {prompt.name}
-                            </option>
-                          ))}
-                        </select>
-                      </label>
-                      {errorMessage && (
-                        <p id={nameId} role="alert">
-                          {t(errorMessage)}
-                        </p>
-                      )}
-                    </div>
-                    <button
-                      type="button"
-                      className="icon-button close-button upload-preview-remove"
-                      aria-label={t('Remove {{name}}', { name: image.name || image.file.name })}
-                      disabled={uploading}
-                      onClick={() => {
-                        setQueue((current) => current.filter((item) => item.id !== image.id));
-                        setError('');
-                        requestAnimationFrame(() => fileInput.current?.focus());
-                      }}
-                    >
-                      <Icon name="close" size="24" className="w200" />
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          )}
-        </div>
+                        />
+                        <span>.webp</span>
+                      </span>
+                    </label>
+                    <label className="upload-file">
+                      <span>{t('Saved prompt')}</span>
+                      <select
+                        aria-label={t('Saved prompt for {{name}}', { name: image.name })}
+                        value={image.promptId}
+                        disabled={uploading || image.retry || promptState !== 'ready'}
+                        onChange={(event) => {
+                          const promptId = event.target.value;
+                          setQueue((current) =>
+                            current.map((item) =>
+                              item.id === image.id ? { ...item, promptId, error: undefined } : item,
+                            ),
+                          );
+                        }}
+                      >
+                        <option value="">{t('No prompt')}</option>
+                        {prompts.map((prompt) => (
+                          <option key={prompt.id} value={prompt.id}>
+                            {prompt.name}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="upload-file">
+                      <span>{t('Image visibility')}</span>
+                      <select
+                        value={image.visibility}
+                        disabled={uploading || image.retry}
+                        onChange={(event) => {
+                          const visibility =
+                            event.currentTarget.value === 'private' ? 'private' : 'public';
+                          setQueue((current) =>
+                            current.map((item) =>
+                              item.id === image.id ? { ...item, visibility } : item,
+                            ),
+                          );
+                        }}
+                      >
+                        <option value="public">{t('Public')}</option>
+                        <option value="private">{t('Private (only me)')}</option>
+                      </select>
+                    </label>
+                    {errorMessage && (
+                      <p id={nameId} role="alert">
+                        {t(errorMessage)}
+                      </p>
+                    )}
+                  </div>
+                  <button
+                    type="button"
+                    className="icon-button close-button upload-preview-remove"
+                    aria-label={t('Remove {{name}}', { name: image.name || image.file.name })}
+                    disabled={uploading}
+                    onClick={() => {
+                      setQueue((current) => current.filter((item) => item.id !== image.id));
+                      setError('');
+                      requestAnimationFrame(() => fileInput.current?.focus());
+                    }}
+                  >
+                    <Icon name="close" size="24" className="w200" />
+                  </button>
+                </li>
+              );
+            })}
+          </ul>
+        )}
         {promptState === 'loading' && queue.length > 0 && (
           <p role="status">{t('Loading saved prompts…')}</p>
         )}

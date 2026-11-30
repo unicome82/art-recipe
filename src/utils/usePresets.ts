@@ -60,7 +60,7 @@ const saveError = 'Could not save the prompt. Try again.';
 const limitError = 'You can save up to 10 prompts. Delete one to make room.';
 
 interface Options {
-  userId: string;
+  userId?: string;
   filterType: FilterType;
   query: string;
   effectiveFilters: Selection;
@@ -83,6 +83,7 @@ export function usePresets({ userId, filterType, query, effectiveFilters, showTo
   const [loadVersion, setLoadVersion] = useState(0);
   const [importing, setImporting] = useState(false);
   useEffect(() => {
+    if (!userId) return;
     const controller = new AbortController();
     async function load() {
       try {
@@ -146,7 +147,7 @@ export function usePresets({ userId, filterType, query, effectiveFilters, showTo
     (preset) => -presets.indexOf(preset),
   );
   async function save(settings: PresetSettings): Promise<string | null> {
-    if (!supabase || loadState !== 'ready') return saveError;
+    if (!supabase || !userId || loadState !== 'ready') return saveError;
     try {
       const { data, error } = await supabase
         .from('prompts')
@@ -165,6 +166,7 @@ export function usePresets({ userId, filterType, query, effectiveFilters, showTo
   }
 
   async function remove(id: string) {
+    if (!userId) return false;
     try {
       const response = await supabase
         ?.from('prompts')
@@ -184,7 +186,7 @@ export function usePresets({ userId, filterType, query, effectiveFilters, showTo
   }
 
   async function importLocal() {
-    if (!supabase || loadState !== 'ready' || importing) return;
+    if (!supabase || !userId || loadState !== 'ready' || importing) return;
     setImporting(true);
     let remaining = [...localPresets];
     try {

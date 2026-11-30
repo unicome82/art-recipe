@@ -15,7 +15,12 @@ import UploadImage from './components/UploadImage';
 import Presets from './components/promptbuilder/Presets';
 import Builder from './components/promptbuilder/Builder';
 import { builderCategories, isCustomOption, makeImagePrompt } from './utils/promptBuilder';
-import { useImageGallery, usePrivateImage } from './utils/imageGallery';
+import {
+  useGalleryImage,
+  useImageGallery,
+  usePublicFavorites,
+  usePublicGallery,
+} from './utils/imageGallery';
 import { normalizeRatio } from './utils/filters';
 import { compactQuery, mobileQuery, useMediaQuery } from './utils/useMediaQuery';
 import { filterCatalog, useGalleryFilters } from './utils/useGalleryFilters';
@@ -35,17 +40,34 @@ function storedBookmarks(key: string): string[] {
     return [];
   }
 }
+export type SignInAction =
+  | 'builder'
+  | 'favorites'
+  | 'prompts'
+  | 'upload'
+  | 'account'
+  | { favoriteId: string };
+
 export default function App({
   userId,
   email,
   avatarUrl,
   paid,
+  signIn,
+  initialAction,
+  onInitialActionHandled,
 }: {
-  userId: string;
+  userId?: string;
   email: string;
   avatarUrl?: string;
   paid: boolean;
+  signIn: (action: SignInAction) => void;
+  initialAction: SignInAction | null;
+  onInitialActionHandled: () => void;
 }) {
+  useEffect(() => {
+    if (userId && initialAction) onInitialActionHandled();
+  }, [userId, initialAction, onInitialActionHandled]);
   const bookmarkKey = `my-studio-bookmarks:${userId}`;
   const { t } = useTranslation();
   const [copyFallback, setCopyFallback] = useState('');
@@ -79,23 +101,59 @@ export default function App({
     const timer = setTimeout(finishFilterClose, 350);
     return () => clearTimeout(timer);
   }, [filterClosing]);
-  const [upload, setUpload] = useState<{ promptId?: string } | null>(null);
-  const [composerOpen, setComposerOpen] = useState(false);
-  const [presetOpen, setPresetOpen] = useState(false);
+  const [upload, setUpload] = useState<{ promptId?: string } | null>(
+    initialAction === 'upload' ? {} : null,
+  );
+  const [composerOpen, setComposerOpen] = useState(initialAction === 'builder');
+  const [presetOpen, setPresetOpen] = useState(
+    initialAction === 'prompts' || initialAction === 'upload',
+  );
+  const [presetView, setPresetView] = useState<'prompts' | 'gallery'>(
+    initialAction === 'upload' ? 'gallery' : 'prompts',
+  );
+  const promptView = presetOpen && presetView === 'prompts';
   const [favoriteSort, setFavoriteSort] = useState<SortOrder>('newest');
   const [gallerySort, setGallerySort] = useState<GallerySort>('random');
   const [largeThumbnails, setLargeThumbnails] = useState(false);
   const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [onlySaved, setOnlySaved] = useState(initialAction === 'favorites');
+  const [bookmarks, setBookmarks] = useState(() => {
+    const saved = storedBookmarks(bookmarkKey);
+    return initialAction && typeof initialAction === 'object'
+      ? [...new Set([...saved, initialAction.favoriteId])]
+      : saved;
+  });
   const images = useImageGallery(userId);
-  const selected = images.tiles.find((tile) => tile.id === selectedId);
-  const fullImage = usePrivateImage(selected && !selected.deleting ? selected.id : null, 'full');
+  const publicGallery = usePublicGallery();
+  const favorites = usePublicFavorites(onlySaved ? bookmarks : null);
+  const galleryTiles = presetOpen
+    ? images.tiles
+    : onlySaved
+      ? [
+          ...images.tiles,
+          ...favorites.tiles.filter((tile) => !images.tiles.some((own) => own.id === tile.id)),
+        ]
+      : publicGallery.tiles;
+  const galleryState = presetOpen
+    ? images.state
+    : onlySaved
+      ? favorites.state
+      : publicGallery.state;
+  const retryGallery = presetOpen
+    ? () => images.refresh(true)
+    : onlySaved
+      ? favorites.retry
+      : publicGallery.retry;
+  const filtersOpen = presetOpen && builder;
+  const selected = galleryTiles.find((tile) => tile.id === selectedId);
+  const owned = selected && images.tiles.find((tile) => tile.id === selected.id);
+  const detail = owned ?? selected;
+  const fullImage = useGalleryImage(detail && !detail.deleting ? detail.id : null, 'full', !owned);
   // Compact screens show the filter and the detail as overlays, so only one stays open.
   const compact = useMediaQuery(compactQuery);
   useEffect(() => {
     if (compact && selected) setBuilder(false);
   }, [compact, selected]);
-  const [bookmarks, setBookmarks] = useState(() => storedBookmarks(bookmarkKey));
-  const [onlySaved, setOnlySaved] = useState(false);
   const [headerHidden, setHeaderHidden] = useState(false);
   const [toast, setToast] = useState('');
   const [toastVersion, setToastVersion] = useState(0);
@@ -113,7 +171,7 @@ export default function App({
     setToastVersion((version) => version + 1);
   }
   const gallery = useGalleryFilters({
-    tiles: images.tiles,
+    tiles: galleryTiles,
     onlySaved,
     bookmarks,
     favoriteSort,
@@ -142,8 +200,9 @@ export default function App({
     return true;
   }
   const presets = usePresets({ userId, filterType, query, effectiveFilters, showToast });
-  const resultCount = presetOpen ? presets.visiblePresets.length : displayGroups[0].tiles.length;
+  const resultCount = promptView ? presets.visiblePresets.length : displayGroups[0].tiles.length;
   function openComposer() {
+    if (!userId) return signIn('builder');
     draft.applyFilters(effectiveFilters, filterType);
     if (builder && matchMedia(mobileQuery).matches) {
       closeFilter(() => setComposerOpen(true));
@@ -152,15 +211,18 @@ export default function App({
     if (matchMedia(compactQuery).matches) setBuilder(false);
     setComposerOpen(true);
   }
-  const toggleBookmark = (id: string) =>
+  function toggleBookmark(id: string) {
+    if (!userId) return signIn({ favoriteId: id });
     setBookmarks((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+  }
   useEffect(() => {
+    if (!userId) return;
     try {
       localStorage.setItem(bookmarkKey, JSON.stringify(bookmarks));
     } catch {
       /* Storage may be disabled. */
     }
-  }, [bookmarks, bookmarkKey]);
+  }, [bookmarks, bookmarkKey, userId]);
   useEffect(() => {
     if (!toast) return;
     const timer = setTimeout(() => setToast(''), 2800);
@@ -228,47 +290,62 @@ export default function App({
   }
   async function saveDraft() {
     if (draft.pending) return 'Could not save the prompt. Try again.';
-    return presets.save(draft.settings);
+    const error = await presets.save(draft.settings);
+    if (error) return error;
+    setComposerOpen(false);
+    setPresetOpen(true);
+    setPresetView('prompts');
+    setOnlySaved(false);
+    setSelectedId(null);
+    presets.setPresetSort('newest');
+    gallery.clearAll();
+    resetGalleryScroll();
+    return null;
   }
   function closeComposer() {
     setComposerOpen(false);
   }
-  const snapshot = selected?.type
+  const snapshot = detail?.type
     ? {
-        photo: selected.type === 'photo',
-        design: selected.type === 'design',
-        selection: selected.selection,
-        fields: selected.fields,
-        customOptions: selected.customOptions,
+        photo: detail.type === 'photo',
+        design: detail.type === 'design',
+        selection: detail.selection,
+        fields: detail.fields,
+        customOptions: detail.customOptions,
       }
     : null;
   const detailCatalog = [...catalog, ...(snapshot?.customOptions ?? [])];
   const detailPrompt =
-    selected?.type && snapshot
+    detail?.type && snapshot
       ? makeImagePrompt(
           detailCatalog,
           snapshot.selection,
           {
             ...snapshot.fields,
-            'Aspect Ratio': normalizeRatio(`${selected.width}:${selected.height}`),
+            'Aspect Ratio': normalizeRatio(`${detail.width}:${detail.height}`),
           },
-          selected.type,
+          detail.type,
         )
       : '';
   return (
     <>
       <Header
-        account={{
-          email,
-          avatarUrl,
-          imageUsage: images.state === 'ready' ? images.tiles.length : images.state,
-          promptUsage:
-            presets.loadState === 'ready' ? presets.allPresets.length : presets.loadState,
-          retryUsage: () => {
-            if (images.state === 'error') images.refresh(true);
-            if (presets.loadState === 'error') presets.retry();
-          },
-        }}
+        signIn={() => signIn('account')}
+        account={
+          userId
+            ? {
+                email,
+                avatarUrl,
+                imageUsage: images.state === 'ready' ? images.tiles.length : images.state,
+                promptUsage:
+                  presets.loadState === 'ready' ? presets.allPresets.length : presets.loadState,
+                retryUsage: () => {
+                  if (images.state === 'error') images.refresh(true);
+                  if (presets.loadState === 'error') presets.retry();
+                },
+              }
+            : undefined
+        }
         hidden={headerHidden}
         home={() => {
           gallery.clearAll();
@@ -285,15 +362,18 @@ export default function App({
         showBookmarks={onlySaved}
         showPrompts={presetOpen}
         toggleBookmarks={() => {
+          if (!userId) return signIn('favorites');
           setOnlySaved(!onlySaved);
-          gallery.clearQuery();
+          gallery.clearAll();
           setPresetOpen(false);
           setSelectedId(null);
           resetGalleryScroll();
         }}
         togglePrompts={() => {
+          if (!userId) return signIn('prompts');
           setPresetOpen(!presetOpen);
-          gallery.clearQuery();
+          setPresetView('prompts');
+          gallery.clearAll();
           setOnlySaved(false);
           setSelectedId(null);
           resetGalleryScroll();
@@ -301,11 +381,11 @@ export default function App({
       />
       <div
         className={
-          'workspace ' + (builder ? 'with-builder ' : '') + (selected ? 'with-detail' : '')
+          'workspace ' + (filtersOpen ? 'with-builder ' : '') + (selected ? 'with-detail' : '')
         }
         style={{ '--builder-width': `${builderWidth}px` } as CSSProperties}
       >
-        {builder && (
+        {filtersOpen && (
           <>
             <button
               className="mobile-scrim"
@@ -330,37 +410,65 @@ export default function App({
         <main
           ref={galleryRef}
           className="gallery"
-          aria-label={t(presetOpen ? 'Saved mockups' : onlySaved ? 'Favorites' : 'Image gallery')}
+          aria-label={t(
+            promptView
+              ? 'Saved mockups'
+              : presetOpen
+                ? 'My gallery'
+                : onlySaved
+                  ? 'Favorites'
+                  : 'Image gallery',
+          )}
         >
           <div className="results-heading">
             <div className="section-heading">
               <div className="results-heading-start">
-                <button
-                  className="icon-button filter-toggle"
-                  aria-label={t('Toggle filters')}
-                  aria-pressed={builder}
-                  aria-expanded={builder}
-                  onClick={() => {
-                    if (builder) return closeFilter();
-                    if (compact) setSelectedId(null);
-                    setBuilder(true);
-                  }}
-                >
-                  <Icon name="filter_list" size="20" />
-                </button>
+                {presetOpen && (
+                  <button
+                    className="icon-button filter-toggle"
+                    aria-label={t('Toggle filters')}
+                    aria-pressed={builder}
+                    aria-expanded={builder}
+                    onClick={() => {
+                      if (builder) return closeFilter();
+                      if (compact) setSelectedId(null);
+                      setBuilder(true);
+                    }}
+                  >
+                    <Icon name="filter_list" size="20" />
+                  </button>
+                )}
                 <span className="result-count" role="status" aria-live="polite">
                   {resultCount}
                 </span>
               </div>
               <div className="gallery-heading-actions">
-                {presetOpen ? (
+                {presetOpen && (
+                  <div className="gallery-view" role="group" aria-label={t('Saved mockups')}>
+                    {(['prompts', 'gallery'] as const).map((view) => (
+                      <button
+                        key={view}
+                        className="secondary"
+                        aria-pressed={presetView === view}
+                        onClick={() => {
+                          setPresetView(view);
+                          setSelectedId(null);
+                          resetGalleryScroll();
+                        }}
+                      >
+                        {t(view === 'prompts' ? 'View by prompt' : 'View as gallery')}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                {promptView ? (
                   <CollectionSort value={presets.presetSort} change={presets.setPresetSort} />
                 ) : onlySaved ? (
                   <CollectionSort value={favoriteSort} change={setFavoriteSort} />
                 ) : (
                   <CollectionSort value={gallerySort} change={setGallerySort} random />
                 )}
-                {!presetOpen && (
+                {!promptView && (
                   <div className="thumbnail-sizes" role="group" aria-label={t('Thumbnail size')}>
                     <button
                       className="icon-button"
@@ -398,7 +506,7 @@ export default function App({
               </SelectionSummary>
             )}
           </div>
-          {presetOpen ? (
+          {promptView ? (
             <Presets
               presets={presets.visiblePresets}
               loadState={presets.loadState}
@@ -410,15 +518,33 @@ export default function App({
               upload={(promptId) => setUpload({ promptId })}
               remove={presets.remove}
               copy={copy}
+              linkedImages={(promptId) => {
+                const tiles = images.tiles.filter(
+                  (tile) => tile.promptId === promptId && !tile.deleting,
+                );
+                return (
+                  tiles.length > 0 && (
+                    <Gallery
+                      largeThumbnails={false}
+                      groups={[{ id: promptId, label: '', tiles }]}
+                      bookmarks={bookmarks}
+                      selectedId={selectedId ?? undefined}
+                      emptyMessage="No images"
+                      select={(tile) => setSelectedId(tile.id)}
+                      toggleBookmark={toggleBookmark}
+                    />
+                  )
+                );
+              }}
             />
-          ) : images.state !== 'ready' ? (
+          ) : galleryState !== 'ready' && galleryTiles.length === 0 ? (
             <div className="empty-state">
-              {images.state === 'loading' ? (
+              {galleryState === 'loading' ? (
                 <p role="status">{t('Loading gallery…')}</p>
               ) : (
                 <>
                   <p role="alert">{t('Could not load the gallery.')}</p>
-                  <button className="secondary" onClick={() => images.refresh(true)}>
+                  <button className="secondary" onClick={retryGallery}>
                     {t('Try again')}
                   </button>
                 </>
@@ -437,7 +563,7 @@ export default function App({
                     ? 'No bookmarks'
                     : 'No images'
               }
-              upload={onlySaved ? undefined : () => setUpload({})}
+              upload={onlySaved ? undefined : () => (userId ? setUpload({}) : signIn('upload'))}
               select={(tile) => {
                 if (compact) setBuilder(false);
                 setSelectedId(tile.id);
@@ -445,6 +571,28 @@ export default function App({
               toggleBookmark={toggleBookmark}
             />
           )}
+          {!presetOpen &&
+            !onlySaved &&
+            galleryTiles.length > 0 &&
+            (publicGallery.hasMore || publicGallery.state === 'error') && (
+              <div className="gallery-more">
+                <button
+                  className="secondary"
+                  disabled={publicGallery.state === 'loading'}
+                  onClick={
+                    publicGallery.state === 'error' ? publicGallery.retry : publicGallery.more
+                  }
+                >
+                  {t(
+                    publicGallery.state === 'error'
+                      ? 'Try again'
+                      : publicGallery.state === 'loading'
+                        ? 'Loading gallery…'
+                        : 'Load more images',
+                  )}
+                </button>
+              </div>
+            )}
           <footer className="site-footer">
             {t('Copyright notice', { year: new Date().getFullYear() })}
           </footer>
@@ -468,7 +616,7 @@ export default function App({
             />
             <ImageDetail
               key={selected.id}
-              image={{ ...selected, src: fullImage.url }}
+              image={{ ...(detail ?? selected), src: fullImage.url }}
               imageError={fullImage.error}
               retryImage={fullImage.retry}
               bookmarked={bookmarks.includes(selected.id)}
@@ -484,17 +632,34 @@ export default function App({
                     }
                   : undefined
               }
-              remove={async () => {
-                try {
-                  await images.remove(selected.id);
-                  setBookmarks((current) => current.filter((id) => id !== selected.id));
-                  setSelectedId((current) => (current === selected.id ? null : current));
-                  showToast('Image deleted.');
-                  return true;
-                } catch {
-                  return false;
-                }
-              }}
+              update={
+                owned && !owned.deleting
+                  ? async (name, visibility) => {
+                      const error = await images.update(owned.id, name, visibility);
+                      if (!error) {
+                        publicGallery.refresh();
+                        favorites.retry();
+                      }
+                      return error;
+                    }
+                  : undefined
+              }
+              remove={
+                owned
+                  ? async () => {
+                      try {
+                        await images.remove(selected.id);
+                        publicGallery.refresh();
+                        setBookmarks((current) => current.filter((id) => id !== selected.id));
+                        setSelectedId((current) => (current === selected.id ? null : current));
+                        showToast('Image deleted.');
+                        return true;
+                      } catch {
+                        return false;
+                      }
+                    }
+                  : undefined
+              }
               copy={copy}
               toggleBookmark={() => toggleBookmark(selected.id)}
               close={() => setSelectedId(null)}
@@ -510,10 +675,12 @@ export default function App({
           close={() => {
             setUpload(null);
             images.refresh();
+            publicGallery.refresh();
           }}
           saved={() => {
             setUpload(null);
             images.refresh();
+            publicGallery.refresh();
             showToast('Upload complete.');
           }}
           imageCount={images.state === 'ready' ? images.tiles.length : undefined}

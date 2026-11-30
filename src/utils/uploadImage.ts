@@ -1,3 +1,4 @@
+import type { ImageVisibility } from '../types';
 import { supabase } from './supabase';
 
 export const imageBucket = 'my-studio-images';
@@ -27,6 +28,7 @@ export async function uploadImage(
   id: string,
   fileName: string,
   promptId: string,
+  visibility: ImageVisibility,
   onProgress: (percent: number) => void,
 ) {
   if (!supabase) throw new Error('configuration');
@@ -53,6 +55,7 @@ export async function uploadImage(
     image_height: full.height,
     image_bytes: full.blob.size + thumb.blob.size,
     original_name: fileName,
+    image_visibility: visibility,
   });
   if (reserved.error) {
     const errors: Record<string, string> = {

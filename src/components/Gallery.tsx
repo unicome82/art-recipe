@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } fro
 import { useTranslation } from 'react-i18next';
 import FavoriteButton from './FavoriteButton';
 import Icon from './Icon';
-import { usePrivateImage } from '../utils/imageGallery';
+import { useGalleryImage } from '../utils/imageGallery';
 import { imageName } from '../utils/imageName';
 import type { GallerySection, GalleryTile } from '../types';
 interface Props {
@@ -16,7 +16,7 @@ interface Props {
   toggleBookmark: (id: string) => void;
 }
 function Thumbnail({ id }: { id: string }) {
-  const { url } = usePrivateImage(id, 'thumbnail');
+  const { url } = useGalleryImage(id, 'thumbnail');
   return url ? <img className="tile-image" src={url} alt="" decoding="async" /> : null;
 }
 // Column count follows the grid's CSS: a fixed --grid-columns on mobile, else as many
@@ -97,10 +97,7 @@ export default function Gallery(p: Props) {
                   title={t('Upload images')}
                   onClick={p.upload}
                 >
-                  <Icon name="image" size="24" />
-                  <span className="tile-upload-add" aria-hidden="true">
-                    <Icon name="add" size="16" />
-                  </span>
+                  <Icon name="add" size="36" className="w200" />
                 </button>
               )
             }
@@ -113,7 +110,18 @@ export default function Gallery(p: Props) {
                   aspectRatio: `${tile.width} / ${tile.height}`,
                 }}
               >
-                {!tile.deleting && <Thumbnail id={tile.id} />}
+                {!tile.deleting &&
+                  (tile.thumb ? (
+                    <img
+                      className="tile-image"
+                      src={tile.thumb}
+                      alt=""
+                      loading="lazy"
+                      decoding="async"
+                    />
+                  ) : (
+                    <Thumbnail id={tile.id} />
+                  ))}
                 <button
                   className="tile-main"
                   aria-label={t('View {{name}}', { name: imageName(tile) })}

@@ -6,7 +6,8 @@ import AccountMenu from './AccountMenu';
 import LanguageMenu from './LanguageMenu';
 import Logo from './Logo';
 interface Props {
-  account: ComponentProps<typeof AccountMenu>;
+  signIn: () => void;
+  account?: ComponentProps<typeof AccountMenu>;
   home: () => void;
   query: string;
   search: (value: string) => void;
@@ -127,7 +128,18 @@ export default function Header(p: Props) {
           <Icon name="collections_bookmark" size="20" />
         </button>
         <LanguageMenu />
-        <AccountMenu {...p.account} />
+        {p.account ? (
+          <AccountMenu {...p.account} />
+        ) : (
+          <button
+            className="icon-button"
+            aria-label={t('Sign in')}
+            title={t('Sign in')}
+            onClick={p.signIn}
+          >
+            <Icon name="person" size="20" />
+          </button>
+        )}
       </div>
     </header>
   );

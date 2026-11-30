@@ -6,14 +6,15 @@ import { imageName } from '../utils/imageName';
 import { imageStyle } from '../utils/imageStyle';
 import Panel from './Panel';
 import SelectedOptions, { type SelectedOptionsProps } from './promptbuilder/SelectedOptions';
-import type { GalleryTile } from '../types';
+import type { GalleryTile, ImageVisibility } from '../types';
 interface Props {
   image: GalleryTile;
   bookmarked: boolean;
   stylePrompt: string;
   promptOptions: Omit<SelectedOptionsProps, 'remove'> | null;
   restore?: () => void;
-  remove: () => Promise<boolean>;
+  remove?: () => Promise<boolean>;
+  update?: (name: string, visibility: ImageVisibility) => Promise<string | null>;
   imageError: boolean;
   retryImage: () => void;
   copy: (text: string) => void;
@@ -24,11 +25,16 @@ interface Props {
 export default function ImageDetail(p: Props) {
   const { t } = useTranslation();
   const image = p.image;
+  const [editing, setEditing] = useState(false);
+  const [name, setName] = useState(image.fileName);
+  const [visibility, setVisibility] = useState<ImageVisibility>(image.visibility ?? 'private');
+  const [updating, setUpdating] = useState(false);
+  const [updateError, setUpdateError] = useState('');
   const [confirm, setConfirm] = useState(image.deleting);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState(false);
   async function remove() {
-    if (deleting) return;
+    if (deleting || !p.remove) return;
     setDeleting(true);
     if (!(await p.remove())) {
       setDeleteError(true);
@@ -38,16 +44,6 @@ export default function ImageDetail(p: Props) {
   return (
     <Panel className="detail" label={t('Image detail')} close={p.close}>
       <div className="panel-heading sticky-heading">
-        <div className="detail-name">
-          <h2 className="detail-title">{imageName(image)}</h2>
-          <button
-            className="detail-name-copy"
-            aria-label={t('Copy image name')}
-            onClick={() => p.copy(imageName(image))}
-          >
-            <Icon name="content_copy" size="16" />
-          </button>
-        </div>
         <button
           className="icon-button close-button"
           aria-label={t('Close image detail')}
@@ -88,6 +84,21 @@ export default function ImageDetail(p: Props) {
           </div>
         )}
         {image.deleting && <p className="detail-status">{t('Deletion incomplete')}</p>}
+        {p.remove && image.visibility && (
+          <span className="detail-visibility">
+            {t(image.visibility === 'public' ? 'Public' : 'Private (only me)')}
+          </span>
+        )}
+        <div className="detail-name">
+          <h2 className="detail-title">{imageName(image)}</h2>
+          <button
+            className="detail-name-copy"
+            aria-label={t('Copy image name')}
+            onClick={() => p.copy(imageName(image))}
+          >
+            <Icon name="content_copy" size="16" />
+          </button>
+        </div>
         <p className="detail-status">
           {t('Image dimensions and size', {
             width: image.width,
@@ -97,9 +108,66 @@ export default function ImageDetail(p: Props) {
             ),
           })}
         </p>
+        {editing && p.update && (
+          <form
+            className="detail-edit"
+            onSubmit={async (event) => {
+              event.preventDefault();
+              if (updating || !p.update) return;
+              setUpdating(true);
+              setUpdateError('');
+              try {
+                const error = await p.update(name, visibility);
+                if (error) setUpdateError(error);
+                else setEditing(false);
+              } catch {
+                setUpdateError('Could not update the image. Try again.');
+              } finally {
+                setUpdating(false);
+              }
+            }}
+          >
+            <label>
+              {t('Filename')}
+              <input
+                value={name}
+                maxLength={125}
+                required
+                disabled={updating}
+                onChange={(event) => setName(event.currentTarget.value)}
+              />
+            </label>
+            <label>
+              {t('Image visibility')}
+              <select
+                value={visibility}
+                disabled={updating}
+                onChange={(event) =>
+                  setVisibility(event.currentTarget.value === 'public' ? 'public' : 'private')
+                }
+              >
+                <option value="public">{t('Public')}</option>
+                <option value="private">{t('Private (only me)')}</option>
+              </select>
+            </label>
+            {updateError && <p role="alert">{t(updateError)}</p>}
+            <div className="prompt-actions">
+              <button
+                className="secondary"
+                type="button"
+                disabled={updating}
+                onClick={() => setEditing(false)}
+              >
+                {t('Cancel')}
+              </button>
+              <button className="primary" type="submit" disabled={updating}>
+                {t(updating ? 'Saving…' : 'Save')}
+              </button>
+            </div>
+          </form>
+        )}
         {p.promptOptions ? (
           <>
-            <SelectedOptions {...p.promptOptions} english />
             <h3>{t('Prompt')}</h3>
             <div className="prompt-box">
               <div
@@ -119,10 +187,11 @@ export default function ImageDetail(p: Props) {
                 <Icon name="content_copy" size="16" />
               </button>
             </div>
+            <SelectedOptions {...p.promptOptions} english />
           </>
-        ) : (
+        ) : p.remove ? (
           <p className="detail-status">{t('No prompt linked')}</p>
-        )}
+        ) : null}
         {confirm && (
           <p className="detail-status" role="status">
             {t('Delete this image and its thumbnail?')}
@@ -134,42 +203,62 @@ export default function ImageDetail(p: Props) {
           </p>
         )}
       </div>
-      <div className="prompt-actions detail-actions">
-        {confirm ? (
-          <>
-            <button
-              className="secondary"
-              disabled={deleting}
-              onClick={() => {
-                setConfirm(false);
-                setDeleteError(false);
-              }}
-            >
-              {t('Cancel')}
-            </button>
-            <button className="primary" disabled={deleting} onClick={() => void remove()}>
-              {t(deleting ? 'Deleting image…' : 'Confirm image deletion')}
-            </button>
-          </>
-        ) : (
-          <>
-            {p.restore && (
-              <button className="primary" onClick={p.restore}>
-                {t('Make again with these settings')}
+      {p.remove && (
+        <div className="prompt-actions detail-actions">
+          {confirm ? (
+            <>
+              <button
+                className="secondary"
+                disabled={deleting}
+                onClick={() => {
+                  setConfirm(false);
+                  setDeleteError(false);
+                }}
+              >
+                {t('Cancel')}
               </button>
-            )}
-            <button
-              type="button"
-              className="icon-button"
-              aria-label={t('Delete image')}
-              title={t('Delete image')}
-              onClick={() => setConfirm(true)}
-            >
-              <Icon name="delete" size="20" />
-            </button>
-          </>
-        )}
-      </div>
+              <button className="primary" disabled={deleting} onClick={() => void remove()}>
+                {t(deleting ? 'Deleting image…' : 'Confirm image deletion')}
+              </button>
+            </>
+          ) : (
+            <>
+              {p.restore && (
+                <button className="primary" onClick={p.restore}>
+                  {t('Make again with these settings')}
+                </button>
+              )}
+              {p.update && (
+                <button
+                  type="button"
+                  className="icon-button"
+                  aria-label={t('Edit image details')}
+                  title={t('Edit image details')}
+                  disabled={editing}
+                  onClick={() => {
+                    setName(image.fileName);
+                    setVisibility(image.visibility ?? 'private');
+                    setUpdateError('');
+                    setEditing(true);
+                  }}
+                >
+                  <Icon name="edit" size="20" />
+                </button>
+              )}
+              <button
+                type="button"
+                className="icon-button"
+                aria-label={t('Delete image')}
+                title={t('Delete image')}
+                disabled={editing}
+                onClick={() => setConfirm(true)}
+              >
+                <Icon name="delete" size="20" />
+              </button>
+            </>
+          )}
+        </div>
+      )}
     </Panel>
   );
 }

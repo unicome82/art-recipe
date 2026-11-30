@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import catalog from 'virtual:prompt-catalog';
-import type { GalleryTile } from '../types';
+import type { GalleryTile, ImageVisibility } from '../types';
 import { builderCategories, imageType, type ImageType, type Selection } from './promptBuilder';
 import { parsePresets } from './presets';
 import { supabase } from './supabase';
@@ -13,9 +13,11 @@ interface ImageRow {
   height: number;
   bytes: number;
   created_at: string;
-  deleting: boolean;
-  storage_state: string;
-  prompt_snapshot: {
+  deleting?: boolean;
+  visibility?: ImageVisibility;
+  prompt_id?: string | null;
+  storage_state?: string;
+  prompt_snapshot?: {
     version: number;
     type: ImageType;
     options: Selection;
@@ -53,7 +55,9 @@ function asTile(row: ImageRow, index: number): GalleryTile {
     height: row.height,
     bytes: row.bytes,
     added: Date.parse(row.created_at),
-    deleting: row.deleting || row.storage_state !== 'ready',
+    deleting: Boolean(row.deleting || (row.storage_state && row.storage_state !== 'ready')),
+    visibility: row.visibility,
+    promptId: row.prompt_id,
     type: preset ? imageType(preset.photo, preset.design) : null,
     selection: preset?.selection ?? {},
     fields: preset?.fields ?? {},
@@ -78,18 +82,19 @@ function randomize(tiles: GalleryTile[]) {
   return tiles;
 }
 
-export function useImageGallery(userId: string) {
+export function useImageGallery(userId?: string) {
   const [tiles, setTiles] = useState<GalleryTile[]>([]);
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [version, setVersion] = useState(0);
   useEffect(() => {
+    if (!userId) return;
     const controller = new AbortController();
     async function load() {
       try {
         const result = await supabase
           ?.from('images')
           .select(
-            'id,file_name,width,height,bytes,created_at,deleting,prompt_snapshot,storage_state',
+            'id,file_name,width,height,bytes,created_at,deleting,prompt_snapshot,storage_state,visibility,prompt_id',
           )
           .not('storage_state', 'is', null)
           .eq('user_id', userId)
@@ -127,7 +132,7 @@ export function useImageGallery(userId: string) {
 
   async function remove(id: string) {
     try {
-      if (!supabase) throw new Error('Storage unavailable');
+      if (!supabase || !userId) throw new Error('Storage unavailable');
       const begin = await supabase.rpc('begin_image_removal', { image_id: id });
       if (begin.error) throw begin.error;
       if (begin.data) {
@@ -144,10 +149,138 @@ export function useImageGallery(userId: string) {
     setTiles((current) => current.filter((tile) => tile.id !== id));
   }
 
-  return { tiles, state, refresh, remove };
+  async function update(id: string, name: string, visibility: ImageVisibility) {
+    const result = await supabase?.rpc('update_studio_image', {
+      image_id: id,
+      display_name: name,
+      image_visibility: visibility,
+    });
+    if (!result || result.error || !result.data) {
+      if (result?.error?.message === 'duplicate_image_name')
+        return 'This filename is already in use. Choose another name.';
+      if (result?.error?.message === 'invalid_image_name')
+        return 'Use English letters, numbers, hyphens, or underscores. Start with a letter or number.';
+      return 'Could not update the image. Try again.';
+    }
+    setTiles((current) =>
+      current.map((tile) => (tile.id === id ? { ...tile, fileName: name, visibility } : tile)),
+    );
+    return null;
+  }
+
+  return { tiles, state, refresh, remove, update };
 }
 
-export function usePrivateImage(id: string | null, rendition: 'full' | 'thumbnail') {
+type Rendition = 'full' | 'thumbnail';
+
+export function publicImageUrl(id: string, rendition: Rendition) {
+  const base = import.meta.env.VITE_SUPABASE_URL?.trim().replace(/\/$/, '');
+  return base ? `${base}/functions/v1/public-image?${new URLSearchParams({ id, rendition })}` : '';
+}
+
+const pageSize = 48;
+
+function asPublicTile(row: ImageRow, index: number): GalleryTile {
+  return {
+    ...asTile(row, index),
+    visibility: 'public',
+    thumb: publicImageUrl(row.id, 'thumbnail'),
+  };
+}
+
+export function usePublicFavorites(ids: string[] | null) {
+  const [tiles, setTiles] = useState<GalleryTile[]>([]);
+  const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [version, setVersion] = useState(0);
+  useEffect(() => {
+    if (!ids) return;
+    const controller = new AbortController();
+    setState('loading');
+    async function load() {
+      try {
+        const rows: ImageRow[] = [];
+        for (let offset = 0; ids && offset < ids.length; offset += pageSize) {
+          const result = await supabase
+            ?.rpc('list_studio_images', {
+              only_ids: ids.slice(offset, offset + pageSize),
+            })
+            .abortSignal(controller.signal);
+          if (controller.signal.aborted) return;
+          if (!result || result.error || !Array.isArray(result.data))
+            throw new Error('Could not load favorites');
+          rows.push(...result.data);
+        }
+        setTiles(rows.map(asPublicTile));
+        setState('ready');
+      } catch {
+        if (!controller.signal.aborted) setState('error');
+      }
+    }
+    void load();
+    return () => controller.abort();
+  }, [ids, version]);
+  return { tiles, state, retry: () => setVersion((previous) => previous + 1) };
+}
+
+export function usePublicGallery() {
+  const [tiles, setTiles] = useState<GalleryTile[]>([]);
+  const [cursor, setCursor] = useState<{ id: string; createdAt: string } | null>(null);
+  const [hasMore, setHasMore] = useState(false);
+  const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
+  const [version, setVersion] = useState(0);
+  useEffect(() => {
+    const controller = new AbortController();
+    async function load() {
+      try {
+        const result = await supabase
+          ?.rpc(
+            'list_studio_images',
+            cursor ? { before_created_at: cursor.createdAt, before_id: cursor.id } : {},
+          )
+          .abortSignal(controller.signal);
+        if (controller.signal.aborted) return;
+        if (!result || result.error || !Array.isArray(result.data))
+          throw new Error('Could not load public images');
+        const rows: ImageRow[] = result.data;
+        setHasMore(rows.length > pageSize);
+        const page = rows.slice(0, pageSize).map(asPublicTile);
+        setTiles((previous) =>
+          cursor
+            ? [...previous, ...page.filter((tile) => !previous.some((old) => old.id === tile.id))]
+            : randomize(page),
+        );
+        const last = rows[pageSize - 1];
+        setNextCursor(last ? { id: last.id, createdAt: last.created_at } : null);
+        setState('ready');
+      } catch {
+        if (!controller.signal.aborted) setState('error');
+      }
+    }
+    void load();
+    return () => controller.abort();
+  }, [cursor, version]);
+  const [nextCursor, setNextCursor] = useState<typeof cursor>(null);
+  return {
+    tiles,
+    state,
+    hasMore,
+    more: () => {
+      if (!nextCursor || state !== 'ready') return;
+      setState('loading');
+      setCursor(nextCursor);
+    },
+    retry: () => {
+      setState('loading');
+      setVersion((previous) => previous + 1);
+    },
+    refresh: () => {
+      setCursor(null);
+      setVersion((previous) => previous + 1);
+    },
+  };
+}
+
+export function useGalleryImage(id: string | null, rendition: Rendition, publicImage = false) {
   const [image, setImage] = useState<{ id: string; url?: string; error?: boolean } | null>(null);
   const [retry, setRetry] = useState(0);
   useEffect(() => {
@@ -158,11 +291,24 @@ export function usePrivateImage(id: string | null, rendition: 'full' | 'thumbnai
     async function load(imageId: string) {
       try {
         if (!supabase) throw new Error('Storage unavailable');
-        const session = await supabase.auth.getSession();
-        if (!session.data.session) throw new Error('No image session');
-        const path = imagePath(session.data.session.user.id, imageId, rendition);
-        const { data: blob, error } = await supabase.storage.from(imageBucket).download(path);
-        if (error) throw error;
+        let blob: Blob;
+        if (publicImage) {
+          const response = await fetch(publicImageUrl(imageId, rendition), {
+            cache: 'no-store',
+            signal: controller.signal,
+          });
+          if (!response.ok) throw new Error('Image unavailable');
+          blob = await response.blob();
+        } else {
+          const {
+            data: { session },
+          } = await supabase.auth.getSession();
+          if (!session) throw new Error('No image session');
+          const path = imagePath(session.user.id, imageId, rendition);
+          const result = await supabase.storage.from(imageBucket).download(path);
+          if (result.error) throw result.error;
+          blob = result.data;
+        }
         if (controller.signal.aborted) return;
         url = URL.createObjectURL(blob);
         setImage({ id: imageId, url });
@@ -175,7 +321,7 @@ export function usePrivateImage(id: string | null, rendition: 'full' | 'thumbnai
       controller.abort();
       if (url) URL.revokeObjectURL(url);
     };
-  }, [id, rendition, retry]);
+  }, [id, rendition, retry, publicImage]);
   const active = image?.id === id ? image : null;
   return {
     url: active?.url ?? '',

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import Icon from '../Icon';
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import SelectedOptions from './SelectedOptions';
 import type { StylePreset } from '../../utils/presets';
 import { optionLabelKey } from '../../utils/optionChoices';
@@ -22,6 +22,7 @@ interface Props {
   importing: boolean;
   importLocal: () => Promise<void>;
   copy: (prompt: string) => void;
+  linkedImages: (promptId: string) => ReactNode;
 }
 // The image type leads every title in English, whatever the UI language.
 const typePrefix = { illustration: 'Illust', photo: 'Photo', design: 'Design' };
@@ -159,6 +160,7 @@ export default function Presets(p: Props) {
                       <Icon name="content_copy" size="16" />
                     </button>
                   </div>
+                  {p.linkedImages(preset.id)}
                   <footer className="preset-item-footer">
                     <button type="button" className="secondary" onClick={() => p.upload(preset.id)}>
                       <Icon name="image" size="20" />

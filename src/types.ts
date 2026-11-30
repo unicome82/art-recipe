@@ -1,5 +1,7 @@
 import type { Option } from './utils/promptBuilder';
 
+export type ImageVisibility = 'public' | 'private';
+
 export interface GalleryTile {
   fileName: string;
   // Generated image URL; the placeholder color shows until it loads.
@@ -7,6 +9,8 @@ export interface GalleryTile {
   // Thumbnail URL for gallery tiles.
   thumb: string;
   id: string;
+  visibility?: ImageVisibility;
+  promptId?: string | null;
   type: 'illustration' | 'photo' | 'design' | null;
   bytes: number;
   deleting: boolean;

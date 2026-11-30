@@ -109,27 +109,10 @@
 }
 .prompt-actions {
   @include flex-row($gap: 8px);
-  > .save-prompt-control {
-    flex: 1;
-    min-width: 0;
-    &.icon-only {
-      flex: none;
-      .save-prompt-button {
-        @include flex-row($justify: center);
-        aspect-ratio: 1;
-        width: auto;
-        padding: 0;
-      }
-    }
-  }
   > .primary {
     @include prompt-action-button;
     flex: 1;
     min-width: 0;
-  }
-  .save-prompt-button {
-    @include prompt-action-button;
-    width: 100%;
   }
 }
 .modal {
@@ -142,20 +125,6 @@
   color: $ink;
   &::backdrop {
     @include popup-backdrop;
-  }
-  &.builder-warning {
-    padding: 24px;
-    h2 {
-      margin-bottom: 12px;
-      font-size: 16px;
-      font-weight: 700;
-    }
-    p {
-      margin-bottom: 20px;
-    }
-    .prompt-actions {
-      padding: 0;
-    }
   }
   .prompt-textarea {
     height: 352px;
@@ -566,6 +535,31 @@ textarea,
   margin-left: auto;
   flex-shrink: 0;
 }
+.gallery-view {
+  @include flex-row($gap: 4px);
+  button {
+    min-height: 32px;
+    padding-inline: calc(8em / 11);
+    &[aria-pressed='true'] {
+      @include selected-surface;
+    }
+  }
+  @media (max-width: $mobile) {
+    button {
+      max-width: 120px;
+      white-space: normal;
+      font-size: 11px;
+    }
+  }
+}
+.gallery-more {
+  display: flex;
+  justify-content: center;
+  padding: 16px;
+  button {
+    @include prompt-action-button;
+  }
+}
 .collection-sort {
   @include flex-row($gap: 8px);
   margin-left: auto;
@@ -617,7 +611,7 @@ textarea,
     @include grid-center;
     aspect-ratio: 4 / 5;
     padding: 0;
-    border: 0;
+    border: 1px dashed $input-border;
     background: $gray-50;
     color: $muted;
     &:focus-visible {
@@ -627,17 +621,6 @@ textarea,
       &:hover {
         background: $gray-100;
       }
-    }
-    &-add {
-      @include grid-center;
-      position: absolute;
-      right: 8px;
-      bottom: 8px;
-      width: 24px;
-      height: 24px;
-      border-radius: 50%;
-      background: $page;
-      color: $ink;
     }
   }
   &-image {
@@ -755,26 +738,36 @@ textarea,
   border-left: 1px solid $line;
   background: $page;
   > .panel-heading {
-    gap: 8px;
-    padding: 12px 24px;
+    justify-content: flex-end;
+    padding: 4px 20px;
     .icon-button {
       flex-shrink: 0;
     }
   }
+  &-edit {
+    display: grid;
+    gap: 8px;
+    padding-block: 12px;
+    label {
+      display: grid;
+      gap: 4px;
+    }
+    :is(input, select) {
+      height: $input-height;
+    }
+  }
   &-scroll {
     flex-shrink: 0;
-    padding: 0 24px;
-    @media (max-width: $tablet) {
-      padding-block: 8px 20px;
-    }
+    padding: 0 20px 24px;
   }
   &-preview {
     position: relative;
     @include grid-center;
     @include image-fill;
     width: 100%;
-    margin: 0 auto 16px;
-    border-radius: 0;
+    margin-bottom: 20px;
+    overflow: hidden;
+    border-radius: 8px;
     &::before {
       content: '';
       position: absolute;
@@ -806,8 +799,8 @@ textarea,
     }
   }
   &-name {
-    flex: 1;
-    @include flex-row($gap: 4px);
+    @include flex-row($gap: 8px);
+    margin-top: 16px;
     min-width: 0;
     &-copy {
       @include grid-center;
@@ -821,13 +814,33 @@ textarea,
   }
   &-title {
     min-width: 0;
-    font-size: 14px;
-    font-weight: 700;
+    font-family: Georgia, serif;
+    font-size: clamp(20px, 5vw, 28px);
+    font-style: italic;
+    font-weight: 400;
+    line-height: 1.2;
     text-transform: none;
     letter-spacing: normal;
     overflow-wrap: anywhere;
   }
+  &-visibility,
+  .option-tags > span {
+    padding: 4px 8px;
+    border: 1px solid $input-border;
+    border-radius: 999px;
+    background: transparent;
+    color: $ink;
+    font-size: var(--text-small, 12px);
+    line-height: 1.4;
+  }
+  &-visibility {
+    display: inline-block;
+  }
   &-scroll {
+    .option-tags {
+      gap: 8px;
+      margin-top: 16px;
+    }
     > h3 {
       @include builder-option-heading;
       margin-top: 16px;
@@ -871,9 +884,6 @@ textarea,
       height: 100dvh;
       padding-top: 0;
       border-left: 0;
-    }
-    &-scroll {
-      padding-inline: 20px;
     }
   }
 }
@@ -1426,20 +1436,6 @@ textarea,
   padding-inline: calc(4em / 5);
 }
 
-// SavePrompt
-.save-style-field {
-  margin-top: 16px;
-  &:has(.prompt-textarea) {
-    @include flex-column;
-    min-height: 0;
-  }
-  .prompt-textarea {
-    min-height: 0;
-  }
-  h3 {
-    @include builder-option-heading;
-  }
-}
 .save-style-dialog {
   width: min(520px, calc(100vw - 28px));
   max-height: calc(100dvh - 40px);
@@ -1455,8 +1451,6 @@ textarea,
     @include flex-column;
   }
   > .panel-heading,
-  .save-style-field:not(:has(.prompt-textarea)),
-  .save-style-error,
   .save-style-actions {
     flex-shrink: 0;
   }
@@ -1623,20 +1617,11 @@ textarea,
       color: $muted;
     }
   }
-  .upload-columns {
-    display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-    align-items: start;
-    gap: 16px;
-    @media (max-width: $mobile) {
-      grid-template-columns: minmax(0, 1fr);
-    }
-  }
   .upload-picker {
     display: grid;
     align-content: center;
     justify-items: center;
-    min-height: 184px;
+    min-height: 120px;
     gap: 16px;
     padding: 20px 12px;
     border: 1px dashed $input-border;
@@ -1676,18 +1661,24 @@ textarea,
   }
   .upload-queue {
     display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
     padding: 0;
     list-style: none;
     > li {
       display: grid;
-      grid-template-columns: 64px minmax(0, 1fr) auto;
+      position: relative;
+      grid-template-columns: 64px minmax(0, 1fr);
       align-items: start;
       gap: 12px;
       min-width: 0;
-      padding: 12px;
+      padding: 12px 36px 12px 12px;
       border: 1px solid $line;
       border-radius: 8px;
+      @media (max-width: $mobile) {
+        grid-template-columns: minmax(0, 1fr);
+        padding: 8px;
+      }
     }
   }
   .upload-preview {
@@ -1695,6 +1686,10 @@ textarea,
     border-radius: 6px;
     overflow: hidden;
     background: $gray-50;
+    width: 64px;
+    @media (max-width: $mobile) {
+      max-width: calc(100% - 36px);
+    }
     img {
       display: block;
       width: 100%;
@@ -1703,6 +1698,9 @@ textarea,
     }
   }
   .upload-preview-remove {
+    position: absolute;
+    top: 8px;
+    right: 8px;
     color: $ink;
   }
   .upload-row-fields {
@@ -1720,6 +1718,9 @@ textarea,
       color: $muted;
       white-space: nowrap;
     }
+  }
+  .upload-file :is(input, select) {
+    height: $input-height;
   }
   .upload-file,
   .upload-progress {
@@ -1751,13 +1752,6 @@ textarea,
     }
   }
 }
-.save-style-error {
-  margin-top: 12px;
-  color: #8b4e3b;
-  font-size: $option-font-size;
-  line-height: 1.5;
-}
-
 // Presets
 .presets-page {
   --icon-button-size: 32px;
@@ -2037,34 +2031,60 @@ textarea,
   &-composer-close {
     @include flex-row($gap: 4px);
   }
-  &-settings {
+  &-warning {
     display: grid;
-    gap: 12px;
-    max-width: 652px;
-    margin-inline: auto;
-    > details,
-    &-category {
-      padding: 12px;
-      border: 1px solid $line;
-      border-radius: 8px;
+    gap: 8px;
+    margin-bottom: 16px;
+    padding: 12px;
+    border: 1px solid $line;
+    border-radius: 8px;
+  }
+  &-settings {
+    > p {
+      margin-block: 12px;
+      color: $muted;
     }
-    summary {
-      cursor: pointer;
-      font-weight: 500;
+    .option-heading {
+      justify-content: space-between;
     }
-    details details,
-    &-category p {
-      margin-top: 8px;
+    .option-list {
+      padding: 0;
     }
     .visibility {
-      @include flex-row($gap: 12px);
-      justify-content: space-between;
-      min-height: 36px;
-      white-space: pre-wrap;
-      input {
-        width: 20px;
-        height: 20px;
-        accent-color: $ink;
+      display: flex;
+      align-items: stretch;
+      max-width: 100%;
+      .option-choice {
+        position: relative;
+        flex-shrink: 1;
+        height: auto;
+        min-height: $option-control-height;
+        padding-right: 24px;
+        white-space: pre-wrap;
+        overflow-wrap: anywhere;
+        &[aria-pressed='false'] {
+          background: $gray-100;
+        }
+        .material-symbol {
+          position: absolute;
+          top: 2px;
+          right: 2px;
+        }
+        &[aria-pressed='false'] .material-symbol {
+          visibility: hidden;
+        }
+        &[aria-disabled='true'] {
+          cursor: not-allowed;
+        }
+      }
+      .remove {
+        flex-shrink: 0;
+      }
+    }
+    &-category {
+      margin-top: 16px;
+      p {
+        margin-top: 8px;
       }
     }
     form {
@@ -2076,9 +2096,33 @@ textarea,
         gap: 4px;
       }
     }
-    .prompt-actions {
-      padding: 0;
+    &-output {
+      ul {
+        display: grid;
+        gap: 8px;
+        padding: 8px 0 0;
+        list-style: none;
+      }
+      li {
+        display: flex;
+        gap: 8px;
+        justify-content: space-between;
+        overflow-wrap: anywhere;
+        span:last-child {
+          flex-shrink: 0;
+          color: $muted;
+        }
+      }
+      @media (max-width: $mobile) {
+        .builder-fullscreen-output-scroll {
+          max-height: 24dvh;
+        }
+      }
     }
+  }
+  &-save-error {
+    padding-inline: $content-padding;
+    color: $muted;
   }
   &-resolution {
     > p {

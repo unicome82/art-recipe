@@ -1,7 +1,7 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="350 336 560 560">
-  <rect x="350" y="336" width="560" height="560" rx="112" fill="#fff"/>
-  <g fill="#00001a">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="386 372 488 488">
+  <style>g{fill:#00001a;stroke:#00001a}@media (prefers-color-scheme:dark){g{fill:#fff;stroke:#fff}}</style>
+  <g stroke-width="0">
     <path d="M450 808A30 30 0 0 1 425 761L524 620A48 48 0 0 1 602 618L663 699A14 14 0 0 0 684 700L709 673A36 36 0 0 1 765 677L824 761A30 30 0 0 1 799 808Z"/>
-    <path d="M771 429A92 92 0 0 0 864 517A92 92 0 0 0 771 608A92 92 0 0 0 680 517A92 92 0 0 0 771 429Z" stroke="#00001a" stroke-width="8" stroke-linejoin="round"/>
+    <path stroke-width="8" stroke-linejoin="round" d="M771 429A92 92 0 0 0 864 517A92 92 0 0 0 771 608A92 92 0 0 0 680 517A92 92 0 0 0 771 429Z"/>
   </g>
 </svg>

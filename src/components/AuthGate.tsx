@@ -4,8 +4,22 @@ import { useTranslation } from 'react-i18next';
 import { authRedirect, supabase } from '../utils/supabase';
 import LanguageMenu from './LanguageMenu';
 import Logo from './Logo';
+import type { SignInAction } from '../App';
 
 const App = lazy(() => import('../App'));
+
+const signInKey = 'my-studio-sign-in-action';
+
+function savedAction(): SignInAction | null {
+  try {
+    const action = JSON.parse(sessionStorage.getItem(signInKey) ?? 'null');
+    if (['builder', 'favorites', 'prompts', 'upload', 'account'].includes(action)) return action;
+    if (typeof action?.favoriteId === 'string') return { favoriteId: action.favoriteId };
+  } catch {
+    // Storage may be unavailable.
+  }
+  return null;
+}
 
 function callbackFailed() {
   const url = new URL(window.location.href);
@@ -40,6 +54,18 @@ export default function AuthGate() {
   const [sentTo, setSentTo] = useState('');
   const [pending, setPending] = useState<'email' | 'google' | null>(null);
   const [error, setError] = useState('');
+  const [loginAction, setLoginAction] = useState(savedAction);
+
+  function showLogin(action: SignInAction | null) {
+    setLoginAction(action);
+    setError('');
+    try {
+      if (action) sessionStorage.setItem(signInKey, JSON.stringify(action));
+      else sessionStorage.removeItem(signInKey);
+    } catch {
+      // Continue with the current in-page login request.
+    }
+  }
 
   useEffect(() => {
     if (!supabase) return;
@@ -91,7 +117,7 @@ export default function AuthGate() {
     setPending(null);
   }
 
-  if (session) {
+  if (session || (!loginAction && !error)) {
     return (
       <Suspense
         fallback={
@@ -101,11 +127,14 @@ export default function AuthGate() {
         }
       >
         <App
-          key={session.user.id}
-          userId={session.user.id}
-          email={session.user.email ?? ''}
-          avatarUrl={googleAvatar(session.user)}
-          paid={session.user.app_metadata.plan === 'paid'}
+          key={session?.user.id ?? 'public'}
+          userId={session?.user.id}
+          email={session?.user.email ?? ''}
+          avatarUrl={session ? googleAvatar(session.user) : undefined}
+          paid={session?.user.app_metadata.plan === 'paid'}
+          initialAction={loginAction}
+          signIn={showLogin}
+          onInitialActionHandled={() => showLogin(null)}
         />
       </Suspense>
     );
@@ -122,6 +151,9 @@ export default function AuthGate() {
           <h1 id="auth-title">My Studio</h1>
           {!loading && supabase && <p>{t('Sign in to your private gallery.')}</p>}
         </header>
+        <button className="secondary" onClick={() => showLogin(null)}>
+          {t('Back to public gallery')}
+        </button>
         {loading ? (
           <p role="status">{t('Restoring your session…')}</p>
         ) : !supabase ? (
