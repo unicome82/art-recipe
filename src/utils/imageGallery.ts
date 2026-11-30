@@ -4,7 +4,7 @@ import type { GalleryTile } from '../types';
 import { builderCategories, imageType, type ImageType, type Selection } from './promptBuilder';
 import { parsePresets } from './presets';
 import { supabase } from './supabase';
-import { uploadEndpoint } from './uploadImage';
+import { imageBucket, imagePath } from './uploadImage';
 
 interface ImageRow {
   id: string;
@@ -14,6 +14,7 @@ interface ImageRow {
   bytes: number;
   created_at: string;
   deleting: boolean;
+  storage_state: string;
   prompt_snapshot: {
     version: number;
     type: ImageType;
@@ -52,7 +53,7 @@ function asTile(row: ImageRow, index: number): GalleryTile {
     height: row.height,
     bytes: row.bytes,
     added: Date.parse(row.created_at),
-    deleting: row.deleting,
+    deleting: row.deleting || row.storage_state !== 'ready',
     type: preset ? imageType(preset.photo, preset.design) : null,
     selection: preset?.selection ?? {},
     fields: preset?.fields ?? {},
@@ -85,7 +86,10 @@ export function useImageGallery(userId: string) {
       try {
         const result = await supabase
           ?.from('images')
-          .select('id,file_name,width,height,bytes,created_at,deleting,prompt_snapshot')
+          .select(
+            'id,file_name,width,height,bytes,created_at,deleting,prompt_snapshot,storage_state',
+          )
+          .not('storage_state', 'is', null)
           .eq('user_id', userId)
           .order('created_at', { ascending: false })
           .order('id')
@@ -121,8 +125,17 @@ export function useImageGallery(userId: string) {
 
   async function remove(id: string) {
     try {
-      const response = await imageRequest(id, { method: 'DELETE' });
-      if (!response.ok) throw new Error('Could not delete image');
+      if (!supabase) throw new Error('Storage unavailable');
+      const begin = await supabase.rpc('begin_image_removal', { image_id: id });
+      if (begin.error) throw begin.error;
+      if (begin.data) {
+        const removed = await supabase.storage
+          .from(imageBucket)
+          .remove([imagePath(userId, id, 'full'), imagePath(userId, id, 'thumbnail')]);
+        if (removed.error) throw removed.error;
+        const done = await supabase.rpc('finish_image_removal', { image_id: id });
+        if (done.error) throw done.error;
+      }
     } finally {
       refresh();
     }
@@ -130,19 +143,6 @@ export function useImageGallery(userId: string) {
   }
 
   return { tiles, state, refresh, remove };
-}
-
-async function imageRequest(id: string, init: RequestInit, rendition?: 'full' | 'thumbnail') {
-  if (!supabase || !uploadEndpoint) throw new Error('Image settings missing');
-  const { data, error } = await supabase.auth.getSession();
-  if (error || !data.session) throw new Error('No image session');
-  const path = `/images/${encodeURIComponent(id)}${rendition ? `/${rendition}` : ''}`;
-  return fetch(new URL(path, uploadEndpoint), {
-    ...init,
-    headers: { authorization: `Bearer ${data.session.access_token}` },
-    cache: 'no-store',
-    redirect: 'error',
-  });
 }
 
 export function usePrivateImage(id: string | null, rendition: 'full' | 'thumbnail') {
@@ -155,9 +155,12 @@ export function usePrivateImage(id: string | null, rendition: 'full' | 'thumbnai
     let url: string | undefined;
     async function load(imageId: string) {
       try {
-        const response = await imageRequest(imageId, { signal: controller.signal }, rendition);
-        if (!response.ok) throw new Error('Could not load image');
-        const blob = await response.blob();
+        if (!supabase) throw new Error('Storage unavailable');
+        const session = await supabase.auth.getSession();
+        if (!session.data.session) throw new Error('No image session');
+        const path = imagePath(session.data.session.user.id, imageId, rendition);
+        const { data: blob, error } = await supabase.storage.from(imageBucket).download(path);
+        if (error) throw error;
         if (controller.signal.aborted) return;
         url = URL.createObjectURL(blob);
         setImage({ id: imageId, url });

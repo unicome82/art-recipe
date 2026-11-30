@@ -1,0 +1,50 @@
+# My Studio 설정 체크리스트
+
+현재 진행 위치는 **5. Supabase Storage 전환**입니다.
+
+## 1. GitHub
+
+- [x] `unicome82/my-studio`의 `main`에 앱, Worker, SQL 마이그레이션 올리기
+
+## 2. Supabase
+
+- [x] **New organization**에서 이름 `studio`, 플랜 **Free**, 용도 **Personal** 선택. 나머지 설문은 선택 사항
+- [x] 조직 안에서 **New project** → 이름 `my-studio` → DB 비밀번호와 리전 설정
+- [x] Project URL과 Publishable Key 확인
+- [x] **SQL Editor**에서 마이그레이션 순서대로 실행
+  1. [프롬프트 저장](supabase/migrations/202611300001_create_prompts.sql)
+  2. [이미지 업로드](supabase/migrations/202611300002_create_images.sql)
+  3. [비공개 갤러리](supabase/migrations/202611300003_private_gallery.sql)
+
+## 3. 이메일 로그인
+
+- [ ] Resend에서 발신 도메인 추가 → DNS 레코드 등록 → Verified 확인
+- [ ] Supabase Auth의 SMTP에 `smtp.resend.com`, 포트 `587`, 사용자 `resend`, Resend API 키, 검증된 발신 주소 입력
+- [ ] Supabase에서 이메일 로그인 활성화
+
+## 4. Google 로그인
+
+- [x] Google Cloud에서 웹 애플리케이션용 OAuth 클라이언트 생성
+- [x] Google의 승인된 리디렉션 URI에 Supabase Google 공급자 화면에 나온 콜백 URL 추가
+- [x] Google Client ID와 Client Secret을 Supabase에 입력하고 Google 공급자 활성화
+- [ ] Google 앱이 Testing 상태라면 테스터 이메일 추가
+
+## 5. Supabase Storage와 브라우저 변환
+
+- [x] Supabase SQL Editor에서 [Storage 전환 마이그레이션](supabase/migrations/202611300004_supabase_image_storage.sql) 실행
+- [ ] Storage에서 비공개 `my-studio-images` 버킷 생성 확인
+
+## 6. Cloudflare Pages
+
+- [x] GitHub `unicome82/my-studio`의 `main` 연결과 첫 배포
+- [x] Supabase 공개 환경 변수 연결과 Google 로그인 확인
+- [ ] Storage 전환 코드가 포함된 버전으로 재배포
+- [ ] JPEG/PNG 한 장으로 업로드·미리보기·확대·삭제 확인
+
+## 7. 비공개 베타
+
+- [ ] 신규 가입을 끄고 테스트 계정 2개 초대
+- [ ] 이메일 매직링크와 Google 로그인 확인
+- [ ] 이미지 업로드, 계정 간 접근 차단, 설정 복원, 삭제·사용량 확인
+
+자세한 절차는 [README.md](README.md)에 있습니다. 비밀번호와 비밀 키는 각 서비스 설정 화면에 직접 입력합니다.

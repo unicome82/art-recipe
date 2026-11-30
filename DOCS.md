@@ -1,14 +1,16 @@
 # Markdown 파일 목록
 
-작성 시점 작업공간 기준으로 총 140개입니다.
+작성 시점 작업공간 기준으로 총 142개입니다.
 
 ## 프로젝트 문서
 
 - [AGENTS.md](AGENTS.md)
 - [DOCS.md](DOCS.md)
+- [EXTERNAL-SERVICES.md](EXTERNAL-SERVICES.md)
 - [MY-STUDIO.md](MY-STUDIO.md)
 - [PROMPT-BUILDER.md](PROMPT-BUILDER.md)
 - [README.md](README.md)
+- [SETUP-CHECKLIST.md](SETUP-CHECKLIST.md)
 - [src/assets/README.md](src/assets/README.md)
 
 ## 옵션 카탈로그

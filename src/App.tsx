@@ -485,7 +485,10 @@ export default function App({ userId, email }: { userId: string; email: string }
       </div>
       {uploadOpen && (
         <UploadImage
-          close={() => setUploadOpen(false)}
+          close={() => {
+            setUploadOpen(false);
+            images.refresh();
+          }}
           saved={() => {
             setUploadOpen(false);
             images.refresh();

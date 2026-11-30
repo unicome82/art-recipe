@@ -14,7 +14,7 @@ Free의 초기 한도는 이미지 50장, 저장 프롬프트 10개입니다. �
 
 ## 개발
 
-현재 저장소에는 프런트엔드 골격과 프롬프트 빌더가 있습니다. 로그인은 Supabase 프로젝트 설정 후 사용할 수 있습니다. 프롬프트는 계정에 저장됩니다. 이미지 업로드는 Worker 설정 후 사용할 수 있습니다. 운영 배포는 후속 단계입니다.
+현재 저장소에는 프런트엔드 골격과 프롬프트 빌더가 있습니다. 로그인은 Supabase 프로젝트 설정 후 사용할 수 있습니다. 프롬프트는 계정에 저장됩니다. 이미지 업로드는 Supabase Storage 전환 SQL을 적용한 뒤 사용할 수 있습니다. 운영 배포는 후속 단계입니다.
 
 Node.js 22 이상과 npm을 사용합니다.
 
@@ -48,7 +48,7 @@ Supabase 프로젝트에 `supabase/migrations/202611300001_create_prompts.sql`�
 
 이전 단계에서 같은 계정으로 브라우저에 저장한 항목이 있으면 저장함의 **이 브라우저의 프롬프트 가져오기**를 선택합니다. 전송된 항목부터 로컬 목록에서 정리하며, 한도에 도달하거나 네트워크 오류가 나면 남은 항목을 다시 가져올 수 있습니다.
 
-## 비공개 이미지 업로드 설정
+## 이전 Cloudflare R2 업로드 설정
 
 1. Supabase에 `supabase/migrations/202611300002_create_images.sql`을 적용합니다. 사용자당 이미지 50장 한도와 이미지 조회 RLS를 적용합니다.
 2. Cloudflare에 비공개 R2 버킷을 만들고 `worker/wrangler.jsonc`의 이름을 일치시킵니다. 공개 개발 URL과 퍼블릭 도메인은 비활성 상태로 둡니다. Worker의 Images 바인딩을 활성화합니다.
@@ -57,7 +57,7 @@ Supabase 프로젝트에 `supabase/migrations/202611300001_create_prompts.sql`�
 
 JPEG·PNG·WebP를 최대 10MB까지 받습니다. 브라우저가 로그인 토큰과 파일을 Worker에 전송하면 Worker가 권한을 확인하고 비공개 R2에 긴 변 최대 2048px WebP와 긴 변 최대 480px 썸네일을 저장합니다. 연결한 프롬프트 설정은 업로드 시점에 복제되어 원본 프롬프트를 수정하거나 삭제해도 복원할 수 있습니다. 응답이 유실되면 같은 업로드 ID로 재시도합니다. DB 커밋을 확인할 수 없는 오류에서는 정상 파일 삭제를 피하기 위해 객체를 보존하며 Worker 로그에 업로드 ID를 남깁니다.
 
-## 비공개 갤러리 설정
+## 이전 Worker의 비공개 갤러리 설정
 
 `supabase/migrations/202611300003_private_gallery.sql`을 적용한 뒤 같은 Worker를 다시 배포합니다. 로그인 계정으로 이미지 목록을 가져오고, Worker가 소유권을 확인한 뒤 썸네일과 확대용 WebP를 전달합니다. 이미지 상세에서 **이 설정으로 다시 만들기**를 선택하면 업로드 당시 스냅샷이 새 빌더 초안으로 열립니다.
 
@@ -65,9 +65,14 @@ JPEG·PNG·WebP를 최대 10MB까지 받습니다. 브라우저가 로그인 토
 
 ## Cloudflare Pages 비공개 베타
 
-1. Supabase Auth 설정을 마치고 `supabase/migrations/`의 SQL 파일을 파일명 순서대로 적용합니다. 초대제로 운영하는 동안에는 Supabase Auth에서 신규 가입을 끄고 운영자가 테스트 계정을 미리 초대합니다. Google로 입장할 테스터의 경우 초대한 이메일과 Google 계정이 일치하는지 실제 환경에서 확인합니다.
-2. 비공개 R2와 Images 바인딩을 연결한 Worker를 배포합니다. Worker의 `APP_ORIGIN`과 Supabase Auth의 Site URL 및 허용 리디렉션 URL에 베타 프런트엔드 주소를 등록합니다.
-3. Cloudflare Pages에서 저장소 루트를 빌드 루트로 지정하고, Node.js 22, 빌드 명령 `npm run build`, 출력 디렉터리 `dist`를 사용합니다. `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`, `VITE_IMAGE_UPLOAD_URL`을 빌드 환경에 설정합니다.
-4. 배포 주소에서 계정 두 개로 로그인·로그아웃·세션 복원, 프롬프트 저장, 이미지 업로드, 상대 계정의 비공개 이미지 접근 차단, 설정 복원, 파일 삭제를 검증합니다. 계정 메뉴의 Free 사용량과 서버 한도(이미지 50장·프롬프트 10개), 모바일 및 한국어·영어 화면도 확인합니다.
+Supabase Auth를 설정하고 `supabase/migrations/`의 SQL 파일을 파일명 순서대로 적용합니다. 초대제로 운영할 때는 신규 가입을 끄고 운영자가 테스트 계정을 초대합니다. Pages는 저장소 루트, Node.js 22, 빌드 명령 `npm run build`, 출력 디렉터리 `dist`를 사용합니다. 빌드 환경에 `VITE_SUPABASE_URL`과 `VITE_SUPABASE_PUBLISHABLE_KEY`를 설정합니다.
 
-사용량은 계정의 DB 목록을 기준으로 표시합니다. 삭제가 중단되어 정리가 남은 이미지는 재시도 후 삭제가 완료될 때까지 사용량에 포함됩니다.
+배포 주소에서 두 계정의 로그인·로그아웃, 프롬프트 저장, 이미지 업로드, 상대 계정의 접근 차단, 설정 복원, 파일 삭제를 검증합니다. 사용량은 계정의 DB 목록 기준입니다. 미완료 항목도 정리 전까지 사용량에 포함됩니다.
+
+## 카드 등록 없이 비공개 이미지 업로드 사용하기
+
+Supabase SQL Editor에서 기존 3개 마이그레이션에 이어 [Storage 전환 SQL](supabase/migrations/202611300004_supabase_image_storage.sql)을 한 번 실행한 뒤 이 버전으로 Pages를 재배포합니다. SQL이 비공개 버킷과 접근 정책을 생성합니다. Google 로그인에 쓰는 두 Supabase 환경 변수를 그대로 사용합니다. 브라우저 변환과 Supabase Storage는 `VITE_IMAGE_UPLOAD_URL` 없이 작동합니다.
+
+실패한 업로드는 같은 화면에서 재시도할 수 있습니다. 화면을 닫은 뒤에는 갤러리에 표시되는 미완료 항목을 삭제해 한도와 파일을 정리할 수 있습니다. 이전 R2 이미지 행은 Storage 갤러리에서 제외됩니다.
+
+[외부 서비스 목록](EXTERNAL-SERVICES.md)

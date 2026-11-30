@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next';
 import Icon from './Icon';
 import { freePlan } from '../utils/freePlan';
 import { imageFormats, maxUploadBytes } from '../utils/uploadLimits';
-import { uploadEndpoint, uploadImage } from '../utils/uploadImage';
+import { uploadImage } from '../utils/uploadImage';
 
 interface Props {
   close: () => void;
@@ -61,7 +61,7 @@ export default function UploadImage({
   }, [file]);
 
   async function submit() {
-    if (!file || !ready || invalid || uploading || atLimit || !uploadEndpoint) return;
+    if (!file || !ready || invalid || uploading || atLimit) return;
     uploadId.current ||= crypto.randomUUID();
     setError('');
     setProgress(0);
@@ -162,12 +162,11 @@ export default function UploadImage({
             {t('Reload saved prompts')}
           </button>
         )}
-        {!uploadEndpoint && <p>{t('Image upload setup is required.')}</p>}
         {atLimit && <p role="status">{t('Delete an image to make room for another upload.')}</p>}
         {error && <p role="alert">{t(error)}</p>}
         {progress !== null && (
           <div className="upload-progress">
-            <p role="status">{progress === 100 ? t('Processing image…') : t('Uploading image…')}</p>
+            <p role="status">{progress === 0 ? t('Processing image…') : t('Uploading image…')}</p>
             <progress aria-label={t('Upload progress')} max={100} value={progress} />
           </div>
         )}
@@ -178,7 +177,7 @@ export default function UploadImage({
           <button
             className="primary"
             type="submit"
-            disabled={!ready || invalid || uploading || atLimit || !uploadEndpoint}
+            disabled={!ready || invalid || uploading || atLimit}
           >
             {t('Upload image')}
           </button>
