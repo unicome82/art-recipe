@@ -144,7 +144,7 @@ export default function App({
     : onlySaved
       ? favorites.retry
       : publicGallery.retry;
-  const filtersOpen = presetOpen && builder;
+  const filtersOpen = builder;
   const selected = galleryTiles.find((tile) => tile.id === selectedId);
   const owned = selected && images.tiles.find((tile) => tile.id === selected.id);
   const detail = owned ?? selected;
@@ -305,13 +305,13 @@ export default function App({
   function closeComposer() {
     setComposerOpen(false);
   }
-  const snapshot = detail?.type
+  const snapshot = owned?.type
     ? {
-        photo: detail.type === 'photo',
-        design: detail.type === 'design',
-        selection: detail.selection,
-        fields: detail.fields,
-        customOptions: detail.customOptions,
+        photo: owned.type === 'photo',
+        design: owned.type === 'design',
+        selection: owned.selection,
+        fields: owned.fields,
+        customOptions: owned.customOptions,
       }
     : null;
   const detailCatalog = [...catalog, ...(snapshot?.customOptions ?? [])];
@@ -423,21 +423,19 @@ export default function App({
           <div className="results-heading">
             <div className="section-heading">
               <div className="results-heading-start">
-                {presetOpen && (
-                  <button
-                    className="icon-button filter-toggle"
-                    aria-label={t('Toggle filters')}
-                    aria-pressed={builder}
-                    aria-expanded={builder}
-                    onClick={() => {
-                      if (builder) return closeFilter();
-                      if (compact) setSelectedId(null);
-                      setBuilder(true);
-                    }}
-                  >
-                    <Icon name="filter_list" size="20" />
-                  </button>
-                )}
+                <button
+                  className="icon-button filter-toggle"
+                  aria-label={t('Toggle filters')}
+                  aria-pressed={builder}
+                  aria-expanded={builder}
+                  onClick={() => {
+                    if (builder) return closeFilter();
+                    if (compact) setSelectedId(null);
+                    setBuilder(true);
+                  }}
+                >
+                  <Icon name="filter_list" size="20" />
+                </button>
                 <span className="result-count" role="status" aria-live="polite">
                   {resultCount}
                 </span>

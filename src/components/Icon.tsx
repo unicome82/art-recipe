@@ -4,6 +4,7 @@ export type IconName =
   | 'image'
   | 'view_agenda'
   | 'favorite'
+  | 'lock'
   | 'star'
   | 'language'
   | 'person'

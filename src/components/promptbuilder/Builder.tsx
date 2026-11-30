@@ -62,14 +62,10 @@ export default function Builder(p: Props) {
     else if (settingsOpen) exitSettings();
     else p.close();
   }
-  function openSettings() {
-    if (p.hasDraft) setConfirming(true);
-    else setSettingsType(p.type);
-  }
   function confirmSettings() {
     setConfirming(false);
     setSettingsType(p.type);
-    p.resetDraft();
+    if (p.hasDraft) p.resetDraft();
   }
   async function savePrompt() {
     if (saving) return;
@@ -91,12 +87,12 @@ export default function Builder(p: Props) {
   const tabsId = useId();
   const viewportRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLDivElement>(null);
-  const warningRef = useRef<HTMLElement>(null);
+  const warningRef = useRef<HTMLDialogElement>(null);
   useLayoutEffect(() => {
-    if (confirming) {
-      warningRef.current?.querySelector('button')?.focus();
-      warningRef.current?.scrollIntoView({ block: 'nearest' });
-    }
+    const dialog = warningRef.current;
+    if (!confirming || !dialog) return;
+    dialog.showModal();
+    return () => dialog.close();
   }, [confirming]);
   useLayoutEffect(() => {
     const heading = headingRef.current;
@@ -193,10 +189,11 @@ export default function Builder(p: Props) {
               <button
                 className="icon-button"
                 aria-label={t('Builder settings')}
-                onClick={openSettings}
-                disabled={saving || confirming}
+                onClick={() => setConfirming(true)}
+                aria-haspopup="dialog"
+                disabled={saving}
               >
-                <Icon name="settings" size="24" className="w200" />
+                <Icon name="settings" size="24" className="fill" />
               </button>
             )}
             <button
@@ -225,28 +222,6 @@ export default function Builder(p: Props) {
         ) : (
           <div className="builder-scroll">
             <div className="builder-wrap">
-              {confirming && (
-                <section
-                  ref={warningRef}
-                  className="builder-warning"
-                  aria-labelledby={`${tabsId}-warning`}
-                >
-                  <h3 id={`${tabsId}-warning`}>{t('Reset your draft prompt?')}</h3>
-                  <p>
-                    {t(
-                      'Opening settings clears your draft prompt and selected options. Closing settings without saving will not restore your draft.',
-                    )}
-                  </p>
-                  <div className="prompt-actions">
-                    <button className="secondary" onClick={() => setConfirming(false)}>
-                      {t('Cancel')}
-                    </button>
-                    <button className="primary" onClick={confirmSettings}>
-                      {t('Reset and open settings')}
-                    </button>
-                  </div>
-                </section>
-              )}
               {resolving ? (
                 <section className="builder-resolution">
                   <p>{t('Choose builder options to generate a prompt.')}</p>
@@ -322,7 +297,7 @@ export default function Builder(p: Props) {
                       {t('Typography')}
                       <span className="option-heading-actions">
                         <button
-                          className="typography-toggle"
+                          className="option-switch"
                           role="switch"
                           aria-label={t('Typography')}
                           aria-checked={typography}
@@ -427,6 +402,44 @@ export default function Builder(p: Props) {
           </div>
         )}
       </div>
+      {confirming && (
+        <dialog
+          ref={warningRef}
+          className="modal builder-warning"
+          aria-labelledby={`${tabsId}-warning`}
+          aria-describedby={`${tabsId}-warning-message`}
+          onKeyDown={(event) => {
+            if (event.key !== 'Escape') return;
+            event.preventDefault();
+            event.stopPropagation();
+            setConfirming(false);
+          }}
+          onCancel={(event) => {
+            event.preventDefault();
+            event.stopPropagation();
+            setConfirming(false);
+          }}
+        >
+          <h3 id={`${tabsId}-warning`}>
+            {t(p.hasDraft ? 'Reset your draft prompt?' : 'Builder settings')}
+          </h3>
+          <p id={`${tabsId}-warning-message`}>
+            {t(
+              p.hasDraft
+                ? 'Opening settings clears your draft prompt and selected options. Closing settings without saving will not restore your draft.'
+                : 'Choose which options appear in the builder or add your own.',
+            )}
+          </p>
+          <div className="prompt-actions">
+            <button className="secondary" autoFocus onClick={() => setConfirming(false)}>
+              {t('Cancel')}
+            </button>
+            <button className="primary" onClick={confirmSettings}>
+              {t(p.hasDraft ? 'Reset and open settings' : 'Open settings')}
+            </button>
+          </div>
+        </dialog>
+      )}
     </Panel>
   );
 }

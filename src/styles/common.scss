@@ -107,6 +107,31 @@
     }
   }
 }
+button.option-switch {
+  @include flex-row($display: inline-flex);
+  flex-shrink: 0;
+  width: 28px;
+  height: 16px;
+  padding: 2px;
+  border: 0;
+  border-radius: 999px;
+  background: $toggle-background;
+  transition: background var(--transition-duration);
+  span {
+    display: block;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: $white;
+    transition: transform var(--transition-duration);
+  }
+  &[aria-checked='true'] {
+    background: $ink;
+    span {
+      transform: translateX(12px);
+    }
+  }
+}
 .prompt-actions {
   @include flex-row($gap: 8px);
   > .primary {
@@ -752,8 +777,20 @@ textarea,
       display: grid;
       gap: 4px;
     }
-    :is(input, select) {
-      height: $input-height;
+    --field-font-size: var(--text-input);
+    .prompt-actions > button {
+      @include prompt-action-button;
+      flex: 1;
+    }
+  }
+  &-visibility-field {
+    @include flex-row($gap: 8px);
+    min-height: 36px;
+    > span:first-child {
+      margin-right: auto;
+    }
+    > span:nth-child(2) {
+      color: $muted;
     }
   }
   &-scroll {
@@ -783,10 +820,7 @@ textarea,
         opacity: 1;
       }
     }
-    .favorite-button {
-      z-index: 2;
-      --favorite-size: #{$favorite-size-wide};
-    }
+
     &-open {
       position: absolute;
       inset: 0;
@@ -797,6 +831,35 @@ textarea,
       padding: 0;
       border-radius: inherit;
     }
+  }
+  &-photo-actions {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    z-index: 2;
+    @include flex-row($gap: 4px);
+    color: $favorite;
+    > span {
+      @include grid-center;
+      text-shadow: $favorite-shadow;
+      pointer-events: none;
+    }
+    .favorite-button {
+      position: static;
+      --favorite-size: #{$favorite-size-wide};
+    }
+  }
+  &-photo-info {
+    position: absolute;
+    bottom: 8px;
+    left: 8px;
+    z-index: 2;
+    padding: 2px 4px;
+    border-radius: 4px;
+    background: $image-overlay;
+    color: $white;
+    font-size: 11px;
+    pointer-events: none;
   }
   &-name {
     @include flex-row($gap: 8px);
@@ -821,9 +884,8 @@ textarea,
     line-height: 1.2;
     text-transform: none;
     letter-spacing: normal;
-    overflow-wrap: anywhere;
+    word-break: break-all;
   }
-  &-visibility,
   .option-tags > span {
     padding: 4px 8px;
     border: 1px solid $input-border;
@@ -832,9 +894,6 @@ textarea,
     color: $ink;
     font-size: var(--text-small, 12px);
     line-height: 1.4;
-  }
-  &-visibility {
-    display: inline-block;
   }
   &-scroll {
     .option-tags {
@@ -845,9 +904,19 @@ textarea,
       @include builder-option-heading;
       margin-top: 16px;
     }
-    .prompt-textarea {
-      max-height: min(320px, 40dvh);
+    .prompt-box > .icon-button {
+      top: 0;
+      right: 0;
     }
+  }
+  &-prompt {
+    padding-right: calc(var(--icon-button-size, 32px) + 8px);
+    color: $prompt-text;
+    font-size: 11px;
+    line-height: 1.3;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    user-select: text;
   }
   &-status {
     margin-block: 12px;
@@ -863,6 +932,10 @@ textarea,
     padding: 20px;
     flex-wrap: wrap;
     gap: 8px;
+    &.confirming > button {
+      @include prompt-action-button;
+      flex: 1;
+    }
     > :is(.primary, .secondary) {
       min-height: 36px;
       height: auto;
@@ -1601,6 +1674,7 @@ textarea,
   }
 }
 .upload-dialog {
+  --field-font-size: var(--text-input);
   width: min(760px, calc(100vw - 28px));
   > .panel-heading {
     min-height: 56px;
@@ -1720,7 +1794,7 @@ textarea,
     }
   }
   .upload-file :is(input, select) {
-    height: $input-height;
+    height: 36px;
   }
   .upload-file,
   .upload-progress {
@@ -1869,32 +1943,6 @@ textarea,
     text-transform: none;
     letter-spacing: normal;
   }
-  // Builder typography switch: a borderless rounded track whose thumb slides right when on.
-  .typography-toggle {
-    @include flex-row($display: inline-flex);
-    flex-shrink: 0;
-    width: 28px;
-    height: 16px;
-    padding: 2px;
-    border: 0;
-    border-radius: 999px;
-    background: $toggle-background;
-    transition: background var(--transition-duration);
-    span {
-      display: block;
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: $white;
-      transition: transform var(--transition-duration);
-    }
-    &[aria-checked='true'] {
-      background: $ink;
-      span {
-        transform: translateX(12px);
-      }
-    }
-  }
   &-viewport {
     @include flex-column;
     flex: 1;
@@ -2032,60 +2080,93 @@ textarea,
     @include flex-row($gap: 4px);
   }
   &-warning {
-    display: grid;
-    gap: 8px;
-    margin-bottom: 16px;
-    padding: 12px;
-    border: 1px solid $line;
-    border-radius: 8px;
-  }
-  &-settings {
-    > p {
-      margin-block: 12px;
+    width: min(440px, calc(100% - 32px));
+    margin: auto;
+    padding: 20px;
+    &[open] {
+      display: grid;
+      gap: 12px;
+    }
+    h3 {
+      font-size: 16px;
+      letter-spacing: normal;
+      text-transform: none;
+    }
+    p {
       color: $muted;
     }
-    .option-heading {
-      justify-content: space-between;
+  }
+  &-warning,
+  &-settings-output {
+    .prompt-actions {
+      align-items: stretch;
+    }
+    .prompt-actions > button {
+      @include prompt-action-button;
+      flex: 1 1 0;
+      min-width: 0;
+      min-height: var(--action-height, 36px);
+      height: auto;
+      padding-block: 4px;
+      white-space: normal;
+    }
+  }
+  &-settings {
+    .add-option {
+      flex-shrink: 0;
+      width: $option-control-height;
+      height: $option-control-height;
+      aspect-ratio: 1;
+      padding: 0;
     }
     .option-list {
       padding: 0;
     }
     .visibility {
+      position: relative;
       display: flex;
-      align-items: stretch;
       max-width: 100%;
       .option-choice {
         position: relative;
         flex-shrink: 1;
         height: auto;
         min-height: $option-control-height;
-        padding-right: 24px;
         white-space: pre-wrap;
         overflow-wrap: anywhere;
         &[aria-pressed='false'] {
-          background: $gray-100;
+          border-color: $gray-100;
+          background: $gray-50;
+          color: $gray-500;
         }
-        .material-symbol {
-          position: absolute;
-          top: 2px;
-          right: 2px;
-        }
-        &[aria-pressed='false'] .material-symbol {
-          visibility: hidden;
+        &[aria-pressed='true'] {
+          padding-right: 24px;
+          .material-symbol {
+            position: absolute;
+            top: 2px;
+            right: 2px;
+          }
         }
         &[aria-disabled='true'] {
           cursor: not-allowed;
         }
       }
-      .remove {
-        flex-shrink: 0;
+      &:has(.remove) {
+        .option-choice {
+          padding-right: 24px;
+        }
+        .remove {
+          position: absolute;
+          top: 0;
+          right: 0;
+          width: 24px;
+          height: 24px;
+          padding: 0;
+          color: $muted;
+        }
       }
     }
     &-category {
       margin-top: 16px;
-      p {
-        margin-top: 8px;
-      }
     }
     form {
       display: grid;
@@ -2097,20 +2178,33 @@ textarea,
       }
     }
     &-output {
-      ul {
+      .changes {
         display: grid;
-        gap: 8px;
-        padding: 8px 0 0;
-        list-style: none;
-      }
-      li {
-        display: flex;
-        gap: 8px;
-        justify-content: space-between;
+        gap: 16px;
+        margin-top: 12px;
         overflow-wrap: anywhere;
-        span:last-child {
-          flex-shrink: 0;
+        h4 {
+          margin-bottom: 8px;
+          font-weight: 600;
+        }
+        dl {
+          display: grid;
+          gap: 8px;
+        }
+        dt {
+          margin-bottom: 4px;
           color: $muted;
+          font-size: var(--text-small, 12px);
+        }
+        ul {
+          display: flex;
+          flex-wrap: wrap;
+          gap: 4px;
+          list-style: none;
+        }
+        li {
+          max-width: 100%;
+          @include option-tag;
         }
       }
       @media (max-width: $mobile) {

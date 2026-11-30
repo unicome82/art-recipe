@@ -17,6 +17,8 @@ interface ImageRow {
   visibility?: ImageVisibility;
   prompt_id?: string | null;
   storage_state?: string;
+  filter_type?: ImageType | null;
+  filter_options?: Selection;
   prompt_snapshot?: {
     version: number;
     type: ImageType;
@@ -183,6 +185,8 @@ const pageSize = 48;
 function asPublicTile(row: ImageRow, index: number): GalleryTile {
   return {
     ...asTile(row, index),
+    type: row.filter_type ?? null,
+    selection: row.filter_options ?? {},
     visibility: 'public',
     thumb: publicImageUrl(row.id, 'thumbnail'),
   };

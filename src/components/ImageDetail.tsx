@@ -66,14 +66,30 @@ export default function ImageDetail(p: Props) {
             onClick={p.preview}
             disabled={!image.src}
           />
-          <FavoriteButton
-            active={p.bookmarked}
-            label={t(
-              p.bookmarked ? 'Remove {{name}} from favorites' : 'Add {{name}} to favorites',
-              { name: imageName(image) },
+          <p className="detail-photo-info">
+            {t('Image dimensions and size', {
+              width: image.width,
+              height: image.height,
+              size: new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(
+                image.bytes / 1024,
+              ),
+            })}
+          </p>
+          <div className="detail-photo-actions">
+            {image.visibility === 'private' && (
+              <span role="img" aria-label={t('Private (only me)')} title={t('Private (only me)')}>
+                <Icon name="lock" size="20" />
+              </span>
             )}
-            toggle={p.toggleBookmark}
-          />
+            <FavoriteButton
+              active={p.bookmarked}
+              label={t(
+                p.bookmarked ? 'Remove {{name}} from favorites' : 'Add {{name}} to favorites',
+                { name: imageName(image) },
+              )}
+              toggle={p.toggleBookmark}
+            />
+          </div>
         </div>
         {p.imageError && !image.deleting && (
           <div className="detail-status">
@@ -84,30 +100,18 @@ export default function ImageDetail(p: Props) {
           </div>
         )}
         {image.deleting && <p className="detail-status">{t('Deletion incomplete')}</p>}
-        {p.remove && image.visibility && (
-          <span className="detail-visibility">
-            {t(image.visibility === 'public' ? 'Public' : 'Private (only me)')}
-          </span>
+        {!editing && (
+          <div className="detail-name">
+            <h2 className="detail-title">{imageName(image)}</h2>
+            <button
+              className="detail-name-copy"
+              aria-label={t('Copy image name')}
+              onClick={() => p.copy(imageName(image))}
+            >
+              <Icon name="content_copy" size="16" />
+            </button>
+          </div>
         )}
-        <div className="detail-name">
-          <h2 className="detail-title">{imageName(image)}</h2>
-          <button
-            className="detail-name-copy"
-            aria-label={t('Copy image name')}
-            onClick={() => p.copy(imageName(image))}
-          >
-            <Icon name="content_copy" size="16" />
-          </button>
-        </div>
-        <p className="detail-status">
-          {t('Image dimensions and size', {
-            width: image.width,
-            height: image.height,
-            size: new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(
-              image.bytes / 1024,
-            ),
-          })}
-        </p>
         {editing && p.update && (
           <form
             className="detail-edit"
@@ -137,19 +141,21 @@ export default function ImageDetail(p: Props) {
                 onChange={(event) => setName(event.currentTarget.value)}
               />
             </label>
-            <label>
-              {t('Image visibility')}
-              <select
-                value={visibility}
+            <div className="detail-visibility-field">
+              <span>{t('Image visibility')}</span>
+              <span>{t(visibility === 'public' ? 'Public' : 'Private (only me)')}</span>
+              <button
+                type="button"
+                className="option-switch"
+                role="switch"
+                aria-label={t('Public')}
+                aria-checked={visibility === 'public'}
                 disabled={updating}
-                onChange={(event) =>
-                  setVisibility(event.currentTarget.value === 'public' ? 'public' : 'private')
-                }
+                onClick={() => setVisibility(visibility === 'public' ? 'private' : 'public')}
               >
-                <option value="public">{t('Public')}</option>
-                <option value="private">{t('Private (only me)')}</option>
-              </select>
-            </label>
+                <span />
+              </button>
+            </div>
             {updateError && <p role="alert">{t(updateError)}</p>}
             <div className="prompt-actions">
               <button
@@ -171,7 +177,7 @@ export default function ImageDetail(p: Props) {
             <h3>{t('Prompt')}</h3>
             <div className="prompt-box">
               <div
-                className="prompt-textarea"
+                className="detail-prompt"
                 aria-label={t('Selected style prompt')}
                 role="region"
                 tabIndex={0}
@@ -203,8 +209,8 @@ export default function ImageDetail(p: Props) {
           </p>
         )}
       </div>
-      {p.remove && (
-        <div className="prompt-actions detail-actions">
+      {p.remove && !editing && (
+        <div className={'prompt-actions detail-actions' + (confirm ? ' confirming' : '')}>
           {confirm ? (
             <>
               <button
@@ -234,7 +240,6 @@ export default function ImageDetail(p: Props) {
                   className="icon-button"
                   aria-label={t('Edit image details')}
                   title={t('Edit image details')}
-                  disabled={editing}
                   onClick={() => {
                     setName(image.fileName);
                     setVisibility(image.visibility ?? 'private');
@@ -250,7 +255,6 @@ export default function ImageDetail(p: Props) {
                 className="icon-button"
                 aria-label={t('Delete image')}
                 title={t('Delete image')}
-                disabled={editing}
                 onClick={() => setConfirm(true)}
               >
                 <Icon name="delete" size="20" />
