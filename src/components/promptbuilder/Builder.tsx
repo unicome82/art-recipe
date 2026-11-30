@@ -404,19 +404,20 @@ export default function Builder(p: Props) {
             setConfirming(false);
           }}
         >
+          <button
+            className="icon-button close-button"
+            aria-label={t('Close dialog')}
+            autoFocus
+            disabled={saving}
+            onClick={() => setConfirming(false)}
+          >
+            <Icon name="close" size="24" className="w200" />
+          </button>
           <h3 id={`${tabsId}-warning`}>
             {t('Your draft prompt and selected options will be reset. Save before continuing?')}
           </h3>
           {saveError && <p role="alert">{t(saveError)}</p>}
           <div className="prompt-actions">
-            <button
-              className="secondary"
-              autoFocus
-              disabled={saving}
-              onClick={() => setConfirming(false)}
-            >
-              {t('Cancel')}
-            </button>
             <button className="secondary" disabled={saving} onClick={confirmSettings}>
               {t('Reset and open settings')}
             </button>

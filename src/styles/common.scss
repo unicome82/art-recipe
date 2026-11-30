@@ -2154,14 +2154,21 @@ textarea,
     @include flex-row($gap: 4px);
   }
   &-warning {
+    position: relative;
     width: min(520px, calc(100% - 32px));
     margin: auto;
     padding: 20px;
+    > .close-button {
+      position: absolute;
+      top: 12px;
+      right: 12px;
+    }
     &[open] {
       display: grid;
       gap: 12px;
     }
     h3 {
+      padding-right: 32px;
       font-size: 16px;
       line-height: 1.5;
       letter-spacing: normal;

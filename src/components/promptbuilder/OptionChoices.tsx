@@ -135,7 +135,12 @@ export default function OptionChoices({
                       {options.map((option) => (
                         <tr key={option.id}>
                           <th scope="row">{label(option)}</th>
-                          <td>{option.prompt ?? t(`Help ${helpCategory} ${option.id}`)}</td>
+                          <td>
+                            {/* Catalog options also carry their MD body; only custom ones show it. */}
+                            {isCustomOption(option)
+                              ? option.prompt
+                              : t(`Help ${helpCategory} ${option.id}`)}
+                          </td>
                         </tr>
                       ))}
                     </tbody>
