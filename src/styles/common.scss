@@ -1677,6 +1677,11 @@ textarea,
   p {
     overflow-wrap: anywhere;
   }
+  > p,
+  .account-filename p,
+  .account-usage-row {
+    font-size: var(--text-small, 12px);
+  }
   .account-identity {
     @include flex-row($gap: 12px);
     min-width: 0;
@@ -1717,6 +1722,8 @@ textarea,
     display: grid;
     gap: 12px;
     margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid $line;
     h3 {
       font-size: 14px;
       font-weight: 700;
