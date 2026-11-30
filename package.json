@@ -8,8 +8,8 @@
     "build": "tsc -b && tsc -p worker/tsconfig.json && vite build",
     "preview": "vite preview --host 0.0.0.0",
     "test": "node --experimental-strip-types --test scripts/*.test.ts",
-    "format": "prettier --write \"src/**/*.{ts,tsx,scss}\" \"scripts/**/*.ts\" vite.config.ts package.json tsconfig.json .prettierrc.json \".github/workflows/*.yml\" index.html \"worker/**/*.{ts,json,jsonc}\"",
-    "format:check": "prettier --check \"src/**/*.{ts,tsx,scss}\" \"scripts/**/*.ts\" vite.config.ts package.json tsconfig.json .prettierrc.json \".github/workflows/*.yml\" index.html \"worker/**/*.{ts,json,jsonc}\""
+    "format": "prettier --write \"src/**/*.{ts,tsx,scss}\" \"scripts/**/*.ts\" vite.config.ts package.json tsconfig.json .prettierrc.json \".github/workflows/*.yml\" index.html \"worker/**/*.{ts,json,jsonc}\" \"*.md\" \"src/assets/*.md\"",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,scss}\" \"scripts/**/*.ts\" vite.config.ts package.json tsconfig.json .prettierrc.json \".github/workflows/*.yml\" index.html \"worker/**/*.{ts,json,jsonc}\" \"*.md\" \"src/assets/*.md\""
   },
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",

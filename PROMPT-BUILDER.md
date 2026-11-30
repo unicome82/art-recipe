@@ -1,5 +1,7 @@
 # My Studio 프롬프트 빌더 명세
 
+> **옵션 셋팅 상태: 진행 중** — 완료되면 “완료”로 바꾸고, 이후 `reference/**/prompt.md`는 변경하지 않는다.
+
 ## 1. 목표
 
 프롬프트 빌더는 옵션과 주제로 외부 도구에 복사할 영문 프롬프트를 생성한다. 기존 갤러리 시안 생성 규칙을 재사용하며, 사용자는 설정을 계정에 저장하고 외부 제작 이미지를 그 설정에 연결할 수 있다.
@@ -42,6 +44,7 @@
 - 모든 원본 MD는 Style ID 아래에 `- **Cue:** …` 한 줄을 둔다. 대표 스타일은 35단어·그 외 20단어 이내 긍정문으로 해당 카테고리 범위의 결정적 규칙·수치만 쓴다. 시안 프롬프트에는 대표 스타일(디자인은 Design Style의 Cue)과 Photo Technique만 `표시명 — Cue`로, 나머지 옵션은 표시명만 출력하고, 갤러리 상세 프롬프트에는 `카테고리: 표시명 — Cue`를 출력하고 나머지 본문은 보관만 한다. Depiction Cue는 시안의 `Detail:` 줄에 쓴다(Balanced 제외). Depth Cue는 그 다음 `Depth:` 줄에 쓴다.
 - 옵션 순서는 대표 스타일 → Technique·Graphic → Color → Tone(상세 프롬프트는 이어서 Texture)이다. 시안 본문에서는 Technique·Graphic 줄을 Tone 다음에 둔다. Photo Technique은 `Technique`, Design Graphic은 `Graphic`으로 표기한다. 선택하지 않은 항목과 현재 유형에서 숨겨진 항목은 제외한다.
 - **갤러리 시안:**
+
   ```text
   Generate a new image from scratch, with no reference image: a mockup of a minimal {gallery | photography portfolio | design studio portfolio} website with a white background, only a simple header and a masonry gallery of 9 to 12 {illustrations | photographs | designs} in mixed aspect ratios.
   The header shows the style and options as text: {대표 스타일} · {Technique | Graphic} · {Color} · {Tone} · {Depiction 표시명} · {Depth 표시명}
@@ -63,7 +66,9 @@
   All images explore the same theme: {대상}. Each image shows a different person, scene or object from that theme, and all share one consistent style and mood.
   (대상이 비면) All images explore one shared theme of your choice. Each image shows a different person, scene or object from that theme, and all share one consistent style and mood.
   ```
-  헤더 텍스트는 선택한 값의 표시명만 ` · `로 잇고 미선택 항목은 뺀다. Texture는 넣지 않는다. 시안에는 비율 지시나 비율 목록 요청을 넣지 않는다. 대표 스타일이 없으면 `All {…} share one consistent style.`로 쓴다.
+
+  헤더 텍스트는 선택한 값의 표시명만 `' · '`(앞뒤 공백 포함)로 잇고 미선택 항목은 뺀다. Texture는 넣지 않는다. 시안에는 비율 지시나 비율 목록 요청을 넣지 않는다. 대표 스타일이 없으면 `All {…} share one consistent style.`로 쓴다.
+
 - **갤러리 상세 (단독 사용):** `Create a standalone {…} of "{Subject}".`, 옵션 줄, `Aspect Ratio: {비율}` 순서다.
 - 입력·Subject는 원문 그대로 유지한다. 피할 대상을 나열하는 부정문, 완성도 강조 문구, 파일 읽기 지시·경로는 출력하지 않는다.
 - 저장소에는 선택 ID·입력값(대상·타이포 스위치·문구)과 선택한 커스텀 옵션만 저장하고 카탈로그 프롬프트 본문을 복제하지 않는다.
