@@ -168,8 +168,6 @@ const translation: Record<string, string> = {
   Public: '공개',
   'Private (only me)': '비공개 (나만 보기)',
   'My gallery': '내 갤러리',
-  'View by prompt': '프롬프트로 보기',
-  'View as gallery': '갤러리로 보기',
   'Load more images': '이미지 더 보기',
   'Back to public gallery': '공개 갤러리로 돌아가기',
   'Edit image details': '이미지 정보 수정',

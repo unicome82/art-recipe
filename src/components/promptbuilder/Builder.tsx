@@ -337,7 +337,7 @@ export default function Builder(p: Props) {
                 </h3>
                 <div
                   id={`${tabsId}-prompt-content`}
-                  className="builder-fullscreen-prompt-content prompt-box"
+                  className="builder-fullscreen-prompt-content"
                   hidden={promptCollapsed}
                 >
                   <div
@@ -348,14 +348,6 @@ export default function Builder(p: Props) {
                   >
                     {prompt}
                   </div>
-                  <button
-                    className="icon-button"
-                    aria-label={t('Copy prompt')}
-                    title={t('Copy prompt')}
-                    onClick={() => p.copy(prompt)}
-                  >
-                    <Icon name="content_copy" size="16" />
-                  </button>
                 </div>
               </section>
             </div>
@@ -366,12 +358,16 @@ export default function Builder(p: Props) {
             )}
             <div className="prompt-actions">
               <button
-                className="primary"
+                className="secondary"
                 disabled={saving || confirming}
                 onClick={() => void savePrompt()}
               >
                 <Icon name="bookmark_add" size="16" />
                 {t(saving ? 'Saving…' : 'Save prompt')}
+              </button>
+              <button className="primary" onClick={() => p.copy(prompt)}>
+                <Icon name="content_copy" size="16" />
+                {t('Copy prompt')}
               </button>
             </div>
           </div>

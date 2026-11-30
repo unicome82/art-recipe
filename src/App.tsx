@@ -108,10 +108,8 @@ export default function App({
   const [presetOpen, setPresetOpen] = useState(
     initialAction === 'prompts' || initialAction === 'upload',
   );
-  const [presetView, setPresetView] = useState<'prompts' | 'gallery'>(
-    initialAction === 'upload' ? 'gallery' : 'prompts',
-  );
-  const promptView = presetOpen && presetView === 'prompts';
+  const [promptFilter, setPromptFilter] = useState<string | null>(null);
+  const promptView = presetOpen;
   const [favoriteSort, setFavoriteSort] = useState<SortOrder>('newest');
   const [gallerySort, setGallerySort] = useState<GallerySort>('random');
   const [largeThumbnails, setLargeThumbnails] = useState(false);
@@ -200,7 +198,14 @@ export default function App({
     return true;
   }
   const presets = usePresets({ userId, filterType, query, effectiveFilters, showToast });
-  const resultCount = promptView ? presets.visiblePresets.length : displayGroups[0].tiles.length;
+  // The saved prompts view shows the user's images, narrowed to the chosen prompt tab.
+  const activePrompt = presets.visiblePresets.some((preset) => preset.id === promptFilter)
+    ? promptFilter
+    : null;
+  const promptTiles = displayGroups[0].tiles.filter(
+    (tile) => !tile.deleting && (!activePrompt || tile.promptId === activePrompt),
+  );
+  const resultCount = promptView ? promptTiles.length : displayGroups[0].tiles.length;
   function openComposer() {
     if (!userId) return signIn('builder');
     draft.applyFilters(effectiveFilters, filterType);
@@ -294,7 +299,7 @@ export default function App({
     if (error) return error;
     setComposerOpen(false);
     setPresetOpen(true);
-    setPresetView('prompts');
+    setPromptFilter(null);
     setOnlySaved(false);
     setSelectedId(null);
     presets.setPresetSort('newest');
@@ -372,7 +377,7 @@ export default function App({
         togglePrompts={() => {
           if (!userId) return signIn('prompts');
           setPresetOpen(!presetOpen);
-          setPresetView('prompts');
+          setPromptFilter(null);
           gallery.clearAll();
           setOnlySaved(false);
           setSelectedId(null);
@@ -441,24 +446,6 @@ export default function App({
                 </span>
               </div>
               <div className="gallery-heading-actions">
-                {presetOpen && (
-                  <div className="gallery-view" role="group" aria-label={t('Saved mockups')}>
-                    {(['prompts', 'gallery'] as const).map((view) => (
-                      <button
-                        key={view}
-                        className="secondary"
-                        aria-pressed={presetView === view}
-                        onClick={() => {
-                          setPresetView(view);
-                          setSelectedId(null);
-                          resetGalleryScroll();
-                        }}
-                      >
-                        {t(view === 'prompts' ? 'View by prompt' : 'View as gallery')}
-                      </button>
-                    ))}
-                  </div>
-                )}
                 {promptView ? (
                   <CollectionSort value={presets.presetSort} change={presets.setPresetSort} />
                 ) : onlySaved ? (
@@ -466,32 +453,26 @@ export default function App({
                 ) : (
                   <CollectionSort value={gallerySort} change={setGallerySort} random />
                 )}
-                {!promptView && (
-                  <div className="thumbnail-sizes" role="group" aria-label={t('Thumbnail size')}>
-                    <button
-                      className="icon-button"
-                      aria-label={t('Small thumbnails')}
-                      title={t('Small thumbnails')}
-                      aria-pressed={!largeThumbnails}
-                      onClick={() => setLargeThumbnails(false)}
-                    >
-                      <Icon name="grid_view" size="20" className={!largeThumbnails ? 'fill' : ''} />
-                    </button>
-                    <button
-                      className="icon-button"
-                      aria-label={t('Large thumbnails')}
-                      title={t('Large thumbnails')}
-                      aria-pressed={largeThumbnails}
-                      onClick={() => setLargeThumbnails(true)}
-                    >
-                      <Icon
-                        name="view_agenda"
-                        size="20"
-                        className={largeThumbnails ? 'fill' : ''}
-                      />
-                    </button>
-                  </div>
-                )}
+                <div className="thumbnail-sizes" role="group" aria-label={t('Thumbnail size')}>
+                  <button
+                    className="icon-button"
+                    aria-label={t('Small thumbnails')}
+                    title={t('Small thumbnails')}
+                    aria-pressed={!largeThumbnails}
+                    onClick={() => setLargeThumbnails(false)}
+                  >
+                    <Icon name="grid_view" size="20" className={!largeThumbnails ? 'fill' : ''} />
+                  </button>
+                  <button
+                    className="icon-button"
+                    aria-label={t('Large thumbnails')}
+                    title={t('Large thumbnails')}
+                    aria-pressed={largeThumbnails}
+                    onClick={() => setLargeThumbnails(true)}
+                  >
+                    <Icon name="view_agenda" size="20" className={largeThumbnails ? 'fill' : ''} />
+                  </button>
+                </div>
               </div>
             </div>
             {Object.keys(effectiveFilters).length > 0 && (
@@ -516,24 +497,29 @@ export default function App({
               upload={(promptId) => setUpload({ promptId })}
               remove={presets.remove}
               copy={copy}
-              linkedImages={(promptId) => {
-                const tiles = images.tiles.filter(
-                  (tile) => tile.promptId === promptId && !tile.deleting,
-                );
-                return (
-                  tiles.length > 0 && (
-                    <Gallery
-                      largeThumbnails={false}
-                      groups={[{ id: promptId, label: '', tiles }]}
-                      bookmarks={bookmarks}
-                      selectedId={selectedId ?? undefined}
-                      emptyMessage="No images"
-                      select={(tile) => setSelectedId(tile.id)}
-                      toggleBookmark={toggleBookmark}
-                    />
-                  )
-                );
+              selected={activePrompt}
+              select={(id) => {
+                setPromptFilter(id);
+                setSelectedId(null);
               }}
+              imageCount={(promptId) =>
+                images.tiles.filter((tile) => tile.promptId === promptId && !tile.deleting).length
+              }
+              gallery={
+                <Gallery
+                  largeThumbnails={largeThumbnails}
+                  groups={[{ id: 'all', label: '', tiles: promptTiles }]}
+                  bookmarks={bookmarks}
+                  selectedId={selected?.id}
+                  emptyMessage="No images"
+                  upload={() => setUpload(activePrompt ? { promptId: activePrompt } : {})}
+                  select={(tile) => {
+                    if (compact) setBuilder(false);
+                    setSelectedId(tile.id);
+                  }}
+                  toggleBookmark={toggleBookmark}
+                />
+              }
             />
           ) : galleryState !== 'ready' && galleryTiles.length === 0 ? (
             <div className="empty-state">

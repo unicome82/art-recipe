@@ -168,8 +168,6 @@ const translation: Record<string, string> = {
   Public: 'Public',
   'Private (only me)': 'Private (only me)',
   'My gallery': 'My gallery',
-  'View by prompt': 'View by prompt',
-  'View as gallery': 'View as gallery',
   'Load more images': 'Load more images',
   'Back to public gallery': 'Back to public gallery',
   'Edit image details': 'Edit image details',
