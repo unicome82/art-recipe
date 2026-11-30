@@ -14,7 +14,6 @@ import {
 interface Props {
   presets: StylePreset[];
   catalog: Option[];
-  upload: (id: string) => void;
   remove: (id: string) => Promise<boolean>;
   loadState: 'loading' | 'ready' | 'error';
   retry: () => void;
@@ -22,10 +21,7 @@ interface Props {
   importing: boolean;
   importLocal: () => Promise<void>;
   copy: (prompt: string) => void;
-  selected: string | null;
-  select: (id: string | null) => void;
-  imageCount: (promptId: string) => number;
-  gallery: ReactNode;
+  gallery: (promptId: string) => ReactNode;
 }
 // The image type leads every title in English, whatever the UI language.
 const typePrefix = { illustration: 'Illust', photo: 'Photo', design: 'Design' };
@@ -34,7 +30,7 @@ export default function Presets(p: Props) {
   const { t } = useTranslation();
   const [deleting, setDeleting] = useState<string | null>(null);
   const [removing, setRemoving] = useState(false);
-  const [expanded, setExpanded] = useState(false);
+  const [expanded, setExpanded] = useState<string[]>([]);
   const detailId = useId();
 
   // Rebuild from saved settings and the canonical catalog; never duplicate prompt bodies in storage.
@@ -56,14 +52,6 @@ export default function Presets(p: Props) {
       (lead ? (isCustomOption(lead) ? lead.label : t(optionLabelKey(lead))) : t('Untitled mockup'));
     return { preset, type, catalog, prompt, title };
   });
-  const active = items.find((item) => item.preset.id === p.selected);
-
-  function choose(id: string | null) {
-    p.select(id);
-    setDeleting(null);
-    setExpanded(false);
-  }
-
   return (
     <section className="presets-page" aria-label={t('Saved mockups')}>
       {p.loadState === 'loading' && <p role="status">{t('Loading saved prompts…')}</p>}
@@ -82,133 +70,115 @@ export default function Presets(p: Props) {
           </button>
         </div>
       )}
-      {p.loadState === 'ready' && items.length > 0 && (
-        <div className="preset-tabs" role="group" aria-label={t('Saved prompts')}>
-          <button aria-pressed={!active} onClick={() => choose(null)}>
-            {t('All')}
-          </button>
-          {items.map(({ preset, title }) => (
-            <button
-              key={preset.id}
-              aria-pressed={active?.preset.id === preset.id}
-              onClick={() => choose(preset.id)}
-            >
-              {title}
-              <span className="preset-tab-count">{p.imageCount(preset.id)}</span>
-            </button>
-          ))}
-        </div>
-      )}
       {p.loadState === 'ready' && items.length === 0 && (
         <div className="empty-state" role="status">
           <h2>{t('No saved mockups')}</h2>
           <p>{t('Save a mockup prompt to collect it here.')}</p>
         </div>
       )}
-      {active && (
-        <article className="preset-item" aria-label={active.title}>
-          <div className="preset-item-heading">
-            <h3 className="preset-name">
-              <span className="preset-type">{typePrefix[active.type]}</span>
-              {active.title}
-            </h3>
-            <div className="preset-item-actions">
-              {deleting === active.preset.id ? (
-                <>
+      {items.map((item, index) => {
+        const id = item.preset.id;
+        const isExpanded = expanded.includes(id);
+        const panelId = `${detailId}-${index}`;
+        return (
+          <article className="preset-item" key={id} aria-label={item.title}>
+            <div className="preset-item-heading">
+              <h3 className="preset-name">
+                <span className="preset-type">{typePrefix[item.type]}</span>
+                {item.title}
+              </h3>
+              <div className="preset-item-actions">
+                {deleting === id ? (
+                  <>
+                    <button
+                      className="primary"
+                      aria-label={t('Confirm delete {{name}}', { name: item.title })}
+                      disabled={removing}
+                      onClick={async () => {
+                        if (removing) return;
+                        setRemoving(true);
+                        if (await p.remove(id)) setDeleting(null);
+                        setRemoving(false);
+                      }}
+                    >
+                      {t('Delete')}
+                    </button>
+                    <button
+                      className="secondary"
+                      disabled={removing}
+                      onClick={() => setDeleting(null)}
+                    >
+                      {t('Cancel')}
+                    </button>
+                  </>
+                ) : (
                   <button
-                    className="primary"
-                    aria-label={t('Confirm delete {{name}}', { name: active.title })}
+                    className="icon-button"
+                    aria-label={t('Delete {{name}}', { name: item.title })}
+                    title={t('Delete mockup')}
                     disabled={removing}
-                    onClick={async () => {
-                      if (removing) return;
-                      setRemoving(true);
-                      if (await p.remove(active.preset.id)) choose(null);
-                      setRemoving(false);
-                    }}
+                    onClick={() => setDeleting(id)}
                   >
-                    {t('Delete')}
+                    <Icon name="delete" size="16" />
                   </button>
-                  <button
-                    className="secondary"
-                    disabled={removing}
-                    onClick={() => setDeleting(null)}
-                  >
-                    {t('Cancel')}
-                  </button>
-                </>
-              ) : (
+                )}
+                <button
+                  className="choice-toggle"
+                  aria-label={t(
+                    isExpanded ? 'Collapse {{title}} section' : 'Expand {{title}} section',
+                    { title: item.title },
+                  )}
+                  aria-expanded={isExpanded}
+                  aria-controls={panelId}
+                  onClick={() =>
+                    setExpanded((current) =>
+                      isExpanded ? current.filter((entry) => entry !== id) : [...current, id],
+                    )
+                  }
+                >
+                  <Icon name={isExpanded ? 'expand_less' : 'expand_more'} size="16" />
+                </button>
+              </div>
+            </div>
+            {deleting === id && (
+              <p className="preset-delete-note" role="status">
+                {t('Linked images and their saved settings will stay in your gallery.')}
+              </p>
+            )}
+            <div id={panelId} className="preset-detail" hidden={!isExpanded}>
+              <div className="preset-selected">
+                <SelectedOptions
+                  catalog={item.catalog}
+                  selection={item.preset.selection}
+                  fields={item.preset.fields}
+                  photo={item.preset.photo}
+                  design={item.preset.design}
+                  mockup
+                />
+              </div>
+              <div className="prompt-box">
+                <div
+                  className="prompt-textarea"
+                  aria-label={t('{{name}} prompt', { name: item.title })}
+                  role="region"
+                  tabIndex={0}
+                >
+                  {item.prompt}
+                </div>
                 <button
                   className="icon-button"
-                  aria-label={t('Delete {{name}}', { name: active.title })}
-                  title={t('Delete mockup')}
-                  disabled={removing}
-                  onClick={() => setDeleting(active.preset.id)}
+                  aria-label={t('Copy {{name}} prompt', { name: item.title })}
+                  title={t('Copy prompt')}
+                  onClick={() => p.copy(item.prompt)}
                 >
-                  <Icon name="delete" size="16" />
+                  <Icon name="content_copy" size="16" />
                 </button>
-              )}
-              <button
-                className="choice-toggle"
-                aria-label={t(
-                  expanded ? 'Collapse {{title}} section' : 'Expand {{title}} section',
-                  { title: active.title },
-                )}
-                aria-expanded={expanded}
-                aria-controls={detailId}
-                onClick={() => setExpanded(!expanded)}
-              >
-                <Icon name={expanded ? 'expand_less' : 'expand_more'} size="16" />
-              </button>
-            </div>
-          </div>
-          {deleting === active.preset.id && (
-            <p className="preset-delete-note" role="status">
-              {t('Linked images and their saved settings will stay in your gallery.')}
-            </p>
-          )}
-          <div id={detailId} className="preset-detail" hidden={!expanded}>
-            <div className="preset-selected">
-              <SelectedOptions
-                catalog={active.catalog}
-                selection={active.preset.selection}
-                fields={active.preset.fields}
-                photo={active.preset.photo}
-                design={active.preset.design}
-                mockup
-              />
-            </div>
-            <div className="prompt-box">
-              <div
-                className="prompt-textarea"
-                aria-label={t('{{name}} prompt', { name: active.title })}
-                role="region"
-                tabIndex={0}
-              >
-                {active.prompt}
               </div>
-              <button
-                className="icon-button"
-                aria-label={t('Copy {{name}} prompt', { name: active.title })}
-                title={t('Copy prompt')}
-                onClick={() => p.copy(active.prompt)}
-              >
-                <Icon name="content_copy" size="16" />
-              </button>
             </div>
-            <footer className="preset-item-footer">
-              <button
-                type="button"
-                className="secondary"
-                onClick={() => p.upload(active.preset.id)}
-              >
-                <Icon name="image" size="20" />
-                {t('Upload images')}
-              </button>
-            </footer>
-          </div>
-        </article>
-      )}
-      {p.loadState === 'ready' && p.gallery}
+            <div className="preset-gallery">{p.gallery(id)}</div>
+          </article>
+        );
+      })}
     </section>
   );
 }

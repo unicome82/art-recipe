@@ -96,7 +96,8 @@ function useScrollAnchor(firstSection: RefObject<HTMLElement | null>, selectedId
   useLayoutEffect(() => {
     const root = firstSection.current?.parentElement;
     if (!root) return;
-    const scroller = getComputedStyle(root).overflowY === 'auto' ? root : null;
+    const gallery = root.closest('main.gallery');
+    const scroller = gallery && getComputedStyle(gallery).overflowY === 'auto' ? gallery : null;
     const restore = () => {
       const current = anchor.current;
       if (!current || performance.now() > current.until) return;
@@ -123,7 +124,6 @@ export default function Gallery(p: Props) {
       {p.groups.map((group, index) => (
         <section
           className="gallery-section"
-          id={'section-' + group.id}
           key={group.id}
           ref={index === 0 ? firstSection : undefined}
         >

@@ -108,7 +108,6 @@ export default function App({
   const [presetOpen, setPresetOpen] = useState(
     initialAction === 'prompts' || initialAction === 'upload',
   );
-  const [promptFilter, setPromptFilter] = useState<string | null>(null);
   const promptView = presetOpen;
   const [favoriteSort, setFavoriteSort] = useState<SortOrder>('newest');
   const [gallerySort, setGallerySort] = useState<GallerySort>('random');
@@ -218,13 +217,12 @@ export default function App({
           : t('Untitled mockup')),
     };
   });
-  // The saved prompts view shows the user's images, narrowed to the chosen prompt tab.
-  const activePrompt = presets.visiblePresets.some((preset) => preset.id === promptFilter)
-    ? promptFilter
-    : null;
-  const promptTiles = displayGroups[0].tiles.filter(
-    (tile) => !tile.deleting && (!activePrompt || tile.promptId === activePrompt),
-  );
+  const visiblePromptIds = new Set(presets.visiblePresets.map(({ id }) => id));
+  const promptTiles = promptView
+    ? displayGroups[0].tiles.filter(
+        (tile) => !tile.deleting && tile.promptId && visiblePromptIds.has(tile.promptId),
+      )
+    : [];
   const resultCount = promptView ? promptTiles.length : displayGroups[0].tiles.length;
   function openComposer() {
     if (!userId) return signIn('builder');
@@ -320,7 +318,6 @@ export default function App({
     if (error || stay) return error;
     setComposerOpen(false);
     setPresetOpen(true);
-    setPromptFilter(null);
     setOnlySaved(false);
     setSelectedId(null);
     presets.setPresetSort('newest');
@@ -398,7 +395,6 @@ export default function App({
         togglePrompts={() => {
           if (!userId) return signIn('prompts');
           setPresetOpen(!presetOpen);
-          setPromptFilter(null);
           gallery.clearAll();
           setOnlySaved(false);
           setSelectedId(null);
@@ -515,32 +511,33 @@ export default function App({
               importing={presets.importing}
               importLocal={presets.importLocal}
               catalog={catalog}
-              upload={(promptId) => setUpload({ promptId })}
-              remove={presets.remove}
-              copy={copy}
-              selected={activePrompt}
-              select={(id) => {
-                setPromptFilter(id);
-                setSelectedId(null);
+              remove={async (id) => {
+                const removed = await presets.remove(id);
+                if (removed && selected?.promptId === id) setSelectedId(null);
+                return removed;
               }}
-              imageCount={(promptId) =>
-                images.tiles.filter((tile) => tile.promptId === promptId && !tile.deleting).length
-              }
-              gallery={
+              copy={copy}
+              gallery={(promptId) => (
                 <Gallery
                   largeThumbnails={largeThumbnails}
-                  groups={[{ id: 'all', label: '', tiles: promptTiles }]}
+                  groups={[
+                    {
+                      id: 'all',
+                      label: '',
+                      tiles: promptTiles.filter((tile) => tile.promptId === promptId),
+                    },
+                  ]}
                   bookmarks={bookmarks}
-                  selectedId={selected?.id}
+                  selectedId={selected?.promptId === promptId ? selected.id : undefined}
                   emptyMessage="No images"
-                  upload={() => setUpload(activePrompt ? { promptId: activePrompt } : {})}
+                  upload={() => setUpload({ promptId })}
                   select={(tile) => {
                     if (compact) setBuilder(false);
                     setSelectedId(tile.id);
                   }}
                   toggleBookmark={toggleBookmark}
                 />
-              }
+              )}
             />
           ) : galleryState !== 'ready' && galleryTiles.length === 0 ? (
             <div className="empty-state">
