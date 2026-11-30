@@ -1,0 +1,121 @@
+@use './variable' as *;
+
+@mixin popup-backdrop {
+  background: $popup-backdrop;
+  backdrop-filter: blur($popup-blur);
+}
+
+@mixin option-tag {
+  padding: 2px 4px;
+  border: 1px solid $option-tag-border;
+  border-radius: 4px;
+  background: $option-tag-bg;
+}
+
+// Generated images arrive as an inline background-image over the placeholder color.
+@mixin image-fill {
+  background-position: center;
+  background-size: cover;
+  background-repeat: no-repeat;
+}
+
+@mixin sticky-surface($background: $sticky-background) {
+  background: $background;
+  backdrop-filter: blur(8px);
+}
+
+// Follows the header slide with the same timing so sticky edges stay attached.
+@mixin follow-header($properties...) {
+  transition-property: $properties;
+  transition-duration: var(--transition-duration);
+  transition-timing-function: ease;
+  transition-delay: var(--header-delay);
+}
+
+@mixin flex-row($gap: null, $justify: null, $display: flex) {
+  display: $display;
+  align-items: center;
+  justify-content: $justify;
+  gap: $gap;
+}
+
+@mixin flex-column {
+  display: flex;
+  flex-direction: column;
+}
+
+@mixin grid-center {
+  display: grid;
+  place-items: center;
+}
+
+@mixin scroll-area {
+  flex: 1;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: none;
+}
+
+@mixin field-surface {
+  width: 100%;
+  border: 1px solid $input-border;
+  border-radius: 4px;
+  background: $white;
+  font-size: var(--text-small, 12px);
+  &:focus:not([readonly]):not(:disabled) {
+    border-color: $field-focus-border;
+  }
+}
+
+@mixin selected-surface {
+  background: $ink;
+  color: $white;
+}
+
+@mixin button-frame {
+  @include flex-row($gap: 8px, $justify: center, $display: inline-flex);
+  padding: calc(12em / 11);
+  border: 1px solid;
+  border-radius: 8px;
+  font-size: $button-font-size;
+}
+
+@mixin prompt-action-button {
+  border-radius: 6px;
+  height: var(--action-height, 36px);
+  padding: 0 calc(12em / 11);
+}
+
+@mixin panel-scrim {
+  display: block;
+  position: fixed;
+  inset: var(--panel-top) 0 0;
+  @include popup-backdrop;
+}
+
+@mixin uppercase-text {
+  text-transform: uppercase;
+  letter-spacing: calc(1em / 20);
+}
+
+@mixin builder-option-heading {
+  margin-bottom: 8px;
+  color: $heading-muted;
+  font-size: $option-heading-font-size;
+  font-weight: 500;
+  @include flex-row($gap: 8px, $justify: space-between);
+}
+
+@mixin prompt-surface {
+  border: 1px solid $prompt-border;
+  border-radius: 4px;
+  padding: 0.6em 0.8em;
+  background: $prompt-background;
+  color: $prompt-text;
+  font-size: 11px;
+  line-height: 1.3;
+  letter-spacing: normal;
+  &:focus:not([readonly]):not(:disabled) {
+    border-color: $field-focus-border;
+  }
+}

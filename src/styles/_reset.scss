@@ -1,0 +1,213 @@
+@use './variable' as *;
+@use './mixin' as *;
+
+// Element reset
+* {
+  &,
+  &::before,
+  &::after {
+    box-sizing: border-box;
+  }
+}
+body,
+h1,
+h2,
+h3,
+h4,
+h5,
+h6,
+p,
+ol,
+ul,
+dl,
+dt,
+dd,
+figure,
+figcaption,
+blockquote,
+pre,
+form,
+fieldset,
+legend {
+  margin: 0;
+  padding: 0;
+}
+ol,
+ul,
+dl {
+  list-style: none;
+}
+button,
+input,
+select,
+textarea {
+  margin: 0;
+  padding: 0;
+  font: inherit;
+  letter-spacing: normal;
+  color: inherit;
+}
+button {
+  border: 0 solid transparent;
+  background: transparent;
+}
+fieldset {
+  border: 0;
+}
+a {
+  color: inherit;
+  text-decoration: none;
+}
+table {
+  border-collapse: collapse;
+  border-spacing: 0;
+}
+
+// Base typography, form defaults and responsive size tokens
+:root {
+  --header-height: #{$header-content-height + 2 * $header-padding + 1px};
+  --header-visible: var(--header-height);
+  // Hiding and revealing both wait briefly so small scroll jitters do not flicker the header.
+  --header-delay: 0.1s;
+  &:has(.header-hidden) {
+    --header-visible: 0px;
+  }
+  --panel-top: calc(max(var(--header-visible), env(safe-area-inset-top, 0px)) - #{$header-overlap});
+  --transition-duration: 0.3s;
+  --text-input: 13px;
+  --field-font-size: 16px;
+  @media (max-width: $mobile) {
+    --header-height: calc(
+      #{$header-content-height + 2 * $header-padding-mobile + 1px} + env(safe-area-inset-top, 0px)
+    );
+    --input-height: 32px;
+    --icon-button-size: 36px;
+    --nav-control-height: 36px;
+    --option-height: round(nearest, clamp(32px, 8cqw, 40px), 4px);
+    --action-height: round(nearest, clamp(44px, 11cqw, 52px), 4px);
+    --button-font-size: round(nearest, clamp(12px, calc(10px + 1cqw), 16px), 2px);
+    --text-small: 12px;
+    --option-heading-font-size: 11px;
+    --text-label: 14px;
+    --text-body: 14px;
+    --text-title: 16px;
+    --text-brand: 16px;
+    --text-empty-title: 24px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    --transition-duration: 0s;
+  }
+}
+// Mobile main screen keeps the browser's pull-to-refresh while no dialog is open.
+html {
+  overscroll-behavior: none;
+  touch-action: manipulation;
+  scroll-behavior: smooth;
+  @media (max-width: $mobile) {
+    &:not(:has(dialog[open])) {
+      overscroll-behavior-y: auto;
+    }
+    container-type: inline-size;
+    font-size: 16px;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    scroll-behavior: auto;
+  }
+}
+body {
+  overscroll-behavior: none;
+  @media (max-width: $mobile) {
+    :root:not(:has(dialog[open])) & {
+      overscroll-behavior-y: auto;
+    }
+  }
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  background: $page;
+  color: $ink;
+  font-family: 'Pretendard', sans-serif;
+  font-size: var(--text-body, 14px);
+  -webkit-font-smoothing: antialiased;
+}
+button,
+a,
+input,
+textarea,
+select {
+  -webkit-tap-highlight-color: transparent;
+}
+button {
+  @include uppercase-text;
+  font-weight: 500;
+  cursor: pointer;
+  transition:
+    background var(--transition-duration),
+    color var(--transition-duration),
+    border-color var(--transition-duration),
+    opacity var(--transition-duration);
+  &:disabled {
+    cursor: not-allowed;
+    opacity: 0.38;
+  }
+}
+:focus,
+:focus-visible {
+  outline: none;
+  box-shadow: none;
+}
+.uppercase {
+  @include uppercase-text;
+}
+h3 {
+  font-size: var(--text-small, 12px);
+  @include uppercase-text;
+
+  font-weight: 600;
+}
+input:where(:not([type='range'])),
+select {
+  @include field-surface;
+  height: $input-height;
+  min-width: 0;
+  padding: 0 calc(8em / 11);
+  font-size: var(--field-font-size);
+}
+input {
+  &:where(:not([type='range'], [type='search'])) {
+    height: 36px;
+  }
+  &[type='range'] {
+    width: 100%;
+    accent-color: $ink;
+    margin: 0;
+  }
+}
+textarea {
+  overscroll-behavior: none;
+  display: block;
+  @include field-surface;
+  padding: 0.6em 0.8em;
+  color: $ink;
+  line-height: 1.3;
+  resize: none;
+  font-size: var(--field-font-size);
+  @media (max-width: $mobile) {
+    line-height: 1.5;
+  }
+}
+input::placeholder,
+textarea::placeholder {
+  color: $placeholder;
+  opacity: 1;
+}
+.prompt-textarea {
+  @include prompt-surface;
+  display: block;
+  width: 100%;
+  overflow: auto;
+  overscroll-behavior: none;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  user-select: text;
+}

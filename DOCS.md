@@ -6,7 +6,7 @@
 
 - [AGENTS.md](AGENTS.md)
 - [DOCS.md](DOCS.md)
-- [IMAGE-STUDIO.md](IMAGE-STUDIO.md)
+- [MY-STUDIO.md](MY-STUDIO.md)
 - [PROMPT-BUILDER.md](PROMPT-BUILDER.md)
 - [README.md](README.md)
 - [src/assets/README.md](src/assets/README.md)

@@ -1,0 +1,2052 @@
+@use './variable' as *;
+@use './mixin' as *;
+
+// controls
+.primary {
+  @include button-frame;
+  @include selected-surface;
+  border-color: $ink;
+  @media (min-width: 601px) and (hover: hover) {
+    &:hover:not(:disabled) {
+      background: $primary-hover-background;
+    }
+  }
+}
+.secondary {
+  @include button-frame;
+  background: transparent;
+  border-color: $secondary-border;
+  @media (min-width: 601px) and (hover: hover) {
+    &:hover {
+      background: $secondary-hover-background;
+    }
+  }
+}
+.icon-button {
+  @include flex-row($justify: center, $display: inline-flex);
+  width: var(--icon-button-size, 32px);
+  height: var(--icon-button-size, 32px);
+  padding: 0;
+  border-radius: 8px;
+}
+.close-button {
+  margin-right: -8px;
+  &:hover [data-icon='close'] {
+    transform: rotate(180deg);
+  }
+  [data-icon='close'] {
+    transition: transform var(--transition-duration) ease;
+  }
+}
+:where(.dropdown-menu) {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 100;
+  min-width: 128px;
+  padding: 4px;
+  border: 1px solid $line;
+  border-radius: 8px;
+  background: $page;
+  box-shadow: 0 4px 16px rgba($black, 0.08);
+}
+.dropdown-option {
+  @include flex-row($gap: 12px, $justify: space-between);
+  width: 100%;
+  padding: calc(8em / 11) calc(12em / 11);
+  border-radius: 8px;
+  font-size: $button-font-size;
+  text-align: start;
+  text-transform: none;
+  letter-spacing: normal;
+  &[aria-checked='true'] {
+    font-weight: 500;
+    background: transparent;
+  }
+  @media (min-width: 601px) and (hover: hover) {
+    &:not([aria-checked='true']):hover,
+    &:not([aria-checked='true']):focus-visible {
+      background: $icon-hover-background;
+    }
+  }
+}
+.panel-heading {
+  @include flex-row($justify: space-between);
+  min-height: 56px;
+  border-bottom: 1px solid $line;
+  font-size: 16px;
+  font-weight: 600;
+}
+// Sticky panel headings shared by the detail, filter and builder panels
+.sticky-heading {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  @include sticky-surface;
+  @include flex-row($justify: space-between);
+  flex-shrink: 0;
+  min-height: 56px;
+  border-bottom: 0;
+}
+.section-heading {
+  @include flex-row($gap: 8px, $justify: space-between);
+  flex-wrap: wrap;
+  min-height: 32px;
+  margin-bottom: 16px;
+  h2 {
+    @include flex-row($gap: 12px);
+    font-size: 20px;
+    font-weight: 900;
+    span {
+      padding: calc(1em / 6) calc(1em / 2);
+      border-radius: 8px;
+      background: $secondary-hover-background;
+      color: $count-text;
+      font-size: var(--text-label, 14px);
+      font-weight: 400;
+    }
+  }
+}
+.prompt-actions {
+  @include flex-row($gap: 8px);
+  > .save-prompt-control {
+    flex: 1;
+    min-width: 0;
+    &.icon-only {
+      flex: none;
+      .save-prompt-button {
+        @include flex-row($justify: center);
+        aspect-ratio: 1;
+        width: auto;
+        padding: 0;
+      }
+    }
+  }
+  > .primary {
+    @include prompt-action-button;
+    flex: 1;
+    min-width: 0;
+  }
+  .save-prompt-button {
+    @include prompt-action-button;
+    width: 100%;
+  }
+}
+.modal {
+  width: min(652px, 92vw);
+  max-height: 85dvh;
+  padding: 0 24px 24px;
+  border: 1px solid $line;
+  border-radius: 8px;
+  background: $page;
+  color: $ink;
+  &::backdrop {
+    @include popup-backdrop;
+  }
+  .prompt-textarea {
+    height: 352px;
+    margin: 16px 0 16px;
+  }
+  @media (max-width: $mobile) {
+    .prompt-textarea {
+      height: 50dvh;
+    }
+  }
+}
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  z-index: 100;
+  @include flex-row($gap: 12px);
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  padding: calc(12em / 11) calc(20em / 11);
+  border-radius: 8px;
+  @include selected-surface;
+  font-size: var(--text-small, 12px);
+  transform: translateX(-50%);
+  .material-symbol {
+    flex-shrink: 0;
+  }
+  .toast-message {
+    min-width: 0;
+    overflow-wrap: anywhere;
+  }
+}
+.favorite-pulse {
+  [data-icon='favorite'] {
+    animation: favorite-pop var(--transition-duration) ease-out;
+  }
+}
+@keyframes favorite-pop {
+  0%,
+  100% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.25);
+  }
+  75% {
+    transform: scale(0.95);
+  }
+}
+
+// scrollbars
+* {
+  --scrollbar-thumb: #{$scrollbar};
+  scrollbar-width: auto;
+  scrollbar-color: auto;
+  &:hover {
+    --scrollbar-thumb: #{$scrollbar-hover};
+  }
+  &::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  &::-webkit-scrollbar-track {
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+  &::-webkit-scrollbar-thumb {
+    border: 0;
+    border-radius: 0;
+    background: var(--scrollbar-thumb);
+    background-clip: border-box;
+    box-shadow: none;
+  }
+  &::-webkit-scrollbar-button {
+    display: none;
+    width: 0;
+    height: 0;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: none;
+  }
+  &::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: thin;
+    scrollbar-color: var(--scrollbar-thumb) transparent;
+  }
+}
+:is(html, body) {
+  &::-webkit-scrollbar {
+    width: 8px;
+    height: 8px;
+  }
+  @supports not selector(::-webkit-scrollbar) {
+    scrollbar-width: auto;
+  }
+}
+textarea,
+.prompt-textarea {
+  --scrollbar-thumb: transparent;
+  scrollbar-gutter: stable;
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+  &:hover {
+    --scrollbar-thumb: #{$scrollbar-hover};
+    scrollbar-color: $scrollbar-hover transparent;
+  }
+  &::-webkit-scrollbar-track,
+  &::-webkit-scrollbar-thumb {
+    border-radius: 8px;
+  }
+}
+
+.prompt-box {
+  position: relative;
+  > .prompt-textarea {
+    padding-right: calc(var(--icon-button-size, 32px) + 4px);
+  }
+  > .icon-button {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    border: 0;
+    background: transparent;
+    color: $ink;
+  }
+}
+@media (max-width: $mobile) {
+  :not(textarea, .prompt-textarea) {
+    scrollbar-width: none;
+    &::-webkit-scrollbar {
+      display: none;
+      width: 0;
+      height: 0;
+    }
+  }
+}
+
+// Icon
+.material-symbol {
+  display: inline-block;
+  flex-shrink: 0;
+  max-inline-size: 1em;
+  overflow: hidden;
+  font-family: 'Material Symbols Outlined';
+  font-size: 20px;
+  font-weight: 400;
+  font-style: normal;
+  line-height: 1;
+  letter-spacing: normal;
+  text-transform: none;
+  white-space: nowrap;
+  word-wrap: normal;
+  direction: ltr;
+  font-feature-settings: 'liga';
+  font-optical-sizing: auto;
+  font-variation-settings: 'FILL' 0;
+  -webkit-font-smoothing: antialiased;
+  @each $size in 12, 14, 16, 18, 20, 22, 24, 28, 32, 36 {
+    &[size='#{$size}'] {
+      font-size: $size * 1px;
+      @media (max-width: $mobile) {
+        font-size: max(20px, $size * 1px);
+      }
+    }
+  }
+  &.w200 {
+    font-weight: 200;
+  }
+  &.w300 {
+    font-weight: 300;
+  }
+  &.fill {
+    font-variation-settings: 'FILL' 1;
+  }
+}
+
+// Panel
+.fullscreen-panel {
+  @media (max-width: $mobile) {
+    position: fixed;
+    inset: 0;
+    z-index: 60;
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: $page;
+    color: $ink;
+    &[open] {
+      padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px)
+        env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px);
+      @include flex-column;
+    }
+    &::backdrop {
+      @include popup-backdrop;
+    }
+  }
+}
+
+// FavoriteButton
+.favorite-button {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  @include grid-center;
+  width: var(--icon-button-size, 32px);
+  height: var(--icon-button-size, 32px);
+  padding: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: $favorite;
+  // The font glyph takes a text shadow so the white heart stays visible on light images.
+  .material-symbol {
+    overflow: visible; // The symbol box would clip the soft shadow into a square.
+    text-shadow: $favorite-shadow;
+  }
+  @media (max-width: $mobile) {
+    .material-symbol {
+      font-size: var(--favorite-size, #{$favorite-size-mobile});
+    }
+    // The box hugs the heart so its ink sits 8px from the top and right corner;
+    // the margins cancel the glyph's own side bearing (2/24) and top bearing (about 1/9).
+    &.tile-bookmark {
+      top: 0;
+      right: 0;
+      width: auto;
+      height: auto;
+      padding: 8px;
+      .material-symbol {
+        margin: calc(-1em / 9) calc(-1em / 12) 0 0;
+      }
+    }
+  }
+}
+
+// LanguageMenu
+.language-menu {
+  position: relative;
+  flex-shrink: 0;
+}
+
+// Header
+.header {
+  position: sticky;
+  // Slides with the same top transition as its followers so no gap opens between them.
+  top: calc(var(--header-visible) - var(--header-height));
+  z-index: 30;
+  @include follow-header(top);
+  @include flex-row($gap: 24px);
+  padding: $header-padding;
+  border-bottom: 1px solid $line;
+  background: $page;
+  @media (width > $tablet) {
+    position: fixed;
+    inset-inline: 0;
+  }
+  &-search {
+    @include flex-row;
+    flex: 1;
+    min-width: 0;
+    max-width: 320px;
+    height: $header-control-size;
+    padding: 0 calc(2em / 3);
+    border: 1px solid $option-hover-border;
+    border-radius: 999px;
+    color: $ink;
+    &:focus-within {
+      border-color: $field-focus-border;
+    }
+    input {
+      width: 100%;
+      min-width: 0;
+      padding: 0 calc(2em / 3);
+      border: 0;
+      background: transparent;
+      color: $ink;
+      font-size: var(--field-font-size);
+      &::-webkit-search-cancel-button {
+        -webkit-appearance: none;
+      }
+    }
+  }
+  .icon-button {
+    flex-shrink: 0;
+    width: $compact-control-size;
+    height: $compact-control-size;
+  }
+  &-actions {
+    @include flex-row($gap: 8px);
+    flex-shrink: 0;
+    margin-left: auto;
+    margin-right: -8px;
+    .icon-button {
+      width: 36px;
+      height: 36px;
+      &,
+      &.active {
+        background: transparent;
+        color: $black;
+      }
+      .material-symbol {
+        opacity: 0.4;
+      }
+      &.active .material-symbol {
+        opacity: 1;
+        font-variation-settings: 'FILL' 1;
+      }
+    }
+  }
+  @media (max-width: $mobile) {
+    padding-top: calc(#{$header-padding-mobile} + env(safe-area-inset-top, 0px));
+    padding-bottom: $header-padding-mobile;
+    gap: calc(1em / 4);
+    &-actions {
+      gap: 0;
+    }
+  }
+}
+.brand {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 8px;
+  white-space: nowrap;
+  font-size: var(--text-brand, 16px);
+  font-weight: 900;
+  @include uppercase-text;
+  letter-spacing: 0;
+  @media (max-width: $mobile) {
+    font-size: round(nearest, clamp(16px, 4.6cqw, 20px), 2px);
+  }
+  .brand-logo {
+    flex-shrink: 0;
+    width: calc(1em * 5 / 4);
+    height: 1em;
+    overflow: visible;
+  }
+}
+.saved-toggle {
+  color: $black;
+  position: relative;
+  flex-shrink: 0;
+}
+.mobile-search-trigger {
+  display: none;
+  @media (max-width: $mobile) {
+    display: inline-flex;
+  }
+}
+.mobile-search-overlay {
+  @media (max-width: $mobile) {
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    padding: 0 20px;
+    border: 0;
+    border-radius: 999px;
+    background: $page;
+    .close-button {
+      margin-right: -8px;
+    }
+  }
+}
+
+.thumbnail-sizes {
+  @include flex-row;
+  margin-right: -8px;
+  flex-shrink: 0;
+  .icon-button {
+    width: 36px;
+    height: 36px;
+    align-self: center;
+    padding: 0;
+    transition: none;
+    opacity: 0.4;
+    &[aria-pressed='true'] {
+      opacity: 1;
+    }
+  }
+}
+.site-footer {
+  margin-top: auto;
+  padding: 32px 0;
+  color: $muted;
+  font-size: 12px;
+  text-align: center;
+}
+
+// Gallery
+.gallery-heading-actions {
+  @include flex-row($gap: 8px);
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.collection-sort {
+  @include flex-row($gap: 8px);
+  margin-left: auto;
+  color: $muted;
+  font-size: 12px;
+  .builder-select-trigger {
+    height: 32px;
+    font-size: 12px;
+    color: $ink;
+  }
+}
+.gallery-section {
+  margin-bottom: 36px;
+  @media (max-width: $mobile) {
+    margin-bottom: 32px;
+  }
+}
+.image-grid {
+  // Gallery.tsx reads these to deal tiles row by row into the shortest column.
+  --grid-column-width: 152px;
+  --grid-columns: 0;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  &.large {
+    --grid-column-width: 248px;
+  }
+  @media (max-width: $mobile) {
+    --grid-columns: 2;
+    gap: 8px;
+    &.large {
+      --grid-columns: 1;
+      --favorite-size: #{$favorite-size-wide};
+    }
+  }
+}
+.image-column {
+  flex: 1;
+  min-width: 0;
+}
+.tile {
+  position: relative;
+  display: block;
+  width: 100%;
+  margin-bottom: 12px;
+  overflow: hidden;
+  border-radius: 8px;
+  &-image {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center;
+  }
+  &-main {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    height: 100%;
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: $image-overlay;
+      opacity: 0;
+      transition: opacity var(--transition-duration) ease;
+    }
+  }
+  &-caption {
+    position: absolute;
+    inset: 0;
+    @include flex-column;
+    justify-content: flex-end;
+    gap: 8px;
+    padding: 16px;
+    color: $white;
+    text-align: left;
+    text-transform: none;
+    letter-spacing: normal;
+    opacity: 0;
+    transition: opacity var(--transition-duration) ease;
+    pointer-events: none;
+  }
+  &-title {
+    font-size: var(--text-body, 14px);
+    font-weight: 500;
+    overflow-wrap: anywhere;
+  }
+  .tags {
+    opacity: 0.7;
+    color: inherit;
+  }
+  &.selected {
+    .tile-main::before,
+    .tile-caption {
+      opacity: 1;
+    }
+  }
+  @media (hover: hover) {
+    &:hover .tile-main::before {
+      opacity: 1;
+    }
+  }
+  &-bookmark {
+    opacity: 0;
+    &.bookmarked {
+      opacity: 1;
+    }
+  }
+  &:hover,
+  &:focus-within {
+    .tile-bookmark {
+      opacity: 1;
+    }
+  }
+  @media (max-width: $tablet) {
+    &-bookmark {
+      opacity: 1;
+    }
+  }
+  @media (max-width: $mobile) {
+    margin-bottom: 8px;
+  }
+}
+.empty-state {
+  grid-column: 1 / -1;
+  @include flex-column;
+  align-items: center;
+  justify-content: center;
+  min-height: 380px;
+  gap: 20px;
+  color: $muted;
+  text-align: center;
+  p {
+    max-width: 360px;
+    line-height: 1.6;
+  }
+  h2 {
+    color: $ink;
+    font-size: var(--text-empty-title, 24px);
+    font-weight: 400;
+  }
+}
+
+// ImageDetail
+.detail {
+  position: sticky;
+  top: var(--panel-top);
+  @include follow-header(top, height);
+  @include flex-column;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-gutter: stable;
+  overscroll-behavior: none;
+  height: calc(100dvh - var(--panel-top));
+  margin-top: -$header-overlap;
+  padding: $header-overlap 0 0;
+  border-left: 1px solid $line;
+  background: $page;
+  > .panel-heading {
+    gap: 8px;
+    padding: 12px 24px;
+    .icon-button {
+      flex-shrink: 0;
+    }
+  }
+  &-scroll {
+    flex-shrink: 0;
+    padding: 0 24px;
+    @media (max-width: $tablet) {
+      padding-block: 8px 20px;
+    }
+  }
+  &-preview {
+    position: relative;
+    @include grid-center;
+    @include image-fill;
+    width: 100%;
+    margin: 0 auto 16px;
+    border-radius: 0;
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: $image-overlay;
+      opacity: 0;
+      transition: opacity var(--transition-duration) ease;
+      pointer-events: none;
+    }
+    @media (hover: hover) {
+      &:hover::before {
+        opacity: 1;
+      }
+    }
+    .favorite-button {
+      z-index: 2;
+      --favorite-size: #{$favorite-size-wide};
+    }
+    &-open {
+      position: absolute;
+      inset: 0;
+      z-index: 1;
+      display: block;
+      width: 100%;
+      height: 100%;
+      padding: 0;
+      border-radius: inherit;
+    }
+  }
+  &-name {
+    flex: 1;
+    @include flex-row($gap: 4px);
+    min-width: 0;
+    &-copy {
+      @include grid-center;
+      flex-shrink: 0;
+      width: var(--icon-button-size, 24px);
+      height: var(--icon-button-size, 24px);
+      padding: 0;
+      color: inherit;
+      background: transparent;
+    }
+  }
+  &-title {
+    min-width: 0;
+    font-size: 14px;
+    font-weight: 700;
+    text-transform: none;
+    letter-spacing: normal;
+    overflow-wrap: anywhere;
+  }
+  &-scroll {
+    > h3 {
+      @include builder-option-heading;
+      margin-top: 16px;
+    }
+    .prompt-textarea {
+      max-height: min(320px, 40dvh);
+    }
+  }
+  &-status {
+    margin-block: 12px;
+    color: $muted;
+  }
+  &-actions {
+    position: sticky;
+    bottom: 0;
+    margin-top: auto;
+    z-index: 3;
+    @include sticky-surface;
+    flex-shrink: 0;
+    padding: 20px;
+    flex-wrap: wrap;
+    gap: 8px;
+    button {
+      min-height: 36px;
+      height: auto;
+      white-space: normal;
+    }
+  }
+  @media (max-width: $tablet) {
+    position: fixed;
+    right: 0;
+    z-index: 45;
+    width: 340px;
+    // Fixed panels have no sticky slot to tuck into.
+    margin-top: 0;
+  }
+  @media (max-width: $mobile) {
+    &.fullscreen-panel {
+      top: 0;
+      width: 100%;
+      height: 100dvh;
+      padding-top: 0;
+      border-left: 0;
+    }
+    &-scroll {
+      padding-inline: 20px;
+    }
+  }
+}
+.tags,
+.option-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 8px;
+  font-size: var(--text-small, 12px);
+  overflow-wrap: anywhere;
+}
+.tags {
+  color: $tag-text;
+}
+.option-tags {
+  gap: 4px;
+  color: $selected-summary;
+  span {
+    @include option-tag;
+  }
+}
+
+// ImagePreview
+.image-viewer {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100dvh;
+  max-width: none;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  overflow: hidden;
+  color: $white;
+  &::backdrop {
+    @include popup-backdrop;
+  }
+  &-stage {
+    @include grid-center;
+    width: 100%;
+    height: 100%;
+    overflow: hidden;
+  }
+  &-image {
+    display: block;
+    max-width: none;
+    @include image-fill;
+    max-height: none;
+    border: 0;
+    border-radius: 0;
+    transform-origin: center;
+    touch-action: none;
+    user-select: none;
+    cursor: default;
+    [data-panning] & {
+      cursor: grab;
+      &:active {
+        cursor: grabbing;
+      }
+    }
+  }
+  &-close,
+  &-download {
+    position: absolute;
+    top: max(12px, env(safe-area-inset-top));
+    right: max(12px, env(safe-area-inset-right));
+    @include grid-center;
+    width: 56px;
+    height: 56px;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    color: $white;
+  }
+  &-download {
+    right: calc(max(12px, env(safe-area-inset-right, 0px)) + 56px);
+  }
+}
+
+// ResizeHandle
+.builder-resize {
+  position: absolute;
+  inset: 0 -4px 0 auto;
+  z-index: 5;
+  width: 8px;
+  cursor: col-resize;
+  touch-action: none;
+  &::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 3px;
+    width: 2px;
+    background: transparent;
+    transition: background var(--transition-duration);
+  }
+  &:hover::after,
+  &.dragging::after,
+  &:focus-visible::after {
+    background: $resize-hover;
+  }
+  @media (max-width: $tablet) {
+    display: none;
+  }
+}
+
+// Gallery filters and prompt entry
+.results-heading {
+  position: sticky;
+  top: var(--panel-top);
+  @include follow-header(top);
+  z-index: 20;
+  margin: (-$header-overlap) calc(-1 * var(--gallery-padding)) 0;
+  padding: $header-overlap var(--gallery-padding) 0;
+  @include sticky-surface($results-background);
+  @media (width > $tablet) {
+    top: 0;
+    margin-top: 0;
+    padding-top: 0;
+  }
+  .section-heading {
+    min-height: 56px;
+    margin-bottom: 0;
+    gap: 12px;
+  }
+  &-start {
+    @include flex-row($gap: 12px);
+    min-width: 0;
+  }
+  .filter-toggle {
+    margin-left: -8px;
+    flex-shrink: 0;
+  }
+  .result-count {
+    color: $muted;
+    font-size: var(--text-small, 12px);
+    white-space: nowrap;
+  }
+  .selection-summary {
+    margin: 0 0 12px;
+  }
+}
+.filter-summary {
+  max-height: min(160px, 25dvh);
+  margin-top: 12px;
+  padding: 0;
+  overflow-y: auto;
+  overscroll-behavior: none;
+  .selected-options {
+    max-height: none;
+    margin: 0;
+    overflow: visible;
+  }
+  .selected-option {
+    height: auto;
+    min-height: 28px;
+  }
+}
+.compose-floating {
+  --compose-reveal: 0;
+  position: fixed;
+  right: calc(var(--gallery-right, 0px) + var(--gallery-padding, 32px));
+  bottom: max(24px, env(safe-area-inset-bottom));
+  max-width: calc(
+    100vw - var(--gallery-left, 0px) - var(--gallery-right, 0px) - 2 * var(--gallery-padding, 32px)
+  );
+  z-index: 30;
+  flex-direction: row;
+  column-gap: calc(var(--compose-reveal) * 8px);
+  min-width: 48px;
+  height: 48px;
+  padding: 0 calc(12px + var(--compose-reveal) * 12px) 0 12px;
+  border: 0;
+  border-radius: 24px;
+  box-shadow: 0 4px 20px rgba($black, 0.16);
+  transition:
+    column-gap var(--transition-duration),
+    padding-right var(--transition-duration),
+    background var(--transition-duration);
+  > .material-symbol {
+    flex-shrink: 0;
+  }
+  &-label {
+    min-width: 0;
+    max-width: calc(var(--compose-reveal) * 16em);
+    overflow: hidden;
+    transform: translateX(calc((var(--compose-reveal) - 1) * 12px));
+    white-space: nowrap;
+    transition:
+      max-width var(--transition-duration) ease,
+      transform var(--transition-duration) ease;
+    @include uppercase-text;
+  }
+  &:focus-visible {
+    --compose-reveal: 1;
+  }
+  &:hover:not(:disabled) {
+    background: $ink;
+  }
+  @media (hover: hover) {
+    &:hover {
+      --compose-reveal: 1;
+    }
+  }
+  @media (max-width: $mobile) {
+    bottom: max(16px, env(safe-area-inset-bottom));
+  }
+}
+.filter-panel {
+  // The floating button still opens the Builder; the filter keeps only its own actions.
+  .generate-prompt {
+    display: none;
+  }
+  .builder-footer {
+    @media (min-width: #{$mobile + 1}) {
+      display: none;
+    }
+  }
+  .filter-actions {
+    display: flex;
+    gap: 8px;
+    .filter-view-images {
+      flex: 1;
+      min-width: 0;
+      width: auto;
+      @include prompt-action-button;
+      @include uppercase-text;
+      white-space: nowrap;
+      @media (max-width: $mobile) {
+        background: $white;
+      }
+    }
+    @media (max-width: 360px) {
+      --button-font-size: 12px;
+    }
+  }
+  .selection-summary {
+    margin-bottom: 16px;
+  }
+  .builder-scroll {
+    flex: 1;
+  }
+  @media (max-width: $mobile) {
+    &.fullscreen-panel.drawer-panel {
+      inset: 0 auto 0 0;
+      width: 100%;
+      max-width: none;
+      height: 100dvh;
+      &[open] {
+        animation: filter-slide-in var(--transition-duration) ease-out;
+      }
+      &.closing[open] {
+        animation: filter-slide-out var(--transition-duration) ease-in forwards;
+        pointer-events: none;
+      }
+      &::backdrop {
+        background: transparent;
+        backdrop-filter: none;
+      }
+    }
+  }
+}
+
+@keyframes filter-slide-in {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(0);
+  }
+}
+
+@keyframes filter-slide-out {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+// BuilderSelect
+.builder-select {
+  position: relative;
+  min-width: 0;
+  &-trigger {
+    font-size: $button-font-size;
+    @include flex-row($gap: 4px, $display: inline-flex);
+    height: $input-height;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    white-space: nowrap;
+  }
+  &-arrow {
+    transform: translateY(2px);
+    flex-shrink: 0;
+    width: 6px;
+    height: 4px;
+    background: currentColor;
+    clip-path: polygon(0 0, 100% 0, 50% 100%);
+  }
+  &-dropdown {
+    position: fixed;
+    inset: auto;
+    margin: 0;
+    color: $ink;
+    right: auto;
+    text-align: left;
+    max-width: min(280px, calc(100vw - 24px));
+    min-width: max-content;
+    .dropdown-option {
+      border-radius: 8px;
+      text-align: left;
+      justify-content: space-between;
+    }
+  }
+}
+
+// OptionChoices
+.option-choices {
+  position: relative;
+  margin-inline: -$content-padding;
+  min-width: 0;
+}
+.option-list {
+  @include flex-row($gap: 4px);
+  flex-wrap: wrap;
+  min-width: 0;
+  padding-inline: $content-padding;
+}
+.option-heading {
+  // A collapsed Builder category keeps only its heading row, which shows the chosen values.
+  &:has(.option-summary) {
+    margin-bottom: 0;
+    .option-summary {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding-inline: 0;
+      font-weight: 400;
+      text-transform: none;
+      letter-spacing: normal;
+    }
+  }
+  .option-heading-label {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: inherit;
+    font: inherit;
+    text-align: left;
+    text-transform: inherit;
+    letter-spacing: inherit;
+  }
+}
+.option-summary {
+  position: relative;
+  display: flex;
+  padding-inline: $content-padding;
+  color: $selected-summary;
+  font-size: var(--text-small, 12px);
+  white-space: nowrap;
+  &-values {
+    min-width: 0;
+    overflow: auto hidden;
+    overscroll-behavior-x: none;
+    scrollbar-width: none;
+    user-select: none;
+    &::-webkit-scrollbar {
+      display: none;
+    }
+    > span {
+      display: inline-block;
+      @include option-tag;
+      & + span {
+        margin-left: 4px;
+      }
+    }
+  }
+}
+.option-choice {
+  @include flex-row($gap: 3px, $display: inline-flex);
+  flex-shrink: 0;
+  height: $option-control-height;
+  padding: calc(4em / 11) calc(8em / 11);
+  border: 1px solid $option-border;
+  border-radius: 4px;
+  background: transparent;
+  color: $muted;
+  font-size: $button-font-size;
+  line-height: normal;
+  font-weight: 500;
+  white-space: nowrap;
+  text-transform: none;
+  letter-spacing: normal;
+  &:hover:not(:disabled) {
+    border-color: $option-hover-border;
+  }
+  &[aria-pressed='true'],
+  &[aria-pressed='true']:hover {
+    border: 1px solid $selected-border;
+    background: transparent;
+    color: $ink;
+  }
+  @media (max-width: $mobile) {
+    --button-font-size: 13px;
+    padding-block: round(nearest, calc(2em / 11), 2px);
+  }
+}
+.choice-toggle {
+  margin-right: -8px;
+  @include flex-row($justify: center, $display: inline-flex);
+  flex-shrink: 0;
+  height: 28px;
+  width: 28px;
+  min-width: 28px;
+  padding: 0;
+  border: 1px solid transparent;
+  border-radius: 4px;
+  color: $muted;
+  font-size: $button-font-size;
+  line-height: 1;
+  &:hover,
+  &[aria-expanded='true'] {
+    background: transparent;
+    color: $black;
+  }
+}
+
+// Shared collapsible editable selections
+.selection-summary {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-start;
+  flex-shrink: 0;
+  gap: 4px;
+  margin-bottom: 20px;
+  &-content {
+    flex: 1;
+    min-width: 0;
+    overflow: visible;
+    overscroll-behavior: none;
+  }
+  .filter-summary {
+    max-height: none;
+    margin: 0;
+    overflow: visible;
+  }
+  .selected-options {
+    max-height: none;
+    margin: 0;
+    overflow: visible;
+  }
+  > .choice-toggle {
+    position: relative;
+    z-index: 2;
+  }
+  &.collapsed {
+    align-items: center;
+    &:not(.overflowing) {
+      > .choice-toggle {
+        display: none;
+      }
+    }
+    &.overflowing::after {
+      content: '';
+      position: absolute;
+      inset: 0 -8px 0 auto;
+      width: $selection-fade-width;
+      z-index: 1;
+      pointer-events: none;
+      background: linear-gradient(to right, rgba($white, 0), rgba($white, 0.88) 60%, $white);
+    }
+    .selection-summary-content {
+      max-height: none;
+      overflow-x: auto;
+      overflow-y: hidden;
+      scrollbar-width: none;
+      &::-webkit-scrollbar {
+        display: none;
+      }
+    }
+    .selected-options {
+      width: max-content;
+      max-width: none;
+      flex-wrap: nowrap;
+    }
+    .selected-option {
+      flex-shrink: 0;
+    }
+  }
+}
+
+// SelectedOptions
+.selected-options {
+  overscroll-behavior: none;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  max-height: 96px;
+  margin-right: -$content-padding;
+  padding: 0;
+  overflow: auto;
+}
+.selected-option {
+  @include flex-row($gap: 0, $display: inline-flex);
+  max-width: 100%;
+  min-width: 0;
+  height: 22px;
+  @media (max-width: $mobile) {
+    height: 24px;
+  }
+  padding: 0 calc(2em / 3) 0 calc(4em / 5);
+  border: 1px solid $prompt-border;
+  background: $prompt-background;
+  color: rgba($ink, 0.6);
+  border-radius: 4px;
+  font-size: var(--text-small, 12px);
+  &-label {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .selected-option-remove {
+    margin-right: -8px;
+    opacity: 0.5;
+    @include grid-center;
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    padding: 0;
+    .material-symbol[size='16'] {
+      font-size: 16px;
+    }
+  }
+  &-remove {
+    &:hover {
+      background: transparent;
+      opacity: 1;
+    }
+  }
+}
+.fixed-option {
+  padding-inline: calc(4em / 5);
+}
+
+// SavePrompt
+.save-style-field {
+  margin-top: 16px;
+  &:has(.prompt-textarea) {
+    @include flex-column;
+    min-height: 0;
+  }
+  .prompt-textarea {
+    min-height: 0;
+  }
+  h3 {
+    @include builder-option-heading;
+  }
+}
+.save-style-dialog {
+  width: min(520px, calc(100vw - 28px));
+  max-height: calc(100dvh - 40px);
+  margin: auto;
+  padding: 0 24px 24px;
+  overflow: auto;
+  overscroll-behavior: none;
+  border: 1px solid $dialog-border;
+  border-radius: 8px;
+  background: $page;
+  color: $ink;
+  &[open] {
+    @include flex-column;
+  }
+  > .panel-heading,
+  .save-style-field:not(:has(.prompt-textarea)),
+  .save-style-error,
+  .save-style-actions {
+    flex-shrink: 0;
+  }
+  > form {
+    @include flex-column;
+    min-height: 0;
+  }
+  &::backdrop {
+    @include popup-backdrop;
+  }
+  .panel-heading {
+    margin-bottom: 20px;
+    border-bottom: 0;
+  }
+  @media (max-width: $mobile) {
+    padding-inline: 20px;
+  }
+}
+.auth-page {
+  display: grid;
+  min-height: 100dvh;
+  place-items: center;
+  padding: 56px 20px;
+  position: relative;
+  .auth-language {
+    position: absolute;
+    inset: 16px 16px auto auto;
+  }
+}
+.auth-card {
+  @include flex-column;
+  width: min(100%, 400px);
+  gap: 16px;
+  padding: 24px;
+  border: 1px solid $dialog-border;
+  border-radius: 8px;
+  h1 {
+    font-size: 28px;
+  }
+  p {
+    color: $muted;
+  }
+  form {
+    @include flex-column;
+    gap: 8px;
+  }
+  input,
+  button {
+    min-height: 36px;
+  }
+  @media (max-width: $mobile) {
+    input,
+    button {
+      min-height: 44px;
+    }
+  }
+}
+.account-dialog {
+  p {
+    overflow-wrap: anywhere;
+  }
+  .account-usage {
+    display: grid;
+    gap: 12px;
+    margin-top: 16px;
+    h3 {
+      font-size: 14px;
+    }
+    &-row {
+      display: grid;
+      gap: 4px;
+      > div {
+        display: flex;
+        justify-content: space-between;
+        gap: 8px;
+      }
+      progress {
+        width: 100%;
+        accent-color: $ink;
+      }
+    }
+  }
+}
+.upload-dialog {
+  > .panel-heading {
+    margin-bottom: 12px;
+  }
+  > form {
+    gap: 12px;
+    > img {
+      max-width: 100%;
+      max-height: 40dvh;
+      align-self: center;
+      object-fit: contain;
+    }
+    > p {
+      color: $muted;
+    }
+  }
+  .upload-file,
+  .upload-progress {
+    display: grid;
+    gap: 8px;
+    input,
+    select,
+    progress {
+      width: 100%;
+    }
+  }
+}
+.save-style-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-top: 20px;
+  button {
+    min-width: 92px;
+    @include prompt-action-button;
+    padding-inline: calc(16em / 11);
+  }
+  @media (max-width: $mobile) {
+    button {
+      flex: 1;
+      min-width: 0;
+      padding-inline: calc(8em / 11);
+    }
+  }
+}
+.save-style-error {
+  margin-top: 12px;
+  color: #8b4e3b;
+  font-size: $option-font-size;
+  line-height: 1.5;
+}
+
+// Presets
+.presets-page {
+  --icon-button-size: 32px;
+  --input-height: 32px;
+  container-type: inline-size;
+  button,
+  input {
+    height: 32px;
+    min-height: 32px;
+    max-height: 32px;
+  }
+  button {
+    border-radius: 4px;
+  }
+  .icon-button {
+    flex-shrink: 0;
+    width: var(--icon-button-size, #{$input-height});
+    height: var(--icon-button-size, #{$input-height});
+  }
+}
+.preset-list {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: stretch;
+  gap: 24px;
+  @container (min-width: 600px) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  @container (min-width: 960px) {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+.preset-item {
+  @include flex-column;
+  min-width: 0;
+  padding: 16px;
+  border: 1px solid $line;
+  border-radius: 8px;
+  &-heading {
+    @include flex-row($gap: 4px);
+    min-height: 32px;
+  }
+  &-actions {
+    @include flex-row($gap: 4px);
+    flex-shrink: 0;
+    margin-left: auto;
+    .primary,
+    .secondary {
+      padding: 0 calc(4em / 5);
+      gap: 4px;
+      font-size: 12px;
+    }
+    .icon-button {
+      border: 0;
+      background: transparent;
+      color: $ink;
+    }
+  }
+}
+.preset-name {
+  min-width: 0;
+  font-size: var(--text-title, 16px);
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: normal;
+  overflow-wrap: anywhere;
+  // Small type label above the title, styled like the filter option headings.
+  .preset-type {
+    @include builder-option-heading;
+    @include uppercase-text;
+    margin-bottom: 4px;
+  }
+}
+.preset-selected {
+  margin-top: 16px;
+}
+.preset-item > .prompt-box {
+  @include flex-column;
+  flex: 1;
+  min-height: 160px;
+  max-height: 240px;
+  margin-top: 12px;
+  > .prompt-textarea {
+    flex: 1;
+    min-height: 0;
+  }
+}
+// Builder
+.builder {
+  position: sticky;
+  top: var(--panel-top);
+  @include follow-header(top, height);
+  @include flex-column;
+  min-width: 0;
+  min-height: 0;
+  height: calc(100dvh - var(--panel-top));
+  margin-top: -$header-overlap;
+  padding: $header-overlap 0 0;
+  border-right: 1px solid $line;
+  background: transparent;
+  button {
+    border-radius: 4px;
+    font-size: $button-font-size;
+    text-transform: none;
+    letter-spacing: normal;
+  }
+  // Builder typography switch: a borderless rounded track whose thumb slides right when on.
+  .typography-toggle {
+    @include flex-row($display: inline-flex);
+    flex-shrink: 0;
+    width: 28px;
+    height: 16px;
+    padding: 2px;
+    border: 0;
+    border-radius: 999px;
+    background: $toggle-background;
+    transition: background var(--transition-duration);
+    span {
+      display: block;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: $white;
+      transition: transform var(--transition-duration);
+    }
+    &[aria-checked='true'] {
+      background: $ink;
+      span {
+        transform: translateX(12px);
+      }
+    }
+  }
+  &-viewport {
+    @include flex-column;
+    flex: 1;
+    min-width: 0;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: none;
+  }
+  &-wrap {
+    padding: $content-padding;
+  }
+  &.builder-fullscreen {
+    position: fixed;
+    inset: 0;
+    z-index: 70;
+    width: 100%;
+    max-width: none;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    background: $page;
+    --composer-heading-height: 56px;
+    &.no-output[open] > .builder-viewport {
+      grid-template-columns: minmax(0, 1fr);
+    }
+    // On PC only the option column scrolls; the heading and output stay put.
+    &[open] > .builder-viewport {
+      display: grid;
+      grid-template-columns: minmax(0, 7fr) minmax(280px, 3fr);
+      grid-template-rows: auto minmax(0, 1fr);
+      overflow: hidden;
+    }
+    > .builder-viewport > .builder-heading {
+      grid-column: 1 / -1;
+      border-bottom: 1px solid $line;
+      @media (max-width: $mobile) {
+        border-bottom: 0;
+      }
+    }
+    > .builder-viewport > .builder-scroll {
+      grid-column: 1;
+      grid-row: 2;
+      min-width: 0;
+      min-height: 0;
+      overflow-y: auto;
+      overscroll-behavior: none;
+    }
+    @media (max-width: $mobile) {
+      --composer-heading-height: 60px;
+      // On mobile the whole Builder scrolls with the output pinned to the bottom.
+      &[open] > .builder-viewport {
+        display: flex;
+        overflow: hidden auto;
+      }
+      > .builder-viewport > .builder-scroll {
+        flex: 1 0 auto;
+        overflow: visible;
+      }
+      .builder-fullscreen-output {
+        top: auto;
+        bottom: 0;
+        flex: none;
+        align-self: stretch;
+        height: auto;
+        max-height: 100%;
+        border-left: 0;
+        @include sticky-surface;
+        .builder-fullscreen-prompt {
+          flex: none;
+          .prompt-textarea {
+            flex: none;
+            min-height: 0;
+            max-height: min(160px, 30dvh);
+            overflow-y: auto;
+          }
+        }
+      }
+    }
+  }
+  &-fullscreen-output {
+    position: sticky;
+    top: var(--composer-heading-height);
+    z-index: 3;
+    align-self: start;
+    height: calc(100dvh - var(--composer-heading-height));
+    @include sticky-surface;
+    grid-column: 2;
+    grid-row: 2;
+    min-width: 0;
+    min-height: 0;
+    @include flex-column;
+    border-left: 1px solid $line;
+    &-scroll {
+      @include scroll-area;
+      @include flex-column;
+      gap: 0;
+      padding: 20px 20px 0;
+    }
+    h3 {
+      @include builder-option-heading;
+    }
+    > .prompt-actions {
+      flex-shrink: 0;
+      padding: $content-padding;
+      background: transparent;
+      button {
+        @include uppercase-text;
+      }
+    }
+  }
+  &-fullscreen-prompt {
+    @include flex-column;
+    flex: 0 1 auto;
+    min-height: 0;
+    &.collapsed {
+      flex: none;
+    }
+    &-content {
+      @include flex-column;
+      flex: 0 1 auto;
+      min-height: 0;
+      &[hidden] {
+        display: none;
+      }
+    }
+    .prompt-textarea {
+      flex: 0 1 auto;
+      min-height: 0;
+    }
+  }
+  &-resolution {
+    > p {
+      white-space: pre-line;
+    }
+    p {
+      color: $muted;
+      font-size: var(--text-small, 12px);
+    }
+    .option-heading {
+      justify-content: flex-start;
+    }
+    &-message {
+      color: $muted;
+      font-size: var(--text-small, 12px);
+    }
+  }
+  .builder-resolution-action {
+    @include prompt-action-button;
+    @include uppercase-text;
+    margin-top: 16px;
+  }
+  .type-tabs {
+    @include flex-row($gap: 20px);
+    margin-top: 12px;
+    border-bottom: 1px solid $line;
+    button {
+      height: 40px;
+      padding: 0;
+      border: 0;
+      border-bottom: 2px solid transparent;
+      border-radius: 0;
+      background: transparent;
+      color: $black;
+      font-size: 14px;
+      font-weight: 500;
+      opacity: 0.5;
+      &[aria-pressed='true'] {
+        border-bottom-color: $black;
+        opacity: 1;
+      }
+    }
+  }
+  &-unavailable {
+    color: $muted;
+    font-size: var(--text-small, 12px);
+  }
+  &-heading {
+    padding: 0 20px;
+  }
+  &-title {
+    flex: 1;
+    @include flex-row($justify: space-between);
+    margin: 0;
+    color: $black;
+    font-size: var(--text-title, 16px);
+    font-weight: 700;
+    // The reset icon lines its glyph up with the panel edge; on mobile the close button sits there.
+    > .icon-button {
+      margin-right: -8px;
+      @media (max-width: $mobile) {
+        margin-right: 0;
+      }
+    }
+  }
+  &-scroll {
+    flex: none;
+    overflow: visible;
+    padding: 20px;
+    > .builder-wrap {
+      padding: 0;
+    }
+  }
+  &-mobile-close {
+    display: none;
+  }
+  &-composer-close {
+    display: flex;
+    flex-shrink: 0;
+    margin-left: 8px;
+  }
+  &-footer {
+    position: sticky;
+    bottom: 0;
+    z-index: 3;
+    @include sticky-surface;
+    flex-shrink: 0;
+    padding: 0;
+  }
+  .builder-footer {
+    .generate-prompt {
+      @include uppercase-text;
+    }
+  }
+  .generate-prompt {
+    @include prompt-action-button;
+    margin-top: 0;
+    width: 100%;
+  }
+  @media (max-width: $tablet) {
+    position: fixed;
+    left: 0;
+    z-index: 50;
+    width: 280px;
+    // Fixed panels have no sticky slot to tuck into.
+    margin-top: 0;
+    background: $page;
+  }
+  @media (max-width: $mobile) {
+    &.fullscreen-panel {
+      top: 0;
+      width: 100%;
+      height: 100dvh;
+      padding-top: 0;
+    }
+    &-mobile-close {
+      display: flex;
+      justify-content: flex-end;
+      flex-shrink: 0;
+      padding: 0;
+    }
+  }
+}
+.option-section {
+  padding: 12px 0;
+  h3 {
+    @include builder-option-heading;
+    min-height: var(--icon-button-size, #{$option-control-height});
+    span {
+      font-weight: 400;
+
+      text-transform: none;
+      letter-spacing: normal;
+    }
+  }
+}
+.option-heading-actions {
+  margin-right: auto;
+  @include flex-row($gap: 8px, $display: inline-flex);
+  flex-shrink: 0;
+}
+// Definitions of a category's options, opened from the help button beside its title.
+.option-heading:has(.option-help) {
+  position: relative;
+}
+.option-help {
+  margin-left: -4px;
+  @media (max-width: $mobile) {
+    margin-left: -8px;
+  }
+  &-button {
+    @include flex-row($justify: center, $display: inline-flex);
+    width: var(--icon-button-size, 16px);
+    height: var(--icon-button-size, 16px);
+    padding: 0;
+    color: inherit;
+    // Hovered or open: the symbol fills in its line color, leaving the question mark white.
+    @media (hover: hover) {
+      &:hover .material-symbol {
+        font-variation-settings: 'FILL' 1;
+      }
+    }
+    &[aria-expanded='true'] .material-symbol {
+      font-variation-settings: 'FILL' 1;
+    }
+  }
+  &-scroll {
+    --scrollbar-thumb: #{$tooltip-scrollbar};
+    &:hover {
+      --scrollbar-thumb: #{$tooltip-scrollbar-hover};
+    }
+    max-height: calc(min(50dvh, 320px) - 10px);
+    padding-inline: 8px;
+    overflow-y: auto;
+    overscroll-behavior: none;
+    &::-webkit-scrollbar-track,
+    &::-webkit-scrollbar-thumb {
+      border-radius: 8px;
+    }
+  }
+  &-popup {
+    display: block;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 100;
+    width: max-content;
+    max-width: min(100%, 480px);
+    max-height: min(50dvh, 320px);
+    padding: 4px;
+    overflow: hidden;
+    border: 1px solid $tooltip-line;
+    border-radius: 8px;
+    background: $tooltip-background;
+    backdrop-filter: blur($tooltip-blur);
+    box-shadow: 0 4px 16px rgba($black, 0.08);
+    color: $white;
+    font-size: var(--text-small, 12px);
+    font-weight: 400;
+    line-height: 1.5;
+    text-align: left;
+    &[data-placement='top'] {
+      top: auto;
+      bottom: 100%;
+    }
+    table {
+      width: 100%;
+      border-spacing: 0;
+    }
+    th,
+    td {
+      padding: 8px 0;
+      border-bottom: 1px solid $tooltip-line;
+      vertical-align: top;
+    }
+    tr:last-child {
+      th,
+      td {
+        border-bottom: 0;
+      }
+    }
+    th {
+      padding-right: 16px;
+      font-weight: 500;
+      white-space: nowrap;
+    }
+    td {
+      color: $tooltip-muted;
+    }
+  }
+}
+.typography-input {
+  display: block;
+  margin-bottom: 8px;
+}

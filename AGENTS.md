@@ -2,7 +2,7 @@
 
 ## 구조와 유지보수
 
-- 사용자 최신 요청과 `IMAGE-STUDIO.md`, `PROMPT-BUILDER.md`를 따른다. React + TypeScript + SCSS를 유지하고 요청 범위 밖 기능을 추가하지 않는다.
+- 사용자 최신 요청과 `MY-STUDIO.md`, `PROMPT-BUILDER.md`를 따른다. React + TypeScript + SCSS를 유지하고 요청 범위 밖 기능을 추가하지 않는다.
 - SCSS는 `src/styles/`의 `_variable.scss`, `_mixin.scss`, `_reset.scss`, `common.scss`, `layout.scss`, `style.scss` 6개로만 관리한다. 컴포넌트별 SCSS나 컴포넌트의 스타일 import를 다시 추가하지 않는다. 색상·크기는 variable, 재사용 묶음은 mixin, 태그 초기화·기본 스타일·모바일 크기 기준은 reset, UI는 common, 화면 배치는 layout에서 관리한다.
 - `src/main.tsx`는 `src/styles/style.scss` 하나만 import한다. 프로젝트 `@use` 대상은 variable·mixin·reset로 한정하고, style은 common·layout을 `@forward`로 조합한다. 부모·자식·상태·의사 요소는 SCSS 중첩과 `&`로 작성하되 기존 선택자의 범위·우선순위를 유지한다.
 - 기존 담당 규칙을 수정하고 파일 끝에 덮어쓰기 규칙을 누적하지 않는다. 반응형 규칙은 담당 선택자 내부의 @media로 모은다. 미사용 코드·선택자·토큰·믹스인, 과도한 중첩과 `!important`를 피한다.
@@ -33,7 +33,7 @@
 - 이미지명은 실제 fileName이 있으면 대소문자·확장자까지 그대로 표시한다. 선택 썸네일은 외곽선 없이 검정 알파 0.2 오버레이와 흰색 제목·주요 태그를 fade-in으로 표시한다. 태그 opacity는 0.7이다. 썸네일은 hover 시에도 같은 검정 알파 0.2 오버레이만 fade-in으로 표시하고, 상세 이미지는 hover 시에만 같은 오버레이를 표시한다(터치 기기 제외).
 - 썸네일·상세 하트는 `FavoriteButton`을 공유하며 배경은 항상 투명하다. 미선택은 흰색 외곽선, 선택은 흰색 채움이며 아이콘에 `$favorite-shadow` text-shadow를 적용한다. 선택 시 아이콘만 애니메이션을 적용하고 reduced-motion을 존중한다. 하트 클릭으로 상세·확대가 열리지 않게 한다.
 - 상세 이미지는 최대 높이 없이 전폭·원래 비율을 유지하며 전체 이미지가 확대 버튼이다. 이미지명은 이미지 밖 상단 헤딩에 14px bold와 복사 버튼으로 표시한다. 우측 상세 X는 24px, 확대 팝업 X는 32px·굵기 200이며 큰 버튼 배경은 없다.
-- 상세 태그는 저장 설정과 같은 공통 `SelectedOptions` 태그로 유형·비율·스타일 등 적용 옵션을 모두 # 없이 오렌지 알파 0.1 배경·알파 0.2 1px 테두리·radius 4px·패딩 2px 4px·기존 글자색으로 표시하며 언어 설정과 관계없이 영문으로 표기한다. 저장된 프롬프트 카드의 선택 항목 태그에는 Selected 제목을 표시하지 않는다. 스타일 프롬프트는 옵션 제목과 같은 “프롬프트(Prompt)” 제목 아래 공통 `prompt-textarea`를 사용하고 복사 버튼은 시안 저장함과 같이 박스 우측 상단 안에 고정한다. 상세 헤딩은 패딩 12px 24px, 필터·빌더의 builder-heading은 결과 헤딩·panel-heading과 같은 최소 높이 56px·상하 패딩 0(좌우 20px)으로 상하 가운데 정렬하고, 상세 이미지 radius는 0, PC 복사 심볼은 16px이며, PC detail-scroll 상하 패딩은 0이며 작은 화면에서는 기존 여백을 유지한다. 상세 패널 전체가 스크롤되며 제목은 상단, Save·Publish는 내용이 짧아도 패널 하단에 붙는 sticky로 고정한다. 두 고정 영역은 backdrop blur 8px을 적용한다. 확대는 휠·핀치로만 하고 한 손가락·마우스 드래그로 확대하지 않는다.
+- 상세 태그는 저장 설정과 같은 공통 `SelectedOptions` 태그로 유형·비율·스타일 등 적용 옵션을 모두 # 없이 오렌지 알파 0.1 배경·알파 0.2 1px 테두리·radius 4px·패딩 2px 4px·기존 글자색으로 표시하며 언어 설정과 관계없이 영문으로 표기한다. 저장된 프롬프트 카드의 선택 항목 태그에는 Selected 제목을 표시하지 않는다. 스타일 프롬프트는 옵션 제목과 같은 “프롬프트(Prompt)” 제목 아래 공통 `prompt-textarea`를 사용하고 복사 버튼은 시안 저장함과 같이 박스 우측 상단 안에 고정한다. 상세 헤딩은 패딩 12px 24px, 필터·빌더의 builder-heading은 결과 헤딩·panel-heading과 같은 최소 높이 56px·상하 패딩 0(좌우 20px)으로 상하 가운데 정렬하고, 상세 이미지 radius는 0, PC 복사 심볼은 16px이며, PC detail-scroll 상하 패딩은 0이며 작은 화면에서는 기존 여백을 유지한다. 상세 패널 전체가 스크롤되며 제목은 상단, 하단 작업 버튼은 내용이 짧아도 패널 하단에 붙는 sticky로 고정한다. 두 고정 영역은 backdrop blur 8px을 적용한다. 확대는 휠·핀치로만 하고 한 손가락·마우스 드래그로 확대하지 않는다.
 
 ## 빌더·시안 저장
 

@@ -1,0 +1,32 @@
+{
+  "name": "my-studio",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "scripts": {
+    "dev": "vite --host 0.0.0.0",
+    "build": "tsc -b && tsc -p worker/tsconfig.json && vite build",
+    "preview": "vite preview --host 0.0.0.0",
+    "test": "node --experimental-strip-types --test scripts/*.test.ts",
+    "format": "prettier --write \"src/**/*.{ts,tsx,scss}\" \"scripts/**/*.ts\" vite.config.ts package.json tsconfig.json .prettierrc.json \".github/workflows/*.yml\" index.html \"worker/**/*.{ts,json,jsonc}\"",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,scss}\" \"scripts/**/*.ts\" vite.config.ts package.json tsconfig.json .prettierrc.json \".github/workflows/*.yml\" index.html \"worker/**/*.{ts,json,jsonc}\""
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.119.2",
+    "i18next": "^26.7.1",
+    "react": "^19.0.0",
+    "react-dom": "^19.0.0",
+    "react-i18next": "^17.1.12"
+  },
+  "devDependencies": {
+    "@cloudflare/workers-types": "^5.20261129.1",
+    "@types/node": "^22.0.0",
+    "@types/react": "^19.0.0",
+    "@types/react-dom": "^19.0.0",
+    "@vitejs/plugin-react": "^4.3.4",
+    "prettier": "3.4.2",
+    "sass": "^1.83.0",
+    "typescript": "~5.7.2",
+    "vite": "^6.0.5"
+  }
+}

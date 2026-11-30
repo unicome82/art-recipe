@@ -1,0 +1,8 @@
+{
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "my-studio-upload",
+  "main": "upload.ts",
+  "compatibility_date": "2026-11-30",
+  "r2_buckets": [{ "binding": "GALLERY_BUCKET", "bucket_name": "my-studio-private" }],
+  "images": { "binding": "IMAGES" },
+}
