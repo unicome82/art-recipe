@@ -58,6 +58,8 @@ const uploadErrors: Record<string, string> = {
   'invalid-name': invalidName,
   'duplicate-name': duplicateName,
   image: 'Choose a valid JPEG, PNG, or WebP image.',
+  'image-dimensions': 'Choose an image with no more than 40 megapixels.',
+  'webp-encoding': 'This browser could not convert the image to WebP.',
   size: 'Choose an image no larger than 10 MB.',
   auth: 'Your session expired. Sign in again.',
   limit: 'Your gallery has reached the 50-image limit.',
@@ -129,7 +131,7 @@ export default function UploadImage({
       (file) =>
         file.size > 0 &&
         file.size <= maxUploadBytes &&
-        (!file.type || imageFormats.includes(file.type)),
+        (!file.type || file.type === 'application/octet-stream' || file.type.startsWith('image/')),
     );
     const remaining = maxBatch - queue.length;
     const used = new Set([...assignedNames, ...countNames.keys()]);
@@ -183,6 +185,8 @@ export default function UploadImage({
                     item.retry ||
                     ![
                       'image',
+                      'image-dimensions',
+                      'webp-encoding',
                       'size',
                       'limit',
                       'prompt',
@@ -210,9 +214,7 @@ export default function UploadImage({
       className="save-style-dialog upload-dialog"
       aria-labelledby={titleId}
       onPaste={(event) => {
-        const files = Array.from(event.clipboardData.files).filter((file) =>
-          file.type.startsWith('image/'),
-        );
+        const files = Array.from(event.clipboardData.files);
         if (!files.length) return;
         event.preventDefault();
         addFiles(files);

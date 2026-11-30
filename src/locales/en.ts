@@ -242,6 +242,10 @@ const translation: Record<string, string> = {
   'Could not finish importing browser prompts. Try again.':
     'Could not finish importing browser prompts. Try again.',
   'Choose a valid JPEG, PNG, or WebP image.': 'Choose a valid JPEG, PNG, or WebP image.',
+  'Choose an image with no more than 40 megapixels.':
+    'Choose an image with no more than 40 megapixels.',
+  'This browser could not convert the image to WebP.':
+    'This browser could not convert the image to WebP.',
   'Choose an image no larger than 10 MB.': 'Choose an image no larger than 10 MB.',
   'Your session expired. Sign in again.': 'Your session expired. Sign in again.',
   'Your gallery has reached the 50-image limit.': 'Your gallery has reached the 50-image limit.',

@@ -1,5 +1,6 @@
 import type { ImageVisibility } from '../types';
 import { supabase } from './supabase';
+import { readImageFormat } from './uploadLimits';
 
 export const imageBucket = 'my-studio-images';
 
@@ -7,18 +8,21 @@ export function imagePath(userId: string, id: string, rendition: 'full' | 'thumb
   return `${userId}/${id}/${rendition === 'full' ? 'image' : 'thumb'}.webp`;
 }
 
-async function encodeWebP(image: ImageBitmap, edge: number, quality: number) {
-  const scale = Math.min(1, edge / Math.max(image.width, image.height));
+async function encodeWebP(image: ImageBitmap | HTMLImageElement, edge: number, quality: number) {
+  const width = image instanceof HTMLImageElement ? image.naturalWidth : image.width;
+  const height = image instanceof HTMLImageElement ? image.naturalHeight : image.height;
+  if (width * height > 40_000_000) throw new Error('image-dimensions');
+  const scale = Math.min(1, edge / Math.max(width, height));
   const canvas = document.createElement('canvas');
-  canvas.width = Math.max(1, Math.round(image.width * scale));
-  canvas.height = Math.max(1, Math.round(image.height * scale));
+  canvas.width = Math.max(1, Math.round(width * scale));
+  canvas.height = Math.max(1, Math.round(height * scale));
   const context = canvas.getContext('2d');
-  if (!context) throw new Error('image');
+  if (!context) throw new Error('webp-encoding');
   context.drawImage(image, 0, 0, canvas.width, canvas.height);
   const blob = await new Promise<Blob | null>((resolve) =>
     canvas.toBlob(resolve, 'image/webp', quality),
   );
-  if (blob?.type !== 'image/webp') throw new Error('image');
+  if (blob?.type !== 'image/webp') throw new Error('webp-encoding');
   if (blob.size > 3 * 1024 * 1024) throw new Error('size');
   return { blob, width: canvas.width, height: canvas.height };
 }
@@ -35,17 +39,29 @@ export async function uploadImage(
   const { data, error } = await supabase.auth.getSession();
   if (error || !data.session) throw new Error('auth');
   const userId = data.session.user.id;
-  const bitmap = await createImageBitmap(file).catch(() => {
-    throw new Error('image');
-  });
+  const format = await readImageFormat(file);
+  if (!format) throw new Error('image');
+  const source = file.slice(0, file.size, format);
+  const bitmap =
+    typeof createImageBitmap === 'function'
+      ? await createImageBitmap(source).catch(() => null)
+      : null;
+  const url = bitmap ? null : URL.createObjectURL(source);
   let full;
   let thumb;
   try {
-    if (bitmap.width * bitmap.height > 40_000_000) throw new Error('image');
-    full = await encodeWebP(bitmap, 2048, 0.84);
-    thumb = await encodeWebP(bitmap, 480, 0.78);
+    const image = bitmap ?? new Image();
+    if (image instanceof HTMLImageElement && url) {
+      image.src = url;
+      await image.decode().catch(() => {
+        throw new Error('image');
+      });
+    }
+    full = await encodeWebP(image, 2048, 0.84);
+    thumb = await encodeWebP(image, 480, 0.78);
   } finally {
-    bitmap.close();
+    bitmap?.close();
+    if (url) URL.revokeObjectURL(url);
   }
   onProgress(25);
   const reserved = await supabase.rpc('begin_image_upload', {

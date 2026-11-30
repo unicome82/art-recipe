@@ -243,6 +243,9 @@ const translation: Record<string, string> = {
   'Could not finish importing browser prompts. Try again.':
     '프롬프트 가져오기를 완료하지 못했습니다. 다시 시도해 주세요.',
   'Choose a valid JPEG, PNG, or WebP image.': '올바른 JPEG, PNG 또는 WebP 이미지를 선택해 주세요.',
+  'Choose an image with no more than 40 megapixels.': '4000만 화소 이하의 이미지를 선택해 주세요.',
+  'This browser could not convert the image to WebP.':
+    '이 브라우저에서 이미지를 WebP로 변환하지 못했습니다.',
   'Choose an image no larger than 10 MB.': '10MB 이하의 이미지를 선택해 주세요.',
   'Your session expired. Sign in again.': '로그인 세션이 만료되었습니다. 다시 로그인해 주세요.',
   'Your gallery has reached the 50-image limit.': '갤러리의 이미지 50장 한도에 도달했습니다.',
