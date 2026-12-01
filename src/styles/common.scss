@@ -821,11 +821,11 @@ textarea,
     z-index: 2;
     color: $white;
     @include sticky-surface($image-overlay);
-    opacity: 0;
-    pointer-events: none;
-    &:focus-visible {
-      opacity: 1;
-      pointer-events: auto;
+    @media (width > $mobile) {
+      &:not(:focus-visible) {
+        opacity: 0;
+        pointer-events: none;
+      }
     }
   }
   @media (hover: hover) {
