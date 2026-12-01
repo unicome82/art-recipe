@@ -1,4 +1,4 @@
-# My Studio 설정 체크리스트
+# Art Recipe 설정 체크리스트
 
 현재 진행 위치는 **5. Supabase Storage 전환**입니다.
 

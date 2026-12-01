@@ -84,7 +84,7 @@ const translation: Record<string, string> = {
     '마음에 드는 이미지의 하트를 눌러 이곳에 모아보세요.',
   'Your saved images will appear here.': '저장한 이미지가 여기에 표시됩니다.',
 
-  'Copyright notice': '© {{year}} MY STUDIO. All rights reserved.',
+  'Copyright notice': '© {{year}} ART RECIPE. All rights reserved.',
   'Thumbnail size': '썸네일 크기',
   'Small thumbnails': '작게 보기',
   'Large thumbnails': '크게 보기',
@@ -112,7 +112,7 @@ const translation: Record<string, string> = {
   'Preview {{name}}': '{{name}} 확대 보기',
   'View {{name}}': '{{name}} 보기',
   Language: '언어 선택',
-  'My Studio home': '마이 스튜디오 홈',
+  'Art Recipe home': 'Art Recipe home',
   'Search gallery': '갤러리 검색',
   Search: '검색',
   'Clear search': '검색 지우기',
@@ -313,7 +313,6 @@ const translation: Record<string, string> = {
   'This filename is already in use. Choose another name.':
     '이미 사용 중인 파일명입니다. 다른 이름을 입력하세요.',
   'No images': '이미지가 없습니다',
-  'My Studio — Your private AI gallery': '마이 스튜디오 — 나만의 AI 갤러리',
   'Expand {{title}} options': '{{title}} 옵션 펼치기',
   'Collapse {{title}} options': '{{title}} 옵션 접기',
   'Confirm delete {{name}}': '{{name}} 삭제 확인',

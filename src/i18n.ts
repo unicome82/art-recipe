@@ -15,7 +15,6 @@ function initialLanguage() {
 }
 function syncLanguage(language: string) {
   document.documentElement.lang = language;
-  document.title = i18n.t('My Studio — Your private AI gallery');
   try {
     localStorage.setItem(languageKey, language);
   } catch {

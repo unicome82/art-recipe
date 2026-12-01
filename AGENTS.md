@@ -1,4 +1,4 @@
-# My Studio 개발 규칙
+# Art Recipe 개발 규칙
 
 ## 구조와 유지보수
 

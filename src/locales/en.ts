@@ -84,7 +84,7 @@ const translation: Record<string, string> = {
     'Tap the heart on an image to collect your favorites here.',
   'Your saved images will appear here.': 'Your saved images will appear here.',
 
-  'Copyright notice': '© {{year}} MY STUDIO. All rights reserved.',
+  'Copyright notice': '© {{year}} ART RECIPE. All rights reserved.',
   'Thumbnail size': 'Thumbnail size',
   'Small thumbnails': 'Small thumbnails',
   'Large thumbnails': 'Large thumbnails',
@@ -112,7 +112,7 @@ const translation: Record<string, string> = {
   'Preview {{name}}': 'Preview {{name}}',
   'View {{name}}': 'View {{name}}',
   Language: 'Language',
-  'My Studio home': 'My Studio home',
+  'Art Recipe home': 'Art Recipe home',
   'Search gallery': 'Search gallery',
   Search: 'Search',
   'Clear search': 'Clear search',
@@ -313,7 +313,6 @@ const translation: Record<string, string> = {
   'This filename is already in use. Choose another name.':
     'This filename is already in use. Choose another name.',
   'No images': 'No images',
-  'My Studio — Your private AI gallery': 'My Studio — Your private AI gallery',
   'Expand {{title}} options': 'Expand {{title}} options',
   'Collapse {{title}} options': 'Collapse {{title}} options',
   'Confirm delete {{name}}': 'Confirm delete {{name}}',

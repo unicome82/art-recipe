@@ -163,7 +163,7 @@ export default function AuthGate() {
         <section className="auth-card" aria-labelledby="auth-title">
           <header className="auth-heading">
             <Logo />
-            <h1 id="auth-title">My Studio</h1>
+            <h1 id="auth-title">Art Recipe</h1>
             {!loading && supabase && <p>{t('Sign in to your private gallery.')}</p>}
           </header>
           {loading ? (

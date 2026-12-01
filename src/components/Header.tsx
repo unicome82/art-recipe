@@ -47,14 +47,14 @@ export default function Header(p: Props) {
       <a
         className="brand"
         href="./"
-        aria-label={t('My Studio home')}
+        aria-label={t('Art Recipe home')}
         onClick={(event) => {
           event.preventDefault();
           p.home();
         }}
       >
         <Logo />
-        {!mobile && 'MY STUDIO'}
+        {!mobile && 'ART RECIPE'}
       </a>
       {mobile && (
         <button
