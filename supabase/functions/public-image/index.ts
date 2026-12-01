@@ -35,5 +35,13 @@ Deno.serve(async (request) => {
     .from('my-studio-images')
     .download(rendition === 'full' ? data.file_key : data.thumb_key);
   if (image.error) return new Response(null, { status: 503, headers });
-  return new Response(image.data, { headers: { ...headers, 'Content-Type': 'image/webp' } });
+  // Stored files never change once ready; the short lifetime bounds how long an image stays
+  // cached after its owner makes it private.
+  return new Response(image.data, {
+    headers: {
+      ...headers,
+      'Cache-Control': 'public, max-age=300',
+      'Content-Type': 'image/webp',
+    },
+  });
 });

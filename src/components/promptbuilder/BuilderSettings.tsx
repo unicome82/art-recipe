@@ -126,20 +126,20 @@ export default function BuilderSettings({ options, paid, type, tabs, save, cance
         {!category && (
           <label className="group">
             <span>{t('Category name')}</span>
-            <input name="group" required />
+            <input name="group" required maxLength={60} />
           </label>
         )}
         <label className="title">
           <span>{t('Option name')}</span>
-          <input name="label" required />
+          <input name="label" required maxLength={60} />
         </label>
         <label className="description">
           <span>{t('Option description')}</span>
-          <input name="description" required />
+          <input name="description" required maxLength={200} />
         </label>
         <label className="prompt">
           <span>{t('Option prompt')}</span>
-          <textarea name="prompt" required rows={4} />
+          <textarea name="prompt" required rows={4} maxLength={1000} />
         </label>
         {optionReady && (
           <button className="primary action-button" type="submit">

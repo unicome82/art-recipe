@@ -1,6 +1,7 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import catalog from 'virtual:prompt-catalog';
 import type { GalleryTile, ImageVisibility } from '../types';
+import type { GallerySort } from './collectionSort';
 import { builderCategories, imageType, type ImageType, type Selection } from './promptBuilder';
 import { parsePresets } from './presets';
 import { supabase } from './supabase';
@@ -84,8 +85,26 @@ function randomize(tiles: GalleryTile[]) {
   return tiles;
 }
 
+async function removeStoredImage(userId: string | undefined, id: string) {
+  if (!supabase || !userId) throw new Error('Storage unavailable');
+  const begin = await supabase.rpc('begin_image_removal', { image_id: id });
+  if (begin.error) throw begin.error;
+  if (!begin.data) return;
+  const removed = await supabase.storage
+    .from(imageBucket)
+    .remove([imagePath(userId, id, 'full'), imagePath(userId, id, 'thumbnail')]);
+  if (removed.error) throw removed.error;
+  const done = await supabase.rpc('finish_image_removal', { image_id: id });
+  if (done.error) throw done.error;
+}
+
+// An upload stopped midway keeps its quota slot and name until removed; uploads finish in
+// seconds, so an hour-old reservation is abandoned.
+const abandonedUploadAge = 60 * 60 * 1000;
+
 export function useImageGallery(userId?: string) {
   const [tiles, setTiles] = useState<GalleryTile[]>([]);
+  const cleaned = useRef(new Set<string>());
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [version, setVersion] = useState(0);
   useEffect(() => {
@@ -119,6 +138,23 @@ export function useImageGallery(userId?: string) {
           return retained;
         });
         setState('ready');
+        // Finish interrupted deletions and release abandoned uploads once per visit.
+        const stale = result.data.filter(
+          (row) =>
+            !cleaned.current.has(row.id) &&
+            (row.storage_state === 'deleting' ||
+              (row.storage_state === 'pending' &&
+                Date.now() - Date.parse(row.created_at) > abandonedUploadAge)),
+        );
+        for (const row of stale) {
+          cleaned.current.add(row.id);
+          try {
+            await removeStoredImage(userId, row.id);
+            setTiles((current) => current.filter((tile) => tile.id !== row.id));
+          } catch {
+            // The tile keeps showing the incomplete state; the next visit tries again.
+          }
+        }
       } catch {
         if (!controller.signal.aborted) setState('error');
       }
@@ -134,17 +170,7 @@ export function useImageGallery(userId?: string) {
 
   async function remove(id: string) {
     try {
-      if (!supabase || !userId) throw new Error('Storage unavailable');
-      const begin = await supabase.rpc('begin_image_removal', { image_id: id });
-      if (begin.error) throw begin.error;
-      if (begin.data) {
-        const removed = await supabase.storage
-          .from(imageBucket)
-          .remove([imagePath(userId, id, 'full'), imagePath(userId, id, 'thumbnail')]);
-        if (removed.error) throw removed.error;
-        const done = await supabase.rpc('finish_image_removal', { image_id: id });
-        if (done.error) throw done.error;
-      }
+      await removeStoredImage(userId, id);
     } finally {
       refresh();
     }
@@ -204,22 +230,25 @@ export function usePublicFavorites(ids: string[] | null) {
   const [version, setVersion] = useState(0);
   useEffect(() => {
     if (!ids) return;
+    const requested = ids;
     const controller = new AbortController();
     setState('loading');
     async function load() {
       try {
-        const rows: ImageRow[] = [];
-        for (let offset = 0; ids && offset < ids.length; offset += pageSize) {
-          const result = await supabase
-            ?.rpc('list_studio_images', {
-              only_ids: ids.slice(offset, offset + pageSize),
-            })
-            .abortSignal(controller.signal);
-          if (controller.signal.aborted) return;
-          if (!result || result.error || !Array.isArray(result.data))
-            throw new Error('Could not load favorites');
-          rows.push(...result.data);
-        }
+        const pages = await Promise.all(
+          Array.from({ length: Math.ceil(requested.length / pageSize) }, async (_, page) => {
+            const result = await supabase
+              ?.rpc('list_studio_images', {
+                only_ids: requested.slice(page * pageSize, (page + 1) * pageSize),
+              })
+              .abortSignal(controller.signal);
+            if (!result || result.error || !Array.isArray(result.data))
+              throw new Error('Could not load favorites');
+            return result.data as ImageRow[];
+          }),
+        );
+        if (controller.signal.aborted) return;
+        const rows = pages.flat();
         setTiles(rows.map(asPublicTile));
         setState('ready');
       } catch {
@@ -232,35 +261,58 @@ export function usePublicFavorites(ids: string[] | null) {
   return { tiles, state, retry: () => setVersion((previous) => previous + 1) };
 }
 
-export function usePublicGallery() {
+// One random order per visit; the server pages through it with this seed.
+const visitSeed =
+  typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : String(Math.random()).slice(2);
+
+interface PublicRow extends ImageRow {
+  sort_key: string;
+}
+
+/** Public images in the chosen order with the filters applied on the server, page by page. */
+export function usePublicGallery(sort: GallerySort, filters: Selection) {
+  const query = JSON.stringify({ sort, filters });
   const [tiles, setTiles] = useState<GalleryTile[]>([]);
-  const [cursor, setCursor] = useState<{ id: string; createdAt: string } | null>(null);
+  const [options, setOptions] = useState<Selection>({});
+  const [cursor, setCursor] = useState<{ id: string; key: string } | null>(null);
+  const [nextCursor, setNextCursor] = useState<typeof cursor>(null);
   const [hasMore, setHasMore] = useState(false);
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [version, setVersion] = useState(0);
+  const [loadedQuery, setLoadedQuery] = useState(query);
+  // A new order or filter starts again from the first page.
+  if (loadedQuery !== query) {
+    setLoadedQuery(query);
+    setCursor(null);
+    setState('loading');
+  }
   useEffect(() => {
     const controller = new AbortController();
     async function load() {
       try {
+        const { sort, filters } = JSON.parse(query) as { sort: GallerySort; filters: Selection };
         const result = await supabase
-          ?.rpc(
-            'list_studio_images',
-            cursor ? { before_created_at: cursor.createdAt, before_id: cursor.id } : {},
-          )
+          ?.rpc('list_public_images', {
+            sort,
+            seed: visitSeed,
+            filters,
+            after_key: cursor?.key ?? null,
+            after_id: cursor?.id ?? null,
+          })
           .abortSignal(controller.signal);
         if (controller.signal.aborted) return;
         if (!result || result.error || !Array.isArray(result.data))
           throw new Error('Could not load public images');
-        const rows: ImageRow[] = result.data;
+        const rows: PublicRow[] = result.data;
         setHasMore(rows.length > pageSize);
         const page = rows.slice(0, pageSize).map(asPublicTile);
         setTiles((previous) =>
           cursor
             ? [...previous, ...page.filter((tile) => !previous.some((old) => old.id === tile.id))]
-            : randomize(page),
+            : page,
         );
         const last = rows[pageSize - 1];
-        setNextCursor(last ? { id: last.id, createdAt: last.created_at } : null);
+        setNextCursor(last ? { id: last.id, key: last.sort_key } : null);
         setState('ready');
       } catch {
         if (!controller.signal.aborted) setState('error');
@@ -268,10 +320,22 @@ export function usePublicGallery() {
     }
     void load();
     return () => controller.abort();
-  }, [cursor, version]);
-  const [nextCursor, setNextCursor] = useState<typeof cursor>(null);
+  }, [cursor, version, query]);
+  // The filter panel lists every option found among public images, not only loaded pages.
+  useEffect(() => {
+    const controller = new AbortController();
+    void supabase
+      ?.rpc('list_public_image_filters')
+      .abortSignal(controller.signal)
+      .then((result) => {
+        if (!result.error && result.data && typeof result.data === 'object')
+          setOptions(result.data as Selection);
+      });
+    return () => controller.abort();
+  }, [version]);
   return {
     tiles,
+    options,
     state,
     hasMore,
     more: () => {
@@ -304,7 +368,6 @@ export function useGalleryImage(id: string | null, rendition: Rendition, publicI
         let blob: Blob;
         if (publicImage) {
           const response = await fetch(publicImageUrl(imageId, rendition), {
-            cache: 'no-store',
             signal: controller.signal,
           });
           if (!response.ok) throw new Error('Image unavailable');

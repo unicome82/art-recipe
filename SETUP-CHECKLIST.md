@@ -47,4 +47,16 @@
 - [ ] 이메일 매직링크와 Google 로그인 확인
 - [ ] 이미지 업로드, 계정 간 접근 차단, 설정 복원, 삭제·사용량 확인
 
+## 8. 보안·성능 점검
+
+- [ ] SQL Editor에서 순서대로 실행
+  1. [프롬프트 크기 제한](supabase/migrations/202612010001_limit_prompt_sizes.sql)
+  2. [공개 갤러리 서버 정렬·필터](supabase/migrations/202612010002_public_gallery_paging.sql) — **Pages 재배포 전에 실행**
+- [ ] Edge Functions의 `public-image` 코드 갱신 후 Deploy
+- [ ] Cloudflare Turnstile 위젯 생성 → Site Key를 Pages 환경 변수 `VITE_TURNSTILE_SITE_KEY`에, Secret Key를 Supabase Auth의 Bot and Abuse Protection(CAPTCHA, Turnstile)에 입력
+- [ ] Supabase Auth의 Rate Limits 확인(이메일 발송·로그인 요청)
+- [ ] 3장의 SMTP(Resend) 연결
+- [ ] Supabase Advisors의 Security·Performance 경고 확인
+- [ ] 사용하지 않는 Cloudflare Worker `my-studio-upload` 비활성화 또는 삭제, Pages의 `VITE_IMAGE_UPLOAD_URL` 제거
+
 자세한 절차는 [README.md](README.md)에 있습니다. 비밀번호와 비밀 키는 각 서비스 설정 화면에 직접 입력합니다.

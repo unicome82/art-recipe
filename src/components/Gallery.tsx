@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next';
 import FavoriteButton from './FavoriteButton';
 import Icon from './Icon';
 import { useGalleryImage } from '../utils/imageGallery';
+import { useNearViewport } from '../utils/useNearViewport';
 import { imageName } from '../utils/imageName';
 import type { GallerySection, GalleryTile } from '../types';
 interface Props {
@@ -14,9 +15,18 @@ interface Props {
   select: (tile: GalleryTile) => void;
   toggleBookmark: (id: string) => void;
 }
+// Private thumbnails are downloaded with the session, so wait until a tile nears the view.
 function Thumbnail({ id }: { id: string }) {
-  const { url } = useGalleryImage(id, 'thumbnail');
-  return url ? <img className="tile-image" src={url} alt="" decoding="async" /> : null;
+  const [placeholder, setPlaceholder] = useState<HTMLSpanElement | null>(null);
+  const near = useNearViewport(placeholder);
+  const [requested, setRequested] = useState(false);
+  if (near && !requested) setRequested(true);
+  const { url } = useGalleryImage(requested ? id : null, 'thumbnail');
+  return url ? (
+    <img className="tile-image" src={url} alt="" decoding="async" />
+  ) : (
+    <span className="tile-image" ref={setPlaceholder} aria-hidden="true" />
+  );
 }
 // Keep each tile under the same React parent when the available columns change.
 function MasonryGrid({

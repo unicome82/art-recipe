@@ -15,7 +15,12 @@ import ImagePreview from './components/ImagePreview';
 import UploadImage from './components/UploadImage';
 import Presets from './components/promptbuilder/Presets';
 import Builder from './components/promptbuilder/Builder';
-import { builderCategories, isCustomOption, makeImagePrompt } from './utils/promptBuilder';
+import {
+  builderCategories,
+  isCustomOption,
+  makeImagePrompt,
+  type Selection,
+} from './utils/promptBuilder';
 import {
   useGalleryImage,
   useImageGallery,
@@ -34,6 +39,7 @@ import { useBuilderDraft } from './utils/useBuilderDraft';
 import { automaticFilenamePrefix } from './utils/imageName';
 import { optionLabelKey } from './utils/optionChoices';
 import { usePresets } from './utils/usePresets';
+import { useNearViewport } from './utils/useNearViewport';
 function storedBookmarks(key: string): string[] {
   try {
     const data = JSON.parse(localStorage.getItem(key) ?? '[]');
@@ -126,7 +132,16 @@ export default function App({
       : saved;
   });
   const images = useImageGallery(userId);
-  const publicGallery = usePublicGallery();
+  // Mirrors the panel's filters for the server query; set after the filters are computed below.
+  const [publicFilters, setPublicFilters] = useState<Selection>({});
+  const publicGallery = usePublicGallery(gallerySort, publicFilters);
+  const [loadMoreArea, setLoadMoreArea] = useState<HTMLDivElement | null>(null);
+  const nearLoadMore = useNearViewport(loadMoreArea, 800);
+  const { hasMore: publicHasMore, state: publicState, more: loadMorePublic } = publicGallery;
+  // Fetch the next page as the end of the gallery approaches; the button remains as a fallback.
+  useEffect(() => {
+    if (nearLoadMore && publicHasMore && publicState === 'ready') loadMorePublic();
+  }, [nearLoadMore, publicHasMore, publicState]);
   const favorites = usePublicFavorites(onlySaved ? bookmarks : null);
   const ownedById = new Map(images.tiles.map((tile) => [tile.id, tile]));
   const publicIds = new Set(publicGallery.tiles.map((tile) => tile.id));
@@ -184,9 +199,12 @@ export default function App({
     bookmarks,
     favoriteSort,
     gallerySort,
+    extraOptions: presetOpen || onlySaved ? undefined : publicGallery.options,
     onChange: () => setSelectedId(null),
   });
   const { effectiveFilters, filterType, query, displayGroups } = gallery;
+  const publicFiltersKey = JSON.stringify(effectiveFilters);
+  useEffect(() => setPublicFilters(JSON.parse(publicFiltersKey)), [publicFiltersKey]);
   const settingsKey = `my-studio-builder-options:${userId}`;
   const [builderOptions, setBuilderOptions] = useState(() => readBuilderOptions(settingsKey));
   function builderCatalog(options: BuilderOptions) {
@@ -631,7 +649,7 @@ export default function App({
             !onlySaved &&
             galleryTiles.length > 0 &&
             (publicGallery.hasMore || publicGallery.state === 'error') && (
-              <div className="gallery-more">
+              <div className="gallery-more" ref={setLoadMoreArea}>
                 <button
                   className="secondary"
                   disabled={publicGallery.state === 'loading'}

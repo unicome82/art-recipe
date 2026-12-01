@@ -30,6 +30,8 @@ interface Options {
   bookmarks: string[];
   favoriteSort: CollectionSort;
   gallerySort: GallerySort;
+  // Options found beyond the loaded tiles, e.g. on public gallery pages not loaded yet.
+  extraOptions?: Selection;
   // Runs after any filter, type or query change, e.g. to close the image detail.
   onChange: () => void;
 }
@@ -40,12 +42,15 @@ export function useGalleryFilters({
   bookmarks,
   favoriteSort,
   gallerySort,
+  extraOptions,
   onChange,
 }: Options) {
   const { t } = useTranslation();
   const [selected, setFilters] = useState<Selection>({});
   const imageOptions = useMemo(() => {
-    const present = new Map<string, Set<string>>();
+    const present = new Map<string, Set<string>>(
+      Object.entries(extraOptions ?? {}).map(([category, ids]) => [category, new Set(ids)]),
+    );
     for (const tile of tiles) {
       if (!tile.type || tile.deleting) continue;
       const metadata = filterMetadata(
@@ -60,7 +65,7 @@ export function useGalleryFilters({
       }
     }
     return present;
-  }, [tiles]);
+  }, [tiles, extraOptions]);
   const availableCatalog = useMemo(
     () => filterCatalog.filter((option) => imageOptions.get(option.category)?.has(option.id)),
     [imageOptions],
