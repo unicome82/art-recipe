@@ -6,6 +6,7 @@ interface TurnstileApi {
     options: {
       sitekey: string;
       size: 'flexible';
+      appearance: 'interaction-only';
       callback: (token: string) => void;
       'expired-callback': () => void;
       'error-callback': () => void;
@@ -60,6 +61,8 @@ export default function Turnstile({
         const id = api.render(container.current, {
           sitekey: turnstileSiteKey,
           size: 'flexible',
+          // Stays hidden unless Cloudflare needs the visitor to interact.
+          appearance: 'interaction-only',
           callback: (token) => tokenHandler.current(token),
           'expired-callback': () => tokenHandler.current(''),
           'error-callback': () => tokenHandler.current(''),
