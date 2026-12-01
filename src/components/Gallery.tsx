@@ -182,7 +182,7 @@ export default function Gallery(p: Props) {
                 </button>
                 {tile.visibility === 'private' && (
                   <span className="tile-private" role="img" aria-label={t('Private (only me)')}>
-                    <Icon name="lock" size="20" />
+                    <Icon name="lock" size="20" className="fill" />
                   </span>
                 )}
                 <FavoriteButton
