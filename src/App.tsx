@@ -148,7 +148,7 @@ export default function App({
     : onlySaved
       ? favorites.retry
       : publicGallery.retry;
-  const filtersOpen = builder;
+  const filtersOpen = builder && !promptView;
   const selected = galleryTiles.find((tile) => tile.id === selectedId);
   const owned = selected && ownedById.get(selected.id);
   const detail = owned ?? selected;
@@ -232,7 +232,6 @@ export default function App({
         (tile) => unassigned(tile) || (!tile.deleting && visiblePromptIds.has(tile.promptId ?? '')),
       )
     : [];
-  const resultCount = promptView ? promptTiles.length : displayGroups[0].tiles.length;
   function openUpload() {
     if (!userId) return signIn('upload');
     setUpload({});
@@ -241,7 +240,7 @@ export default function App({
   function openComposer() {
     if (!userId) return signIn('builder');
     draft.applyFilters(effectiveFilters, filterType);
-    if (builder && matchMedia(mobileQuery).matches) {
+    if (filtersOpen && matchMedia(mobileQuery).matches) {
       closeFilter(() => setComposerOpen(true));
       return;
     }
@@ -359,7 +358,6 @@ export default function App({
     setPresetOpen(true);
     setOnlySaved(false);
     setSelectedId(null);
-    presets.setPresetSort('newest');
     gallery.clearAll();
     resetGalleryScroll();
     return null;
@@ -484,66 +482,70 @@ export default function App({
                   : 'Image gallery',
           )}
         >
-          <div className="results-heading">
-            <div className="section-heading">
-              <div className="results-heading-start">
-                <button
-                  className="icon-button filter-toggle"
-                  aria-label={t('Toggle filters')}
-                  aria-pressed={builder}
-                  aria-expanded={builder}
-                  onClick={() => {
-                    if (builder) return closeFilter();
-                    if (compact) setSelectedId(null);
-                    setBuilder(true);
-                  }}
-                >
-                  <Icon name="filter_list" size="20" />
-                </button>
-                <span className="result-count" role="status" aria-live="polite">
-                  {resultCount}
-                </span>
-              </div>
-              <div className="gallery-heading-actions">
-                {promptView ? (
-                  <CollectionSort value={presets.presetSort} change={presets.setPresetSort} />
-                ) : onlySaved ? (
-                  <CollectionSort value={favoriteSort} change={setFavoriteSort} />
-                ) : (
-                  <CollectionSort value={gallerySort} change={setGallerySort} random />
-                )}
-                <div className="thumbnail-sizes" role="group" aria-label={t('Thumbnail size')}>
+          {!promptView && (
+            <div className="results-heading">
+              <div className="section-heading">
+                <div className="results-heading-start">
                   <button
-                    className="icon-button"
-                    aria-label={t('Small thumbnails')}
-                    title={t('Small thumbnails')}
-                    aria-pressed={!largeThumbnails}
-                    onClick={() => setLargeThumbnails(false)}
+                    className="icon-button filter-toggle"
+                    aria-label={t('Toggle filters')}
+                    aria-pressed={builder}
+                    aria-expanded={builder}
+                    onClick={() => {
+                      if (builder) return closeFilter();
+                      if (compact) setSelectedId(null);
+                      setBuilder(true);
+                    }}
                   >
-                    <Icon name="grid_view" size="20" className={!largeThumbnails ? 'fill' : ''} />
+                    <Icon name="filter_list" size="20" />
                   </button>
-                  <button
-                    className="icon-button"
-                    aria-label={t('Large thumbnails')}
-                    title={t('Large thumbnails')}
-                    aria-pressed={largeThumbnails}
-                    onClick={() => setLargeThumbnails(true)}
-                  >
-                    <Icon name="view_agenda" size="20" className={largeThumbnails ? 'fill' : ''} />
-                  </button>
+                  <span className="result-count" role="status" aria-live="polite">
+                    {displayGroups[0].tiles.length}
+                  </span>
+                </div>
+                <div className="gallery-heading-actions">
+                  {onlySaved ? (
+                    <CollectionSort value={favoriteSort} change={setFavoriteSort} />
+                  ) : (
+                    <CollectionSort value={gallerySort} change={setGallerySort} random />
+                  )}
+                  <div className="thumbnail-sizes" role="group" aria-label={t('Thumbnail size')}>
+                    <button
+                      className="icon-button"
+                      aria-label={t('Small thumbnails')}
+                      title={t('Small thumbnails')}
+                      aria-pressed={!largeThumbnails}
+                      onClick={() => setLargeThumbnails(false)}
+                    >
+                      <Icon name="grid_view" size="20" className={!largeThumbnails ? 'fill' : ''} />
+                    </button>
+                    <button
+                      className="icon-button"
+                      aria-label={t('Large thumbnails')}
+                      title={t('Large thumbnails')}
+                      aria-pressed={largeThumbnails}
+                      onClick={() => setLargeThumbnails(true)}
+                    >
+                      <Icon
+                        name="view_agenda"
+                        size="20"
+                        className={largeThumbnails ? 'fill' : ''}
+                      />
+                    </button>
+                  </div>
                 </div>
               </div>
+              {Object.keys(effectiveFilters).length > 0 && (
+                <SelectionSummary label={t('Selected filters')}>
+                  <SelectedFilters
+                    catalog={gallery.availableCatalog}
+                    filters={effectiveFilters}
+                    remove={gallery.toggle}
+                  />
+                </SelectionSummary>
+              )}
             </div>
-            {Object.keys(effectiveFilters).length > 0 && (
-              <SelectionSummary label={t('Selected filters')}>
-                <SelectedFilters
-                  catalog={gallery.availableCatalog}
-                  filters={effectiveFilters}
-                  remove={gallery.toggle}
-                />
-              </SelectionSummary>
-            )}
-          </div>
+          )}
           {promptView ? (
             <Presets
               presets={presets.visiblePresets}

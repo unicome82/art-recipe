@@ -1973,6 +1973,7 @@ textarea,
 // Presets
 .presets-page {
   container-type: inline-size;
+  padding-top: 16px;
 }
 .preset-item {
   @include flex-column;

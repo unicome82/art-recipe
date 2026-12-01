@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import catalog from 'virtual:prompt-catalog';
-import { sortCollection, type CollectionSort } from './collectionSort';
 import { filterMetadata, matchesFilters, type FilterType } from './filters';
 import { optionLabelKey } from './optionChoices';
 import { parsePresets, presetKey, type StylePreset } from './presets';
@@ -78,7 +77,6 @@ export function usePresets({ userId, filterType, query, effectiveFilters, showTo
       return [];
     }
   });
-  const [presetSort, setPresetSort] = useState<CollectionSort>('newest');
   const [loadState, setLoadState] = useState<'loading' | 'ready' | 'error'>('loading');
   const [loadVersion, setLoadVersion] = useState(0);
   const [importing, setImporting] = useState(false);
@@ -128,23 +126,19 @@ export function usePresets({ userId, filterType, query, effectiveFilters, showTo
       .toLowerCase();
     return text.includes(query.trim().toLowerCase());
   };
-  const visiblePresets = sortCollection(
-    presets.filter(
-      (preset) =>
-        (filterType === 'all' ||
-          (preset.design
-            ? filterType === 'design'
-            : preset.photo
-              ? filterType === 'photo'
-              : filterType === 'illustration')) &&
-        matchesQuery(preset) &&
-        matchesFilters(
-          filterMetadata(preset.selection, preset.photo, preset.design),
-          effectiveFilters,
-        ),
-    ),
-    presetSort,
-    (preset) => -presets.indexOf(preset),
+  const visiblePresets = presets.filter(
+    (preset) =>
+      (filterType === 'all' ||
+        (preset.design
+          ? filterType === 'design'
+          : preset.photo
+            ? filterType === 'photo'
+            : filterType === 'illustration')) &&
+      matchesQuery(preset) &&
+      matchesFilters(
+        filterMetadata(preset.selection, preset.photo, preset.design),
+        effectiveFilters,
+      ),
   );
   async function save(settings: PresetSettings, id?: string): Promise<string | null> {
     if (!supabase || !userId || loadState !== 'ready') return saveError;
@@ -234,8 +228,6 @@ export function usePresets({ userId, filterType, query, effectiveFilters, showTo
   return {
     allPresets: presets,
     visiblePresets,
-    presetSort,
-    setPresetSort,
     save,
     remove,
     loadState,
