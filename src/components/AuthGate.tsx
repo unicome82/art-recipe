@@ -163,15 +163,13 @@ export default function AuthGate() {
   return (
     <main className="auth-page">
       <div className="auth-panel">
+        <div className="auth-toolbar">
+          <button className="auth-back" onClick={() => showLogin(null)}>
+            {t('Back to gallery')}
+          </button>
+          <LanguageMenu />
+        </div>
         <section className="auth-card" aria-labelledby="auth-title">
-          <div className="auth-toolbar">
-            <button className="auth-back" onClick={() => showLogin(null)}>
-              {t('Back to gallery')}
-            </button>
-            <div className="auth-language">
-              <LanguageMenu />
-            </div>
-          </div>
           <header className="auth-heading">
             <Logo />
             <h1 id="auth-title">Art Recipe</h1>

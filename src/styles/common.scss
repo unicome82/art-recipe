@@ -1578,13 +1578,14 @@ textarea,
   }
 }
 .auth-panel {
-  position: relative;
-  @include grid-center;
+  @include flex-column;
   min-width: 0;
-  padding: 76px 40px 20px;
+  padding: 40px;
+  .auth-toolbar {
+    @include flex-row($justify: space-between);
+    margin-inline: -8px;
+  }
   .auth-back {
-    position: absolute;
-    inset: 16px auto auto 24px;
     min-height: 36px;
     padding: 0 8px;
     font-size: 12px;
@@ -1593,27 +1594,11 @@ textarea,
     text-transform: none;
     letter-spacing: normal;
   }
-  .auth-language {
-    position: absolute;
-    inset: 16px 32px auto auto;
+  .auth-card {
+    margin: auto;
   }
   button {
     border-radius: 999px;
-  }
-  .auth-toolbar {
-    display: contents;
-  }
-  @media (max-width: $mobile) {
-    display: flex;
-    padding: 0;
-    .auth-toolbar {
-      position: absolute;
-      inset: 12px 12px auto;
-      @include flex-row($justify: space-between);
-    }
-    :is(.auth-back, .auth-language) {
-      position: static;
-    }
   }
 }
 .auth-card {
@@ -1689,10 +1674,6 @@ textarea,
     border-radius: 8px;
   }
   @media (max-width: $mobile) {
-    align-self: stretch;
-    justify-content: center;
-    width: 100%;
-    padding: 76px 40px 20px;
     .auth-heading {
       margin-bottom: 24px;
       .brand-logo {
