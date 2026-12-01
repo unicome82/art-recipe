@@ -1,4 +1,4 @@
-import { freePlan } from '../src/utils/freePlan';
+import { freePlan } from '../src/utils/plans';
 import { imageFormats, maxUploadBytes } from '../src/utils/uploadLimits';
 
 interface Env {

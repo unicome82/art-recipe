@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Icon from './Icon';
 import ImagePromptField from './ImagePromptField';
-import { freePlan } from '../utils/freePlan';
+import { freePlan } from '../utils/plans';
 import { imageFormats, maxUploadBytes } from '../utils/uploadLimits';
 import { uploadImage } from '../utils/uploadImage';
 
@@ -64,7 +64,7 @@ const uploadErrors: Record<string, string> = {
   'webp-encoding': 'This browser could not convert the image to WebP.',
   size: 'Choose an image no larger than 10 MB.',
   auth: 'Your session expired. Sign in again.',
-  limit: 'Your gallery has reached the 50-image limit.',
+  limit: 'Your gallery has reached the 100-image limit.',
   prompt: 'The selected prompt is unavailable. Choose another prompt or continue without one.',
 };
 

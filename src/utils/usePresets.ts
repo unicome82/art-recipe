@@ -56,7 +56,7 @@ function promptValues(settings: PresetSettings) {
 }
 
 const saveError = 'Could not save the prompt. Try again.';
-const limitError = 'You can save up to 10 prompts. Delete one to make room.';
+const limitError = 'You can save up to 20 prompts. Delete one to make room.';
 
 interface Options {
   userId?: string;

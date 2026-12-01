@@ -233,8 +233,8 @@ const translation: Record<string, string> = {
   'Could not sign out. Try again.': 'Could not sign out. Try again.',
   'Saving…': 'Saving…',
   'Could not save the prompt. Try again.': 'Could not save the prompt. Try again.',
-  'You can save up to 10 prompts. Delete one to make room.':
-    'You can save up to 10 prompts. Delete one to make room.',
+  'You can save up to 20 prompts. Delete one to make room.':
+    'You can save up to 20 prompts. Delete one to make room.',
   'Could not delete the prompt. Try again.': 'Could not delete the prompt. Try again.',
   'Loading saved prompts…': 'Loading saved prompts…',
   'Could not load saved prompts.': 'Could not load saved prompts.',
@@ -251,7 +251,7 @@ const translation: Record<string, string> = {
     'This browser could not convert the image to WebP.',
   'Choose an image no larger than 10 MB.': 'Choose an image no larger than 10 MB.',
   'Your session expired. Sign in again.': 'Your session expired. Sign in again.',
-  'Your gallery has reached the 50-image limit.': 'Your gallery has reached the 50-image limit.',
+  'Your gallery has reached the 100-image limit.': 'Your gallery has reached the 50-image limit.',
   'The selected prompt is unavailable. Choose another prompt or continue without one.':
     'The selected prompt is unavailable. Choose another prompt or continue without one.',
   'Could not upload the image. Try again.': 'Could not upload the image. Try again.',
@@ -279,6 +279,36 @@ const translation: Record<string, string> = {
   'Set a filename prefix ({{min}}–{{max}} English characters).':
     'Set a filename prefix ({{min}}–{{max}} English characters).',
   'Leave blank to use the automatic prefix.': 'Leave blank to use the automatic prefix.',
+  'Art Recipe is invite-only. Enter your invite code to start.':
+    'Art Recipe is invite-only. Enter your invite code to start.',
+  'Invite code': 'Invite code',
+  Join: 'Join',
+  'Checking…': 'Checking…',
+  'This invite code is not valid or has been used up.':
+    'This invite code is not valid or has been used up.',
+  'Too many attempts. Try again in an hour.': 'Too many attempts. Try again in an hour.',
+  'Could not check the invite code. Try again.': 'Could not check the invite code. Try again.',
+  'Could not check your invitation.': 'Could not check your invitation.',
+  'Signed in as {{email}}': 'Signed in as {{email}}',
+  'Choose a plan': 'Choose a plan',
+  'Paid plans are coming soon. Prices may change.':
+    'Paid plans are coming soon. Prices may change.',
+  'Current plan': 'Current plan',
+  '{{price}} / month': '{{price}} / month',
+  Sharing: 'Sharing',
+  'Image quality': 'Image quality',
+  'Custom builder categories': 'Custom builder categories',
+  Included: 'Included',
+  'Not included': 'Not included',
+  'Coming soon': 'Coming soon',
+  Unlimited: 'Unlimited',
+  'Storage-based': 'Storage-based',
+  Private: 'Private',
+  'Link sharing': 'Link sharing',
+  'Public profile and custom address': 'Public profile and custom address',
+  Compressed: 'Compressed',
+  Original: 'Original',
+  'Original and bulk download': 'Original and bulk download',
   'Change plan': 'Change plan',
   'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.':
     'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.',

@@ -7,9 +7,14 @@ import { authRedirect, supabase } from '../utils/supabase';
 import LanguageMenu from './LanguageMenu';
 import Turnstile, { turnstileSiteKey } from './Turnstile';
 import Logo from './Logo';
+import InviteGate from './InviteGate';
+import { takeInviteFromAddress } from '../utils/invite';
 import type { SignInAction } from '../App';
 
 const App = lazy(() => import('../App'));
+
+// Read before the session restores so the gallery address never keeps the code.
+takeInviteFromAddress();
 
 const signInKey = 'my-studio-sign-in-action';
 // The screen's address before sign-in; the auth redirect returns to the bare site address.
@@ -80,6 +85,13 @@ export default function AuthGate() {
   const [captchaReset, setCaptchaReset] = useState(0);
   // Turnstile loads only once email sign-in starts, so Google sign-in and browsing never run it.
   const [captchaStarted, setCaptchaStarted] = useState(false);
+  // Signed-in accounts need a redeemed invite before the gallery opens.
+  const [membership, setMembership] = useState<{
+    userId: string;
+    state: 'member' | 'guest' | 'error';
+  } | null>(null);
+  const [membershipCheck, setMembershipCheck] = useState(0);
+  const userId = session?.user.id;
 
   function showLogin(action: SignInAction | null) {
     setLoginAction(action);
@@ -123,6 +135,19 @@ export default function AuthGate() {
     return () => data.subscription.unsubscribe();
   }, []);
 
+  useEffect(() => {
+    const client = supabase;
+    if (!client || !userId) return;
+    let active = true;
+    void client.rpc('is_studio_member').then(({ data, error }) => {
+      if (!active) return;
+      setMembership({ userId, state: error ? 'error' : data === true ? 'member' : 'guest' });
+    });
+    return () => {
+      active = false;
+    };
+  }, [userId, membershipCheck]);
+
   async function signIn(method: 'email' | 'google', event?: FormEvent<HTMLFormElement>) {
     event?.preventDefault();
     if (!supabase || pending) return;
@@ -164,6 +189,20 @@ export default function AuthGate() {
   );
   // Wait for the stored session so the gallery restores signed-in screens from the address.
   if (loading) return opening;
+  if (session && membership?.userId !== session.user.id) return opening;
+  if (session && membership?.state !== 'member') {
+    return (
+      <InviteGate
+        email={session.user.email ?? ''}
+        checkFailed={membership?.state === 'error'}
+        retryCheck={() => {
+          setMembership(null);
+          setMembershipCheck((value) => value + 1);
+        }}
+        joined={() => setMembership({ userId: session.user.id, state: 'member' })}
+      />
+    );
+  }
   if (session || (!loginAction && !linkFailed && !error)) {
     return (
       <Suspense fallback={opening}>

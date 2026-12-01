@@ -1,8 +1,9 @@
 import { useId, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import Icon from './Icon';
+import PlanDialog from './PlanDialog';
 import { supabase } from '../utils/supabase';
-import { freePlan } from '../utils/freePlan';
+import { freePlan } from '../utils/plans';
 import {
   filenamePrefix,
   maxFilenamePrefixLength,
@@ -47,6 +48,7 @@ export default function AccountMenu({
   const { t, i18n } = useTranslation();
   const format = new Intl.NumberFormat(i18n.resolvedLanguage);
   const dialog = useRef<HTMLDialogElement>(null);
+  const planDialog = useRef<HTMLDialogElement>(null);
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
 
@@ -176,7 +178,12 @@ export default function AccountMenu({
               <span className="selected-option fixed-option">Free</span>
               {t('Usage')}
             </h3>
-            <button className="primary" type="button" disabled>
+            <button
+              className="primary"
+              type="button"
+              aria-haspopup="dialog"
+              onClick={() => planDialog.current?.showModal()}
+            >
               {t('Change plan')}
             </button>
           </header>
@@ -220,6 +227,7 @@ export default function AccountMenu({
           </button>
         </div>
       </dialog>
+      <PlanDialog ref={planDialog} current="free" />
     </>
   );
 }

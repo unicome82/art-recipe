@@ -233,8 +233,8 @@ const translation: Record<string, string> = {
   'Could not sign out. Try again.': '로그아웃하지 못했습니다. 다시 시도해 주세요.',
   'Saving…': '저장 중…',
   'Could not save the prompt. Try again.': '프롬프트를 저장하지 못했습니다. 다시 시도해 주세요.',
-  'You can save up to 10 prompts. Delete one to make room.':
-    '프롬프트는 최대 10개까지 저장할 수 있습니다. 하나를 삭제한 뒤 다시 시도해 주세요.',
+  'You can save up to 20 prompts. Delete one to make room.':
+    '프롬프트는 최대 20개까지 저장할 수 있습니다. 하나를 삭제한 뒤 다시 시도해 주세요.',
   'Could not delete the prompt. Try again.': '프롬프트를 삭제하지 못했습니다. 다시 시도해 주세요.',
   'Loading saved prompts…': '저장한 프롬프트를 불러오는 중…',
   'Could not load saved prompts.': '저장한 프롬프트를 불러오지 못했습니다.',
@@ -250,7 +250,7 @@ const translation: Record<string, string> = {
     '이 브라우저에서 이미지를 WebP로 변환하지 못했습니다.',
   'Choose an image no larger than 10 MB.': '10MB 이하의 이미지를 선택해 주세요.',
   'Your session expired. Sign in again.': '로그인 세션이 만료되었습니다. 다시 로그인해 주세요.',
-  'Your gallery has reached the 50-image limit.': '갤러리의 이미지 50장 한도에 도달했습니다.',
+  'Your gallery has reached the 100-image limit.': '갤러리의 이미지 100장 한도에 도달했습니다.',
   'The selected prompt is unavailable. Choose another prompt or continue without one.':
     '선택한 프롬프트를 사용할 수 없습니다. 다른 프롬프트를 선택하거나 연결 없이 진행해 주세요.',
   'Could not upload the image. Try again.': '이미지를 업로드하지 못했습니다. 다시 시도해 주세요.',
@@ -278,6 +278,38 @@ const translation: Record<string, string> = {
   'Set a filename prefix ({{min}}–{{max}} English characters).':
     '파일명 앞머리를 설정해주세요(영문 {{min}}~{{max}}자).',
   'Leave blank to use the automatic prefix.': '비워두면 자동 앞머리를 사용합니다.',
+  'Art Recipe is invite-only. Enter your invite code to start.':
+    '아트 레시피는 초대제로 운영됩니다. 초대코드를 입력해 시작하세요.',
+  'Invite code': '초대코드',
+  Join: '시작하기',
+  'Checking…': '확인하는 중…',
+  'This invite code is not valid or has been used up.':
+    '사용할 수 없는 초대코드입니다. 코드를 다시 확인해 주세요.',
+  'Too many attempts. Try again in an hour.':
+    '시도 횟수를 초과했습니다. 1시간 뒤에 다시 시도해 주세요.',
+  'Could not check the invite code. Try again.':
+    '초대코드를 확인하지 못했습니다. 다시 시도해 주세요.',
+  'Could not check your invitation.': '초대 여부를 확인하지 못했습니다.',
+  'Signed in as {{email}}': '{{email}} 계정으로 로그인했습니다',
+  'Choose a plan': '요금제 선택',
+  'Paid plans are coming soon. Prices may change.':
+    '유료 요금제는 준비 중입니다. 가격은 바뀔 수 있습니다.',
+  'Current plan': '현재 요금제',
+  '{{price}} / month': '월 {{price}}',
+  Sharing: '공유',
+  'Image quality': '화질',
+  'Custom builder categories': '빌더 커스텀 카테고리',
+  Included: '포함',
+  'Not included': '미포함',
+  'Coming soon': '준비 중',
+  Unlimited: '무제한',
+  'Storage-based': '용량 기준',
+  Private: '비공개',
+  'Link sharing': '링크 공유',
+  'Public profile and custom address': '공개 프로필·커스텀 주소',
+  Compressed: '압축본',
+  Original: '원본',
+  'Original and bulk download': '원본·일괄 다운로드',
   'Change plan': '요금제 변경하기',
   'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.':
     '영문, 숫자, 하이픈, 밑줄을 사용해 {{min}}~{{max}}자로 입력해 주세요. 첫 글자는 영문 또는 숫자여야 합니다.',
