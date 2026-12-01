@@ -173,7 +173,7 @@ export default function AccountMenu({
         <section className="account-usage" aria-labelledby={`${prefixId}-usage`}>
           <header className="account-usage-heading">
             <h3 id={`${prefixId}-usage`}>
-              <span className="option-tag">Free</span>
+              <span className="selected-option fixed-option">Free</span>
               {t('Usage')}
             </h3>
             <button className="primary" type="button" disabled>

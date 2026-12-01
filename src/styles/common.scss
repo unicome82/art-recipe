@@ -969,9 +969,8 @@ textarea,
 .option-summary-values {
   gap: 8px 6px;
 }
-// Image detail, saved prompt, and account tags.
-.option-tags > span,
-.option-tag {
+// Image detail and saved prompt tags.
+.option-tags > span {
   padding: 4px 8px;
   border: 1px solid $tag-border;
   border-radius: 999px;
@@ -1772,18 +1771,16 @@ textarea,
         @include flex-row($gap: 8px);
         font-size: 14px;
         font-weight: 700;
-      }
-      .option-tag {
-        font-weight: 500;
+        .selected-option {
+          font-weight: 400;
+          letter-spacing: normal;
+          text-transform: none;
+        }
       }
       button {
         min-height: 28px;
         padding: 0 8px;
         font-size: var(--text-small, 12px);
-        &:disabled {
-          color: rgba($white, 0.6);
-          opacity: 1;
-        }
       }
     }
     &-row {
