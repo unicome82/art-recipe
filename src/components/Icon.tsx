@@ -29,6 +29,7 @@ export type IconName =
   | 'edit'
   | 'delete'
   | 'more_horiz'
+  | 'chevron_left'
   | 'expand_less'
   | 'expand_more'
   | 'help';

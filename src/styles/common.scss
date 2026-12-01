@@ -1572,11 +1572,8 @@ textarea,
   }
   @media (max-width: $mobile) {
     grid-template-columns: minmax(0, 1fr);
-    height: 100dvh;
-    overflow: hidden;
     &::before {
-      position: fixed;
-      inset: 0;
+      display: none;
     }
   }
 }
@@ -1588,11 +1585,10 @@ textarea,
   .auth-back {
     position: absolute;
     inset: 16px auto auto 24px;
+    @include flex-row($gap: 2px);
     min-height: 36px;
-    padding: 0 8px;
+    padding: 0 8px 0 2px;
     font-size: 12px;
-    text-decoration: underline;
-    text-underline-offset: 3px;
     text-transform: none;
     letter-spacing: normal;
   }
@@ -1607,10 +1603,12 @@ textarea,
     display: contents;
   }
   @media (max-width: $mobile) {
-    padding: 20px;
+    display: flex;
+    padding: 0;
     .auth-toolbar {
+      position: absolute;
+      inset: 12px 12px auto;
       @include flex-row($justify: space-between);
-      margin: -8px -8px 16px;
     }
     :is(.auth-back, .auth-language) {
       position: static;
@@ -1629,7 +1627,7 @@ textarea,
     .brand-logo {
       width: 32px;
       height: 28px;
-      margin-bottom: calc(15dvh - 8px);
+      margin-bottom: calc(15dvh / 2 - 4px);
     }
     p {
       font-size: 14px;
@@ -1690,14 +1688,14 @@ textarea,
     border-radius: 8px;
   }
   @media (max-width: $mobile) {
-    padding: 20px;
-    border-radius: 8px;
-    background: $auth-card-background;
-    backdrop-filter: blur($auth-card-blur);
+    align-self: stretch;
+    justify-content: center;
+    width: 100%;
+    padding: 76px 20px 20px;
     .auth-heading {
       margin-bottom: 24px;
       .brand-logo {
-        margin-bottom: 8px;
+        margin-bottom: 4px;
       }
     }
     .auth-divider {
