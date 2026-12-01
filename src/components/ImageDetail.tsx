@@ -267,7 +267,7 @@ export default function ImageDetail(p: Props) {
                 disabled={deleting}
                 onClick={() => void remove()}
               >
-                {t(deleting ? 'Deleting image…' : 'Confirm image deletion')}
+                {t(deleting ? 'Deleting…' : 'Delete')}
               </button>
             </>
           ) : (
