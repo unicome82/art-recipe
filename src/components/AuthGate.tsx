@@ -63,6 +63,8 @@ export default function AuthGate() {
   // Email links need a fresh bot check each time when a Turnstile site key is configured.
   const [captchaToken, setCaptchaToken] = useState('');
   const [captchaReset, setCaptchaReset] = useState(0);
+  // Turnstile loads only once email sign-in starts, so Google sign-in and browsing never run it.
+  const [captchaStarted, setCaptchaStarted] = useState(false);
 
   function showLogin(action: SignInAction | null) {
     setLoginAction(action);
@@ -198,9 +200,13 @@ export default function AuthGate() {
                   autoComplete="email"
                   required
                   value={email}
-                  onChange={(event) => setEmail(event.target.value)}
+                  onFocus={() => setCaptchaStarted(true)}
+                  onChange={(event) => {
+                    setEmail(event.target.value);
+                    setCaptchaStarted(true);
+                  }}
                 />
-                {turnstileSiteKey && (
+                {turnstileSiteKey && captchaStarted && (
                   <Turnstile onToken={setCaptchaToken} resetKey={captchaReset} />
                 )}
                 <button
