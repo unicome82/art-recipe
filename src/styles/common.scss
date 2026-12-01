@@ -1563,8 +1563,7 @@ textarea,
 }
 .auth-page {
   display: grid;
-  // The panel keeps room for the full 356px card plus 24px side padding.
-  grid-template-columns: minmax(0, 67fr) minmax(404px, 33fr);
+  grid-template-columns: minmax(0, 67fr) minmax(400px, 33fr);
   min-height: 100dvh;
   background: $page;
   &::before {
@@ -1582,7 +1581,7 @@ textarea,
   position: relative;
   @include grid-center;
   min-width: 0;
-  padding: 76px 24px 156px;
+  padding: 76px 40px 156px;
   .auth-back {
     position: absolute;
     inset: 16px auto auto 24px;
