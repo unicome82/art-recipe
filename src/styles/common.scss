@@ -702,6 +702,15 @@ textarea,
       opacity: 1;
     }
   }
+  &-private {
+    position: absolute;
+    top: 8px;
+    left: 8px;
+    @include grid-center;
+    color: $favorite;
+    text-shadow: $favorite-shadow;
+    pointer-events: none;
+  }
   &-bookmark {
     opacity: 0;
     &.bookmarked {

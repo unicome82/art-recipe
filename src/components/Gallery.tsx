@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import FavoriteButton from './FavoriteButton';
+import Icon from './Icon';
 import { useGalleryImage } from '../utils/imageGallery';
 import { imageName } from '../utils/imageName';
 import type { GallerySection, GalleryTile } from '../types';
@@ -169,6 +170,11 @@ export default function Gallery(p: Props) {
                     {tile.deleting && <span>{t('Deletion incomplete')}</span>}
                   </span>
                 </button>
+                {tile.visibility === 'private' && (
+                  <span className="tile-private" role="img" aria-label={t('Private (only me)')}>
+                    <Icon name="lock" size="20" />
+                  </span>
+                )}
                 <FavoriteButton
                   className={'tile-bookmark ' + (p.bookmarks.includes(tile.id) ? 'bookmarked' : '')}
                   active={p.bookmarks.includes(tile.id)}
