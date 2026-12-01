@@ -259,6 +259,7 @@ export default function Builder(p: Props) {
                     placeholder={t('Mockup subject placeholder', {
                       example: t(`Mockup subject example ${subjectExample}`),
                     })}
+                    maxLength={500}
                     value={p.fields.Subject ?? ''}
                     onChange={(e) => p.setFields({ ...p.fields, Subject: e.target.value })}
                   />
@@ -308,6 +309,7 @@ export default function Builder(p: Props) {
                       className="typography-input"
                       aria-label={t('Typography text')}
                       placeholder={t('Text (random if empty)')}
+                      maxLength={200}
                       value={p.fields.Text ?? ''}
                       onChange={(e) => p.setFields({ ...p.fields, Text: e.target.value })}
                     />

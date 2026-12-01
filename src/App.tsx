@@ -34,6 +34,7 @@ import { useBuilderDraft } from './utils/useBuilderDraft';
 import { automaticFilenamePrefix } from './utils/imageName';
 import { optionLabelKey } from './utils/optionChoices';
 import { usePresets } from './utils/usePresets';
+import { useNearViewport } from './utils/useNearViewport';
 function storedBookmarks(key: string): string[] {
   try {
     const data = JSON.parse(localStorage.getItem(key) ?? '[]');
@@ -127,6 +128,13 @@ export default function App({
   });
   const images = useImageGallery(userId);
   const publicGallery = usePublicGallery();
+  const [loadMoreArea, setLoadMoreArea] = useState<HTMLDivElement | null>(null);
+  const nearLoadMore = useNearViewport(loadMoreArea, 800);
+  const { hasMore: publicHasMore, state: publicState, more: loadMorePublic } = publicGallery;
+  // Fetch the next page as the end of the gallery approaches; the button remains as a fallback.
+  useEffect(() => {
+    if (nearLoadMore && publicHasMore && publicState === 'ready') loadMorePublic();
+  }, [nearLoadMore, publicHasMore, publicState]);
   const favorites = usePublicFavorites(onlySaved ? bookmarks : null);
   const ownedById = new Map(images.tiles.map((tile) => [tile.id, tile]));
   const publicIds = new Set(publicGallery.tiles.map((tile) => tile.id));
@@ -631,7 +639,7 @@ export default function App({
             !onlySaved &&
             galleryTiles.length > 0 &&
             (publicGallery.hasMore || publicGallery.state === 'error') && (
-              <div className="gallery-more">
+              <div className="gallery-more" ref={setLoadMoreArea}>
                 <button
                   className="secondary"
                   disabled={publicGallery.state === 'loading'}

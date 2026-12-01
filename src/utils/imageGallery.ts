@@ -304,7 +304,6 @@ export function useGalleryImage(id: string | null, rendition: Rendition, publicI
         let blob: Blob;
         if (publicImage) {
           const response = await fetch(publicImageUrl(imageId, rendition), {
-            cache: 'no-store',
             signal: controller.signal,
           });
           if (!response.ok) throw new Error('Image unavailable');
