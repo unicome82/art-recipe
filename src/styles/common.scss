@@ -1563,7 +1563,7 @@ textarea,
 }
 .auth-page {
   display: grid;
-  grid-template-columns: minmax(0, 67fr) minmax(400px, 33fr);
+  grid-template-columns: minmax(0, 67fr) minmax(480px, 33fr);
   min-height: 100dvh;
   background: $page;
   &::before {
@@ -1618,7 +1618,7 @@ textarea,
 }
 .auth-card {
   @include flex-column;
-  width: min(100%, 356px);
+  width: min(100%, 400px);
   .auth-heading {
     display: grid;
     justify-items: center;
