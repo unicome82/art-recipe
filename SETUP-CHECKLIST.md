@@ -55,8 +55,8 @@
 - [ ] Edge Functions의 `public-image` 코드 갱신 후 Deploy
 - [ ] Cloudflare Turnstile 위젯 생성 → Site Key를 Pages 환경 변수 `VITE_TURNSTILE_SITE_KEY`에, Secret Key를 Supabase Auth의 Bot and Abuse Protection(CAPTCHA, Turnstile)에 입력
 - [ ] Supabase Auth의 Rate Limits 확인(이메일 발송·로그인 요청)
-- [ ] 3장의 SMTP(Resend) 연결
+- [x] Gmail SMTP 연결(발신자명 `Art Recipe`). 발송량이 늘면 3장의 Resend로 전환
 - [ ] Supabase Advisors의 Security·Performance 경고 확인
-- [ ] 사용하지 않는 Cloudflare Worker `my-studio-upload` 비활성화 또는 삭제, Pages의 `VITE_IMAGE_UPLOAD_URL` 제거
+- [x] 사용하지 않는 Cloudflare Worker `my-studio-upload` 삭제, 새 Pages 프로젝트 `artrecipe`에는 `VITE_IMAGE_UPLOAD_URL`을 두지 않음
 
 자세한 절차는 [README.md](README.md)에 있습니다. 비밀번호와 비밀 키는 각 서비스 설정 화면에 직접 입력합니다.
