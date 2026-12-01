@@ -5,6 +5,7 @@ import type { Session, User } from '@supabase/supabase-js';
 import { useTranslation } from 'react-i18next';
 import { authRedirect, supabase } from '../utils/supabase';
 import LanguageMenu from './LanguageMenu';
+import Turnstile, { turnstileSiteKey } from './Turnstile';
 import Logo from './Logo';
 import type { SignInAction } from '../App';
 
@@ -57,6 +58,9 @@ export default function AuthGate() {
   const [pending, setPending] = useState<'email' | 'google' | null>(null);
   const [error, setError] = useState('');
   const [loginAction, setLoginAction] = useState(savedAction);
+  // Email links need a fresh bot check each time when a Turnstile site key is configured.
+  const [captchaToken, setCaptchaToken] = useState('');
+  const [captchaReset, setCaptchaReset] = useState(0);
 
   function showLogin(action: SignInAction | null) {
     setLoginAction(action);
@@ -107,7 +111,10 @@ export default function AuthGate() {
       }
       const { error } = await supabase.auth.signInWithOtp({
         email: address,
-        options: { emailRedirectTo: authRedirect() },
+        options: {
+          emailRedirectTo: authRedirect(),
+          ...(turnstileSiteKey ? { captchaToken } : {}),
+        },
       });
       if (error) throw error;
       setSentTo(address);
@@ -116,6 +123,7 @@ export default function AuthGate() {
         method === 'email' ? 'Could not send a sign-in link.' : 'Could not start Google sign-in.',
       );
     }
+    if (method === 'email' && turnstileSiteKey) setCaptchaReset((value) => value + 1);
     setPending(null);
   }
 
@@ -183,9 +191,14 @@ export default function AuthGate() {
                   value={email}
                   onChange={(event) => setEmail(event.target.value)}
                 />
+                {turnstileSiteKey && (
+                  <Turnstile onToken={setCaptchaToken} resetKey={captchaReset} />
+                )}
                 <button
                   className="primary"
-                  disabled={!email.trim() || Boolean(pending)}
+                  disabled={
+                    !email.trim() || Boolean(pending) || Boolean(turnstileSiteKey && !captchaToken)
+                  }
                   type="submit"
                 >
                   {t(pending === 'email' ? 'Sending link…' : 'Send sign-in link')}

@@ -11,7 +11,8 @@ export type FilterType = 'all' | 'illustration' | 'photo' | 'design';
 
 export const imageTypes: ImageType[] = ['illustration', 'photo', 'design'];
 // Each type's own style categories; the remaining filter categories are shared.
-const styleCategories: Record<ImageType, string[]> = {
+// Mirrored by public.studio_filters_match in the public gallery paging migration.
+export const styleCategories: Record<ImageType, string[]> = {
   illustration: ['Illustration Style'],
   photo: ['Photo Style', 'Photo Technique'],
   design: ['Design Format', 'Design Style', 'Design Graphic'],

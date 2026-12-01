@@ -15,7 +15,12 @@ import ImagePreview from './components/ImagePreview';
 import UploadImage from './components/UploadImage';
 import Presets from './components/promptbuilder/Presets';
 import Builder from './components/promptbuilder/Builder';
-import { builderCategories, isCustomOption, makeImagePrompt } from './utils/promptBuilder';
+import {
+  builderCategories,
+  isCustomOption,
+  makeImagePrompt,
+  type Selection,
+} from './utils/promptBuilder';
 import {
   useGalleryImage,
   useImageGallery,
@@ -127,7 +132,9 @@ export default function App({
       : saved;
   });
   const images = useImageGallery(userId);
-  const publicGallery = usePublicGallery();
+  // Mirrors the panel's filters for the server query; set after the filters are computed below.
+  const [publicFilters, setPublicFilters] = useState<Selection>({});
+  const publicGallery = usePublicGallery(gallerySort, publicFilters);
   const [loadMoreArea, setLoadMoreArea] = useState<HTMLDivElement | null>(null);
   const nearLoadMore = useNearViewport(loadMoreArea, 800);
   const { hasMore: publicHasMore, state: publicState, more: loadMorePublic } = publicGallery;
@@ -192,9 +199,12 @@ export default function App({
     bookmarks,
     favoriteSort,
     gallerySort,
+    extraOptions: presetOpen || onlySaved ? undefined : publicGallery.options,
     onChange: () => setSelectedId(null),
   });
   const { effectiveFilters, filterType, query, displayGroups } = gallery;
+  const publicFiltersKey = JSON.stringify(effectiveFilters);
+  useEffect(() => setPublicFilters(JSON.parse(publicFiltersKey)), [publicFiltersKey]);
   const settingsKey = `my-studio-builder-options:${userId}`;
   const [builderOptions, setBuilderOptions] = useState(() => readBuilderOptions(settingsKey));
   function builderCatalog(options: BuilderOptions) {
