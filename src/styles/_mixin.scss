@@ -5,13 +5,6 @@
   backdrop-filter: blur($popup-blur);
 }
 
-@mixin option-tag {
-  padding: 2px 4px;
-  border: 1px solid $option-tag-border;
-  border-radius: 4px;
-  background: $option-tag-bg;
-}
-
 // Generated images arrive as an inline background-image over the placeholder color.
 @mixin image-fill {
   background-position: center;

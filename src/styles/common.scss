@@ -896,15 +896,6 @@ textarea,
       }
     }
   }
-  .option-tags > span {
-    padding: 4px 8px;
-    border: 1px solid $input-border;
-    border-radius: 999px;
-    background: transparent;
-    color: $ink;
-    font-size: var(--text-small, 12px);
-    line-height: 1.4;
-  }
   &-scroll {
     .option-tags {
       margin-top: 16px;
@@ -977,11 +968,14 @@ textarea,
 .option-tags,
 .option-summary-values {
   gap: 8px 6px;
-}
-.option-tags {
-  color: $selected-summary;
-  span {
-    @include option-tag;
+  > span {
+    padding: 4px 8px;
+    border: 1px solid $input-border;
+    border-radius: 999px;
+    background: transparent;
+    color: $ink;
+    font-size: var(--text-small, 12px);
+    line-height: 1.4;
   }
 }
 
@@ -1345,7 +1339,6 @@ textarea,
   position: relative;
   display: flex;
   padding-inline: $content-padding;
-  color: $selected-summary;
   font-size: var(--text-small, 12px);
   white-space: nowrap;
   &-values {
@@ -1360,7 +1353,6 @@ textarea,
     }
     > span {
       flex-shrink: 0;
-      @include option-tag;
     }
   }
 }
@@ -1724,7 +1716,7 @@ textarea,
     font-size: var(--text-small, 12px);
   }
   .account-identity {
-    @include flex-row($gap: 8px);
+    @include flex-row($gap: 12px);
     min-width: 0;
     margin-inline-end: auto;
     font-size: 14px;
@@ -1740,13 +1732,13 @@ textarea,
   }
   .account-filename {
     display: grid;
-    gap: 8px;
-    margin-top: 16px;
+    gap: 12px;
+    margin-top: 20px;
     label {
       font-weight: 700;
     }
     > div {
-      @include flex-row($gap: 8px);
+      @include flex-row($gap: 12px);
     }
     input {
       flex: 1;
@@ -1762,14 +1754,15 @@ textarea,
   }
   .save-style-actions {
     flex-direction: column;
+    gap: 12px;
     button {
       flex: none;
     }
   }
   .account-usage {
     display: grid;
-    gap: 12px;
-    margin-top: 16px;
+    gap: 16px;
+    margin-top: 20px;
     padding-top: 16px;
     border-top: 1px solid $line;
     h3 {
@@ -1778,11 +1771,11 @@ textarea,
     }
     &-row {
       display: grid;
-      gap: 8px;
+      gap: 12px;
       > div {
         display: flex;
         justify-content: space-between;
-        gap: 8px;
+        gap: 12px;
       }
     }
     .account-count {
