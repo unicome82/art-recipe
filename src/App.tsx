@@ -7,6 +7,7 @@ import Header from './components/Header';
 import Gallery from './components/Gallery';
 import CollectionSort from './components/CollectionSort';
 import type { GalleryTile } from './types';
+import { sortCollection } from './utils/collectionSort';
 import type { GallerySort, CollectionSort as SortOrder } from './utils/collectionSort';
 import Filter, { SelectedFilters } from './components/Filter';
 import SelectionSummary from './components/SelectionSummary';
@@ -245,9 +246,15 @@ export default function App({
   const savedPromptIds = new Set(presets.allPresets.map(({ id }) => id));
   const visiblePromptIds = new Set(presets.visiblePresets.map(({ id }) => id));
   const unassigned = (tile: GalleryTile) => !tile.promptId || !savedPromptIds.has(tile.promptId);
+  // The prompt list always shows images newest first, whatever the gallery sort.
   const promptTiles = promptView
-    ? displayGroups[0].tiles.filter(
-        (tile) => unassigned(tile) || (!tile.deleting && visiblePromptIds.has(tile.promptId ?? '')),
+    ? sortCollection(
+        displayGroups[0].tiles.filter(
+          (tile) =>
+            unassigned(tile) || (!tile.deleting && visiblePromptIds.has(tile.promptId ?? '')),
+        ),
+        'newest',
+        (tile) => tile.added,
       )
     : [];
   function openUpload() {
