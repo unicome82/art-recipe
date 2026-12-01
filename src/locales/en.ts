@@ -271,7 +271,7 @@ const translation: Record<string, string> = {
   'Image dimensions and size': '{{width}} × {{height}} px · {{size}} KB',
   'Delete this image and its thumbnail?': 'Delete this image and its thumbnail?',
   'Could not delete the image. Try again.': 'Could not delete the image. Try again.',
-  'Deleting…': 'Deleting…',
+  'Deleting image…': 'Deleting image…',
   'Make again with these settings': 'Make again with these settings',
   'Delete image': 'Delete image',
   'Image deleted.': 'Image deleted.',
