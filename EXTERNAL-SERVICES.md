@@ -30,7 +30,7 @@ Cloudflare R2·Workers·Images 설정은 이전 업로드 구현에 해당합니
 | Supabase 프로젝트 대시보드                                            | [My Studio 프로젝트](https://supabase.com/dashboard/project/khnnhoyukvftflhwylqu)               |
 | Google OAuth 콜백 (Authorized redirect URIs)                          | `https://khnnhoyukvftflhwylqu.supabase.co/auth/v1/callback`                                     |
 | Google Auth Platform                                                  | [My Studio OAuth 설정](https://console.cloud.google.com/auth/overview?project=my-studio-516303) |
-| Google OAuth 클라이언트 이름                                          | `My Studio Web`                                                                                 |
+| Google OAuth 클라이언트 이름                                          | `Art Recipe`                                                                                    |
 | Supabase 비공개 이미지 버킷                                           | `my-studio-images`                                                                              |
 | Resend 대시보드 / SMTP                                                | [resend.com](https://resend.com/) · `smtp.resend.com:587`                                       |
 | 글꼴·아이콘 CDN                                                       | [cdn.jsdelivr.net](https://cdn.jsdelivr.net/)                                                   |
