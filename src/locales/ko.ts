@@ -226,7 +226,7 @@ const translation: Record<string, string> = {
   'Could not send a sign-in link.': '로그인 링크를 보내지 못했습니다.',
   'Could not start Google sign-in.': 'Google 로그인을 시작하지 못했습니다.',
   'The sign-in link could not be verified.':
-    '로그인 링크를 확인하지 못했습니다. 새로 로그인해 주세요.',
+    '로그인 링크를 확인하지 못했습니다.\n링크를 요청한 브라우저에서 열거나, 여기서 새 링크를 보내 주세요.',
   Account: '계정',
   'Sign out': '로그아웃',
   'Signing out…': '로그아웃 중…',

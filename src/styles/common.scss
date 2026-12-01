@@ -1638,7 +1638,8 @@ textarea,
   > p {
     margin-top: 12px;
   }
-  .auth-sent {
+  .auth-sent,
+  > [role='alert'] {
     text-align: center;
     white-space: pre-line;
   }

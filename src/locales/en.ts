@@ -225,7 +225,8 @@ const translation: Record<string, string> = {
     'We sent a sign-in link to {{email}}.\nOpen it in this browser.',
   'Could not send a sign-in link.': 'Could not send a sign-in link.',
   'Could not start Google sign-in.': 'Could not start Google sign-in.',
-  'The sign-in link could not be verified.': 'The sign-in link could not be verified.',
+  'The sign-in link could not be verified.':
+    'The sign-in link could not be verified.\nOpen it in the browser where you requested it, or send a new link here.',
   Account: 'Account',
   'Sign out': 'Sign out',
   'Signing out…': 'Signing out…',

@@ -58,12 +58,15 @@ export default function AuthGate() {
   const [pending, setPending] = useState<'email' | 'google' | null>(null);
   const [error, setError] = useState('');
   const [loginAction, setLoginAction] = useState(savedAction);
+  // A failed email link keeps the sign-in page open so a new link can be requested here.
+  const [linkFailed, setLinkFailed] = useState(false);
   // Email links need a fresh bot check each time when a Turnstile site key is configured.
   const [captchaToken, setCaptchaToken] = useState('');
   const [captchaReset, setCaptchaReset] = useState(0);
 
   function showLogin(action: SignInAction | null) {
     setLoginAction(action);
+    setLinkFailed(false);
     setError('');
     try {
       if (action) sessionStorage.setItem(signInKey, JSON.stringify(action));
@@ -81,8 +84,12 @@ export default function AuthGate() {
       setSession(next);
       if (event === 'INITIAL_SESSION') {
         setLoading(false);
-        if (!next && (callbackError || callbackCode))
+        if (!next && (callbackError || callbackCode)) {
+          setLinkFailed(true);
           setError('The sign-in link could not be verified.');
+          // Drop the used link parameters so a refresh does not retry them.
+          window.history.replaceState(null, '', authRedirect());
+        }
       }
       if (event === 'SIGNED_IN') {
         setError('');
@@ -127,7 +134,7 @@ export default function AuthGate() {
     setPending(null);
   }
 
-  if (session || (!loginAction && !error)) {
+  if (session || (!loginAction && !linkFailed && !error)) {
     return (
       <Suspense
         fallback={
