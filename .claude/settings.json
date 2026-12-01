@@ -1,0 +1,5 @@
+{
+  "permissions": {
+    "allow": ["Bash(gh api -X PUT repos/unicome82/art-recipe/pulls/*/merge*)"]
+  }
+}
