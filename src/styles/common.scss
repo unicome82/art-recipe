@@ -1020,11 +1020,14 @@ textarea,
       }
     }
   }
-  &-close,
-  &-download {
+  &-actions {
     position: absolute;
     top: max(12px, env(safe-area-inset-top));
     right: max(12px, env(safe-area-inset-right));
+    @include flex-row($gap: 8px);
+  }
+  &-close,
+  &-download {
     @include grid-center;
     width: 56px;
     height: 56px;
@@ -1033,9 +1036,6 @@ textarea,
     border-radius: 0;
     background: transparent;
     color: $white;
-  }
-  &-download {
-    right: calc(max(12px, env(safe-area-inset-right, 0px)) + 56px);
   }
 }
 
@@ -2207,17 +2207,21 @@ textarea,
     width: min(400px, calc(100% - 32px));
     margin: auto;
     padding: 20px;
-    > .close-button {
-      position: absolute;
-      top: 12px;
-      right: 12px;
+    &-heading {
+      @include flex-row($gap: 8px);
+      align-items: flex-start;
+      justify-content: space-between;
+      // Keeps the X at its former 12px corner offset.
+      .close-button {
+        flex: none;
+        margin: -8px -16px 0 0;
+      }
     }
     &[open] {
       display: grid;
       gap: 12px;
     }
     h3 {
-      padding-right: 32px;
       font-size: 16px;
       line-height: 1.5;
       letter-spacing: normal;

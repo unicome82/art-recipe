@@ -191,22 +191,24 @@ export default function ImagePreview({ image, close }: { image: PreviewImage; cl
           onLostPointerCapture={(e) => releasePointer(e.pointerId)}
         />
       </div>
-      <button
-        type="button"
-        className="image-viewer-download"
-        aria-label={t('Download sample PNG')}
-        title={t('Download sample PNG')}
-        onClick={downloadImage}
-      >
-        <Icon name="download" size="32" className="w200" />
-      </button>
-      <button
-        className="image-viewer-close close-button"
-        aria-label={t('Close image preview')}
-        onClick={close}
-      >
-        <Icon name="close" size="32" className="w200" />
-      </button>
+      <div className="image-viewer-actions">
+        <button
+          type="button"
+          className="image-viewer-download"
+          aria-label={t('Download sample PNG')}
+          title={t('Download sample PNG')}
+          onClick={downloadImage}
+        >
+          <Icon name="download" size="32" className="w200" />
+        </button>
+        <button
+          className="image-viewer-close close-button"
+          aria-label={t('Close image preview')}
+          onClick={close}
+        >
+          <Icon name="close" size="32" className="w200" />
+        </button>
+      </div>
     </dialog>,
     document.body,
   );
