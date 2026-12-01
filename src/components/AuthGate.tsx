@@ -12,6 +12,21 @@ import type { SignInAction } from '../App';
 const App = lazy(() => import('../App'));
 
 const signInKey = 'my-studio-sign-in-action';
+// The screen's address before sign-in; the auth redirect returns to the bare site address.
+const returnKey = 'my-studio-sign-in-return';
+
+function restoreAddress() {
+  try {
+    const search = sessionStorage.getItem(returnKey);
+    sessionStorage.removeItem(returnKey);
+    if (search === null) return;
+    const url = new URL(window.location.href);
+    for (const [key, value] of new URLSearchParams(search)) url.searchParams.set(key, value);
+    window.history.replaceState(window.history.state, '', url);
+  } catch {
+    // Storage may be unavailable; the gallery opens at its default screen.
+  }
+}
 
 function savedAction(): SignInAction | null {
   try {
@@ -71,8 +86,13 @@ export default function AuthGate() {
     setLinkFailed(false);
     setError('');
     try {
-      if (action) sessionStorage.setItem(signInKey, JSON.stringify(action));
-      else sessionStorage.removeItem(signInKey);
+      if (action) {
+        sessionStorage.setItem(signInKey, JSON.stringify(action));
+        sessionStorage.setItem(returnKey, window.location.search);
+      } else {
+        sessionStorage.removeItem(signInKey);
+        sessionStorage.removeItem(returnKey);
+      }
     } catch {
       // Continue with the current in-page login request.
     }
@@ -83,6 +103,7 @@ export default function AuthGate() {
     const callbackError = callbackFailed();
     const callbackCode = new URLSearchParams(window.location.search).has('code');
     const { data } = supabase.auth.onAuthStateChange((event, next) => {
+      if (next) restoreAddress();
       setSession(next);
       if (event === 'INITIAL_SESSION') {
         setLoading(false);
@@ -136,15 +157,16 @@ export default function AuthGate() {
     setPending(null);
   }
 
+  const opening = (
+    <p className="auth-loading" role="status">
+      {t('Opening your gallery…')}
+    </p>
+  );
+  // Wait for the stored session so the gallery restores signed-in screens from the address.
+  if (loading) return opening;
   if (session || (!loginAction && !linkFailed && !error)) {
     return (
-      <Suspense
-        fallback={
-          <p className="auth-loading" role="status">
-            {t('Opening your gallery…')}
-          </p>
-        }
-      >
+      <Suspense fallback={opening}>
         <App
           key={session?.user.id ?? 'public'}
           userId={session?.user.id}
