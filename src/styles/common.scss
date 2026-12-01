@@ -907,7 +907,6 @@ textarea,
   }
   &-scroll {
     .option-tags {
-      gap: 8px;
       margin-top: 16px;
     }
   }
@@ -968,15 +967,18 @@ textarea,
 .option-tags {
   display: flex;
   flex-wrap: wrap;
-  gap: 2px 8px;
   font-size: var(--text-small, 12px);
   overflow-wrap: anywhere;
 }
 .tags {
+  gap: 2px 8px;
   color: $tag-text;
 }
+.option-tags,
+.option-summary-values {
+  gap: 8px 6px;
+}
 .option-tags {
-  gap: 4px;
   color: $selected-summary;
   span {
     @include option-tag;
@@ -1347,6 +1349,7 @@ textarea,
   font-size: var(--text-small, 12px);
   white-space: nowrap;
   &-values {
+    display: flex;
     min-width: 0;
     overflow: auto hidden;
     overscroll-behavior-x: none;
@@ -1356,11 +1359,8 @@ textarea,
       display: none;
     }
     > span {
-      display: inline-block;
+      flex-shrink: 0;
       @include option-tag;
-      & + span {
-        margin-left: 4px;
-      }
     }
   }
 }
