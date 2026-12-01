@@ -7,7 +7,6 @@ import { authRedirect, supabase } from '../utils/supabase';
 import LanguageMenu from './LanguageMenu';
 import Turnstile, { turnstileSiteKey } from './Turnstile';
 import Logo from './Logo';
-import Icon from './Icon';
 import type { SignInAction } from '../App';
 
 const App = lazy(() => import('../App'));
@@ -165,7 +164,6 @@ export default function AuthGate() {
         <section className="auth-card" aria-labelledby="auth-title">
           <div className="auth-toolbar">
             <button className="auth-back" onClick={() => showLogin(null)}>
-              <Icon name="chevron_left" />
               {t('Back to gallery')}
             </button>
             <div className="auth-language">

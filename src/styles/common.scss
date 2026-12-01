@@ -1585,10 +1585,11 @@ textarea,
   .auth-back {
     position: absolute;
     inset: 16px auto auto 24px;
-    @include flex-row($gap: 2px);
     min-height: 36px;
-    padding: 0 8px 0 2px;
+    padding: 0 8px;
     font-size: 12px;
+    text-decoration: underline;
+    text-underline-offset: 3px;
     text-transform: none;
     letter-spacing: normal;
   }
