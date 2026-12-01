@@ -107,6 +107,14 @@ export default function AccountMenu({
       </button>
       <dialog ref={dialog} className="save-style-dialog account-dialog" aria-label={t('Account')}>
         <header className="panel-heading">
+          {email && (
+            <div className="account-identity">
+              <span className="account-avatar">
+                <AccountAvatar key={avatarUrl} url={avatarUrl} />
+              </span>
+              <p>{email}</p>
+            </div>
+          )}
           <button
             className="icon-button close-button"
             aria-label={t('Close')}
@@ -115,14 +123,6 @@ export default function AccountMenu({
             <Icon name="close" size="24" className="w200" />
           </button>
         </header>
-        {email && (
-          <div className="account-identity">
-            <span className="account-avatar">
-              <AccountAvatar key={avatarUrl} url={avatarUrl} />
-            </span>
-            <p>{email}</p>
-          </div>
-        )}
         <form className="account-filename" onSubmit={(event) => void savePrefix(event)}>
           <label htmlFor={prefixId}>{t('Filename prefix')}</label>
           <div>
