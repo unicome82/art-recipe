@@ -24,7 +24,7 @@ Cloudflare R2·Workers·Images 설정은 이전 업로드 구현에 해당합니
 | --------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------- |
 | Art Recipe 운영 사이트 / Supabase Site URL / Google JavaScript origin | [https://artrecipe.pages.dev](https://artrecipe.pages.dev)                                      |
 | 로그인 후 복귀 주소 (Supabase Redirect URLs)                          | `https://artrecipe.pages.dev/`                                                                  |
-| GitHub 저장소                                                         | [unicome82/my-studio](https://github.com/unicome82/my-studio)                                   |
+| GitHub 저장소                                                         | [unicome82/art-recipe](https://github.com/unicome82/art-recipe)                                 |
 | Cloudflare 대시보드                                                   | [dash.cloudflare.com](https://dash.cloudflare.com/)                                             |
 | Supabase Project URL (`VITE_SUPABASE_URL`)                            | `https://khnnhoyukvftflhwylqu.supabase.co`                                                      |
 | Supabase 프로젝트 대시보드                                            | [My Studio 프로젝트](https://supabase.com/dashboard/project/khnnhoyukvftflhwylqu)               |
