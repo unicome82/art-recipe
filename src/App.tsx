@@ -7,6 +7,7 @@ import Header from './components/Header';
 import Gallery from './components/Gallery';
 import CollectionSort from './components/CollectionSort';
 import type { GalleryTile } from './types';
+import { sortCollection } from './utils/collectionSort';
 import type { GallerySort, CollectionSort as SortOrder } from './utils/collectionSort';
 import Filter, { SelectedFilters } from './components/Filter';
 import SelectionSummary from './components/SelectionSummary';
@@ -40,6 +41,7 @@ import { automaticFilenamePrefix } from './utils/imageName';
 import { optionLabelKey } from './utils/optionChoices';
 import { usePresets } from './utils/usePresets';
 import { useNearViewport } from './utils/useNearViewport';
+import { readViewState, writeViewState } from './utils/urlState';
 function storedBookmarks(key: string): string[] {
   try {
     const data = JSON.parse(localStorage.getItem(key) ?? '[]');
@@ -83,7 +85,22 @@ export default function App({
   const { t } = useTranslation();
   const [copyFallback, setCopyFallback] = useState('');
   const [builderWidth, setBuilderWidth] = useState(280);
-  const [builder, setBuilder] = useState(() => window.innerWidth > 1100);
+  // The address restores the last screen after a refresh or sign-in; a sign-in action wins.
+  const [restored] = useState(() => {
+    const state = readViewState(window.location.search);
+    const signedIn = Boolean(userId);
+    return {
+      ...state,
+      // Favorites, prompts and the builder need an account.
+      view: signedIn && !initialAction ? state.view : 'gallery',
+      builder: !initialAction && signedIn && state.builder,
+      // A screen chosen at sign-in replaces the image that was open before it.
+      image: initialAction && typeof initialAction !== 'object' ? null : state.image,
+      zoom: state.zoom && (!initialAction || typeof initialAction === 'object'),
+      defaultPanel: window.innerWidth > 1100,
+    };
+  });
+  const [builder, setBuilder] = useState(() => restored.panel ?? restored.defaultPanel);
   const [filterClosing, setFilterClosing] = useState(false);
   const afterFilterClose = useRef<(() => void) | null>(null);
   function finishFilterClose() {
@@ -115,16 +132,18 @@ export default function App({
   const [upload, setUpload] = useState<{ promptId?: string } | null>(
     initialAction === 'upload' ? {} : null,
   );
-  const [composerOpen, setComposerOpen] = useState(initialAction === 'builder');
+  const [composerOpen, setComposerOpen] = useState(initialAction === 'builder' || restored.builder);
   const [presetOpen, setPresetOpen] = useState(
-    initialAction === 'prompts' || initialAction === 'upload',
+    initialAction === 'prompts' || initialAction === 'upload' || restored.view === 'prompts',
   );
   const promptView = presetOpen;
-  const [favoriteSort, setFavoriteSort] = useState<SortOrder>('newest');
-  const [gallerySort, setGallerySort] = useState<GallerySort>('random');
-  const [largeThumbnails, setLargeThumbnails] = useState(false);
-  const [selectedId, setSelectedId] = useState<string | null>(null);
-  const [onlySaved, setOnlySaved] = useState(initialAction === 'favorites');
+  const [favoriteSort, setFavoriteSort] = useState<SortOrder>(restored.favoriteSort);
+  const [gallerySort, setGallerySort] = useState<GallerySort>(restored.sort);
+  const [largeThumbnails, setLargeThumbnails] = useState(restored.large);
+  const [selectedId, setSelectedId] = useState<string | null>(restored.image);
+  const [onlySaved, setOnlySaved] = useState(
+    initialAction === 'favorites' || restored.view === 'favorites',
+  );
   const [bookmarks, setBookmarks] = useState(() => {
     const saved = storedBookmarks(bookmarkKey);
     return initialAction && typeof initialAction === 'object'
@@ -180,7 +199,7 @@ export default function App({
   const [headerHidden, setHeaderHidden] = useState(false);
   const [toast, setToast] = useState('');
   const [toastVersion, setToastVersion] = useState(0);
-  const [modal, setModal] = useState<'prompt' | 'image' | null>(null);
+  const [modal, setModal] = useState<'prompt' | 'image' | null>(restored.zoom ? 'image' : null);
   const modalRef = useRef<HTMLDialogElement>(null);
   const galleryRef = useRef<HTMLElement>(null);
   function resetGalleryScroll(behavior: ScrollBehavior = 'auto') {
@@ -201,8 +220,30 @@ export default function App({
     gallerySort,
     extraOptions: presetOpen || onlySaved ? undefined : publicGallery.options,
     onChange: () => setSelectedId(null),
+    initialFilters: restored.filters,
+    initialQuery: restored.query,
   });
   const { effectiveFilters, filterType, query, displayGroups } = gallery;
+  const address = writeViewState(
+    {
+      view: presetOpen ? 'prompts' : onlySaved ? 'favorites' : 'gallery',
+      image: selectedId,
+      zoom: modal === 'image',
+      builder: composerOpen,
+      panel: builder === restored.defaultPanel ? null : builder,
+      filters: gallery.selection,
+      query,
+      sort: gallerySort,
+      favoriteSort,
+      large: largeThumbnails,
+    },
+    window.location.search,
+  );
+  useEffect(() => {
+    if (address === window.location.search) return;
+    const { pathname, hash } = window.location;
+    window.history.replaceState(window.history.state, '', pathname + address + hash);
+  }, [address]);
   const publicFiltersKey = JSON.stringify(effectiveFilters);
   useEffect(() => setPublicFilters(JSON.parse(publicFiltersKey)), [publicFiltersKey]);
   const settingsKey = `my-studio-builder-options:${userId}`;
@@ -245,9 +286,15 @@ export default function App({
   const savedPromptIds = new Set(presets.allPresets.map(({ id }) => id));
   const visiblePromptIds = new Set(presets.visiblePresets.map(({ id }) => id));
   const unassigned = (tile: GalleryTile) => !tile.promptId || !savedPromptIds.has(tile.promptId);
+  // The prompt list always shows images newest first, whatever the gallery sort.
   const promptTiles = promptView
-    ? displayGroups[0].tiles.filter(
-        (tile) => unassigned(tile) || (!tile.deleting && visiblePromptIds.has(tile.promptId ?? '')),
+    ? sortCollection(
+        displayGroups[0].tiles.filter(
+          (tile) =>
+            unassigned(tile) || (!tile.deleting && visiblePromptIds.has(tile.promptId ?? '')),
+        ),
+        'newest',
+        (tile) => tile.added,
       )
     : [];
   function openUpload() {

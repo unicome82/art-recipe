@@ -34,6 +34,9 @@ interface Options {
   extraOptions?: Selection;
   // Runs after any filter, type or query change, e.g. to close the image detail.
   onChange: () => void;
+  // Filters and query restored from the address.
+  initialFilters?: Selection;
+  initialQuery?: string;
 }
 
 export function useGalleryFilters({
@@ -44,9 +47,11 @@ export function useGalleryFilters({
   gallerySort,
   extraOptions,
   onChange,
+  initialFilters = {},
+  initialQuery = '',
 }: Options) {
   const { t } = useTranslation();
-  const [selected, setFilters] = useState<Selection>({});
+  const [selected, setFilters] = useState<Selection>(initialFilters);
   const imageOptions = useMemo(() => {
     const present = new Map<string, Set<string>>(
       Object.entries(extraOptions ?? {}).map(([category, ids]) => [category, new Set(ids)]),
@@ -77,7 +82,7 @@ export function useGalleryFilters({
     }),
   );
   const filterType = filterTypeOf(filters);
-  const [query, setQuery] = useState('');
+  const [query, setQuery] = useState(initialQuery);
   const effectiveFilters = activeFilters(filters, filterCatalog);
   // Every word must appear in the image name or one of its tags; a leading # is ignored.
   const terms = query
@@ -132,6 +137,8 @@ export function useGalleryFilters({
         },
       ];
   return {
+    // The full choice, kept while the images that match it are still loading.
+    selection: selected,
     filters,
     effectiveFilters,
     availableCatalog,

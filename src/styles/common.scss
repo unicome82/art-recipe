@@ -968,9 +968,12 @@ textarea,
 .option-tags,
 .option-summary-values {
   gap: 8px 6px;
+}
+// Image detail and saved prompt tags.
+.option-tags {
   > span {
     padding: 4px 8px;
-    border: 1px solid $input-border;
+    border: 1px solid $tag-border;
     border-radius: 999px;
     background: transparent;
     color: $ink;
@@ -1339,6 +1342,7 @@ textarea,
   position: relative;
   display: flex;
   padding-inline: $content-padding;
+  color: $selected-summary;
   font-size: var(--text-small, 12px);
   white-space: nowrap;
   &-values {
@@ -1353,6 +1357,7 @@ textarea,
     }
     > span {
       flex-shrink: 0;
+      @include option-tag;
     }
   }
 }
@@ -1845,7 +1850,7 @@ textarea,
   .upload-queue {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    gap: 8px;
+    gap: 8px 16px;
     padding: 0;
     list-style: none;
     > li {
@@ -1902,7 +1907,8 @@ textarea,
   }
   .upload-progress {
     display: grid;
-    gap: 4px;
+    gap: 8px;
+    margin-top: 12px;
   }
 }
 .image-prompt-field {
