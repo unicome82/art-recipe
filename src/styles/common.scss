@@ -1603,13 +1603,17 @@ textarea,
   button {
     border-radius: 999px;
   }
+  .auth-toolbar {
+    display: contents;
+  }
   @media (max-width: $mobile) {
-    padding: 60px 20px 20px;
-    .auth-back {
-      inset: 12px auto auto 16px;
+    padding: 20px;
+    .auth-toolbar {
+      @include flex-row($justify: space-between);
+      margin: -8px -8px 16px;
     }
-    .auth-language {
-      inset: 12px 16px auto auto;
+    :is(.auth-back, .auth-language) {
+      position: static;
     }
   }
 }
@@ -1686,9 +1690,10 @@ textarea,
     border-radius: 8px;
   }
   @media (max-width: $mobile) {
-    padding: 28px 20px;
+    padding: 20px;
     border-radius: 8px;
-    @include sticky-surface($auth-card-background);
+    background: $auth-card-background;
+    backdrop-filter: blur($auth-card-blur);
     .auth-heading {
       margin-bottom: 24px;
       .brand-logo {
