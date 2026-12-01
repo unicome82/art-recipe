@@ -65,7 +65,7 @@ const translation: Record<string, string> = {
   'Apply choices': 'Next',
 
   '{{count}} results': '{{count}} results',
-  'Image Upload label': 'Image Upload',
+  'Upload Image label': 'Upload Image',
   'Generate Prompt label': 'Generate Prompt',
   Filter: 'Filter',
   'Reset filters': 'Reset filters',
@@ -278,9 +278,10 @@ const translation: Record<string, string> = {
   'Delete image': 'Delete image',
   'Image deleted.': 'Image deleted.',
   'Filename prefix': 'Filename prefix',
-  'Shown in new filenames, including public images.':
-    'Shown in new filenames, including public images.',
+  'Set a filename prefix ({{min}}–{{max}} English characters).':
+    'Set a filename prefix ({{min}}–{{max}} English characters).',
   'Leave blank to use the automatic prefix.': 'Leave blank to use the automatic prefix.',
+  'Change plan': 'Change plan',
   'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.':
     'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.',
   'Filename prefix saved.': 'Filename prefix saved.',

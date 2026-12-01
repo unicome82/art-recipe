@@ -660,7 +660,7 @@ export default function App({
             >
               <Icon name="cloud_upload" size="24" />
               <span className="gallery-action-label" aria-hidden="true">
-                {t('Image Upload label')}
+                {t('Upload Image label')}
               </span>
             </button>
             <button

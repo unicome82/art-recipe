@@ -20,7 +20,7 @@
 - 일반 입력·textarea는 흰색이고 resize는 비활성화한다. 생성 프롬프트는 공통 `prompt-textarea` 배경·테두리·회색 글자를 사용한다. 입력 포커스 테두리는 공통 진한 회색을 사용한다. 버튼 기본 테두리는 transparent로 초기화한다.
 - 데스크톱 입력 높이는 28px, 헤더 검색 높이는 32px, 헤더 버튼은 공통 `$compact-control-size` 28px이다. 전체 글자는 최소 12px이며 옵션 제목·하단 탭·상세 섹션 제목·프롬프트 textarea는 공통 11px 예외를 사용한다. PC 검색·본문은 14px, 빌더 옵션·일반 입력은 `--text-input` 13px, 보조 제목은 12px, 옵션 버튼 높이는 28px이다. .section-heading h2는 모든 화면에서 20px·900이다.
 - 스크롤바는 textarea의 radius 8px 예외 외에는 6px·radius 0이며 화살표와 thumb/track 간격을 제거한다. 내부 thumb는 검정 알파 0.1에서 영역 hover 시 0.4, 문서 스크롤바도 같은 색상과 폭을 사용한다.
-- 팝업 배경은 `popup-backdrop` 믹스인의 검정 알파 0.7·blur 8px을 공유한다. X는 hover 배경 없이 심볼만 180도 회전하며 음수 우측 마진으로 정렬한다. 필터·업로드 X는 회전하지 않는다.
+- 팝업 배경은 `popup-backdrop` 믹스인의 검정 알파 0.7·blur 8px을 공유한다. X는 hover 배경 없이 심볼만 180도 회전하며 음수 우측 마진으로 정렬한다. 필터 X와 업로드 목록의 이미지 제거 X는 회전하지 않는다.
 - sticky 배경은 공통 sticky-surface 믹스인의 반투명 흰색 배경·8px backdrop blur를 사용하며 상하 그라데이션·마스크·영역 밖 확장은 사용하지 않는다. 접힌 선택 요약의 … 버튼 왼쪽 흰색 그라데이션만 유지한다. 상세보기 .detail-actions 패딩은 PC·모바일 모두 사방 20px이다. 칩·버튼 크기는 바꾸지 않는다.
 
 ## 헤더·필터·갤러리·상세

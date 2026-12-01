@@ -65,7 +65,7 @@ const translation: Record<string, string> = {
   'Apply choices': '다음',
 
   '{{count}} results': '{{count}}개',
-  'Image Upload label': 'Image Upload',
+  'Upload Image label': 'Upload Image',
   'Generate Prompt label': 'Generate Prompt',
   Filter: '필터',
   'Reset filters': '필터 초기화',
@@ -278,9 +278,10 @@ const translation: Record<string, string> = {
   'Delete image': '이미지 삭제',
   'Image deleted.': '이미지를 삭제했습니다.',
   'Filename prefix': '파일명 앞머리',
-  'Shown in new filenames, including public images.':
-    '공개 이미지를 포함해 새 파일명에 표시됩니다.',
-  'Leave blank to use the automatic prefix.': '비워 두면 자동 앞머리를 사용합니다.',
+  'Set a filename prefix ({{min}}–{{max}} English characters).':
+    '파일명 앞머리를 설정해주세요(영문 {{min}}~{{max}}자).',
+  'Leave blank to use the automatic prefix.': '비워두면 자동 앞머리를 사용합니다.',
+  'Change plan': '요금제 변경하기',
   'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.':
     '영문, 숫자, 하이픈, 밑줄을 사용해 {{min}}~{{max}}자로 입력해 주세요. 첫 글자는 영문 또는 숫자여야 합니다.',
   'Filename prefix saved.': '파일명 앞머리를 저장했습니다.',

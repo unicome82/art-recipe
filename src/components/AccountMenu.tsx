@@ -107,13 +107,12 @@ export default function AccountMenu({
       </button>
       <dialog ref={dialog} className="save-style-dialog account-dialog" aria-label={t('Account')}>
         <header className="panel-heading">
-          <h2>{t('Account')}</h2>
           <button
             className="icon-button close-button"
             aria-label={t('Close')}
             onClick={() => dialog.current?.close()}
           >
-            <Icon name="close" size="20" />
+            <Icon name="close" size="24" className="w200" />
           </button>
         </header>
         {email && (
@@ -151,7 +150,10 @@ export default function AccountMenu({
             </button>
           </div>
           <p id={`${prefixId}-help`}>
-            {t('Shown in new filenames, including public images.')}
+            {t('Set a filename prefix ({{min}}–{{max}} English characters).', {
+              min: minFilenamePrefixLength,
+              max: maxFilenamePrefixLength,
+            })}
             <br />
             {t('Leave blank to use the automatic prefix.')}
           </p>
@@ -205,6 +207,9 @@ export default function AccountMenu({
         </section>
         {failed && <p role="alert">{t('Could not sign out. Try again.')}</p>}
         <div className="save-style-actions">
+          <button className="secondary" type="button" disabled>
+            {t('Change plan')}
+          </button>
           <button className="secondary" disabled={pending} onClick={() => void signOut()}>
             {t(pending ? 'Signing out…' : 'Sign out')}
           </button>

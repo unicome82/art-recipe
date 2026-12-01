@@ -1695,6 +1695,7 @@ textarea,
 .account-dialog {
   width: min(400px, calc(100vw - 28px));
   > .panel-heading {
+    justify-content: flex-end;
     margin-bottom: 12px;
   }
   p {
@@ -1741,6 +1742,12 @@ textarea,
       color: $muted;
     }
   }
+  .save-style-actions {
+    flex-direction: column;
+    button {
+      flex: none;
+    }
+  }
   .account-usage {
     display: grid;
     gap: 12px;
@@ -1779,7 +1786,6 @@ textarea,
   > .panel-heading {
     min-height: 56px;
     margin-bottom: 16px;
-    border-bottom: 1px solid $line;
     h2 {
       font-size: 16px;
       font-weight: 700;
@@ -1873,13 +1879,11 @@ textarea,
       object-fit: cover;
     }
   }
-  :is(.upload-close, .upload-preview-remove) {
+  .upload-preview-remove {
     --icon-button-size: 28px;
     @media (max-width: $mobile) {
       --icon-button-size: 36px;
     }
-  }
-  .upload-preview-remove {
     position: absolute;
     top: 8px;
     right: 8px;

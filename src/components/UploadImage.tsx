@@ -244,12 +244,12 @@ export default function UploadImage({
       <header className="panel-heading">
         <h2 id={titleId}>{t('Upload images')}</h2>
         <button
-          className="icon-button upload-close"
+          className="icon-button close-button"
           aria-label={t('Close')}
           onClick={close}
           disabled={uploading}
         >
-          <Icon name="close" size="20" className="w200" />
+          <Icon name="close" size="24" className="w200" />
         </button>
       </header>
       <form
