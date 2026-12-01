@@ -129,7 +129,7 @@ export default function Presets(p: Props) {
                     <button
                       className="icon-button"
                       aria-label={t('Edit {{name}} settings', { name: item.title })}
-                      title={t('Edit mockup')}
+                      title={t('Edit')}
                       disabled={removing}
                       onClick={() => p.edit(item.preset)}
                     >
@@ -138,7 +138,7 @@ export default function Presets(p: Props) {
                     <button
                       className="icon-button"
                       aria-label={t('Delete {{name}}', { name: item.title })}
-                      title={t('Delete mockup')}
+                      title={t('Delete')}
                       disabled={removing}
                       onClick={() => setDeleting(id)}
                     >

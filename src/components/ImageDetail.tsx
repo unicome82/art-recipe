@@ -132,7 +132,7 @@ export default function ImageDetail(p: Props) {
                   type="button"
                   className="icon-button"
                   aria-label={t('Edit image details')}
-                  title={t('Edit image details')}
+                  title={t('Edit')}
                   onClick={() => {
                     setName(image.fileName.replace(/\.[^.]+$/, ''));
                     setPromptId(image.promptId ?? '');
@@ -206,7 +206,7 @@ export default function ImageDetail(p: Props) {
                 {t('Cancel')}
               </button>
               <button className="primary" type="submit" disabled={updating}>
-                {t(updating ? 'Saving…' : 'Edit image')}
+                {t(updating ? 'Saving…' : 'Edit')}
               </button>
             </div>
           </form>
@@ -281,7 +281,7 @@ export default function ImageDetail(p: Props) {
                 type="button"
                 className="icon-button action-button"
                 aria-label={t('Delete image')}
-                title={t('Delete image')}
+                title={t('Delete')}
                 onClick={() => setConfirm(true)}
               >
                 <Icon name="delete" size="20" />
