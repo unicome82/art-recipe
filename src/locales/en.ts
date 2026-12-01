@@ -284,7 +284,7 @@ const translation: Record<string, string> = {
     'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.',
   'Filename prefix saved.': 'Filename prefix saved.',
   'Could not save the filename prefix.': 'Could not save the filename prefix.',
-  'Free plan usage': 'Free plan usage',
+  Usage: 'Usage',
   'Saved images': 'Saved images',
   'Limit reached': 'Limit reached',
   'Loading usage…': 'Loading usage…',

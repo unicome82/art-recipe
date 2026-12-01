@@ -969,17 +969,16 @@ textarea,
 .option-summary-values {
   gap: 8px 6px;
 }
-// Image detail and saved prompt tags.
-.option-tags {
-  > span {
-    padding: 4px 8px;
-    border: 1px solid $tag-border;
-    border-radius: 999px;
-    background: transparent;
-    color: $ink;
-    font-size: var(--text-small, 12px);
-    line-height: 1.4;
-  }
+// Image detail, saved prompt, and account tags.
+.option-tags > span,
+.option-tag {
+  padding: 4px 8px;
+  border: 1px solid $tag-border;
+  border-radius: 999px;
+  background: transparent;
+  color: $ink;
+  font-size: var(--text-small, 12px);
+  line-height: 1.4;
 }
 
 // ImagePreview
@@ -1767,9 +1766,25 @@ textarea,
     margin-top: 20px;
     padding-top: 16px;
     border-top: 1px solid $line;
-    h3 {
-      font-size: 14px;
-      font-weight: 700;
+    &-heading {
+      @include flex-row($gap: 8px, $justify: space-between);
+      h3 {
+        @include flex-row($gap: 8px);
+        font-size: 14px;
+        font-weight: 700;
+      }
+      .option-tag {
+        font-weight: 500;
+      }
+      button {
+        min-height: 28px;
+        padding: 0 8px;
+        font-size: var(--text-small, 12px);
+        &:disabled {
+          color: rgba($white, 0.6);
+          opacity: 1;
+        }
+      }
     }
     &-row {
       display: grid;

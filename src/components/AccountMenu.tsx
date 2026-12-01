@@ -170,8 +170,16 @@ export default function AccountMenu({
             <p role="alert">{t('Could not save the filename prefix.')}</p>
           )}
         </form>
-        <section className="account-usage" aria-label={t('Free plan usage')}>
-          <h3>{t('Free plan usage')}</h3>
+        <section className="account-usage" aria-labelledby={`${prefixId}-usage`}>
+          <header className="account-usage-heading">
+            <h3 id={`${prefixId}-usage`}>
+              <span className="option-tag">Free</span>
+              {t('Usage')}
+            </h3>
+            <button className="primary" type="button" disabled>
+              {t('Change plan')}
+            </button>
+          </header>
           {(
             [
               ['Saved images', imageUsage, freePlan.images],
@@ -207,9 +215,6 @@ export default function AccountMenu({
         </section>
         {failed && <p role="alert">{t('Could not sign out. Try again.')}</p>}
         <div className="save-style-actions">
-          <button className="secondary" type="button" disabled>
-            {t('Change plan')}
-          </button>
           <button className="secondary" disabled={pending} onClick={() => void signOut()}>
             {t(pending ? 'Signing out…' : 'Sign out')}
           </button>
