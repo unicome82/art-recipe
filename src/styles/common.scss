@@ -1581,7 +1581,7 @@ textarea,
   position: relative;
   @include grid-center;
   min-width: 0;
-  padding: 76px 40px 156px;
+  padding: 76px 40px 20px;
   .auth-back {
     position: absolute;
     inset: 16px auto auto 24px;
