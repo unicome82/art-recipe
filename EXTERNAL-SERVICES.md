@@ -2,7 +2,7 @@
 
 | 서비스                       | 역할                                                                            | 적용 상태                                                                         |
 | ---------------------------- | ------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| GitHub                       | `unicome82/my-studio` 소스·문서·SQL 보관, Actions 빌드 검사                     | 사용 중                                                                           |
+| GitHub                       | `unicome82/art-recipe` 소스·문서·SQL 보관, Actions 빌드 검사                    | 사용 중                                                                           |
 | Cloudflare Pages             | React/Vite 프런트엔드 배포. GitHub `main` 연결                                  | 배포 확인. 운영 주소는 `https://my-studio-der.pages.dev`                          |
 | Supabase Auth                | 세션, Google OAuth, 이메일 매직링크                                             | Google 로그인 확인. 이메일 발송 연동은 별도 확인 필요                             |
 | Supabase Postgres / Data API | 사용자별 프롬프트, 이미지 정보·설정 스냅샷, RLS, 이미지 50장·프롬프트 10개 한도 | 기본 마이그레이션 3개 적용, 프롬프트 수정·저장 확인. Storage 전환 SQL도 적용 확인 |
