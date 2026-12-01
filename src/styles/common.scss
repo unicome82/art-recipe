@@ -1572,7 +1572,12 @@ textarea,
   }
   @media (max-width: $mobile) {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: clamp(144px, 26dvh, 248px) 1fr;
+    height: 100dvh;
+    overflow: hidden;
+    &::before {
+      position: fixed;
+      inset: 0;
+    }
   }
 }
 .auth-panel {
@@ -1599,7 +1604,7 @@ textarea,
     border-radius: 999px;
   }
   @media (max-width: $mobile) {
-    padding: 64px 24px 48px;
+    padding: 60px 20px 20px;
     .auth-back {
       inset: 12px auto auto 16px;
     }
@@ -1681,8 +1686,14 @@ textarea,
     border-radius: 8px;
   }
   @media (max-width: $mobile) {
+    padding: 28px 20px;
+    border-radius: 8px;
+    @include sticky-surface($auth-card-background);
     .auth-heading {
       margin-bottom: 24px;
+      .brand-logo {
+        margin-bottom: 8px;
+      }
     }
     .auth-divider {
       margin-block: 24px;
