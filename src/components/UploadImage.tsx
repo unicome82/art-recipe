@@ -286,7 +286,7 @@ export default function UploadImage({
       >
         <div className="upload-picker">
           <div className="upload-picker-buttons">
-            <label className="primary upload-picker-file">
+            <label className="secondary upload-picker-file">
               <Icon name="cloud_upload" size="16" />
               <span>{t('Choose images')}</span>
               <input
@@ -303,7 +303,7 @@ export default function UploadImage({
             </label>
             {canReadClipboard && (
               <button
-                className="primary upload-picker-file"
+                className="secondary upload-picker-file"
                 type="button"
                 disabled={uploading || full}
                 onClick={() => void pasteFromClipboard()}
