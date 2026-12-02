@@ -244,7 +244,7 @@ export default function AccountMenu({
               aria-haspopup="dialog"
               onClick={() => inviteCodes.current?.open()}
             >
-              {t('Issue invite codes')}
+              {t('Manage invites')}
             </button>
           )}
           <button className="secondary" disabled={pending} onClick={() => void signOut()}>

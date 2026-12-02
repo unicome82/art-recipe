@@ -1880,9 +1880,34 @@ textarea,
     }
   }
   // The dialog scrolls as a flex column, so its sections keep their own height.
-  .invite-form,
-  .invite-list {
+  > section {
+    display: grid;
     flex-shrink: 0;
+    gap: 12px;
+    font-size: var(--text-small, 12px);
+    h3 {
+      @include flex-row($gap: 8px);
+      font-size: 14px;
+      font-weight: 700;
+    }
+  }
+  .invite-members {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid $line;
+    gap: 4px;
+    ul {
+      list-style: none;
+    }
+    li {
+      min-height: 44px;
+      border-bottom: 1px solid $line;
+    }
+  }
+  .invite-count {
+    color: $muted;
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
   }
   .invite-form {
     display: grid;
@@ -1891,7 +1916,6 @@ textarea,
   // Code and expiry on the left, people on the right; only the code is bold.
   .invite-row {
     @include flex-row($gap: 12px, $justify: space-between);
-    font-size: var(--text-small, 12px);
     strong {
       font-size: 14px;
       font-weight: 700;
@@ -1899,17 +1923,32 @@ textarea,
     }
   }
   .invite-expiry {
-    margin-inline-start: 8px;
+    margin-inline: 8px auto;
     color: $muted;
     white-space: nowrap;
   }
-  .invite-form .invite-expiry {
-    margin-inline-end: auto;
-  }
-  .invite-usage {
+  .invite-usage,
+  .invite-joined {
     flex-shrink: 0;
     color: $muted;
     font-variant-numeric: tabular-nums;
+  }
+  .invite-note,
+  .invite-email {
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+  }
+  .invite-note {
+    color: $muted;
+  }
+  .invite-actions {
+    display: flex;
+    gap: 8px;
+    button {
+      flex: 1;
+    }
   }
   .invite-note-field {
     @include flex-row($gap: 8px);
@@ -1920,57 +1959,6 @@ textarea,
     }
     button {
       @include prompt-action-button;
-    }
-  }
-  [role='alert'] {
-    margin-top: 12px;
-    font-size: var(--text-small, 12px);
-  }
-  .invite-list {
-    margin-top: 20px;
-    padding-top: 16px;
-    border-top: 1px solid $line;
-    font-size: var(--text-small, 12px);
-    h3 {
-      margin-bottom: 8px;
-      font-size: 14px;
-      font-weight: 700;
-    }
-    ul {
-      list-style: none;
-    }
-    li {
-      min-height: 52px;
-      padding-block: 8px;
-      border-bottom: 1px solid $line;
-      &:not([data-status='active']) {
-        color: $muted;
-      }
-    }
-    .invite-code {
-      display: grid;
-      flex: 1;
-      gap: 2px;
-      min-width: 0;
-    }
-    .invite-note {
-      color: $muted;
-      overflow: hidden;
-      white-space: nowrap;
-      text-overflow: ellipsis;
-    }
-    .invite-actions {
-      @include flex-row($gap: 4px);
-      button {
-        min-height: 28px;
-        padding: 0 8px;
-        font-size: var(--text-small, 12px);
-      }
-    }
-    .invite-usage {
-      min-width: 48px;
-      color: inherit;
-      text-align: end;
     }
   }
 }

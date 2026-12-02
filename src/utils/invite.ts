@@ -15,18 +15,20 @@ export function isInviteResult(value: unknown): value is InviteResult {
 }
 
 // An invite link (?invite=CODE) is kept across the sign-in redirect, which may open a new tab.
+// Returns whether this visit came from a valid invite link.
 export function takeInviteFromAddress() {
   const url = new URL(window.location.href);
   const code = normalizeInviteCode(url.searchParams.get('invite') ?? '');
-  if (!url.searchParams.has('invite')) return;
+  if (!url.searchParams.has('invite')) return false;
   url.searchParams.delete('invite');
   window.history.replaceState(window.history.state, '', url);
-  if (!inviteCodePattern.test(code)) return;
+  if (!inviteCodePattern.test(code)) return false;
   try {
     localStorage.setItem(inviteKey, code);
   } catch {
     // The code can still be typed in after sign-in.
   }
+  return true;
 }
 
 export function savedInviteCode() {
@@ -69,12 +71,25 @@ export interface InviteCode {
   created_at: string;
 }
 
+export interface StudioMember {
+  email: string;
+  joined_at: string;
+  invite_code: string | null;
+}
+
 export type InviteStatus = 'active' | 'expired' | 'used-up';
 
 export function inviteStatus(invite: InviteCode, now = Date.now()): InviteStatus {
   if (invite.expires_at && Date.parse(invite.expires_at) <= now) return 'expired';
   if (invite.used_count >= invite.max_uses) return 'used-up';
   return 'active';
+}
+
+// The admin shares one code at a time: the newest one that still accepts people.
+export function currentInviteCode(codes: InviteCode[], now = Date.now()) {
+  return [...codes]
+    .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))
+    .find((invite) => inviteStatus(invite, now) === 'active');
 }
 
 export function inviteLink(code: string, origin = window.location.origin) {

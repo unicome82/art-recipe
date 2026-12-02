@@ -1,4 +1,4 @@
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import { supabase } from '../utils/supabase';
 import {
@@ -34,9 +34,21 @@ export default function InviteGate({ email, checkFailed, retryCheck, joined }: P
   const [error, setError] = useState<keyof typeof messages | null>(null);
   const [signingOut, setSigningOut] = useState(false);
   const entered = normalizeInviteCode(code);
+  // A code from an invite link joins automatically once, right after sign-in.
+  const autoRedeemed = useRef(false);
+  useEffect(() => {
+    if (autoRedeemed.current || checkFailed || !savedInviteCode()) return;
+    autoRedeemed.current = true;
+    void redeem(normalizeInviteCode(savedInviteCode()));
+    // Runs once for the stored code; later attempts come from the form.
+  }, [checkFailed]);
 
-  async function redeem(event: FormEvent<HTMLFormElement>) {
+  function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
+    void redeem(entered);
+  }
+
+  async function redeem(entered: string) {
     if (!supabase || pending) return;
     if (!inviteCodePattern.test(entered)) {
       setError('invalid');
@@ -52,6 +64,8 @@ export default function InviteGate({ email, checkFailed, retryCheck, joined }: P
         joined();
         return;
       }
+      // A link code that no longer works is cleared so the form starts empty next time.
+      clearSavedInviteCode();
       setError(data);
     } catch {
       setError('error');
@@ -89,7 +103,7 @@ export default function InviteGate({ email, checkFailed, retryCheck, joined }: P
               </button>
             </>
           ) : (
-            <form onSubmit={(event) => void redeem(event)}>
+            <form onSubmit={submit}>
               <label htmlFor="invite-code">{t('Invite code')}</label>
               <input
                 id="invite-code"

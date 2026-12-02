@@ -8,13 +8,13 @@ import LanguageMenu from './LanguageMenu';
 import Turnstile, { turnstileSiteKey } from './Turnstile';
 import Logo from './Logo';
 import InviteGate from './InviteGate';
-import { takeInviteFromAddress } from '../utils/invite';
+import { clearSavedInviteCode, takeInviteFromAddress } from '../utils/invite';
 import type { SignInAction } from '../App';
 
 const App = lazy(() => import('../App'));
 
 // Read before the session restores so the gallery address never keeps the code.
-takeInviteFromAddress();
+const invitedByLink = takeInviteFromAddress();
 
 const signInKey = 'my-studio-sign-in-action';
 // The screen's address before sign-in; the auth redirect returns to the bare site address.
@@ -91,9 +91,12 @@ export default function AuthGate() {
     state: 'member' | 'guest' | 'error';
   } | null>(null);
   const [membershipCheck, setMembershipCheck] = useState(0);
+  // A signed-out visit from an invite link opens sign-in with the invitation shown.
+  const [invitePrompt, setInvitePrompt] = useState(invitedByLink);
   const userId = session?.user.id;
 
   function showLogin(action: SignInAction | null) {
+    if (!action) setInvitePrompt(false);
     setLoginAction(action);
     setLinkFailed(false);
     setError('');
@@ -141,7 +144,10 @@ export default function AuthGate() {
     let active = true;
     void client.rpc('is_studio_member').then(({ data, error }) => {
       if (!active) return;
-      setMembership({ userId, state: error ? 'error' : data === true ? 'member' : 'guest' });
+      const state = error ? 'error' : data === true ? 'member' : 'guest';
+      // A member who opens an invite link has nothing to redeem.
+      if (state === 'member') clearSavedInviteCode();
+      setMembership({ userId, state });
     });
     return () => {
       active = false;
@@ -203,7 +209,7 @@ export default function AuthGate() {
       />
     );
   }
-  if (session || (!loginAction && !linkFailed && !error)) {
+  if (session || (!loginAction && !linkFailed && !error && !invitePrompt)) {
     return (
       <Suspense fallback={opening}>
         <App
@@ -234,7 +240,15 @@ export default function AuthGate() {
           <header className="auth-heading">
             <Logo />
             <h1 id="auth-title">Art Recipe</h1>
-            {!loading && supabase && <p>{t('Sign in to your private gallery.')}</p>}
+            {!loading && supabase && (
+              <p>
+                {t(
+                  invitePrompt
+                    ? 'You are invited to Art Recipe. Sign in to join.'
+                    : 'Sign in to your private gallery.',
+                )}
+              </p>
+            )}
           </header>
           {loading ? (
             <p role="status">{t('Restoring your session…')}</p>
