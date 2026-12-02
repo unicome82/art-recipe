@@ -23,11 +23,11 @@ export interface InviteCodesHandle {
 
 type Loaded<T> = T[] | 'loading' | 'error';
 
-const statusLabels: Record<InviteStatus, string> = {
-  active: 'Active',
+// An unused code shows no status; the rest say why the code no longer works.
+const statusLabels: Record<Exclude<InviteStatus, 'active'>, string> = {
   stopped: 'Stopped',
   expired: 'Expired',
-  'used-up': 'Full',
+  'used-up': 'Used',
 };
 
 function defaultExpiry() {
@@ -60,10 +60,12 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
         ...(membersByCode.get(member.invite_code) ?? []),
         member,
       ]);
-  // The admin and accounts from before invites are listed last, without a code.
+  // Admins joined without a code and are listed last; so are accounts from before invites.
   const withoutCode = memberList.filter(
     (member) => !codeList.some((invite) => invite.code === member.invite_code),
   );
+  const admins = withoutCode.filter((member) => member.is_admin);
+  const others = withoutCode.filter((member) => !member.is_admin);
   const invited = memberList.filter((member) => !member.is_admin).length;
   const full = invited >= memberLimit;
 
@@ -100,10 +102,10 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
   }
   useImperativeHandle(ref, () => ({ open }));
 
-  function toggle(code: string) {
+  function toggle(key: string) {
     setExpanded((prev) => {
       const next = new Set(prev);
-      if (!next.delete(code)) next.add(code);
+      if (!next.delete(key)) next.add(key);
       return next;
     });
   }
@@ -177,6 +179,8 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
   }
 
   function memberRow(member: StudioMember) {
+    const open = expanded.has(member.user_id);
+    const detailsId = `${id}-${member.user_id}`;
     return (
       <li
         key={member.user_id}
@@ -185,9 +189,7 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
       >
         <div className="invite-row">
           <span className="invite-email">{member.email}</span>
-          {member.is_admin ? (
-            <span className="invite-meta">{t('Admin')}</span>
-          ) : (
+          {!member.is_admin && (
             <button
               className="secondary"
               type="button"
@@ -196,33 +198,45 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
               {t(member.suspended_at ? 'Resume' : 'Stop')}
             </button>
           )}
+          <button
+            className="icon-button invite-toggle"
+            type="button"
+            aria-expanded={open}
+            aria-controls={detailsId}
+            aria-label={t(open ? 'Collapse' : 'Expand')}
+            onClick={() => toggle(member.user_id)}
+          >
+            <Icon name={open ? 'expand_less' : 'expand_more'} size="20" />
+          </button>
         </div>
-        <dl className="invite-details">
-          <div>
-            <dt>{t('Joined')}</dt>
-            <dd>{format(member.joined_at)}</dd>
-          </div>
-          <div>
-            <dt>{t('Last sign-in')}</dt>
-            <dd>{format(member.last_sign_in_at)}</dd>
-          </div>
-          <div>
-            <dt>{t('Saved images')}</dt>
-            <dd>
-              {member.image_count} · {formatBytes(member.image_bytes, i18n.resolvedLanguage)}
-            </dd>
-          </div>
-          <div>
-            <dt>{t('Saved prompts')}</dt>
-            <dd>{member.prompt_count}</dd>
-          </div>
-          {member.suspended_at && (
+        {open && (
+          <dl id={detailsId} className="invite-details">
             <div>
-              <dt>{t('Stopped')}</dt>
-              <dd>{format(member.suspended_at)}</dd>
+              <dt>{t('Joined')}</dt>
+              <dd>{format(member.joined_at)}</dd>
             </div>
-          )}
-        </dl>
+            <div>
+              <dt>{t('Last sign-in')}</dt>
+              <dd>{format(member.last_sign_in_at)}</dd>
+            </div>
+            <div>
+              <dt>{t('Saved images')}</dt>
+              <dd>
+                {member.image_count} · {formatBytes(member.image_bytes, i18n.resolvedLanguage)}
+              </dd>
+            </div>
+            <div>
+              <dt>{t('Saved prompts')}</dt>
+              <dd>{member.prompt_count}</dd>
+            </div>
+            {member.suspended_at && (
+              <div>
+                <dt>{t('Stopped')}</dt>
+                <dd>{format(member.suspended_at)}</dd>
+              </div>
+            )}
+          </dl>
+        )}
       </li>
     );
   }
@@ -284,26 +298,14 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
             {codes.map((invite) => {
               const state = inviteStatus(invite);
               const joined = membersByCode.get(invite.code) ?? [];
-              const open = expanded.has(invite.code);
-              const listId = `${id}-${invite.code}`;
               return (
                 <li key={invite.code} className="invite-code-item" data-status={state}>
                   <div className="invite-row">
-                    <button
-                      className="icon-button invite-toggle"
-                      type="button"
-                      aria-expanded={open}
-                      aria-controls={listId}
-                      aria-label={t(open ? 'Collapse' : 'Expand')}
-                      disabled={joined.length === 0}
-                      onClick={() => toggle(invite.code)}
-                    >
-                      <Icon name={open ? 'expand_less' : 'expand_more'} size="20" />
-                    </button>
-                    <strong>{invite.code}</strong>
-                    <span className="invite-status">{t(statusLabels[state])}</span>
-                    <span className="invite-joined">
-                      {t('{{count}} joined', { count: joined.length })}
+                    <span className="invite-name">
+                      <strong>{invite.code}</strong>
+                      {state !== 'active' && (
+                        <span className="invite-status">{t(statusLabels[state])}</span>
+                      )}
                     </span>
                     {state === 'active' && (
                       <span className="invite-actions">
@@ -312,6 +314,7 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
                           type="button"
                           onClick={() => void copy(invite.code)}
                         >
+                          <Icon name="link" size="16" />
                           {t('Copy link')}
                         </button>
                         <button
@@ -324,27 +327,29 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
                       </span>
                     )}
                   </div>
-                  <p className="invite-meta invite-dates">
+                  <p className="invite-meta">
                     {t('Issued {{date}}', { date: format(invite.created_at) })} ·{' '}
                     {state === 'stopped'
                       ? t('Stopped {{date}}', { date: format(invite.stopped_at) })
                       : t('Expires {{date}}', { date: format(invite.expires_at) })}
                   </p>
-                  {open && joined.length > 0 && (
-                    <ul id={listId} className="invite-members">
-                      {joined.map(memberRow)}
-                    </ul>
-                  )}
+                  {joined.length > 0 && <ul className="invite-members">{joined.map(memberRow)}</ul>}
                 </li>
               );
             })}
           </ul>
         )}
       </section>
-      {withoutCode.length > 0 && (
-        <section className="invite-codeless" aria-labelledby={`${id}-codeless`}>
-          <h3 id={`${id}-codeless`}>{t('Joined without a code')}</h3>
-          <ul className="invite-members">{withoutCode.map(memberRow)}</ul>
+      {admins.length > 0 && (
+        <section className="invite-codeless" aria-labelledby={`${id}-admins`}>
+          <h3 id={`${id}-admins`}>{t('Admin')}</h3>
+          <ul className="invite-members">{admins.map(memberRow)}</ul>
+        </section>
+      )}
+      {others.length > 0 && (
+        <section className="invite-codeless" aria-labelledby={`${id}-others`}>
+          <h3 id={`${id}-others`}>{t('Joined without a code')}</h3>
+          <ul className="invite-members">{others.map(memberRow)}</ul>
         </section>
       )}
       {toast && (

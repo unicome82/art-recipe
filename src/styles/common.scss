@@ -1975,11 +1975,12 @@ textarea,
       color: $muted;
     }
   }
+  .invite-name {
+    @include flex-row($gap: 8px);
+    margin-inline-end: auto;
+  }
   .invite-toggle {
-    margin-left: -8px;
-    &:disabled {
-      visibility: hidden;
-    }
+    margin-right: -8px;
   }
   .invite-status {
     padding: 2px 8px;
@@ -1990,27 +1991,23 @@ textarea,
       color: $ink;
     }
   }
-  .invite-joined {
-    margin-inline-end: auto;
-    color: $muted;
-    font-variant-numeric: tabular-nums;
-  }
   .invite-actions {
     @include flex-row($gap: 4px);
-    margin-left: auto;
-  }
-  .invite-dates {
-    padding-left: 32px;
+    button {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+    }
   }
   .invite-code-item .invite-members {
-    margin: 8px 0 0 32px;
+    margin-top: 8px;
     padding: 0 12px;
     border-radius: 4px;
     background: $gray-50;
   }
   .invite-member {
     display: grid;
-    gap: 4px;
+    gap: 8px;
     padding-block: 10px;
     &:not(:last-child) {
       border-bottom: 1px solid $line;

@@ -66,8 +66,8 @@ export function generateInviteCode(
 
 // Invited members in total, admins not counted; matches the cap in the invite details migration.
 export const memberLimit = 20;
-// A single code may fill every invited seat.
-export const defaultInviteUses = memberLimit;
+// Each invite code lets one person join.
+export const defaultInviteUses = 1;
 export const defaultInviteDays = 30;
 export const maxInviteUses = 1000;
 export const maxInviteNoteLength = 100;

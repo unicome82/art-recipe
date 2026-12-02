@@ -335,15 +335,12 @@ const translation: Record<string, string> = {
   'Issue invite code': '초대코드 발급',
   'Issued codes': '발급한 코드',
   Expired: '만료됨',
-  Full: '마감',
   'Copy link': '링크 복사',
   'No invite codes yet.': '아직 발급한 코드가 없습니다.',
-  Active: '사용 중',
   Joined: '가입일',
   'Last sign-in': '최근 접속',
   Collapse: '접기',
   Expand: '펼치기',
-  '{{count}} joined': '가입 {{count}}명',
   'Issued {{date}}': '{{date}} 발급',
   'Stopped {{date}}': '{{date}} 중지',
   'Invited members {{count}} / {{limit}} · codes are valid for {{days}} days':
@@ -356,6 +353,7 @@ const translation: Record<string, string> = {
   'Signing in from another browser or app? Enter this code there.':
     '다른 브라우저나 앱에서 로그인하게 되면 이 코드를 입력하세요.',
   '{{percent}}% in use': '{{percent}}% 사용 중',
+  Used: '사용 완료',
   'Change plan': '요금제 변경하기',
   'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.':
     '영문, 숫자, 하이픈, 밑줄을 사용해 {{min}}~{{max}}자로 입력해 주세요. 첫 글자는 영문 또는 숫자여야 합니다.',

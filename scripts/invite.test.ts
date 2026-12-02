@@ -120,7 +120,8 @@ test('stopped codes report as stopped before any other status', () => {
 });
 
 test('the server caps invited members, admins not counted, at the client limit', () => {
-  assert.equal(defaultInviteUses, memberLimit);
+  assert.equal(defaultInviteUses, 1);
+  assert.ok(memberLimit > defaultInviteUses);
   assert.ok(details.includes(`) >= ${memberLimit} then\n    return 'full';`));
   assert.match(
     details,

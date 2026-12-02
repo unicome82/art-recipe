@@ -333,15 +333,12 @@ const translation: Record<string, string> = {
   'Issue invite code': 'Issue invite code',
   'Issued codes': 'Issued codes',
   Expired: 'Expired',
-  Full: 'Full',
   'Copy link': 'Copy link',
   'No invite codes yet.': 'No invite codes yet.',
-  Active: 'Active',
   Joined: 'Joined',
   'Last sign-in': 'Last sign-in',
   Collapse: 'Collapse',
   Expand: 'Expand',
-  '{{count}} joined': '{{count}} joined',
   'Issued {{date}}': 'Issued {{date}}',
   'Stopped {{date}}': 'Stopped {{date}}',
   'Invited members {{count}} / {{limit}} · codes are valid for {{days}} days':
@@ -355,6 +352,7 @@ const translation: Record<string, string> = {
   'Signing in from another browser or app? Enter this code there.':
     'Signing in from another browser or app? Enter this code there.',
   '{{percent}}% in use': '{{percent}}% in use',
+  Used: 'Used',
   'Change plan': 'Change plan',
   'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.':
     'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.',
