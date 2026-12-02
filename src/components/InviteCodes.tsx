@@ -246,15 +246,9 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
             wrapping as needed, and the toggle stays at the right end. */}
         <div className="invite-row invite-member-row">
           <div className="invite-member-main">
+            {/* Stopped is the account's state, not the code's: a plain tag before it. */}
+            {member.suspended_at && <span className="invite-account-tag">{t('Stopped')}</span>}
             <strong className="invite-email">{member.email}</strong>
-            {/* A stopped account's tag sits beside it. */}
-            <span className="invite-code-meta">
-              {member.suspended_at && (
-                <span className="status-tag" data-status="stopped">
-                  {t('Stopped')}
-                </span>
-              )}
-            </span>
             <span className="invite-usage">{t('{{percent}}% in use', { percent })}</span>
           </div>
           <button
@@ -293,25 +287,29 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
                 </dd>
               </div>
             </dl>
-            {!member.is_admin && (
-              <button
-                className="secondary"
-                type="button"
-                onClick={() => void setSuspended(member, !member.suspended_at)}
-              >
-                {t(member.suspended_at ? 'Resume' : 'Stop')}
-              </button>
-            )}
-            {/* The code it joined with, small, on the last line with its state tag. */}
-            {joinedCode && (
-              <p className="invite-code-meta">
-                {joinedCode.code}
-                {joinedCode.state !== 'active' && (
-                  <span className="status-tag" data-status={joinedCode.state}>
-                    {t(statusLabels[joinedCode.state])}
+            {/* Last line: the code it joined with and its state, with Stop on the right. */}
+            {(joinedCode || !member.is_admin) && (
+              <div className="invite-code-line">
+                {joinedCode && (
+                  <span className="invite-code-meta">
+                    {joinedCode.code}
+                    {joinedCode.state !== 'active' && (
+                      <span className="status-tag" data-status={joinedCode.state}>
+                        {t(statusLabels[joinedCode.state])}
+                      </span>
+                    )}
                   </span>
                 )}
-              </p>
+                {!member.is_admin && (
+                  <button
+                    className="secondary"
+                    type="button"
+                    onClick={() => void setSuspended(member, !member.suspended_at)}
+                  >
+                    {t(member.suspended_at ? 'Resume' : 'Stop')}
+                  </button>
+                )}
+              </div>
             )}
           </div>
         )}

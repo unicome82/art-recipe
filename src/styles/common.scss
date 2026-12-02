@@ -2316,7 +2316,26 @@ textarea,
     font-size: var(--text-small, 12px);
     font-variant-numeric: tabular-nums;
   }
-  // Small code and state tags: beside an account, or on the last line of its details.
+  // An account's own state (stopped), as a plain tag before the account.
+  .invite-account-tag {
+    @include tag-pill;
+    flex-shrink: 0;
+    padding-block: 0;
+  }
+  // The details' last line: a soft box with the code and its state, and Stop at the right.
+  .invite-code-line {
+    @include flex-row($gap: 8px, $justify: space-between);
+    justify-self: stretch;
+    padding: 4px 4px 4px 12px;
+    border-radius: 8px;
+    background: $gray-50;
+    button.secondary {
+      margin-left: auto;
+      border-radius: 8px;
+      background: $white;
+    }
+  }
+  // Small code and state tags: beside a member who left, or in an account's last line.
   .invite-code-meta {
     @include flex-row($gap: 4px);
     color: $muted;
