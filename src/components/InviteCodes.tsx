@@ -51,6 +51,8 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
   const [toast, setToast] = useState<{ message: string; version: number } | null>(null);
   const dateFormat = new Intl.DateTimeFormat(i18n.resolvedLanguage, { dateStyle: 'medium' });
   const format = (value: string | null) => (value ? dateFormat.format(new Date(value)) : '—');
+  // A code's validity reads as full dates, e.g. 2026년 12월 2일 ~ 2027년 1월 1일.
+  const longDate = new Intl.DateTimeFormat(i18n.resolvedLanguage, { dateStyle: 'long' });
   const memberList = Array.isArray(members) ? members : [];
   const codeList = Array.isArray(codes) ? codes : [];
   const membersByCode = new Map<string, StudioMember[]>();
@@ -274,15 +276,6 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
         >
           {t(pending ? 'Issuing…' : 'Issue invite code')}
         </button>
-        <p className="invite-meta">
-          {full
-            ? t('All member spots are taken.')
-            : t('Invited members {{count}} / {{limit}} · codes are valid for {{days}} days', {
-                count: invited,
-                limit: memberLimit,
-                days: defaultInviteDays,
-              })}
-        </p>
         {error && <p role="alert">{t(error)}</p>}
       </div>
       <section className="invite-codes" aria-labelledby={`${id}-codes`}>
@@ -304,8 +297,10 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
         ) : (
           <ul>
             {codes.map((invite) => {
-              const state = inviteStatus(invite);
               const joined = membersByCode.get(invite.code) ?? [];
+              // A code someone joined with counts as used, even an older multi-person one.
+              const status = inviteStatus(invite);
+              const state = status === 'active' && joined.length > 0 ? 'used-up' : status;
               return (
                 <li key={invite.code} className="invite-code-item" data-status={state}>
                   <div className="invite-row">
@@ -326,7 +321,7 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
                         </button>
                       </span>
                     )}
-                    {state === 'active' && (
+                    {state === 'active' && joined.length === 0 && (
                       <span className="invite-actions">
                         <button
                           className="secondary"
@@ -347,10 +342,10 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
                     )}
                   </div>
                   <p className="invite-meta">
-                    {t('Issued {{date}}', { date: format(invite.created_at) })} ·{' '}
-                    {state === 'stopped'
-                      ? t('Stopped {{date}}', { date: format(invite.stopped_at) })
-                      : t('Expires {{date}}', { date: format(invite.expires_at) })}
+                    {t('Valid {{start}} – {{end}}', {
+                      start: longDate.format(new Date(invite.created_at)),
+                      end: invite.expires_at ? longDate.format(new Date(invite.expires_at)) : '—',
+                    })}
                   </p>
                   {joined.length > 0 && <ul className="invite-members">{joined.map(memberRow)}</ul>}
                 </li>

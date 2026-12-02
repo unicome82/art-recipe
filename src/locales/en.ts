@@ -315,7 +315,6 @@ const translation: Record<string, string> = {
   'Could not load invite codes.': 'Could not load invite codes.',
   'Invite link copied.': 'Invite link copied.',
   'Could not copy the invite link.': 'Could not copy the invite link.',
-  'Expires {{date}}': 'Expires {{date}}',
   'No expiry': 'No expiry',
   Stop: 'Stop',
   Invite: 'Invite',
@@ -339,10 +338,6 @@ const translation: Record<string, string> = {
   'Last sign-in': 'Last sign-in',
   Collapse: 'Collapse',
   Expand: 'Expand',
-  'Issued {{date}}': 'Issued {{date}}',
-  'Stopped {{date}}': 'Stopped {{date}}',
-  'Invited members {{count}} / {{limit}} · codes are valid for {{days}} days':
-    'Invited members {{count}} / {{limit}} · codes are valid for {{days}} days',
   'Joined without a code': 'Joined without a code',
   'All member spots are taken.': 'All member spots are taken.',
   'Image storage': 'Image storage',
@@ -355,6 +350,7 @@ const translation: Record<string, string> = {
   Used: 'Used',
   'Delete {{code}}?': 'Delete {{code}}?',
   'Could not delete the code.': 'Could not delete the code.',
+  'Valid {{start}} – {{end}}': 'Valid {{start}} – {{end}}',
   'Change plan': 'Change plan',
   'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.':
     'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.',

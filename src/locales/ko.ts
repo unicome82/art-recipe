@@ -317,7 +317,6 @@ const translation: Record<string, string> = {
   'Could not load invite codes.': '초대코드를 불러오지 못했습니다.',
   'Invite link copied.': '초대 링크를 복사했습니다.',
   'Could not copy the invite link.': '초대 링크를 복사하지 못했습니다.',
-  'Expires {{date}}': '{{date}} 만료',
   'No expiry': '만료일 없음',
   Stop: '중지',
   Invite: '초대',
@@ -341,10 +340,6 @@ const translation: Record<string, string> = {
   'Last sign-in': '최근 접속',
   Collapse: '접기',
   Expand: '펼치기',
-  'Issued {{date}}': '{{date}} 발급',
-  'Stopped {{date}}': '{{date}} 중지',
-  'Invited members {{count}} / {{limit}} · codes are valid for {{days}} days':
-    '초대 이용자 {{count}} / {{limit}}명 · 코드는 {{days}}일간 유효',
   'Joined without a code': '초대코드 없이 가입',
   'All member spots are taken.': '가입 가능 인원이 모두 찼습니다.',
   'Image storage': '이미지 용량',
@@ -356,6 +351,7 @@ const translation: Record<string, string> = {
   Used: '사용 완료',
   'Delete {{code}}?': '{{code}} 코드를 삭제할까요?',
   'Could not delete the code.': '코드를 삭제하지 못했습니다.',
+  'Valid {{start}} – {{end}}': '유효기간 {{start}} ~ {{end}}',
   'Change plan': '요금제 변경하기',
   'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.':
     '영문, 숫자, 하이픈, 밑줄을 사용해 {{min}}~{{max}}자로 입력해 주세요. 첫 글자는 영문 또는 숫자여야 합니다.',
