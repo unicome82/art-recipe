@@ -9,6 +9,7 @@ import Turnstile, { turnstileSiteKey } from './Turnstile';
 import Logo from './Logo';
 import InviteGate from './InviteGate';
 import PasswordReset from './PasswordReset';
+import WelcomeDialog from './WelcomeDialog';
 import { clearSavedInviteCode, savedInviteCode, takeInviteFromAddress } from '../utils/invite';
 import { minPasswordLength } from '../utils/password';
 import { loadFreshChunk } from '../utils/reloadOnStaleChunk';
@@ -24,6 +25,26 @@ const signInKey = 'my-studio-sign-in-action';
 const returnKey = 'my-studio-sign-in-return';
 // Set when a reset link is requested; the link only works in the browser that asked for it.
 const resetKey = 'my-studio-password-reset';
+// Kept for the tab while a reset link's session waits for a new password, so a reload
+// returns to the new password screen instead of opening the gallery.
+const recoveringKey = 'my-studio-recovering';
+
+function setRecoveringFlag(on: boolean) {
+  try {
+    if (on) sessionStorage.setItem(recoveringKey, '1');
+    else sessionStorage.removeItem(recoveringKey);
+  } catch {
+    // Without storage a reload during the reset may open the gallery signed in.
+  }
+}
+
+function recoveringFlag() {
+  try {
+    return sessionStorage.getItem(recoveringKey) !== null;
+  } catch {
+    return false;
+  }
+}
 
 type Mode = 'signin' | 'signup' | 'reset';
 
@@ -95,14 +116,21 @@ export default function AuthGate() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [passwordConfirm, setPasswordConfirm] = useState('');
-  const [sent, setSent] = useState<{ kind: 'confirm' | 'reset'; email: string } | null>(null);
+  const [sent, setSent] = useState<{
+    kind: 'confirm' | 'reset' | 'changed';
+    email: string;
+  } | null>(null);
   const [pending, setPending] = useState<'email' | 'google' | null>(null);
   const [error, setError] = useState('');
   const [loginAction, setLoginAction] = useState(savedAction);
   // A failed email link keeps the sign-in page open with an explanation.
   const [linkFailed, setLinkFailed] = useState(false);
   // A reset link opened in this browser asks for a new password before anything else.
-  const [recovering, setRecovering] = useState(false);
+  const [recovering, setRecovering] = useState(recoveringFlag);
+  // A newly joined member is greeted once before the gallery.
+  const [welcome, setWelcome] = useState(false);
+  // After a password reset the sign-in page stays open until the person leaves it.
+  const [afterReset, setAfterReset] = useState(false);
   // Email forms need a fresh bot check each time when a Turnstile site key is configured.
   const [captchaToken, setCaptchaToken] = useState('');
   const [captchaReset, setCaptchaReset] = useState(0);
@@ -118,6 +146,8 @@ export default function AuthGate() {
   const [invitePrompt, setInvitePrompt] = useState(invitedByLink);
   // The link's code is checked before sign-up shows; a code that no longer works never does.
   const [inviteChecked, setInviteChecked] = useState(!invitedByLink);
+  // A link whose code no longer works shows only a notice, with no sign-in form.
+  const [inviteInvalid, setInviteInvalid] = useState(false);
   const [inviteCopied, setInviteCopied] = useState(false);
   const inviteCode = invitePrompt ? savedInviteCode() : '';
 
@@ -136,9 +166,12 @@ export default function AuthGate() {
 
   function showLogin(action: SignInAction | null) {
     if (!action) setInvitePrompt(false);
+    setInviteInvalid(false);
+    setAfterReset(false);
     setLoginAction(action);
     setLinkFailed(false);
-    setError('');
+    // Each visit opens on sign in, not a form left over from earlier in this tab.
+    switchMode(action && invitePrompt ? 'signup' : 'signin');
     try {
       if (action) {
         sessionStorage.setItem(signInKey, JSON.stringify(action));
@@ -166,9 +199,20 @@ export default function AuthGate() {
     const callbackCode = new URLSearchParams(window.location.search).has('code');
     const resetRequested = callbackCode && takeResetRequest();
     const { data } = supabase.auth.onAuthStateChange((event, next) => {
-      if (next) restoreAddress();
+      if (next) {
+        restoreAddress();
+        setInviteInvalid(false);
+        setAfterReset(false);
+      }
       setSession(next);
-      if (event === 'PASSWORD_RECOVERY' || (next && resetRequested)) setRecovering(true);
+      if (event === 'PASSWORD_RECOVERY' || (next && resetRequested)) {
+        setRecoveringFlag(true);
+        setRecovering(true);
+      }
+      if (!next) {
+        setRecoveringFlag(false);
+        setRecovering(false);
+      }
       if (event === 'INITIAL_SESSION') {
         setLoading(false);
         if (!next && (callbackError || callbackCode)) {
@@ -201,7 +245,7 @@ export default function AuthGate() {
           clearSavedInviteCode();
           setInvitePrompt(false);
           setMode('signin');
-          setError('This invite link is no longer valid. Ask for a new invite.');
+          setInviteInvalid(true);
         }
         setInviteChecked(true);
       });
@@ -320,7 +364,17 @@ export default function AuthGate() {
   );
   // Wait for the stored session so the gallery restores signed-in screens from the address.
   if (loading || (!session && !inviteChecked)) return opening;
-  if (session && recovering) return <PasswordReset done={() => setRecovering(false)} />;
+  // The reset ends signed out either way: a new password means signing in with it.
+  if (session && recovering)
+    return (
+      <PasswordReset
+        finish={async (changed) => {
+          setAfterReset(true);
+          setSent(changed ? { kind: 'changed', email: session.user.email ?? '' } : null);
+          await supabase?.auth.signOut({ scope: 'local' });
+        }}
+      />
+    );
   if (session && membership?.userId !== session.user.id) return opening;
   if (session && membership?.state !== 'member') {
     const metadataCode = session.user.user_metadata?.invite_code;
@@ -334,28 +388,55 @@ export default function AuthGate() {
           setMembership(null);
           setMembershipCheck((value) => value + 1);
         }}
-        joined={() => setMembership({ userId: session.user.id, state: 'member' })}
+        joined={(newMember) => {
+          if (newMember) setWelcome(true);
+          setMembership({ userId: session.user.id, state: 'member' });
+        }}
       />
     );
   }
-  if (session || (!loginAction && !linkFailed && !error && !invitePrompt)) {
+  if (!session && inviteInvalid) {
     return (
-      <Suspense fallback={opening}>
-        <App
-          key={session?.user.id ?? 'public'}
-          userId={session?.user.id}
-          email={session?.user.email ?? ''}
-          uploadPrefix={filenamePrefix(session?.user.user_metadata.filename_prefix)}
-          avatarUrl={session ? googleAvatar(session.user) : undefined}
-          paid={session?.user.app_metadata.plan === 'paid'}
-          emailLogin={Boolean(
-            session?.user.identities?.some((identity) => identity.provider === 'email'),
-          )}
-          initialAction={loginAction}
-          signIn={showLogin}
-          onInitialActionHandled={() => showLogin(null)}
-        />
-      </Suspense>
+      <main className="auth-page">
+        <div className="auth-panel">
+          <div className="auth-toolbar">
+            <button className="auth-back" onClick={() => showLogin(null)}>
+              {t('Back to gallery')}
+            </button>
+            <LanguageMenu />
+          </div>
+          <section className="auth-card" aria-labelledby="auth-title">
+            <header className="auth-heading">
+              <Logo />
+              <h1 id="auth-title">Art Recipe</h1>
+              <p role="alert">{t('This invite link is no longer valid. Ask for a new invite.')}</p>
+            </header>
+          </section>
+        </div>
+      </main>
+    );
+  }
+  if (session || (!loginAction && !linkFailed && !error && !invitePrompt && !afterReset)) {
+    return (
+      <>
+        {welcome && session && <WelcomeDialog close={() => setWelcome(false)} />}
+        <Suspense fallback={opening}>
+          <App
+            key={session?.user.id ?? 'public'}
+            userId={session?.user.id}
+            email={session?.user.email ?? ''}
+            uploadPrefix={filenamePrefix(session?.user.user_metadata.filename_prefix)}
+            avatarUrl={session ? googleAvatar(session.user) : undefined}
+            paid={session?.user.app_metadata.plan === 'paid'}
+            emailLogin={Boolean(
+              session?.user.identities?.some((identity) => identity.provider === 'email'),
+            )}
+            initialAction={loginAction}
+            signIn={showLogin}
+            onInitialActionHandled={() => showLogin(null)}
+          />
+        </Suspense>
+      </>
     );
   }
 
@@ -516,9 +597,12 @@ export default function AuthGate() {
               {sent && (
                 <p className="auth-sent" role="status">
                   {t(
-                    sent.kind === 'confirm'
-                      ? 'We sent a confirmation email to {{email}}. Open the link to finish joining. If it opens in another browser, sign in there with your email and password.'
-                      : 'We sent a password reset link to {{email}}. Open it in this browser.',
+                    {
+                      confirm:
+                        'We sent a confirmation email to {{email}}. Open the link to finish joining. If it opens in another browser, sign in there with your email and password.',
+                      reset: 'We sent a password reset link to {{email}}. Open it in this browser.',
+                      changed: 'Your password has been changed. Sign in with your new password.',
+                    }[sent.kind],
                     { email: sent.email },
                   )}
                 </p>

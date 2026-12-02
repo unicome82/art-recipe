@@ -159,6 +159,10 @@ button {
 .uppercase {
   @include uppercase-text;
 }
+// Error notices read in red wherever they appear.
+[role='alert'] {
+  color: $error;
+}
 h3 {
   font-size: var(--text-small, 12px);
   @include uppercase-text;

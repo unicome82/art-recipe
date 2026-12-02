@@ -29,6 +29,7 @@ import {
   adminSuspendImageOwner,
   adminRemoveImage,
   usePublicFavorites,
+  usePublicImageSettings,
   usePublicGallery,
 } from './utils/imageGallery';
 import { normalizeRatio } from './utils/filters';
@@ -211,6 +212,9 @@ export default function App({
     };
   }, [userId]);
   const detail = owned ?? selected;
+  // Other members' public images load their settings so the detail shows prompt and tags too.
+  const publicSettings = usePublicImageSettings(selected && !owned ? selected.id : null);
+  const settings = owned ?? publicSettings;
   const fullImage = useGalleryImage(detail && !detail.deleting ? detail.id : null, 'full', !owned);
   const detailThumbnail = useGalleryImage(
     owned && !owned.deleting && !selected?.thumb ? owned.id : null,
@@ -456,18 +460,18 @@ export default function App({
     draft.endEdit();
     setComposerOpen(false);
   }
-  const snapshot = owned?.type
+  const snapshot = settings?.type
     ? {
-        photo: owned.type === 'photo',
-        design: owned.type === 'design',
-        selection: owned.selection,
-        fields: owned.fields,
-        customOptions: owned.customOptions,
+        photo: settings.type === 'photo',
+        design: settings.type === 'design',
+        selection: settings.selection,
+        fields: settings.fields,
+        customOptions: settings.customOptions,
       }
     : null;
   const detailCatalog = [...catalog, ...(snapshot?.customOptions ?? [])];
   const detailPrompt =
-    detail?.type && snapshot
+    detail && settings?.type && snapshot
       ? makeImagePrompt(
           detailCatalog,
           snapshot.selection,
@@ -475,7 +479,7 @@ export default function App({
             ...snapshot.fields,
             'Aspect Ratio': normalizeRatio(`${detail.width}:${detail.height}`),
           },
-          detail.type,
+          settings.type,
         )
       : '';
   return (

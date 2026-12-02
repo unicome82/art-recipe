@@ -254,6 +254,25 @@ function asPublicTile(row: ImageRow, index: number): GalleryTile {
   };
 }
 
+// Settings of another member's public image, read when its detail opens.
+export function usePublicImageSettings(id: string | null) {
+  const [loaded, setLoaded] = useState<{ id: string; tile: GalleryTile } | null>(null);
+  useEffect(() => {
+    const client = supabase;
+    if (!client || !id) return;
+    let active = true;
+    void client.rpc('public_image_snapshot', { image_id: id }).then(({ data, error }) => {
+      if (!active || error || !data) return;
+      const row = { id, file_name: '', width: 0, height: 0, bytes: 0, created_at: '' };
+      setLoaded({ id, tile: asTile({ ...row, prompt_snapshot: data }, 0) });
+    });
+    return () => {
+      active = false;
+    };
+  }, [id]);
+  return loaded && loaded.id === id && loaded.tile.type ? loaded.tile : null;
+}
+
 export function usePublicFavorites(ids: string[] | null) {
   const [tiles, setTiles] = useState<GalleryTile[]>([]);
   const [state, setState] = useState<'loading' | 'ready' | 'error'>('loading');

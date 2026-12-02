@@ -371,7 +371,6 @@ const translation: Record<string, string> = {
   Password: '비밀번호',
   'New password ({{min}}+ characters)': '새 비밀번호 ({{min}}자 이상)',
   'Use at least {{min}} characters.': '{{min}}자 이상 입력해 주세요.',
-  'This is already your password.': '현재 비밀번호와 같습니다.',
   'Choose a stronger password.': '더 안전한 비밀번호를 사용해 주세요.',
   'Could not save the password.': '비밀번호를 저장하지 못했습니다.',
   'Sign up': '가입',
@@ -401,7 +400,6 @@ const translation: Record<string, string> = {
     '재설정 링크를 보내지 못했습니다. 다시 시도해 주세요.',
   'This link could not sign you in here. If you just confirmed your email, sign in with your email and password.':
     '이 링크로는 여기서 로그인할 수 없습니다. 방금 이메일 인증을 했다면 이메일과 비밀번호로 로그인해 주세요.',
-  'Skip for now': '나중에 하기',
   'Set a new password.': '새 비밀번호를 설정하세요.',
   'Save password': '비밀번호 저장',
   'Or sign up with email': '또는 이메일로 가입',
@@ -703,5 +701,11 @@ const translation: Record<string, string> = {
   'Help Tone calm': '고르고 잔잔한 빛의 평온한 분위기.',
   'Help Tone dreamy': '은은하게 번지는 빛과 흐림으로 꿈결 같은 분위기.',
   'Help Tone elegant': '절제된 빛과 매끄러운 계조의 세련된 분위기.',
+  'Welcome to Art Recipe': '아트 레시피 가입을 축하합니다',
+  'You have joined Art Recipe. Browse the gallery and make your own style prompts.':
+    '가입이 완료되었습니다. 갤러리를 둘러보고 나만의 스타일 프롬프트를 만들어 보세요.',
+  'Get started': '시작하기',
+  'Your password has been changed. Sign in with your new password.':
+    '비밀번호를 변경했습니다. 새 비밀번호로 로그인하세요.',
 };
 export default translation;

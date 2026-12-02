@@ -371,7 +371,6 @@ const translation: Record<string, string> = {
   Password: 'Password',
   'New password ({{min}}+ characters)': 'New password ({{min}}+ characters)',
   'Use at least {{min}} characters.': 'Use at least {{min}} characters.',
-  'This is already your password.': 'This is already your password.',
   'Choose a stronger password.': 'Choose a stronger password.',
   'Could not save the password.': 'Could not save the password.',
   'Sign up': 'Sign up',
@@ -400,7 +399,6 @@ const translation: Record<string, string> = {
   'Could not send the reset link. Try again.': 'Could not send the reset link. Try again.',
   'This link could not sign you in here. If you just confirmed your email, sign in with your email and password.':
     'This link could not sign you in here. If you just confirmed your email, sign in with your email and password.',
-  'Skip for now': 'Skip for now',
   'Set a new password.': 'Set a new password.',
   'Save password': 'Save password',
   'Or sign up with email': 'Or sign up with email',
@@ -733,5 +731,11 @@ const translation: Record<string, string> = {
   'Help Tone calm': 'Even, quiet light with a still, peaceful feel.',
   'Help Tone dreamy': 'Soft glow and gentle blur, like a dream.',
   'Help Tone elegant': 'Restrained, refined light with smooth gradations.',
+  'Welcome to Art Recipe': 'Welcome to Art Recipe',
+  'You have joined Art Recipe. Browse the gallery and make your own style prompts.':
+    'You have joined Art Recipe. Browse the gallery and make your own style prompts.',
+  'Get started': 'Get started',
+  'Your password has been changed. Sign in with your new password.':
+    'Your password has been changed. Sign in with your new password.',
 };
 export default translation;

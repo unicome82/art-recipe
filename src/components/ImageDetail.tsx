@@ -317,7 +317,7 @@ export default function ImageDetail(p: Props) {
           </p>
         )}
       </div>
-      {p.remove && !editing && (
+      {(p.remove || p.restore) && !editing && (
         <div className={'prompt-actions detail-actions' + (confirm ? ' confirming' : '')}>
           {confirm ? (
             <>
@@ -346,15 +346,17 @@ export default function ImageDetail(p: Props) {
                   {t('Make again with these settings')}
                 </button>
               )}
-              <button
-                type="button"
-                className="icon-button action-button"
-                aria-label={t('Delete image')}
-                title={t('Delete')}
-                onClick={() => setConfirm(true)}
-              >
-                <Icon name="delete" size="20" />
-              </button>
+              {p.remove && (
+                <button
+                  type="button"
+                  className="icon-button action-button"
+                  aria-label={t('Delete image')}
+                  title={t('Delete')}
+                  onClick={() => setConfirm(true)}
+                >
+                  <Icon name="delete" size="20" />
+                </button>
+              )}
             </>
           )}
         </div>

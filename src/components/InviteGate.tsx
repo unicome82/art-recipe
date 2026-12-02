@@ -29,7 +29,8 @@ interface Props {
   // The admin stopped this account; an invite code cannot lift it.
   suspended: boolean;
   retryCheck: () => void;
-  joined: () => void;
+  // True when this redeem made the account a member, so the gallery can greet it.
+  joined: (newMember: boolean) => void;
 }
 
 export default function InviteGate({
@@ -75,7 +76,7 @@ export default function InviteGate({
       if (error || !isInviteResult(data)) throw error;
       if (data === 'joined' || data === 'member') {
         clearSavedInviteCode();
-        joined();
+        joined(data === 'joined');
         return;
       }
       // A link code that no longer works is cleared so the form starts empty next time.
