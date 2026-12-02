@@ -148,6 +148,14 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
     void load();
   }
 
+  // Only a stopped code that nobody joined with can be removed; the server checks both.
+  async function deleteCode(target: string) {
+    if (!supabase || !window.confirm(t('Delete {{code}}?', { code: target }))) return;
+    const { error } = await supabase.rpc('delete_invite_code', { target });
+    if (error) setError('Could not delete the code.');
+    void load();
+  }
+
   async function stopCode(target: string) {
     if (
       !supabase ||
@@ -307,6 +315,17 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
                         <span className="invite-status">{t(statusLabels[state])}</span>
                       )}
                     </span>
+                    {state === 'stopped' && joined.length === 0 && (
+                      <span className="invite-actions">
+                        <button
+                          className="secondary"
+                          type="button"
+                          onClick={() => void deleteCode(invite.code)}
+                        >
+                          {t('Delete')}
+                        </button>
+                      </span>
+                    )}
                     {state === 'active' && (
                       <span className="invite-actions">
                         <button

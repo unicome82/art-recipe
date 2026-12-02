@@ -134,3 +134,16 @@ test('the server caps invited members, admins not counted, at the client limit',
     assert.ok(start >= 0 && body.includes('perform public.require_studio_admin();'), name);
   }
 });
+
+test('only the admin can delete a stopped code that nobody joined with', () => {
+  const sql = readFileSync(
+    new URL('../supabase/migrations/202612020006_delete_invite_code.sql', import.meta.url),
+    'utf8',
+  );
+  assert.ok(sql.includes('perform public.require_studio_admin();'));
+  assert.ok(sql.includes('c.stopped_at is not null'));
+  assert.match(
+    sql,
+    /not exists \(select 1 from public\.studio_members m where m\.invite_code = c\.code\)/,
+  );
+});

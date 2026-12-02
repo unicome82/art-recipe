@@ -353,6 +353,8 @@ const translation: Record<string, string> = {
     'Signing in from another browser or app? Enter this code there.',
   '{{percent}}% in use': '{{percent}}% in use',
   Used: 'Used',
+  'Delete {{code}}?': 'Delete {{code}}?',
+  'Could not delete the code.': 'Could not delete the code.',
   'Change plan': 'Change plan',
   'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.':
     'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.',

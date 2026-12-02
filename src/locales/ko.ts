@@ -354,6 +354,8 @@ const translation: Record<string, string> = {
     '다른 브라우저나 앱에서 로그인하게 되면 이 코드를 입력하세요.',
   '{{percent}}% in use': '{{percent}}% 사용 중',
   Used: '사용 완료',
+  'Delete {{code}}?': '{{code}} 코드를 삭제할까요?',
+  'Could not delete the code.': '코드를 삭제하지 못했습니다.',
   'Change plan': '요금제 변경하기',
   'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.':
     '영문, 숫자, 하이픈, 밑줄을 사용해 {{min}}~{{max}}자로 입력해 주세요. 첫 글자는 영문 또는 숫자여야 합니다.',
