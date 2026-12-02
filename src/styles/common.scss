@@ -1816,10 +1816,11 @@ textarea,
     }
     &-row {
       display: grid;
-      gap: 12px;
+      gap: 4px;
       > div {
         display: flex;
         justify-content: space-between;
+        align-items: baseline;
         gap: 12px;
       }
     }
