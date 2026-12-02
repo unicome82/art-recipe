@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { freePlan, plans } from '../src/utils/plans.ts';
+import { formatBytes, freePlan, plans } from '../src/utils/plans.ts';
 import { inviteCodePattern, isInviteResult, normalizeInviteCode } from '../src/utils/invite.ts';
 import en from '../src/locales/en.ts';
 
@@ -9,39 +9,39 @@ const migration = (name: string) =>
   readFileSync(new URL(`../supabase/migrations/${name}`, import.meta.url), 'utf8');
 const limits = migration('202612010003_raise_free_limits.sql');
 const invites = migration('202612010004_invite_codes.sql');
+const storage = migration('202612020005_image_storage_quota.sql');
 
-test('server quota slots match the Free plan limits', () => {
-  assert.match(
-    limits,
-    new RegExp(
-      `images_quota_slot_check\\s+check \\(quota_slot between 1 and ${freePlan.images}\\)`,
-    ),
-  );
+test('server limits match the Free plan', () => {
   assert.match(
     limits,
     new RegExp(
       `prompts_quota_slot_check\\s+check \\(quota_slot between 1 and ${freePlan.prompts}\\)`,
     ),
   );
-  const slots = [...limits.matchAll(/generate_series\(1, (\d+)\)/g)].map(([, count]) =>
-    Number(count),
-  );
-  assert.deepEqual(
-    slots.sort((a, b) => a - b),
-    [freePlan.prompts, freePlan.images].sort((a, b) => a - b),
-  );
+  assert.ok(limits.includes(`generate_series(1, ${freePlan.prompts})`));
+  // Images are limited by storage (full image plus thumbnail), not by count.
+  assert.ok(storage.includes(`), 0) + new.bytes > ${freePlan.storageBytes} then`));
+  assert.ok(storage.includes('new.quota_slot := null;'));
 });
 
 test('limit messages name the Free plan limits', () => {
   const messages = Object.keys(en).join('\n');
   assert.match(messages, new RegExp(`up to ${freePlan.prompts} prompts`));
-  assert.match(messages, new RegExp(`${freePlan.images}-image limit`));
+  assert.ok(messages.includes(`its ${formatBytes(freePlan.storageBytes)} of image storage`));
 });
 
 test('the plan list starts with Free and every plan has a unique id', () => {
   assert.equal(plans[0].id, 'free');
-  assert.equal(plans[0].images, freePlan.images);
+  assert.equal(plans[0].storage, freePlan.storageBytes);
   assert.equal(new Set(plans.map((plan) => plan.id)).size, plans.length);
+});
+
+test('storage sizes read as MB or GB', () => {
+  assert.equal(formatBytes(40 * 1024 * 1024, 'en'), '40 MB');
+  assert.equal(formatBytes(12.34 * 1024 * 1024, 'en'), '12 MB');
+  assert.equal(formatBytes(1.5 * 1024 * 1024, 'en'), '1.5 MB');
+  assert.equal(formatBytes(2 * 1024 * 1024 * 1024, 'en'), '2 GB');
+  assert.equal(formatBytes(0, 'en'), '0 MB');
 });
 
 test('invite codes use the same format on the client and the server', () => {

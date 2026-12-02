@@ -2,6 +2,7 @@ import { forwardRef, useEffect, useId, useImperativeHandle, useRef, useState } f
 import { useTranslation } from 'react-i18next';
 import Icon from './Icon';
 import { supabase } from '../utils/supabase';
+import { formatBytes } from '../utils/plans';
 import {
   defaultInviteDays,
   defaultInviteUses,
@@ -207,7 +208,9 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
           </div>
           <div>
             <dt>{t('Saved images')}</dt>
-            <dd>{member.image_count}</dd>
+            <dd>
+              {member.image_count} · {formatBytes(member.image_bytes, i18n.resolvedLanguage)}
+            </dd>
           </div>
           <div>
             <dt>{t('Saved prompts')}</dt>

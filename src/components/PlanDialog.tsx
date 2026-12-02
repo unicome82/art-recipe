@@ -1,7 +1,7 @@
 import { forwardRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import Icon from './Icon';
-import { plans, type Plan, type PlanId } from '../utils/plans';
+import { formatBytes, plans, type Plan, type PlanId } from '../utils/plans';
 
 interface Props {
   current: PlanId;
@@ -11,7 +11,7 @@ interface Props {
 const PlanDialog = forwardRef<HTMLDialogElement, Props>(function PlanDialog({ current }, ref) {
   const { t, i18n } = useTranslation();
   const format = new Intl.NumberFormat(i18n.resolvedLanguage);
-  const limit = (value: Plan['images']) =>
+  const limit = (value: Plan['prompts']) =>
     typeof value === 'number' ? format.format(value) : t(value);
   const close = () => (typeof ref === 'object' ? ref?.current?.close() : undefined);
 
@@ -40,8 +40,8 @@ const PlanDialog = forwardRef<HTMLDialogElement, Props>(function PlanDialog({ cu
               </p>
               <dl>
                 <div>
-                  <dt>{t('Saved images')}</dt>
-                  <dd>{limit(plan.images)}</dd>
+                  <dt>{t('Image storage')}</dt>
+                  <dd>{formatBytes(plan.storage, i18n.resolvedLanguage)}</dd>
                 </div>
                 <div>
                   <dt>{t('Saved prompts')}</dt>

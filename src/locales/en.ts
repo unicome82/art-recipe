@@ -251,7 +251,6 @@ const translation: Record<string, string> = {
     'This browser could not convert the image to WebP.',
   'Choose an image no larger than 10 MB.': 'Choose an image no larger than 10 MB.',
   'Your session expired. Sign in again.': 'Your session expired. Sign in again.',
-  'Your gallery has reached the 100-image limit.': 'Your gallery has reached the 50-image limit.',
   'The selected prompt is unavailable. Choose another prompt or continue without one.':
     'The selected prompt is unavailable. Choose another prompt or continue without one.',
   'Could not upload the image. Try again.': 'Could not upload the image. Try again.',
@@ -302,7 +301,6 @@ const translation: Record<string, string> = {
   'Not included': 'Not included',
   'Coming soon': 'Coming soon',
   Unlimited: 'Unlimited',
-  'Storage-based': 'Storage-based',
   Private: 'Private',
   'Link sharing': 'Link sharing',
   'Public profile and custom address': 'Public profile and custom address',
@@ -350,6 +348,13 @@ const translation: Record<string, string> = {
     'Invited members {{count}} / {{limit}} · codes are valid for {{days}} days',
   'Joined without a code': 'Joined without a code',
   'All member spots are taken.': 'All member spots are taken.',
+  'Image storage': 'Image storage',
+  'Your gallery has used its 40 MB of image storage.':
+    'Your gallery has used its 40 MB of image storage.',
+  Copied: 'Copied',
+  'Signing in from another browser or app? Enter this code there.':
+    'Signing in from another browser or app? Enter this code there.',
+  '{{percent}}% in use': '{{percent}}% in use',
   'Change plan': 'Change plan',
   'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.':
     'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.',

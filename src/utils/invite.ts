@@ -92,6 +92,7 @@ export interface StudioMember {
   image_count: number;
   prompt_count: number;
   last_sign_in_at: string | null;
+  image_bytes: number;
 }
 
 export type InviteStatus = 'active' | 'stopped' | 'expired' | 'used-up';

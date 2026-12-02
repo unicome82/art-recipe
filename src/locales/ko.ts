@@ -250,7 +250,6 @@ const translation: Record<string, string> = {
     '이 브라우저에서 이미지를 WebP로 변환하지 못했습니다.',
   'Choose an image no larger than 10 MB.': '10MB 이하의 이미지를 선택해 주세요.',
   'Your session expired. Sign in again.': '로그인 세션이 만료되었습니다. 다시 로그인해 주세요.',
-  'Your gallery has reached the 100-image limit.': '갤러리의 이미지 100장 한도에 도달했습니다.',
   'The selected prompt is unavailable. Choose another prompt or continue without one.':
     '선택한 프롬프트를 사용할 수 없습니다. 다른 프롬프트를 선택하거나 연결 없이 진행해 주세요.',
   'Could not upload the image. Try again.': '이미지를 업로드하지 못했습니다. 다시 시도해 주세요.',
@@ -303,7 +302,6 @@ const translation: Record<string, string> = {
   'Not included': '미포함',
   'Coming soon': '준비 중',
   Unlimited: '무제한',
-  'Storage-based': '용량 기준',
   Private: '비공개',
   'Link sharing': '링크 공유',
   'Public profile and custom address': '공개 프로필·커스텀 주소',
@@ -352,6 +350,12 @@ const translation: Record<string, string> = {
     '초대 이용자 {{count}} / {{limit}}명 · 코드는 {{days}}일간 유효',
   'Joined without a code': '초대코드 없이 가입',
   'All member spots are taken.': '가입 가능 인원이 모두 찼습니다.',
+  'Image storage': '이미지 용량',
+  'Your gallery has used its 40 MB of image storage.': '이미지 저장 용량 40MB를 모두 사용했습니다.',
+  Copied: '복사됨',
+  'Signing in from another browser or app? Enter this code there.':
+    '다른 브라우저나 앱에서 로그인하게 되면 이 코드를 입력하세요.',
+  '{{percent}}% in use': '{{percent}}% 사용 중',
   'Change plan': '요금제 변경하기',
   'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.':
     '영문, 숫자, 하이픈, 밑줄을 사용해 {{min}}~{{max}}자로 입력해 주세요. 첫 글자는 영문 또는 숫자여야 합니다.',

@@ -8,7 +8,7 @@ import LanguageMenu from './LanguageMenu';
 import Turnstile, { turnstileSiteKey } from './Turnstile';
 import Logo from './Logo';
 import InviteGate from './InviteGate';
-import { clearSavedInviteCode, takeInviteFromAddress } from '../utils/invite';
+import { clearSavedInviteCode, savedInviteCode, takeInviteFromAddress } from '../utils/invite';
 import { loadFreshChunk } from '../utils/reloadOnStaleChunk';
 import type { SignInAction } from '../App';
 
@@ -94,6 +94,20 @@ export default function AuthGate() {
   const [membershipCheck, setMembershipCheck] = useState(0);
   // A signed-out visit from an invite link opens sign-in with the invitation shown.
   const [invitePrompt, setInvitePrompt] = useState(invitedByLink);
+  const [inviteCopied, setInviteCopied] = useState(false);
+  const inviteCode = invitePrompt ? savedInviteCode() : '';
+
+  // The code joins automatically after sign-in here; it is shown in case sign-in finishes
+  // in another browser or app, where the code has to be typed in.
+  async function copyInviteCode() {
+    try {
+      await navigator.clipboard.writeText(inviteCode);
+      setInviteCopied(true);
+      window.setTimeout(() => setInviteCopied(false), 2000);
+    } catch {
+      // The code stays on screen to copy by hand.
+    }
+  }
   const userId = session?.user.id;
 
   function showLogin(action: SignInAction | null) {
@@ -253,6 +267,18 @@ export default function AuthGate() {
               </p>
             )}
           </header>
+          {inviteCode && (
+            <div className="auth-invite">
+              <div>
+                <span>{t('Invite code')}</span>
+                <strong>{inviteCode}</strong>
+                <button className="secondary" type="button" onClick={() => void copyInviteCode()}>
+                  {t(inviteCopied ? 'Copied' : 'Copy')}
+                </button>
+              </div>
+              <p>{t('Signing in from another browser or app? Enter this code there.')}</p>
+            </div>
+          )}
           {loading ? (
             <p role="status">{t('Restoring your session…')}</p>
           ) : !supabase ? (

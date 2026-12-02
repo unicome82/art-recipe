@@ -1,4 +1,5 @@
-import { freePlan } from '../src/utils/plans';
+// The retired R2 upload counted images; Supabase now limits storage instead.
+const legacyImageLimit = 100;
 import { imageFormats, maxUploadBytes } from '../src/utils/uploadLimits';
 
 interface Env {
@@ -136,7 +137,7 @@ async function upload(request: Request, env: Env) {
   }
   const existing = await savedImages();
   if (existing.some((image) => image.id === id)) return { id };
-  if (existing.length >= freePlan.images) throw new UploadError('limit', 409);
+  if (existing.length >= legacyImageLimit) throw new UploadError('limit', 409);
 
   const { full, thumb, width, height } = await convert(await readFile(request), env.IMAGES);
   const prefix = `${userId}/${id}/${crypto.randomUUID()}`;

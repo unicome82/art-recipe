@@ -1639,6 +1639,37 @@ textarea,
     text-align: center;
     white-space: pre-line;
   }
+  // The invite code from the link, kept visible in case sign-in finishes elsewhere.
+  .auth-invite {
+    display: grid;
+    gap: 8px;
+    margin-bottom: 24px;
+    padding: 16px;
+    border: 1px solid $selected-border;
+    border-radius: 8px;
+    > div {
+      @include flex-row($gap: 12px);
+      span {
+        color: $muted;
+        font-size: 12px;
+      }
+      strong {
+        margin-inline-end: auto;
+        font-size: 18px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: calc(1em / 20);
+      }
+      button {
+        min-height: 28px;
+        padding: 0 12px;
+        font-size: 12px;
+      }
+    }
+    p {
+      font-size: 12px;
+    }
+  }
   .auth-divider {
     @include flex-row($gap: 16px);
     margin: 24px 0 28px;

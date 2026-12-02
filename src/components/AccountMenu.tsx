@@ -4,7 +4,7 @@ import Icon from './Icon';
 import PlanDialog from './PlanDialog';
 import InviteCodes, { type InviteCodesHandle } from './InviteCodes';
 import { supabase } from '../utils/supabase';
-import { freePlan } from '../utils/plans';
+import { formatBytes, freePlan } from '../utils/plans';
 import {
   filenamePrefix,
   maxFilenamePrefixLength,
@@ -204,16 +204,20 @@ export default function AccountMenu({
           </header>
           {(
             [
-              ['Saved images', imageUsage, freePlan.images],
-              ['Saved prompts', promptUsage, freePlan.prompts],
+              ['Image storage', imageUsage, freePlan.storageBytes, 'bytes'],
+              ['Saved prompts', promptUsage, freePlan.prompts, 'count'],
             ] as const
-          ).map(([label, count, limit]) => (
+          ).map(([label, count, limit, unit]) => (
             <div className="account-usage-row" key={label}>
               <div>
                 <span>{t(label)}</span>
                 {typeof count === 'number' && (
                   <span className="account-count">
-                    {format.format(count)} / {format.format(limit)}
+                    {unit === 'bytes'
+                      ? `${t('{{percent}}% in use', {
+                          percent: Math.min(100, Math.round((count / limit) * 100)),
+                        })} (${formatBytes(count, i18n.resolvedLanguage)} / ${formatBytes(limit, i18n.resolvedLanguage)})`
+                      : `${format.format(count)} / ${format.format(limit)}`}
                   </span>
                 )}
               </div>

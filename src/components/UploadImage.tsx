@@ -14,7 +14,8 @@ interface Props {
   uploadPrefix: string;
   existingFileNames: string[];
   prompts: { id: string; name: string }[];
-  imageCount?: number;
+  // Image storage already used, in bytes.
+  usedBytes?: number;
   promptState: 'loading' | 'ready' | 'error';
   retryPrompts: () => void;
 }
@@ -64,7 +65,7 @@ const uploadErrors: Record<string, string> = {
   'webp-encoding': 'This browser could not convert the image to WebP.',
   size: 'Choose an image no larger than 10 MB.',
   auth: 'Your session expired. Sign in again.',
-  limit: 'Your gallery has reached the 100-image limit.',
+  limit: 'Your gallery has used its 40 MB of image storage.',
   prompt: 'The selected prompt is unavailable. Choose another prompt or continue without one.',
 };
 
@@ -85,7 +86,7 @@ export default function UploadImage({
   uploadPrefix,
   existingFileNames,
   prompts,
-  imageCount,
+  usedBytes,
   promptState,
   retryPrompts,
 }: Props) {
@@ -102,7 +103,7 @@ export default function UploadImage({
     percent: number;
   } | null>(null);
   const uploading = progress !== null;
-  const atLimit = imageCount !== undefined && imageCount >= freePlan.images;
+  const atLimit = usedBytes !== undefined && usedBytes >= freePlan.storageBytes;
   const full = queue.length >= maxBatch;
   const assignedNames = new Set(
     [...existingFileNames.map(baseName), ...completedNames].map((name) => name.toLowerCase()),

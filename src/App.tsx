@@ -50,6 +50,11 @@ function storedBookmarks(key: string): string[] {
     return [];
   }
 }
+// Image storage counted toward the plan: every saved image with its thumbnail.
+function storageUsed(tiles: { bytes: number }[]) {
+  return tiles.reduce((total, tile) => total + tile.bytes, 0);
+}
+
 export type SignInAction =
   | 'builder'
   | 'favorites'
@@ -464,7 +469,7 @@ export default function App({
                 uploadPrefix,
                 automaticPrefix,
                 avatarUrl,
-                imageUsage: images.state === 'ready' ? images.tiles.length : images.state,
+                imageUsage: images.state === 'ready' ? storageUsed(images.tiles) : images.state,
                 promptUsage:
                   presets.loadState === 'ready' ? presets.allPresets.length : presets.loadState,
                 retryUsage: () => {
@@ -820,7 +825,7 @@ export default function App({
             publicGallery.refresh();
             showToast('Upload complete.');
           }}
-          imageCount={images.state === 'ready' ? images.tiles.length : undefined}
+          usedBytes={images.state === 'ready' ? storageUsed(images.tiles) : undefined}
           promptState={presets.loadState}
           retryPrompts={presets.retry}
           prompts={promptChoices}

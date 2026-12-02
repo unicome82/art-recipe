@@ -43,7 +43,7 @@
 
 ## 7. 비공개 베타
 
-- [ ] SQL Editor에서 [Free 한도 상향](supabase/migrations/202612010003_raise_free_limits.sql) → [초대코드](supabase/migrations/202612010004_invite_codes.sql) → [초대코드 관리자](supabase/migrations/202612020001_invite_admin.sql) → [이용자 목록](supabase/migrations/202612020002_list_studio_members.sql) → [계정 중지](supabase/migrations/202612020003_member_suspension.sql) → [초대 상세](supabase/migrations/202612020004_invite_details.sql) 순서로 실행 — **Pages 재배포 전에 실행**
+- [ ] SQL Editor에서 [Free 한도 상향](supabase/migrations/202612010003_raise_free_limits.sql) → [초대코드](supabase/migrations/202612010004_invite_codes.sql) → [초대코드 관리자](supabase/migrations/202612020001_invite_admin.sql) → [이용자 목록](supabase/migrations/202612020002_list_studio_members.sql) → [계정 중지](supabase/migrations/202612020003_member_suspension.sql) → [초대 상세](supabase/migrations/202612020004_invite_details.sql) → [이미지 용량 한도](supabase/migrations/202612020005_image_storage_quota.sql) 순서로 실행 — **Pages 재배포 전에 실행**
 - [ ] 본인 계정을 `studio_admins`에 등록하고 계정 메뉴의 초대 관리 확인
 - [ ] 초대코드 발급 후 테스트 계정 2개로 코드 등록·미등록 차단 확인
 - [ ] 이메일 매직링크와 Google 로그인 확인

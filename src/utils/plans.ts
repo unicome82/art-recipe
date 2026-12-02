@@ -1,18 +1,30 @@
-// Free limits must match the quota slots in the latest Supabase limit migration.
+const megabyte = 1024 * 1024;
+
+// Free limits must match the latest Supabase quota migrations: image storage
+// (full image plus thumbnail) and the saved prompt slots.
 export const freePlan = {
-  images: 100,
+  storageBytes: 40 * megabyte,
   prompts: 20,
 } as const;
 
+// Storage sizes as people read them, e.g. 12.3 MB or 2 GB.
+export function formatBytes(bytes: number, locale?: string) {
+  const [value, unit] =
+    bytes >= 1024 * megabyte ? [bytes / (1024 * megabyte), 'GB'] : [bytes / megabyte, 'MB'];
+  const digits = value < 10 && !Number.isInteger(value) ? 1 : 0;
+  return `${new Intl.NumberFormat(locale, { maximumFractionDigits: digits }).format(value)} ${unit}`;
+}
+
 export type PlanId = 'free' | 'pro' | 'studio';
-type Limit = number | 'Unlimited' | 'Storage-based';
+type Limit = number | 'Unlimited';
 
 export interface Plan {
   id: PlanId;
   name: string;
   // Planned monthly price in US dollars; paid plans are not on sale yet.
   monthlyPrice: number;
-  images: Limit;
+  // Image storage in bytes.
+  storage: number;
   prompts: Limit;
   sharing: string;
   quality: string;
@@ -25,7 +37,7 @@ export const plans: Plan[] = [
     id: 'free',
     name: 'Free',
     monthlyPrice: 0,
-    images: freePlan.images,
+    storage: freePlan.storageBytes,
     prompts: freePlan.prompts,
     sharing: 'Private',
     quality: 'Compressed',
@@ -35,7 +47,7 @@ export const plans: Plan[] = [
     id: 'pro',
     name: 'Pro',
     monthlyPrice: 5,
-    images: 2000,
+    storage: 2 * 1024 * megabyte,
     prompts: 'Unlimited',
     sharing: 'Link sharing',
     quality: 'Original',
@@ -45,7 +57,7 @@ export const plans: Plan[] = [
     id: 'studio',
     name: 'Studio',
     monthlyPrice: 12,
-    images: 'Storage-based',
+    storage: 10 * 1024 * megabyte,
     prompts: 'Unlimited',
     sharing: 'Public profile and custom address',
     quality: 'Original and bulk download',

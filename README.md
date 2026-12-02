@@ -10,7 +10,7 @@ Art Recipe는 외부에서 생성한 AI 이미지를 프롬프트 설정과 함�
 4. 내 갤러리에서 옵션별로 필터링하고, 최신·오래된 순 또는 무작위로 탐색합니다.
 5. 이미지 상세에서 **이 설정으로 다시 만들기**를 선택해 업로드 당시 설정을 빌더에 불러옵니다.
 
-가입은 초대코드가 있는 계정만 할 수 있습니다. Free 한도는 이미지 100장, 저장 프롬프트 20개입니다. 계정 메뉴의 **요금제 변경하기**에서 Free·Pro·Studio 요금제를 미리 볼 수 있으며, 유료 요금제는 아직 판매하지 않습니다. 컬렉션과 링크 공유는 2단계, 결제·구독과 공개 프로필은 3단계에 계획합니다.
+가입은 초대코드가 있는 계정만 할 수 있습니다. Free 한도는 이미지 저장 용량 40MB(큰 이미지와 썸네일 합계, 장수 제한 없음), 저장 프롬프트 20개입니다. 초대 링크로 들어온 로그인 화면에는 초대코드와 복사 버튼이 표시되어, 다른 브라우저나 앱에서 로그인을 마칠 때 코드를 입력할 수 있습니다. 계정 메뉴의 **요금제 변경하기**에서 Free·Pro·Studio 요금제를 미리 볼 수 있으며, 유료 요금제는 아직 판매하지 않습니다. 컬렉션과 링크 공유는 2단계, 결제·구독과 공개 프로필은 3단계에 계획합니다.
 
 ## 개발
 
@@ -81,7 +81,7 @@ Supabase SQL Editor에서 기존 3개 마이그레이션에 이어 [Storage 전�
 
 ## 초대코드와 Free 한도
 
-1. Supabase SQL Editor에서 [Free 한도 상향](supabase/migrations/202612010003_raise_free_limits.sql), [초대코드](supabase/migrations/202612010004_invite_codes.sql), [초대코드 관리자](supabase/migrations/202612020001_invite_admin.sql), [이용자 목록](supabase/migrations/202612020002_list_studio_members.sql), [계정 중지](supabase/migrations/202612020003_member_suspension.sql), [초대 상세](supabase/migrations/202612020004_invite_details.sql)를 순서대로 실행한 뒤 Pages를 배포합니다. 초대코드 SQL을 실행하기 전에 배포하면 로그인한 사용자가 초대 확인 오류 화면에 머뭅니다.
+1. Supabase SQL Editor에서 [Free 한도 상향](supabase/migrations/202612010003_raise_free_limits.sql), [초대코드](supabase/migrations/202612010004_invite_codes.sql), [초대코드 관리자](supabase/migrations/202612020001_invite_admin.sql), [이용자 목록](supabase/migrations/202612020002_list_studio_members.sql), [계정 중지](supabase/migrations/202612020003_member_suspension.sql), [초대 상세](supabase/migrations/202612020004_invite_details.sql), [이미지 용량 한도](supabase/migrations/202612020005_image_storage_quota.sql)를 순서대로 실행한 뒤 Pages를 배포합니다. 초대코드 SQL을 실행하기 전에 배포하면 로그인한 사용자가 초대 확인 오류 화면에 머뭅니다.
 2. 초대코드 SQL은 실행 시점에 이미 있는 계정을 모두 회원으로 등록합니다. 원하지 않는 계정은 실행 전에 삭제합니다.
 3. 관리자 계정을 지정합니다: `insert into public.studio_admins (user_id) select id from auth.users where email = '관리자 이메일';` 관리자 계정의 계정 메뉴에만 **초대 관리** 버튼이 보입니다. 상단의 **초대코드 발급** 버튼으로 코드를 자동 생성(30일 유효)하고 링크를 복사합니다. 발급한 코드는 목록에 쌓이며 상태(사용 중·중지됨·만료됨·마감)와 가입 인원을 보여 주고, 펼치면 그 코드로 가입한 이용자의 가입일·최근 접속·저장 이미지·프롬프트 수를 보여 줍니다(기본 접힘). 관리자처럼 코드 없이 가입한 계정은 맨 아래에 따로 표시합니다. 초대 이용자는 관리자를 제외하고 전체 20명까지 가입할 수 있습니다. 이용자 목록에서 관리자를 제외한 계정을 중지·재개할 수 있으며, 중지된 계정은 프롬프트 저장·이미지 업로드를 할 수 없고 초대코드로도 풀 수 없습니다. SQL Editor에서 직접 발급할 수도 있습니다. 예: `insert into public.invite_codes (code, max_uses, expires_at, note) values ('ART-2026', 20, null, '1차 베타');` 코드는 영문 대문자·숫자·하이픈 4–32자이며 입력은 대소문자를 구분하지 않습니다.
 4. 초대 링크는 `https://artrecipe.pages.dev/?invite=ART-2026` 형식입니다. 로그아웃 상태로 열면 초대 안내가 있는 로그인 화면이 뜨고, 로그인하면 코드가 자동으로 등록되어 바로 가입됩니다. 한 코드로 여러 명이 동시에 가입해도 인원 한도까지만 가입됩니다.
