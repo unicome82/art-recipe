@@ -1869,6 +1869,124 @@ textarea,
     font-weight: 700;
   }
 }
+.invite-dialog {
+  width: min(720px, calc(100vw - 28px));
+  > .panel-heading {
+    min-height: 56px;
+    margin-bottom: 0;
+    h2 {
+      font-size: 16px;
+      font-weight: 700;
+    }
+  }
+  // The dialog scrolls as a flex column, so its sections keep their own height.
+  .invite-form,
+  .invite-list {
+    flex-shrink: 0;
+  }
+  .invite-form {
+    display: grid;
+    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 2fr) minmax(0, 2fr);
+    align-items: end;
+    gap: 12px;
+    label {
+      display: grid;
+      gap: 8px;
+      min-width: 0;
+      font-size: var(--text-small, 12px);
+      font-weight: 700;
+    }
+    input {
+      width: 100%;
+      min-width: 0;
+      height: var(--action-height, 36px);
+    }
+    > button {
+      grid-column: 1 / -1;
+    }
+    @media (max-width: $mobile) {
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      label:first-child,
+      label:last-of-type {
+        grid-column: 1 / -1;
+      }
+    }
+  }
+  .invite-code-field {
+    @include flex-row($gap: 4px);
+    margin-right: -8px;
+    input {
+      flex: 1;
+    }
+  }
+  .invite-status,
+  [role='alert'] {
+    margin-top: 12px;
+    font-size: var(--text-small, 12px);
+    overflow-wrap: anywhere;
+  }
+  .invite-status {
+    color: $muted;
+  }
+  .invite-list {
+    margin-top: 20px;
+    padding-top: 16px;
+    border-top: 1px solid $line;
+    font-size: var(--text-small, 12px);
+    h3 {
+      margin-bottom: 8px;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    ul {
+      list-style: none;
+    }
+    li {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 64px 104px 72px 80px;
+      align-items: center;
+      gap: 12px;
+      min-height: 52px;
+      border-bottom: 1px solid $line;
+      &:not([data-status='active']) {
+        color: $muted;
+      }
+      @media (max-width: $mobile) {
+        grid-template-columns: minmax(0, 1fr) auto auto auto;
+        gap: 4px 12px;
+        padding-block: 8px;
+        .invite-code {
+          grid-column: 1 / -1;
+        }
+      }
+    }
+    .invite-code {
+      display: grid;
+      min-width: 0;
+      strong {
+        font-size: 14px;
+        font-weight: 700;
+        font-variant-numeric: tabular-nums;
+      }
+      span {
+        color: $muted;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+      }
+    }
+    .invite-usage {
+      font-variant-numeric: tabular-nums;
+    }
+    .selected-option {
+      justify-self: start;
+    }
+    .invite-actions {
+      @include flex-row($justify: flex-end);
+      margin-right: -8px;
+    }
+  }
+}
 .upload-dialog {
   --upload-thumbnail-size: 80px;
   --field-font-size: var(--text-input);

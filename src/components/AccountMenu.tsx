@@ -1,7 +1,8 @@
-import { useId, useRef, useState, type FormEvent } from 'react';
+import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import Icon from './Icon';
 import PlanDialog from './PlanDialog';
+import InviteCodes, { type InviteCodesHandle } from './InviteCodes';
 import { supabase } from '../utils/supabase';
 import { freePlan } from '../utils/plans';
 import {
@@ -49,8 +50,22 @@ export default function AccountMenu({
   const format = new Intl.NumberFormat(i18n.resolvedLanguage);
   const dialog = useRef<HTMLDialogElement>(null);
   const planDialog = useRef<HTMLDialogElement>(null);
+  const inviteCodes = useRef<InviteCodesHandle>(null);
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
+  // Only admin accounts see invite code management; the server enforces it as well.
+  const [admin, setAdmin] = useState(false);
+  useEffect(() => {
+    const client = supabase;
+    if (!client) return;
+    let active = true;
+    void client.rpc('is_studio_admin').then(({ data }) => {
+      if (active) setAdmin(data === true);
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
 
   const prefixId = useId();
   const [prefixInput, setPrefixInput] = useState(uploadPrefix);
@@ -222,12 +237,23 @@ export default function AccountMenu({
         </section>
         {failed && <p role="alert">{t('Could not sign out. Try again.')}</p>}
         <div className="save-style-actions">
+          {admin && (
+            <button
+              className="secondary"
+              type="button"
+              aria-haspopup="dialog"
+              onClick={() => inviteCodes.current?.open()}
+            >
+              {t('Issue invite codes')}
+            </button>
+          )}
           <button className="secondary" disabled={pending} onClick={() => void signOut()}>
             {t(pending ? 'Signing out…' : 'Sign out')}
           </button>
         </div>
       </dialog>
       <PlanDialog ref={planDialog} current="free" />
+      {admin && <InviteCodes ref={inviteCodes} />}
     </>
   );
 }

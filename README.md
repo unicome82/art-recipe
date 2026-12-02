@@ -81,9 +81,9 @@ Supabase SQL Editor에서 기존 3개 마이그레이션에 이어 [Storage 전�
 
 ## 초대코드와 Free 한도
 
-1. Supabase SQL Editor에서 [Free 한도 상향](supabase/migrations/202612010003_raise_free_limits.sql)과 [초대코드](supabase/migrations/202612010004_invite_codes.sql)를 순서대로 실행한 뒤 Pages를 배포합니다. 초대코드 SQL을 실행하기 전에 배포하면 로그인한 사용자가 초대 확인 오류 화면에 머뭅니다.
+1. Supabase SQL Editor에서 [Free 한도 상향](supabase/migrations/202612010003_raise_free_limits.sql), [초대코드](supabase/migrations/202612010004_invite_codes.sql), [초대코드 관리자](supabase/migrations/202612020001_invite_admin.sql)를 순서대로 실행한 뒤 Pages를 배포합니다. 초대코드 SQL을 실행하기 전에 배포하면 로그인한 사용자가 초대 확인 오류 화면에 머뭅니다.
 2. 초대코드 SQL은 실행 시점에 이미 있는 계정을 모두 회원으로 등록합니다. 원하지 않는 계정은 실행 전에 삭제합니다.
-3. 코드는 SQL Editor에서 발급합니다. 예: `insert into public.invite_codes (code, max_uses, expires_at, note) values ('ART-2026', 20, null, '1차 베타');` 코드는 영문 대문자·숫자·하이픈 4–32자이며 입력은 대소문자를 구분하지 않습니다.
+3. 관리자 계정을 지정합니다: `insert into public.studio_admins (user_id) select id from auth.users where email = '관리자 이메일';` 관리자 계정의 계정 메뉴에만 **초대코드 발급** 버튼이 보이며, 코드·인원·만료일(기본 30일)·메모를 입력해 발급하고 초대 링크를 복사하거나 코드를 중지합니다. SQL Editor에서 직접 발급할 수도 있습니다. 예: `insert into public.invite_codes (code, max_uses, expires_at, note) values ('ART-2026', 20, null, '1차 베타');` 코드는 영문 대문자·숫자·하이픈 4–32자이며 입력은 대소문자를 구분하지 않습니다.
 4. 초대 링크는 `https://artrecipe.pages.dev/?invite=ART-2026` 형식입니다. 로그인 후 코드 입력란에 자동으로 채워집니다.
 5. 사용 현황은 `select * from public.invite_codes;`와 `select * from public.studio_members;`로 확인합니다. 잘못된 코드는 계정당 1시간에 10회까지 시도할 수 있습니다.
 
