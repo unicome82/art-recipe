@@ -166,10 +166,9 @@ export default function AccountMenu({
         </header>
         <section className="account-usage" aria-labelledby={`${prefixId}-usage`}>
           <header className="account-usage-heading">
-            <h3 id={`${prefixId}-usage`}>
-              <span className="selected-option fixed-option">Free</span>
-              {t('Usage')}
-            </h3>
+            {/* The plan name heads the usage section. */}
+            <h3 id={`${prefixId}-usage`}>Free</h3>
+
             <button
               className="secondary"
               type="button"
@@ -247,6 +246,10 @@ export default function AccountMenu({
                 setPrefixStatus(null);
               }}
             />
+            {/* What an uploaded file is then called. */}
+            <span className="account-filename-suffix" aria-hidden="true">
+              -image.webp
+            </span>
             {/* Save appears once the prefix differs from the saved one. */}
             {prefixInput.trim() !== uploadPrefix && (
               <button className="primary" type="submit" disabled={savingPrefix}>
@@ -258,8 +261,7 @@ export default function AccountMenu({
             {t('Set a filename prefix ({{min}}–{{max}} English characters).', {
               min: minFilenamePrefixLength,
               max: maxFilenamePrefixLength,
-            })}
-            <br />
+            })}{' '}
             {t('Leave blank to use the automatic prefix.')}
           </p>
           {prefixStatus === 'saved' && <p role="status">{t('Filename prefix saved.')}</p>}

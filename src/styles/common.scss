@@ -73,7 +73,7 @@
   width: var(--icon-button-size, 32px);
   height: var(--icon-button-size, 32px);
   padding: 0;
-  border-radius: 8px;
+  border-radius: $button-radius;
 }
 .action-button {
   @include prompt-action-button;
@@ -93,21 +93,18 @@
 progress {
   width: 100%;
   min-width: 0;
-  height: 6px;
+  height: 4px;
   overflow: hidden;
   border: 0;
-  border-radius: 999px;
   background: $gray-100;
   appearance: none;
   &::-webkit-progress-bar {
     background: $gray-100;
   }
   &::-webkit-progress-value {
-    border-radius: 999px;
     background: $ink;
   }
   &::-moz-progress-bar {
-    border-radius: 999px;
     background: $ink;
   }
 }
@@ -1850,7 +1847,6 @@ textarea,
   :is(.primary, .secondary) {
     min-height: 44px;
     padding-block: 8px;
-    border-radius: 8px;
     font-size: 13px;
   }
   .auth-google {
@@ -1860,7 +1856,6 @@ textarea,
   // The two main ways in (Google and the form's submit) stand taller and round.
   .auth-main {
     min-height: 52px;
-    border-radius: 999px;
   }
   input {
     min-height: 44px;
@@ -1948,6 +1943,13 @@ textarea,
       min-width: 0;
       height: var(--action-height, 36px);
     }
+    // The example filename after the prefix, dimmed.
+    &-suffix {
+      margin-inline-start: -8px;
+      color: $placeholder;
+      font-size: var(--text-small, 12px);
+      white-space: nowrap;
+    }
     button {
       @include prompt-action-button;
     }
@@ -2006,14 +2008,10 @@ textarea,
     &-heading {
       @include flex-row($gap: 8px, $justify: space-between);
       h3 {
-        @include flex-row($gap: 8px);
         font-size: 14px;
         font-weight: 700;
-        .selected-option {
-          font-weight: 400;
-          letter-spacing: normal;
-          text-transform: none;
-        }
+        letter-spacing: normal;
+        text-transform: none;
       }
       button {
         min-height: 28px;
@@ -2512,7 +2510,6 @@ textarea,
     margin-left: auto;
     > button {
       height: 32px;
-      border-radius: 4px;
     }
     .primary,
     .secondary {
@@ -2579,14 +2576,9 @@ textarea,
   border-right: 1px solid $line;
   background: transparent;
   button {
-    border-radius: 4px;
     font-size: $button-font-size;
     text-transform: none;
     letter-spacing: normal;
-  }
-  // The switch keeps its pill shape against the builder's square buttons.
-  .option-switch {
-    border-radius: 999px;
   }
   &-viewport {
     @include flex-column;

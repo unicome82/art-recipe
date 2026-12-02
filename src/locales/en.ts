@@ -268,7 +268,7 @@ const translation: Record<string, string> = {
   'Image deleted.': 'Image deleted.',
   'Filename prefix': 'Filename prefix',
   'Set a filename prefix ({{min}}–{{max}} English characters).':
-    '{{min}}–{{max}} English characters.',
+    '({{min}}–{{max}} English characters)',
   'Leave blank to use the automatic prefix.': 'Leave blank for automatic.',
   'Invite code': 'Invite code',
   Join: 'Join',
@@ -416,7 +416,6 @@ const translation: Record<string, string> = {
     'Use {{min}}–{{max}} letters, numbers, - or _.',
   'Filename prefix saved.': 'Filename prefix saved.',
   'Could not save the filename prefix.': 'Could not save the filename prefix.',
-  Usage: 'Usage',
   'Saved images': 'Saved images',
   'Limit reached': 'Limit reached',
   'Loading usage…': 'Loading usage…',

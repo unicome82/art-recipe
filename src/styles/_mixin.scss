@@ -81,12 +81,12 @@
   @include flex-row($gap: 8px, $justify: center, $display: inline-flex);
   padding: calc(12em / 11);
   border: 1px solid;
-  border-radius: 8px;
+  border-radius: $button-radius;
   font-size: $button-font-size;
 }
 
 @mixin prompt-action-button {
-  border-radius: 6px;
+  border-radius: $button-radius;
   height: var(--action-height, 36px);
   padding: 0 calc(12em / 11);
 }
