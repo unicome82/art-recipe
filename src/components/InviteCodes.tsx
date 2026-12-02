@@ -85,6 +85,10 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
   const withoutCode = memberList.filter(
     (member) => !codeList.some((invite) => invite.code === member.invite_code),
   );
+  // Stopped codes nobody joined with are hidden; the daily cleanup deletes them.
+  const visibleCodes = codeList.filter(
+    (invite) => !invite.stopped_at || (membersByCode.get(invite.code)?.length ?? 0) > 0,
+  );
   const admins = withoutCode.filter((member) => member.is_admin);
   const others = withoutCode.filter((member) => !member.is_admin);
   const invited = memberList.filter((member) => !member.is_admin).length;
@@ -347,7 +351,7 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
       <section className="invite-codes" aria-labelledby={`${id}-codes`}>
         <h3 id={`${id}-codes`}>
           {t('Issued codes')}
-          {Array.isArray(codes) && <span className="invite-count">{codes.length}</span>}
+          {Array.isArray(codes) && <span className="invite-count">{visibleCodes.length}</span>}
         </h3>
         {codes === 'loading' || members === 'loading' ? (
           <p role="status">{t('Loading…')}</p>
@@ -358,11 +362,11 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
               {t('Try again')}
             </button>
           </p>
-        ) : codes.length === 0 ? (
+        ) : visibleCodes.length === 0 ? (
           <p className="invite-meta">{t('No invite codes yet.')}</p>
         ) : (
           <ul>
-            {[...codes]
+            {[...visibleCodes]
               // Codes still to hand out come first; used ones (joined or left) go last.
               .sort(
                 (a, b) =>
