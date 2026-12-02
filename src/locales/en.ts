@@ -213,20 +213,13 @@ const translation: Record<string, string> = {
   'Choose an image': 'Choose an image',
   'This image could not be opened.': 'This image could not be opened.',
   'Email address': 'Email address',
-  'Send sign-in link': 'Send sign-in link',
   'Sending link…': 'Sending link…',
   'Continue with Google': 'Continue with Google',
   'Opening Google…': 'Opening Google…',
-  'Restoring your session…': 'Restoring your session…',
   'Opening your gallery…': 'Opening your gallery…',
   'Sign-in setup is required.': 'Sign-in setup is required.',
   'Sign in to your private gallery.': 'Sign in to your private gallery.',
-  'We sent a sign-in link to {{email}}. Open it in this browser.':
-    'We sent a sign-in link to {{email}}.\nOpen it in this browser.',
-  'Could not send a sign-in link.': 'Could not send a sign-in link.',
   'Could not start Google sign-in.': 'Could not start Google sign-in.',
-  'The sign-in link could not be verified.':
-    'The sign-in link could not be verified.\nOpen it in the browser where you requested it, or send a new link here.',
   Account: 'Account',
   'Sign out': 'Sign out',
   'Signing out…': 'Signing out…',
@@ -317,8 +310,6 @@ const translation: Record<string, string> = {
   Stop: 'Stop',
   Invite: 'Invite',
   'Manage invites': 'Manage invites',
-  'You are invited to Art Recipe. Sign in to join.':
-    'You are invited to Art Recipe. Sign in to join.',
   Stopped: 'Stopped',
   Resume: 'Resume',
   Admin: 'Admin',
@@ -375,12 +366,7 @@ const translation: Record<string, string> = {
   'Could not stop the uploader. Admin accounts cannot be stopped.':
     'Could not stop the uploader. Admin accounts cannot be stopped.',
   'Uploader suspended.': 'Uploader suspended.',
-  'Password (if you set one)': 'Password (if you set one)',
-  'Leave it empty to get a sign-in link by email.':
-    'Leave it empty to get a sign-in link by email.',
   'Signing in…': 'Signing in…',
-  'The email or password is incorrect. Leave the password empty to get a sign-in link.':
-    'The email or password is incorrect. Leave the password empty to get a sign-in link.',
   'Could not sign in. Try again.': 'Could not sign in. Try again.',
   Password: 'Password',
   'New password ({{min}}+ characters)': 'New password ({{min}}+ characters)',
@@ -394,6 +380,36 @@ const translation: Record<string, string> = {
   'For security, sign out and sign in again, then set the password.':
     'For security, sign out and sign in again, then set the password.',
   'Could not save the password.': 'Could not save the password.',
+  'Sign up': 'Sign up',
+  'You are invited to Art Recipe. Create an account to join.':
+    'You are invited to Art Recipe. Create an account to join.',
+  'Password ({{min}}+ characters)': 'Password ({{min}}+ characters)',
+  'Confirm password': 'Confirm password',
+  'Creating account…': 'Creating account…',
+  'Create account': 'Create account',
+  'Send reset link': 'Send reset link',
+  'Forgot your password?': 'Forgot your password?',
+  'Back to sign in': 'Back to sign in',
+  'Enter your email. We will send a link to set a new password.':
+    'Enter your email. We will send a link to set a new password.',
+  'We sent a confirmation email to {{email}}. Open the link to finish joining. If it opens in another browser, sign in there with your email and password.':
+    'We sent a confirmation email to {{email}}. Open the link to finish joining. If it opens in another browser, sign in there with your email and password.',
+  'We sent a password reset link to {{email}}. Open it in this browser.':
+    'We sent a password reset link to {{email}}. Open it in this browser.',
+  'The passwords do not match.': 'The passwords do not match.',
+  'The email or password is incorrect.': 'The email or password is incorrect.',
+  'Confirm your email first. Open the link in the confirmation email.':
+    'Confirm your email first. Open the link in the confirmation email.',
+  'This email already has an account. Sign in instead.':
+    'This email already has an account. Sign in instead.',
+  'Could not create the account. Try again.': 'Could not create the account. Try again.',
+  'Could not send the reset link. Try again.': 'Could not send the reset link. Try again.',
+  'This link could not sign you in here. If you just confirmed your email, sign in with your email and password.':
+    'This link could not sign you in here. If you just confirmed your email, sign in with your email and password.',
+  'Skip for now': 'Skip for now',
+  'Set a new password.': 'Set a new password.',
+  'Save password': 'Save password',
+  'Or sign up with email': 'Or sign up with email',
   'Change plan': 'Change plan',
   'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.':
     'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.',

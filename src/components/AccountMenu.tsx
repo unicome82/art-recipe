@@ -5,6 +5,7 @@ import PlanDialog from './PlanDialog';
 import InviteCodes, { type InviteCodesHandle } from './InviteCodes';
 import { supabase } from '../utils/supabase';
 import { freePlan } from '../utils/plans';
+import { minPasswordLength } from '../utils/password';
 import {
   filenamePrefix,
   maxFilenamePrefixLength,
@@ -12,8 +13,6 @@ import {
 } from '../utils/imageName';
 
 type Usage = number | 'loading' | 'error';
-
-const minPasswordLength = 8;
 interface Props {
   email: string;
   uploadPrefix: string;

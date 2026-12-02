@@ -22,6 +22,8 @@ const messages = {
 
 interface Props {
   email: string;
+  // The code saved in the account at email sign-up, so joining works in any browser.
+  accountCode: string;
   // The membership lookup failed, so offer a retry before asking for a code.
   checkFailed: boolean;
   // The admin stopped this account; an invite code cannot lift it.
@@ -30,9 +32,16 @@ interface Props {
   joined: () => void;
 }
 
-export default function InviteGate({ email, checkFailed, suspended, retryCheck, joined }: Props) {
+export default function InviteGate({
+  email,
+  accountCode,
+  checkFailed,
+  suspended,
+  retryCheck,
+  joined,
+}: Props) {
   const { t } = useTranslation();
-  const [code, setCode] = useState(savedInviteCode);
+  const [code, setCode] = useState(() => savedInviteCode() || accountCode);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<keyof typeof messages | null>(null);
   const [signingOut, setSigningOut] = useState(false);
@@ -41,9 +50,10 @@ export default function InviteGate({ email, checkFailed, suspended, retryCheck, 
   // A code from an invite link joins automatically once, right after sign-in.
   const autoRedeemed = useRef(false);
   useEffect(() => {
-    if (autoRedeemed.current || checkFailed || stopped || !savedInviteCode()) return;
+    const stored = savedInviteCode() || accountCode;
+    if (autoRedeemed.current || checkFailed || stopped || !stored) return;
     autoRedeemed.current = true;
-    void redeem(normalizeInviteCode(savedInviteCode()));
+    void redeem(normalizeInviteCode(stored));
     // Runs once for the stored code; later attempts come from the form.
   }, [checkFailed]);
 

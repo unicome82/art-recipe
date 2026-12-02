@@ -213,20 +213,13 @@ const translation: Record<string, string> = {
   'Choose an image': '이미지 선택',
   'This image could not be opened.': '이미지를 열 수 없습니다.',
   'Email address': '이메일 주소',
-  'Send sign-in link': '로그인 링크 보내기',
   'Sending link…': '링크 전송 중…',
   'Continue with Google': 'Google로 계속하기',
   'Opening Google…': 'Google 로그인으로 이동 중…',
-  'Restoring your session…': '로그인 상태 확인 중…',
   'Opening your gallery…': '갤러리 여는 중…',
   'Sign-in setup is required.': '로그인 설정이 필요합니다.',
   'Sign in to your private gallery.': '나만의 갤러리에 로그인하세요.',
-  'We sent a sign-in link to {{email}}. Open it in this browser.':
-    '{{email}}로 로그인 링크를 보냈습니다.\n이 브라우저에서 링크를 열어 주세요.',
-  'Could not send a sign-in link.': '로그인 링크를 보내지 못했습니다.',
   'Could not start Google sign-in.': 'Google 로그인을 시작하지 못했습니다.',
-  'The sign-in link could not be verified.':
-    '로그인 링크를 확인하지 못했습니다.\n링크를 요청한 브라우저에서 열거나, 여기서 새 링크를 보내 주세요.',
   Account: '계정',
   'Sign out': '로그아웃',
   'Signing out…': '로그아웃 중…',
@@ -318,8 +311,6 @@ const translation: Record<string, string> = {
   Stop: '중지',
   Invite: '초대',
   'Manage invites': '초대 관리',
-  'You are invited to Art Recipe. Sign in to join.':
-    '아트 레시피에 초대되었습니다. 로그인하면 바로 가입됩니다.',
   Stopped: '중지됨',
   Resume: '재개',
   Admin: '관리자',
@@ -375,11 +366,7 @@ const translation: Record<string, string> = {
   'Could not stop the uploader. Admin accounts cannot be stopped.':
     '작성자 이용을 정지하지 못했습니다. 관리자 계정은 정지할 수 없습니다.',
   'Uploader suspended.': '작성자 이용을 정지했습니다.',
-  'Password (if you set one)': '비밀번호 (설정한 경우)',
-  'Leave it empty to get a sign-in link by email.': '비워 두면 이메일로 로그인 링크를 보냅니다.',
   'Signing in…': '로그인 중…',
-  'The email or password is incorrect. Leave the password empty to get a sign-in link.':
-    '이메일 또는 비밀번호가 올바르지 않습니다. 비밀번호를 비우면 로그인 링크를 받을 수 있습니다.',
   'Could not sign in. Try again.': '로그인하지 못했습니다. 다시 시도해 주세요.',
   Password: '비밀번호',
   'New password ({{min}}+ characters)': '새 비밀번호 ({{min}}자 이상)',
@@ -393,6 +380,37 @@ const translation: Record<string, string> = {
   'For security, sign out and sign in again, then set the password.':
     '보안을 위해 로그아웃 후 다시 로그인한 뒤 설정해 주세요.',
   'Could not save the password.': '비밀번호를 저장하지 못했습니다.',
+  'Sign up': '가입',
+  'You are invited to Art Recipe. Create an account to join.':
+    '아트 레시피에 초대되었습니다. 계정을 만들어 가입하세요.',
+  'Password ({{min}}+ characters)': '비밀번호 ({{min}}자 이상)',
+  'Confirm password': '비밀번호 확인',
+  'Creating account…': '계정 만드는 중…',
+  'Create account': '가입하기',
+  'Send reset link': '재설정 링크 보내기',
+  'Forgot your password?': '비밀번호를 잊으셨나요?',
+  'Back to sign in': '로그인으로 돌아가기',
+  'Enter your email. We will send a link to set a new password.':
+    '이메일을 입력하면 새 비밀번호를 설정할 수 있는 링크를 보내 드립니다.',
+  'We sent a confirmation email to {{email}}. Open the link to finish joining. If it opens in another browser, sign in there with your email and password.':
+    '{{email}}(으)로 확인 메일을 보냈습니다. 메일의 링크를 열면 가입이 완료됩니다. 다른 브라우저에서 열리면 그곳에서 이메일과 비밀번호로 로그인하세요.',
+  'We sent a password reset link to {{email}}. Open it in this browser.':
+    '{{email}}(으)로 비밀번호 재설정 링크를 보냈습니다. 이 브라우저에서 열어 주세요.',
+  'The passwords do not match.': '비밀번호가 일치하지 않습니다.',
+  'The email or password is incorrect.': '이메일 또는 비밀번호가 올바르지 않습니다.',
+  'Confirm your email first. Open the link in the confirmation email.':
+    '먼저 이메일 인증을 완료해 주세요. 확인 메일의 링크를 열면 됩니다.',
+  'This email already has an account. Sign in instead.':
+    '이미 가입된 이메일입니다. 로그인해 주세요.',
+  'Could not create the account. Try again.': '계정을 만들지 못했습니다. 다시 시도해 주세요.',
+  'Could not send the reset link. Try again.':
+    '재설정 링크를 보내지 못했습니다. 다시 시도해 주세요.',
+  'This link could not sign you in here. If you just confirmed your email, sign in with your email and password.':
+    '이 링크로는 여기서 로그인할 수 없습니다. 방금 이메일 인증을 했다면 이메일과 비밀번호로 로그인해 주세요.',
+  'Skip for now': '나중에 하기',
+  'Set a new password.': '새 비밀번호를 설정하세요.',
+  'Save password': '비밀번호 저장',
+  'Or sign up with email': '또는 이메일로 가입',
   'Change plan': '요금제 변경하기',
   'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.':
     '영문, 숫자, 하이픈, 밑줄을 사용해 {{min}}~{{max}}자로 입력해 주세요. 첫 글자는 영문 또는 숫자여야 합니다.',

@@ -8,7 +8,9 @@ import LanguageMenu from './LanguageMenu';
 import Turnstile, { turnstileSiteKey } from './Turnstile';
 import Logo from './Logo';
 import InviteGate from './InviteGate';
+import PasswordReset from './PasswordReset';
 import { clearSavedInviteCode, savedInviteCode, takeInviteFromAddress } from '../utils/invite';
+import { minPasswordLength } from '../utils/password';
 import { loadFreshChunk } from '../utils/reloadOnStaleChunk';
 import type { SignInAction } from '../App';
 
@@ -20,6 +22,10 @@ const invitedByLink = takeInviteFromAddress();
 const signInKey = 'my-studio-sign-in-action';
 // The screen's address before sign-in; the auth redirect returns to the bare site address.
 const returnKey = 'my-studio-sign-in-return';
+// Set when a reset link is requested; the link only works in the browser that asked for it.
+const resetKey = 'my-studio-password-reset';
+
+type Mode = 'signin' | 'signup' | 'reset';
 
 function restoreAddress() {
   try {
@@ -52,6 +58,16 @@ function callbackFailed() {
   );
 }
 
+function takeResetRequest() {
+  try {
+    const requested = localStorage.getItem(resetKey) !== null;
+    localStorage.removeItem(resetKey);
+    return requested;
+  } catch {
+    return false;
+  }
+}
+
 function googleAvatar(user: User) {
   const identity = user.identities?.find((entry) => entry.provider === 'google');
   if (!identity && user.app_metadata.provider !== 'google') return undefined;
@@ -74,16 +90,20 @@ export default function AuthGate() {
   const { t } = useTranslation();
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(Boolean(supabase));
+  // People arriving from an invite link most likely need an account first.
+  const [mode, setMode] = useState<Mode>(invitedByLink ? 'signup' : 'signin');
   const [email, setEmail] = useState('');
-  // Optional: accounts that set a password sign in with it instead of an emailed link.
   const [password, setPassword] = useState('');
-  const [sentTo, setSentTo] = useState('');
+  const [passwordConfirm, setPasswordConfirm] = useState('');
+  const [sent, setSent] = useState<{ kind: 'confirm' | 'reset'; email: string } | null>(null);
   const [pending, setPending] = useState<'email' | 'google' | null>(null);
   const [error, setError] = useState('');
   const [loginAction, setLoginAction] = useState(savedAction);
-  // A failed email link keeps the sign-in page open so a new link can be requested here.
+  // A failed email link keeps the sign-in page open with an explanation.
   const [linkFailed, setLinkFailed] = useState(false);
-  // Email links need a fresh bot check each time when a Turnstile site key is configured.
+  // A reset link opened in this browser asks for a new password before anything else.
+  const [recovering, setRecovering] = useState(false);
+  // Email forms need a fresh bot check each time when a Turnstile site key is configured.
   const [captchaToken, setCaptchaToken] = useState('');
   const [captchaReset, setCaptchaReset] = useState(0);
   // Turnstile loads only once email sign-in starts, so Google sign-in and browsing never run it.
@@ -99,8 +119,8 @@ export default function AuthGate() {
   const [inviteCopied, setInviteCopied] = useState(false);
   const inviteCode = invitePrompt ? savedInviteCode() : '';
 
-  // The code joins automatically after sign-in here; it is shown in case sign-in finishes
-  // in another browser or app, where the code has to be typed in.
+  // Email sign-ups carry the code in the account, so confirming in any browser still joins.
+  // The code stays on screen for Google sign-in finished in another browser or app.
   async function copyInviteCode() {
     try {
       await navigator.clipboard.writeText(inviteCode);
@@ -130,25 +150,38 @@ export default function AuthGate() {
     }
   }
 
+  function switchMode(next: Mode) {
+    setMode(next);
+    setError('');
+    setSent(null);
+    setPassword('');
+    setPasswordConfirm('');
+  }
+
   useEffect(() => {
     if (!supabase) return;
     const callbackError = callbackFailed();
     const callbackCode = new URLSearchParams(window.location.search).has('code');
+    const resetRequested = callbackCode && takeResetRequest();
     const { data } = supabase.auth.onAuthStateChange((event, next) => {
       if (next) restoreAddress();
       setSession(next);
+      if (event === 'PASSWORD_RECOVERY' || (next && resetRequested)) setRecovering(true);
       if (event === 'INITIAL_SESSION') {
         setLoading(false);
         if (!next && (callbackError || callbackCode)) {
           setLinkFailed(true);
-          setError('The sign-in link could not be verified.');
+          setMode('signin');
+          setError(
+            'This link could not sign you in here. If you just confirmed your email, sign in with your email and password.',
+          );
           // Drop the used link parameters so a refresh does not retry them.
           window.history.replaceState(null, '', authRedirect());
         }
       }
       if (event === 'SIGNED_IN') {
         setError('');
-        setSentTo('');
+        setSent(null);
         setPending(null);
       }
     });
@@ -172,52 +205,90 @@ export default function AuthGate() {
     };
   }, [userId, membershipCheck]);
 
-  async function signIn(method: 'email' | 'google', event?: FormEvent<HTMLFormElement>) {
-    event?.preventDefault();
+  async function signInWithGoogle() {
     if (!supabase || pending) return;
     setError('');
-    setSentTo('');
-    setPending(method);
+    setPending('google');
+    const { error } = await supabase.auth.signInWithOAuth({
+      provider: 'google',
+      options: { redirectTo: authRedirect() },
+    });
+    if (error) {
+      setError('Could not start Google sign-in.');
+      setPending(null);
+    }
+  }
+
+  async function submit(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase || pending) return;
     const address = email.trim();
-    try {
-      if (method === 'google') {
-        const { error } = await supabase.auth.signInWithOAuth({
-          provider: 'google',
-          options: { redirectTo: authRedirect() },
-        });
-        if (error) throw error;
+    const captcha = turnstileSiteKey ? { captchaToken } : {};
+    setError('');
+    setSent(null);
+    if (mode === 'signup') {
+      if (password.length < minPasswordLength) {
+        setError('Use at least {{min}} characters.');
         return;
       }
-      if (password) {
-        const { error } = await supabase.auth.signInWithPassword({
-          email: address,
-          password,
-          ...(turnstileSiteKey ? { options: { captchaToken } } : {}),
-        });
-        if (error) {
-          setError(
-            error.code === 'invalid_credentials'
-              ? 'The email or password is incorrect. Leave the password empty to get a sign-in link.'
-              : 'Could not sign in. Try again.',
-          );
-        } else setPassword('');
-      } else {
-        const { error } = await supabase.auth.signInWithOtp({
-          email: address,
-          options: {
-            emailRedirectTo: authRedirect(),
-            ...(turnstileSiteKey ? { captchaToken } : {}),
-          },
-        });
-        if (error) throw error;
-        setSentTo(address);
+      if (password !== passwordConfirm) {
+        setError('The passwords do not match.');
+        return;
       }
-    } catch {
-      setError(
-        method === 'email' ? 'Could not send a sign-in link.' : 'Could not start Google sign-in.',
-      );
     }
-    if (method === 'email' && turnstileSiteKey) setCaptchaReset((value) => value + 1);
+    setPending('email');
+    if (mode === 'signin') {
+      const { error } = await supabase.auth.signInWithPassword({
+        email: address,
+        password,
+        ...(turnstileSiteKey ? { options: captcha } : {}),
+      });
+      if (error)
+        setError(
+          error.code === 'invalid_credentials'
+            ? 'The email or password is incorrect.'
+            : error.code === 'email_not_confirmed'
+              ? 'Confirm your email first. Open the link in the confirmation email.'
+              : 'Could not sign in. Try again.',
+        );
+    } else if (mode === 'signup') {
+      const { data, error } = await supabase.auth.signUp({
+        email: address,
+        password,
+        options: {
+          emailRedirectTo: authRedirect(),
+          ...(inviteCode ? { data: { invite_code: inviteCode } } : {}),
+          ...captcha,
+        },
+      });
+      if (error)
+        setError(
+          error.code === 'weak_password'
+            ? 'Choose a stronger password.'
+            : error.code === 'user_already_exists'
+              ? 'This email already has an account. Sign in instead.'
+              : 'Could not create the account. Try again.',
+        );
+      // An existing confirmed email comes back as a user without identities.
+      else if (data.user && data.user.identities?.length === 0)
+        setError('This email already has an account. Sign in instead.');
+      else if (!data.session) setSent({ kind: 'confirm', email: address });
+    } else {
+      const { error } = await supabase.auth.resetPasswordForEmail(address, {
+        redirectTo: authRedirect(),
+        ...captcha,
+      });
+      if (error) setError('Could not send the reset link. Try again.');
+      else {
+        try {
+          localStorage.setItem(resetKey, '1');
+        } catch {
+          // The reset link still signs in; the new password can be set from the account menu.
+        }
+        setSent({ kind: 'reset', email: address });
+      }
+    }
+    if (turnstileSiteKey) setCaptchaReset((value) => value + 1);
     setPending(null);
   }
 
@@ -228,11 +299,14 @@ export default function AuthGate() {
   );
   // Wait for the stored session so the gallery restores signed-in screens from the address.
   if (loading) return opening;
+  if (session && recovering) return <PasswordReset done={() => setRecovering(false)} />;
   if (session && membership?.userId !== session.user.id) return opening;
   if (session && membership?.state !== 'member') {
+    const metadataCode = session.user.user_metadata?.invite_code;
     return (
       <InviteGate
         email={session.user.email ?? ''}
+        accountCode={typeof metadataCode === 'string' ? metadataCode : ''}
         checkFailed={membership?.state === 'error'}
         suspended={membership?.state === 'suspended'}
         retryCheck={() => {
@@ -261,6 +335,12 @@ export default function AuthGate() {
     );
   }
 
+  const submitLabel = {
+    signin: pending === 'email' ? 'Signing in…' : 'Sign in',
+    signup: pending === 'email' ? 'Creating account…' : 'Create account',
+    reset: pending === 'email' ? 'Sending link…' : 'Send reset link',
+  }[mode];
+
   return (
     <main className="auth-page">
       <div className="auth-panel">
@@ -274,11 +354,11 @@ export default function AuthGate() {
           <header className="auth-heading">
             <Logo />
             <h1 id="auth-title">Art Recipe</h1>
-            {!loading && supabase && (
+            {supabase && (
               <p>
                 {t(
                   invitePrompt
-                    ? 'You are invited to Art Recipe. Sign in to join.'
+                    ? 'You are invited to Art Recipe. Create an account to join.'
                     : 'Sign in to your private gallery.',
                 )}
               </p>
@@ -296,22 +376,44 @@ export default function AuthGate() {
               <p>{t('Signing in from another browser or app? Enter this code there.')}</p>
             </div>
           )}
-          {loading ? (
-            <p role="status">{t('Restoring your session…')}</p>
-          ) : !supabase ? (
+          {!supabase ? (
             <p>{t('Sign-in setup is required.')}</p>
           ) : (
             <>
-              <button
-                className="secondary auth-google"
-                disabled={Boolean(pending)}
-                onClick={() => void signIn('google')}
-              >
-                <img src={googleLogo} alt="" width="20" height="20" />
-                {t(pending === 'google' ? 'Opening Google…' : 'Continue with Google')}
-              </button>
-              <div className="auth-divider">{t('Or use email')}</div>
-              <form onSubmit={(event) => void signIn('email', event)}>
+              {mode !== 'reset' && (
+                <>
+                  <div className="auth-tabs" role="tablist">
+                    {(['signin', 'signup'] as const).map((tab) => (
+                      <button
+                        key={tab}
+                        type="button"
+                        role="tab"
+                        aria-selected={mode === tab}
+                        onClick={() => switchMode(tab)}
+                      >
+                        {t(tab === 'signin' ? 'Sign in' : 'Sign up')}
+                      </button>
+                    ))}
+                  </div>
+                  <button
+                    className="secondary auth-google"
+                    disabled={Boolean(pending)}
+                    onClick={() => void signInWithGoogle()}
+                  >
+                    <img src={googleLogo} alt="" width="20" height="20" />
+                    {t(pending === 'google' ? 'Opening Google…' : 'Continue with Google')}
+                  </button>
+                  <div className="auth-divider">
+                    {t(mode === 'signup' ? 'Or sign up with email' : 'Or use email')}
+                  </div>
+                </>
+              )}
+              {mode === 'reset' && (
+                <p className="auth-hint">
+                  {t('Enter your email. We will send a link to set a new password.')}
+                </p>
+              )}
+              <form onSubmit={(event) => void submit(event)}>
                 <label htmlFor="auth-email">{t('Email address')}</label>
                 <input
                   id="auth-email"
@@ -325,18 +427,36 @@ export default function AuthGate() {
                     setCaptchaStarted(true);
                   }}
                 />
-                <label htmlFor="auth-password">{t('Password (if you set one)')}</label>
-                <input
-                  id="auth-password"
-                  type="password"
-                  autoComplete="current-password"
-                  value={password}
-                  aria-describedby="auth-password-help"
-                  onChange={(event) => setPassword(event.target.value)}
-                />
-                <p id="auth-password-help" className="auth-hint">
-                  {t('Leave it empty to get a sign-in link by email.')}
-                </p>
+                {mode !== 'reset' && (
+                  <>
+                    <label htmlFor="auth-password">
+                      {t(mode === 'signup' ? 'Password ({{min}}+ characters)' : 'Password', {
+                        min: minPasswordLength,
+                      })}
+                    </label>
+                    <input
+                      id="auth-password"
+                      type="password"
+                      autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+                      required
+                      value={password}
+                      onChange={(event) => setPassword(event.target.value)}
+                    />
+                  </>
+                )}
+                {mode === 'signup' && (
+                  <>
+                    <label htmlFor="auth-password-confirm">{t('Confirm password')}</label>
+                    <input
+                      id="auth-password-confirm"
+                      type="password"
+                      autoComplete="new-password"
+                      required
+                      value={passwordConfirm}
+                      onChange={(event) => setPasswordConfirm(event.target.value)}
+                    />
+                  </>
+                )}
                 {turnstileSiteKey && captchaStarted && (
                   <Turnstile onToken={setCaptchaToken} resetKey={captchaReset} />
                 )}
@@ -347,25 +467,30 @@ export default function AuthGate() {
                   }
                   type="submit"
                 >
-                  {t(
-                    password
-                      ? pending === 'email'
-                        ? 'Signing in…'
-                        : 'Sign in'
-                      : pending === 'email'
-                        ? 'Sending link…'
-                        : 'Send sign-in link',
-                  )}
+                  {t(submitLabel)}
                 </button>
               </form>
-              {sentTo && (
+              {mode === 'signin' && (
+                <button className="auth-link" type="button" onClick={() => switchMode('reset')}>
+                  {t('Forgot your password?')}
+                </button>
+              )}
+              {mode === 'reset' && (
+                <button className="auth-link" type="button" onClick={() => switchMode('signin')}>
+                  {t('Back to sign in')}
+                </button>
+              )}
+              {sent && (
                 <p className="auth-sent" role="status">
-                  {t('We sent a sign-in link to {{email}}. Open it in this browser.', {
-                    email: sentTo,
-                  })}
+                  {t(
+                    sent.kind === 'confirm'
+                      ? 'We sent a confirmation email to {{email}}. Open the link to finish joining. If it opens in another browser, sign in there with your email and password.'
+                      : 'We sent a password reset link to {{email}}. Open it in this browser.',
+                    { email: sent.email },
+                  )}
                 </p>
               )}
-              {error && <p role="alert">{t(error)}</p>}
+              {error && <p role="alert">{t(error, { min: minPasswordLength })}</p>}
             </>
           )}
         </section>
