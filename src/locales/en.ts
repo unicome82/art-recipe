@@ -355,7 +355,6 @@ const translation: Record<string, string> = {
   'Could not read the clipboard. Allow pasting and try again.':
     'Could not read the clipboard. Allow pasting and try again.',
   'Admin tools': 'Admin tools',
-  Hide: 'Hide',
   'Hide this image from the public gallery?': 'Hide this image from the public gallery?',
   'Delete this image for good? This cannot be undone.':
     'Delete this image for good? This cannot be undone.',
@@ -368,6 +367,14 @@ const translation: Record<string, string> = {
     'Delete {{name}} for good? This cannot be undone.',
   'Hidden by admin': 'Hidden by admin',
   'Hidden while stopped': 'Hidden while stopped',
+  Unpublish: 'Unpublish',
+  'Suspend uploader': 'Suspend uploader',
+  'Delete permanently': 'Delete permanently',
+  'Stop the account that uploaded this image? Its public images will be hidden until it is resumed.':
+    'Stop the account that uploaded this image? Its public images will be hidden until it is resumed.',
+  'Could not stop the uploader. Admin accounts cannot be stopped.':
+    'Could not stop the uploader. Admin accounts cannot be stopped.',
+  'Uploader suspended.': 'Uploader suspended.',
   'Change plan': 'Change plan',
   'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.':
     'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.',

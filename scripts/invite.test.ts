@@ -171,3 +171,12 @@ test('admin moderation is limited to admins and hidden images stay private', () 
   );
   assert.ok(sql.includes("hidden_reason = 'suspended'"));
 });
+
+test('suspending an image owner goes through the admin-only suspension', () => {
+  const sql = readFileSync(
+    new URL('../supabase/migrations/202612020008_suspend_image_owner.sql', import.meta.url),
+    'utf8',
+  );
+  assert.ok(sql.includes('perform public.require_studio_admin();'));
+  assert.ok(sql.includes('perform public.set_member_suspended(owner_id, true);'));
+});

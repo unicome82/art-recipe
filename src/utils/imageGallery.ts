@@ -115,6 +115,13 @@ export async function adminRemoveImage(id: string) {
   if (done.error) throw done.error;
 }
 
+// Stops the account that uploaded the image; the server hides its public images too.
+export async function adminSuspendImageOwner(id: string) {
+  if (!supabase) throw new Error('Storage unavailable');
+  const { error } = await supabase.rpc('admin_suspend_image_owner', { image_id: id });
+  if (error) throw error;
+}
+
 export async function adminHideImage(id: string, hide: boolean) {
   if (!supabase) throw new Error('Storage unavailable');
   const { error } = await supabase.rpc('admin_hide_image', { image_id: id, hide });

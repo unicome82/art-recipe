@@ -355,7 +355,6 @@ const translation: Record<string, string> = {
   'Could not read the clipboard. Allow pasting and try again.':
     '클립보드를 읽지 못했습니다. 붙여넣기를 허용한 뒤 다시 시도해 주세요.',
   'Admin tools': '관리자 도구',
-  Hide: '숨기기',
   'Hide this image from the public gallery?': '이 이미지를 공개 갤러리에서 숨길까요?',
   'Delete this image for good? This cannot be undone.':
     '이 이미지를 완전히 삭제할까요? 되돌릴 수 없습니다.',
@@ -368,6 +367,14 @@ const translation: Record<string, string> = {
     '{{name}}을(를) 완전히 삭제할까요? 되돌릴 수 없습니다.',
   'Hidden by admin': '관리자가 숨김',
   'Hidden while stopped': '계정 중지로 숨김',
+  Unpublish: '게시 중단',
+  'Suspend uploader': '작성자 이용 정지',
+  'Delete permanently': '영구 삭제',
+  'Stop the account that uploaded this image? Its public images will be hidden until it is resumed.':
+    '이 이미지를 올린 계정의 이용을 정지할까요? 정지를 해제할 때까지 그 계정의 공개 이미지가 모두 숨겨집니다.',
+  'Could not stop the uploader. Admin accounts cannot be stopped.':
+    '작성자 이용을 정지하지 못했습니다. 관리자 계정은 정지할 수 없습니다.',
+  'Uploader suspended.': '작성자 이용을 정지했습니다.',
   'Change plan': '요금제 변경하기',
   'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.':
     '영문, 숫자, 하이픈, 밑줄을 사용해 {{min}}~{{max}}자로 입력해 주세요. 첫 글자는 영문 또는 숫자여야 합니다.',

@@ -26,6 +26,7 @@ import {
   useGalleryImage,
   useImageGallery,
   adminHideImage,
+  adminSuspendImageOwner,
   adminRemoveImage,
   usePublicFavorites,
   usePublicGallery,
@@ -829,6 +830,17 @@ export default function App({
                         publicGallery.refresh();
                         setSelectedId((current) => (current === selected.id ? null : current));
                         showToast('Image hidden.');
+                        return true;
+                      },
+                      suspend: async () => {
+                        try {
+                          await adminSuspendImageOwner(selected.id);
+                        } catch {
+                          return false;
+                        }
+                        publicGallery.refresh();
+                        setSelectedId((current) => (current === selected.id ? null : current));
+                        showToast('Uploader suspended.');
                         return true;
                       },
                       remove: async () => {

@@ -17,7 +17,11 @@ interface Props {
   restore?: () => void;
   remove?: () => Promise<boolean>;
   // Admin-only tools for another member's image.
-  moderate?: { hide: () => Promise<boolean>; remove: () => Promise<boolean> };
+  moderate?: {
+    hide: () => Promise<boolean>;
+    remove: () => Promise<boolean>;
+    suspend: () => Promise<boolean>;
+  };
   update?: (name: string, visibility: ImageVisibility, promptId?: string) => Promise<string | null>;
   prompts: { id: string; name: string }[];
   promptsReady: boolean;
@@ -43,20 +47,30 @@ export default function ImageDetail(p: Props) {
   const [moderating, setModerating] = useState(false);
   const [moderateError, setModerateError] = useState('');
 
-  async function moderate(action: 'hide' | 'remove') {
+  const moderation = {
+    hide: {
+      question: 'Hide this image from the public gallery?',
+      failure: 'Could not hide the image.',
+    },
+    remove: {
+      question: 'Delete this image for good? This cannot be undone.',
+      failure: 'Could not delete the image. Try again.',
+    },
+    suspend: {
+      question:
+        'Stop the account that uploaded this image? Its public images will be hidden until it is resumed.',
+      failure: 'Could not stop the uploader. Admin accounts cannot be stopped.',
+    },
+  } as const;
+
+  async function moderate(action: keyof typeof moderation) {
     if (!p.moderate || moderating) return;
-    const question =
-      action === 'hide'
-        ? 'Hide this image from the public gallery?'
-        : 'Delete this image for good? This cannot be undone.';
-    if (!window.confirm(t(question))) return;
+    if (!window.confirm(t(moderation[action].question))) return;
     setModerating(true);
     setModerateError('');
     const done = await p.moderate[action]();
     if (!done) {
-      setModerateError(
-        action === 'hide' ? 'Could not hide the image.' : 'Could not delete the image. Try again.',
-      );
+      setModerateError(moderation[action].failure);
       setModerating(false);
     }
   }
@@ -90,7 +104,16 @@ export default function ImageDetail(p: Props) {
               onClick={() => void moderate('hide')}
             >
               <Icon name="visibility_off" size="16" />
-              {t('Hide')}
+              {t('Unpublish')}
+            </button>
+            <button
+              className="secondary"
+              type="button"
+              disabled={moderating}
+              onClick={() => void moderate('suspend')}
+            >
+              <Icon name="block" size="16" />
+              {t('Suspend uploader')}
             </button>
             <button
               className="secondary"
@@ -99,7 +122,7 @@ export default function ImageDetail(p: Props) {
               onClick={() => void moderate('remove')}
             >
               <Icon name="delete" size="16" />
-              {t('Delete')}
+              {t('Delete permanently')}
             </button>
             {moderateError && <p role="alert">{t(moderateError)}</p>}
           </div>
