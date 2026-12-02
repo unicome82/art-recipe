@@ -4,7 +4,7 @@ import Icon from './Icon';
 import PlanDialog from './PlanDialog';
 import InviteCodes, { type InviteCodesHandle } from './InviteCodes';
 import { supabase } from '../utils/supabase';
-import { formatBytes, freePlan } from '../utils/plans';
+import { freePlan } from '../utils/plans';
 import {
   filenamePrefix,
   maxFilenamePrefixLength,
@@ -214,9 +214,9 @@ export default function AccountMenu({
                 {typeof count === 'number' && (
                   <span className="account-count">
                     {unit === 'bytes'
-                      ? `${t('{{percent}}% in use', {
+                      ? t('{{percent}}% in use', {
                           percent: Math.min(100, Math.round((count / limit) * 100)),
-                        })} (${formatBytes(count, i18n.resolvedLanguage)} / ${formatBytes(limit, i18n.resolvedLanguage)})`
+                        })
                       : `${format.format(count)} / ${format.format(limit)}`}
                   </span>
                 )}

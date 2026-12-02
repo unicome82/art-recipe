@@ -1823,8 +1823,10 @@ textarea,
         gap: 12px;
       }
     }
+    // Usage values use the small 11px label size, as the user asked.
     .account-count {
       color: $muted;
+      font-size: $option-heading-font-size;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
     }
