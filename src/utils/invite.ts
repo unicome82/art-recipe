@@ -8,13 +8,14 @@ export function normalizeInviteCode(value: string) {
   return value.trim().toUpperCase();
 }
 
-export type InviteResult = 'joined' | 'member' | 'suspended' | 'invalid' | 'limited';
+export type InviteResult = 'joined' | 'member' | 'suspended' | 'full' | 'invalid' | 'limited';
 
 export function isInviteResult(value: unknown): value is InviteResult {
   return (
     value === 'joined' ||
     value === 'member' ||
     value === 'suspended' ||
+    value === 'full' ||
     value === 'invalid' ||
     value === 'limited'
   );
@@ -63,8 +64,10 @@ export function generateInviteCode(
   return `ART-${Array.from(bytes, (byte) => codeAlphabet[byte % codeAlphabet.length]).join('')}`;
 }
 
-// People per code, counting the admin who shares it; the server stores the invite seats left.
-export const defaultInviteUses = 20;
+// Invited members in total, admins not counted; matches the cap in the invite details migration.
+export const memberLimit = 20;
+// A single code may fill every invited seat.
+export const defaultInviteUses = memberLimit;
 export const defaultInviteDays = 30;
 export const maxInviteUses = 1000;
 export const maxInviteNoteLength = 100;
@@ -76,6 +79,7 @@ export interface InviteCode {
   expires_at: string | null;
   note: string | null;
   created_at: string;
+  stopped_at: string | null;
 }
 
 export interface StudioMember {
@@ -85,23 +89,15 @@ export interface StudioMember {
   invite_code: string | null;
   suspended_at: string | null;
   is_admin: boolean;
+  image_count: number;
+  prompt_count: number;
+  last_sign_in_at: string | null;
 }
 
-// Every code that still accepts people, newest first; several can be shared at once.
-export function activeInviteCodes(codes: InviteCode[], now = Date.now()) {
-  return [...codes]
-    .filter((invite) => inviteStatus(invite, now) === 'active')
-    .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
-}
-
-export type InviteStatus = 'active' | 'expired' | 'used-up';
-
-// The admin counts as the first person on every code, so a 20-person code invites 19 others.
-export function inviteSeats(invite: Pick<InviteCode, 'used_count' | 'max_uses'>) {
-  return { used: invite.used_count + 1, total: invite.max_uses + 1 };
-}
+export type InviteStatus = 'active' | 'stopped' | 'expired' | 'used-up';
 
 export function inviteStatus(invite: InviteCode, now = Date.now()): InviteStatus {
+  if (invite.stopped_at) return 'stopped';
   if (invite.expires_at && Date.parse(invite.expires_at) <= now) return 'expired';
   if (invite.used_count >= invite.max_uses) return 'used-up';
   return 'active';

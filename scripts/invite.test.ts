@@ -2,9 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  activeInviteCodes,
   defaultInviteUses,
-  inviteSeats,
+  memberLimit,
   isInviteResult,
   endOfLocalDay,
   generateInviteCode,
@@ -23,6 +22,10 @@ const admin = readFileSync(
 );
 const members = readFileSync(
   new URL('../supabase/migrations/202612020002_list_studio_members.sql', import.meta.url),
+  'utf8',
+);
+const details = readFileSync(
+  new URL('../supabase/migrations/202612020004_invite_details.sql', import.meta.url),
   'utf8',
 );
 const suspension = readFileSync(
@@ -45,6 +48,7 @@ test('invite status reports expired, used-up and active codes', () => {
     expires_at: '2026-12-31T00:00:00Z',
     note: null,
     created_at: '2026-12-01T00:00:00Z',
+    stopped_at: null,
   };
   const now = Date.parse('2026-12-02T00:00:00Z');
   assert.equal(inviteStatus(base, now), 'active');
@@ -82,29 +86,6 @@ test('admin invite functions check admin access and share the client limits', ()
   assert.doesNotMatch(admin, /grant execute on function[^;]*require_studio_admin/);
 });
 
-test('active invite codes are the ones that still accept people, newest first', () => {
-  const now = Date.parse('2026-12-02T00:00:00Z');
-  const invite = (code: string, created: string, extra: Partial<InviteCode> = {}): InviteCode => ({
-    code,
-    max_uses: 20,
-    used_count: 0,
-    expires_at: '2027-01-01T00:00:00Z',
-    note: null,
-    created_at: created,
-    ...extra,
-  });
-  const codes = [
-    invite('ART-OLD', '2026-11-01T00:00:00Z'),
-    invite('ART-FULL', '2026-12-01T00:00:00Z', { used_count: 20 }),
-    invite('ART-NEW', '2026-11-20T00:00:00Z'),
-  ];
-  assert.deepEqual(
-    activeInviteCodes(codes, now).map((invite) => invite.code),
-    ['ART-NEW', 'ART-OLD'],
-  );
-  assert.deepEqual(activeInviteCodes([codes[1]], now), []);
-});
-
 test('the member list is limited to admin accounts', () => {
   assert.ok(members.includes('perform public.require_studio_admin();'));
   assert.match(
@@ -125,10 +106,30 @@ test('suspended accounts are blocked and only the admin can change them', () => 
   assert.ok(suspension.includes("'suspended'"));
 });
 
-test('the admin counts as the first person on every code', () => {
-  assert.deepEqual(inviteSeats({ used_count: 0, max_uses: defaultInviteUses - 1 }), {
-    used: 1,
-    total: defaultInviteUses,
-  });
-  assert.deepEqual(inviteSeats({ used_count: 2, max_uses: 19 }), { used: 3, total: 20 });
+test('stopped codes report as stopped before any other status', () => {
+  const invite = {
+    code: 'ART-STOP',
+    max_uses: 20,
+    used_count: 20,
+    expires_at: '2026-12-01T00:00:00Z',
+    note: null,
+    created_at: '2026-11-01T00:00:00Z',
+    stopped_at: '2026-11-15T00:00:00Z',
+  };
+  assert.equal(inviteStatus(invite, Date.parse('2026-12-02T00:00:00Z')), 'stopped');
+});
+
+test('the server caps invited members, admins not counted, at the client limit', () => {
+  assert.equal(defaultInviteUses, memberLimit);
+  assert.ok(details.includes(`) >= ${memberLimit} then\n    return 'full';`));
+  assert.match(
+    details,
+    /not exists \(select 1 from public\.studio_admins a where a\.user_id = m\.user_id\)/,
+  );
+  assert.ok(isInviteResult('full'));
+  for (const name of ['list_invite_codes', 'list_studio_members', 'stop_invite_code']) {
+    const start = details.indexOf(`function public.${name}(`);
+    const body = details.slice(start, details.indexOf('$$;', start));
+    assert.ok(start >= 0 && body.includes('perform public.require_studio_admin();'), name);
+  }
 });

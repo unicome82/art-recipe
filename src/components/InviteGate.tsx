@@ -15,6 +15,7 @@ import Logo from './Logo';
 const messages = {
   invalid: 'This invite code is not valid or has been used up.',
   limited: 'Too many attempts. Try again in an hour.',
+  full: 'All member spots are taken.',
   error: 'Could not check the invite code. Try again.',
   check: 'Could not check your invitation.',
 } as const;
