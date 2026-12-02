@@ -32,6 +32,28 @@
     }
   }
 }
+// An input whose small label sits on its top-left border line.
+.field {
+  position: relative;
+  label {
+    position: absolute;
+    top: 0;
+    left: 12px;
+    z-index: 1;
+    padding: 0 4px;
+    background: $page;
+    color: $muted;
+    font-size: 12px;
+    line-height: 1;
+    transform: translateY(-50%);
+  }
+  &:focus-within label {
+    color: $ink;
+  }
+  &:has([aria-invalid='true']) label {
+    color: $error;
+  }
+}
 .icon-button {
   @include flex-row($justify: center, $display: inline-flex);
   width: var(--icon-button-size, 32px);
@@ -1671,10 +1693,12 @@ textarea,
     content: '';
     background: #c54c1c url('../assets/login-art.webp') center / cover no-repeat;
   }
-  // Phones keep the artwork as a band above the form.
+  // Phones show the form alone, full screen.
   @media (max-width: $mobile) {
     grid-template-columns: minmax(0, 1fr);
-    grid-template-rows: clamp(96px, 14dvh, 160px) auto;
+    &::before {
+      display: none;
+    }
   }
 }
 .auth-panel {
@@ -1684,6 +1708,10 @@ textarea,
   .auth-toolbar {
     @include flex-row($justify: space-between);
     margin-inline: -8px;
+  }
+  .auth-back-icon {
+    width: 44px;
+    height: 44px;
   }
   .auth-back {
     @include flex-row($gap: 4px, $display: inline-flex);
@@ -1719,19 +1747,12 @@ textarea,
     }
     p {
       font-size: 14px;
+      text-wrap: balance;
     }
   }
-  // The brand stays small; the title says what the screen is for.
+  // The gallery header's brand mark; the title under it says what the screen is for.
   .auth-brand {
-    @include flex-row($gap: 8px);
     margin-bottom: 12px;
-    color: $ink;
-    font-size: 14px;
-    font-weight: 800;
-    .brand-logo {
-      width: 20px;
-      height: 16px;
-    }
   }
   // Result screens lead with an icon; errors and blocks use the error color.
   .auth-status {
@@ -1812,14 +1833,18 @@ textarea,
   :is(form, .auth-actions) {
     @include flex-column;
     gap: 8px;
-    label {
-      font-size: 13px;
-    }
-    input + label {
-      margin-top: 8px;
+    .field + .field {
+      margin-top: 12px;
     }
     .primary {
       margin-top: 8px;
+    }
+    // Left-aligned, just above the sign-in button.
+    .auth-forgot {
+      align-self: flex-start;
+      min-height: 36px;
+      margin-top: 4px;
+      padding: 0;
     }
     [role='alert'] {
       font-size: 13px;

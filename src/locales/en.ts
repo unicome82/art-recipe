@@ -408,7 +408,7 @@ const translation: Record<string, string> = {
   'The current password is incorrect.': 'The current password is incorrect.',
   'Could not change the password. Try again.': 'Could not change the password. Try again.',
   'Joining is by invitation only. Open the invite link you received to sign up.':
-    'Sign-up is by invitation only.',
+    'This site is private. Only invited people can sign up.',
   'Sign-up needs a valid invite link. Ask for a new invite.': 'A valid invite link is required.',
   'This invite link is no longer valid. Ask for a new invite.': 'This invite link cannot be used',
   'Change plan': 'Change plan',

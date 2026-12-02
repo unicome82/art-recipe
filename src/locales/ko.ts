@@ -408,7 +408,7 @@ const translation: Record<string, string> = {
   'Could not change the password. Try again.':
     '비밀번호를 변경하지 못했습니다. 다시 시도해 주세요.',
   'Joining is by invitation only. Open the invite link you received to sign up.':
-    '초대받은 분만 가입할 수 있습니다.',
+    '이 사이트는 프라이빗하게 운영됩니다. 초대받은 사람만 가입할 수 있습니다.',
   'Sign-up needs a valid invite link. Ask for a new invite.': '유효한 초대 링크가 필요합니다.',
   'This invite link is no longer valid. Ask for a new invite.': '사용할 수 없는 초대 링크입니다',
   'Change plan': '요금제 변경하기',

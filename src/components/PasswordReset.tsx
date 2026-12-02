@@ -44,29 +44,34 @@ export default function PasswordReset({ finish }: { finish: (changed: boolean) =
       title={t('Set a new password')}
     >
       <form onSubmit={(event) => void save(event)}>
-        <label htmlFor="reset-password">{t('New password')}</label>
-        <input
-          id="reset-password"
-          type="password"
-          autoComplete="new-password"
-          placeholder={t('{{min}}+ characters', { min: minPasswordLength })}
-          required
-          value={password}
-          aria-invalid={
-            error === 'Use at least {{min}} characters.' || error === 'Choose a stronger password.'
-          }
-          onChange={(event) => setPassword(event.target.value)}
-        />
-        <label htmlFor="reset-password-confirm">{t('Confirm password')}</label>
-        <input
-          id="reset-password-confirm"
-          type="password"
-          autoComplete="new-password"
-          required
-          value={confirm}
-          aria-invalid={error === 'The passwords do not match.'}
-          onChange={(event) => setConfirm(event.target.value)}
-        />
+        <div className="field">
+          <label htmlFor="reset-password">{t('New password')}</label>
+          <input
+            id="reset-password"
+            type="password"
+            autoComplete="new-password"
+            placeholder={t('{{min}}+ characters', { min: minPasswordLength })}
+            required
+            value={password}
+            aria-invalid={
+              error === 'Use at least {{min}} characters.' ||
+              error === 'Choose a stronger password.'
+            }
+            onChange={(event) => setPassword(event.target.value)}
+          />
+        </div>
+        <div className="field">
+          <label htmlFor="reset-password-confirm">{t('Confirm password')}</label>
+          <input
+            id="reset-password-confirm"
+            type="password"
+            autoComplete="new-password"
+            required
+            value={confirm}
+            aria-invalid={error === 'The passwords do not match.'}
+            onChange={(event) => setConfirm(event.target.value)}
+          />
+        </div>
         <button className="primary" type="submit" disabled={pending}>
           {t(pending ? 'Saving…' : 'Save password')}
         </button>

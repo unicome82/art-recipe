@@ -472,7 +472,7 @@ export default function AuthGate() {
   if (!session && resetDone) {
     return (
       <AuthScreen
-        back={{ label: t('Back to gallery'), onClick: () => showLogin(null) }}
+        back={{ label: t('Back to gallery'), icon: true, onClick: () => showLogin(null) }}
         status={{ icon: 'check_circle' }}
         title={t('Your password has been changed')}
       >
@@ -485,7 +485,7 @@ export default function AuthGate() {
   if (!session && inviteInvalid) {
     return (
       <AuthScreen
-        back={{ label: t('Back to gallery'), onClick: () => showLogin(null) }}
+        back={{ label: t('Back to gallery'), icon: true, onClick: () => showLogin(null) }}
         status={{ icon: 'error', error: true }}
         title={t('This invite link is no longer valid. Ask for a new invite.')}
       />
@@ -520,7 +520,7 @@ export default function AuthGate() {
     signup: pending === 'email' ? 'Creating account…' : 'Create account',
     reset: pending === 'email' ? 'Sending link…' : 'Send reset link',
   }[mode];
-  const toGallery = { label: t('Back to gallery'), onClick: () => showLogin(null) };
+  const toGallery = { label: t('Back to gallery'), icon: true, onClick: () => showLogin(null) };
   const invalid = (field: keyof typeof errorFields) => errorFields[field].includes(error);
   const alert = error && <p role="alert">{t(error, { min: minPasswordLength })}</p>;
 
@@ -577,13 +577,15 @@ export default function AuthGate() {
           ? { label: t('Sign in'), arrow: true, onClick: () => switchMode('signin') }
           : toGallery
       }
-      title={t({ signin: 'Sign in', signup: 'Sign up', reset: 'Find password' }[mode])}
+      title={mode === 'signin' ? undefined : t(mode === 'signup' ? 'Sign up' : 'Find password')}
       description={
         mode === 'signup'
           ? t('You are invited to Art Recipe. Create an account to join.')
           : mode === 'reset'
             ? t('Enter your email. We will send a link to set a new password.')
-            : undefined
+            : invitePrompt
+              ? undefined
+              : t('Joining is by invitation only. Open the invite link you received to sign up.')
       }
     >
       {inviteCode && mode !== 'reset' && (
@@ -611,53 +613,70 @@ export default function AuthGate() {
         </>
       )}
       <form onSubmit={(event) => void submit(event)}>
-        <label htmlFor="auth-email">{t('Email address')}</label>
-        <input
-          id="auth-email"
-          type="email"
-          autoComplete="email"
-          required
-          value={email}
-          aria-invalid={invalid('email')}
-          onFocus={() => setCaptchaStarted(true)}
-          onChange={(event) => {
-            setEmail(event.target.value);
-            setCaptchaStarted(true);
-          }}
-        />
+        <div className="field">
+          <label htmlFor="auth-email">{t('Email address')}</label>
+          <input
+            id="auth-email"
+            type="email"
+            autoComplete="email"
+            required
+            value={email}
+            aria-invalid={invalid('email')}
+            onFocus={() => setCaptchaStarted(true)}
+            onChange={(event) => {
+              setEmail(event.target.value);
+              setCaptchaStarted(true);
+            }}
+          />
+        </div>
         {mode !== 'reset' && (
           <>
-            <label htmlFor="auth-password">{t('Password')}</label>
-            <input
-              id="auth-password"
-              type="password"
-              autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-              placeholder={
-                mode === 'signup' ? t('{{min}}+ characters', { min: minPasswordLength }) : undefined
-              }
-              required
-              value={password}
-              aria-invalid={invalid('password')}
-              onChange={(event) => setPassword(event.target.value)}
-            />
+            <div className="field">
+              <label htmlFor="auth-password">{t('Password')}</label>
+              <input
+                id="auth-password"
+                type="password"
+                autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+                placeholder={
+                  mode === 'signup'
+                    ? t('{{min}}+ characters', { min: minPasswordLength })
+                    : undefined
+                }
+                required
+                value={password}
+                aria-invalid={invalid('password')}
+                onChange={(event) => setPassword(event.target.value)}
+              />
+            </div>
           </>
         )}
         {mode === 'signup' && (
           <>
-            <label htmlFor="auth-password-confirm">{t('Confirm password')}</label>
-            <input
-              id="auth-password-confirm"
-              type="password"
-              autoComplete="new-password"
-              required
-              value={passwordConfirm}
-              aria-invalid={invalid('confirm')}
-              onChange={(event) => setPasswordConfirm(event.target.value)}
-            />
+            <div className="field">
+              <label htmlFor="auth-password-confirm">{t('Confirm password')}</label>
+              <input
+                id="auth-password-confirm"
+                type="password"
+                autoComplete="new-password"
+                required
+                value={passwordConfirm}
+                aria-invalid={invalid('confirm')}
+                onChange={(event) => setPasswordConfirm(event.target.value)}
+              />
+            </div>
           </>
         )}
         {turnstileSiteKey && captchaStarted && (
           <Turnstile onToken={setCaptchaToken} resetKey={captchaReset} />
+        )}
+        {mode === 'signin' && (
+          <button
+            className="auth-link auth-forgot"
+            type="button"
+            onClick={() => switchMode('reset')}
+          >
+            {t('Forgot your password?')}
+          </button>
         )}
         <button
           className="primary"
@@ -669,16 +688,6 @@ export default function AuthGate() {
         {/* Errors sit right under the button that caused them. */}
         {alert}
       </form>
-      {mode === 'signin' && (
-        <button className="auth-link" type="button" onClick={() => switchMode('reset')}>
-          {t('Forgot your password?')}
-        </button>
-      )}
-      {!invitePrompt && mode === 'signin' && (
-        <p className="auth-hint">
-          {t('Joining is by invitation only. Open the invite link you received to sign up.')}
-        </p>
-      )}
       {invitePrompt && mode !== 'reset' && (
         <button
           className="auth-link"

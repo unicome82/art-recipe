@@ -138,20 +138,22 @@ export default function InviteGate({
         </div>
       ) : (
         <form onSubmit={submit}>
-          <label htmlFor="invite-code">{t('Invite code')}</label>
-          <input
-            id="invite-code"
-            value={code}
-            maxLength={inviteCodeMaxLength}
-            autoComplete="off"
-            autoCapitalize="characters"
-            spellCheck={false}
-            aria-invalid={error === 'invalid'}
-            onChange={(event) => {
-              setCode(event.currentTarget.value);
-              setError(null);
-            }}
-          />
+          <div className="field">
+            <label htmlFor="invite-code">{t('Invite code')}</label>
+            <input
+              id="invite-code"
+              value={code}
+              maxLength={inviteCodeMaxLength}
+              autoComplete="off"
+              autoCapitalize="characters"
+              spellCheck={false}
+              aria-invalid={error === 'invalid'}
+              onChange={(event) => {
+                setCode(event.currentTarget.value);
+                setError(null);
+              }}
+            />
+          </div>
           <button className="primary" type="submit" disabled={!entered || pending}>
             {t(pending ? 'Checking…' : 'Join')}
           </button>

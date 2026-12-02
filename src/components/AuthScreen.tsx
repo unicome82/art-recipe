@@ -4,9 +4,16 @@ import LanguageMenu from './LanguageMenu';
 import Logo from './Logo';
 
 interface Props {
-  back?: { label: string; onClick: () => void; disabled?: boolean; arrow?: boolean };
-  // What this screen is for; the brand sits small above it.
-  title: string;
+  // `icon` shows only the back arrow, with the label read out instead.
+  back?: {
+    label: string;
+    onClick: () => void;
+    disabled?: boolean;
+    arrow?: boolean;
+    icon?: boolean;
+  };
+  // What this screen is for, under the brand; sign-in has none.
+  title?: string;
   description?: ReactNode;
   // A result screen (mail sent, done, not allowed) leads with an icon.
   status?: { icon: IconName; error?: boolean };
@@ -20,32 +27,46 @@ export default function AuthScreen({ back, title, description, status, children 
       <div className="auth-panel">
         <div className="auth-toolbar">
           {back ? (
-            <button
-              className="auth-back"
-              type="button"
-              disabled={back.disabled}
-              onClick={back.onClick}
-            >
-              {back.arrow && <Icon name="arrow_back" size="16" />}
-              {back.label}
-            </button>
+            back.icon ? (
+              <button
+                className="icon-button auth-back-icon"
+                type="button"
+                aria-label={back.label}
+                title={back.label}
+                disabled={back.disabled}
+                onClick={back.onClick}
+              >
+                <Icon name="arrow_back" size="24" className="w300" />
+              </button>
+            ) : (
+              <button
+                className="auth-back"
+                type="button"
+                disabled={back.disabled}
+                onClick={back.onClick}
+              >
+                {back.arrow && <Icon name="arrow_back" size="16" />}
+                {back.label}
+              </button>
+            )
           ) : (
             <span />
           )}
           <LanguageMenu />
         </div>
-        <section className="auth-card" aria-labelledby="auth-title">
+        <section className="auth-card" aria-label={title ?? 'Art Recipe'}>
           <header className="auth-heading">
-            <p className="auth-brand">
+            {/* The same brand mark as the gallery header. */}
+            <div className="brand auth-brand">
               <Logo />
-              Art Recipe
-            </p>
+              ART RECIPE
+            </div>
             {status && (
               <span className={'auth-status' + (status.error ? ' error' : '')}>
                 <Icon name={status.icon} size="28" />
               </span>
             )}
-            <h1 id="auth-title">{title}</h1>
+            {title && <h1>{title}</h1>}
             {description && <p>{description}</p>}
           </header>
           {children}
