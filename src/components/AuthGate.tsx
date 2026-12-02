@@ -511,7 +511,6 @@ export default function AuthGate() {
                   {t(inviteCopied ? 'Copied' : 'Copy')}
                 </button>
               </div>
-              <p>{t('Signing in from another browser or app? Enter this code there.')}</p>
             </div>
           )}
           {!supabase ? (
@@ -556,15 +555,16 @@ export default function AuthGate() {
                 />
                 {mode !== 'reset' && (
                   <>
-                    <label htmlFor="auth-password">
-                      {t(mode === 'signup' ? 'Password ({{min}}+ characters)' : 'Password', {
-                        min: minPasswordLength,
-                      })}
-                    </label>
+                    <label htmlFor="auth-password">{t('Password')}</label>
                     <input
                       id="auth-password"
                       type="password"
                       autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+                      placeholder={
+                        mode === 'signup'
+                          ? t('{{min}}+ characters', { min: minPasswordLength })
+                          : undefined
+                      }
                       required
                       value={password}
                       onChange={(event) => setPassword(event.target.value)}

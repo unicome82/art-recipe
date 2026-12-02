@@ -107,13 +107,12 @@ const PasswordDialog = forwardRef<PasswordDialogHandle, { email: string }>(funct
             value={current}
             onChange={(event) => setCurrent(event.currentTarget.value)}
           />
-          <label htmlFor={`${id}-new`}>
-            {t('New password ({{min}}+ characters)', { min: minPasswordLength })}
-          </label>
+          <label htmlFor={`${id}-new`}>{t('New password')}</label>
           <input
             id={`${id}-new`}
             type="password"
             autoComplete="new-password"
+            placeholder={t('{{min}}+ characters', { min: minPasswordLength })}
             required
             value={next}
             onChange={(event) => setNext(event.currentTarget.value)}

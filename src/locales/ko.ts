@@ -218,7 +218,7 @@ const translation: Record<string, string> = {
   'Opening Google…': 'Google 로그인으로 이동 중…',
   'Opening your gallery…': '갤러리 여는 중…',
   'Sign-in setup is required.': '로그인 설정이 필요합니다.',
-  'Sign in to your private gallery.': '나만의 갤러리에 로그인하세요.',
+  'Sign in to your private gallery.': '갤러리에 로그인하세요.',
   'Could not start Google sign-in.': 'Google 로그인을 시작하지 못했습니다.',
   Account: '계정',
   'Sign out': '로그아웃',
@@ -267,22 +267,18 @@ const translation: Record<string, string> = {
   'Delete image': '이미지 삭제',
   'Image deleted.': '이미지를 삭제했습니다.',
   'Filename prefix': '파일명 앞머리',
-  'Set a filename prefix ({{min}}–{{max}} English characters).':
-    '파일명 앞머리를 설정해주세요(영문 {{min}}~{{max}}자).',
-  'Leave blank to use the automatic prefix.': '비워두면 자동 앞머리를 사용합니다.',
-  'Art Recipe is invite-only. Enter your invite code to start.':
-    '아트 레시피는 초대제로 운영됩니다. 초대코드를 입력해 시작하세요.',
+  'Set a filename prefix ({{min}}–{{max}} English characters).': '영문 {{min}}~{{max}}자',
+  'Leave blank to use the automatic prefix.': '비워 두면 자동으로 설정됩니다.',
+  'Art Recipe is invite-only. Enter your invite code to start.': '초대코드를 입력하세요.',
   'Invite code': '초대코드',
   Join: '시작하기',
   'Checking…': '확인하는 중…',
-  'This invite code is not valid or has been used up.':
-    '사용할 수 없는 초대코드입니다. 코드를 다시 확인해 주세요.',
-  'Too many attempts. Try again in an hour.':
-    '시도 횟수를 초과했습니다. 1시간 뒤에 다시 시도해 주세요.',
+  'This invite code is not valid or has been used up.': '사용할 수 없는 초대코드입니다.',
+  'Too many attempts. Try again in an hour.': '1시간 뒤에 다시 시도하세요.',
   'Could not check the invite code. Try again.':
     '초대코드를 확인하지 못했습니다. 다시 시도해 주세요.',
   'Could not check your invitation.': '초대 여부를 확인하지 못했습니다.',
-  'Signed in as {{email}}': '{{email}} 계정으로 로그인했습니다',
+  'Signed in as {{email}}': '{{email}}',
   'Choose a plan': '요금제 선택',
   'Paid plans are coming soon. Prices may change.':
     '유료 요금제는 준비 중입니다. 가격은 바뀔 수 있습니다.',
@@ -318,7 +314,7 @@ const translation: Record<string, string> = {
   'Stop {{email}}? This account can no longer save prompts or upload images.':
     '{{email}} 계정을 중지할까요? 이 계정은 프롬프트 저장과 이미지 업로드를 할 수 없게 됩니다.',
   'This account has been stopped. Contact the admin to use it again.':
-    '이용이 중지된 계정입니다. 다시 이용하려면 관리자에게 문의해 주세요.',
+    '이용이 중지된 계정입니다. 관리자에게 문의하세요.',
   'Issue invite code': '초대코드 발급',
   'Issued codes': '발급한 코드',
   Expired: '만료됨',
@@ -333,8 +329,6 @@ const translation: Record<string, string> = {
   'Image storage': '이미지 용량',
   'Your gallery has used its 40 MB of image storage.': '이미지 저장 용량 40MB를 모두 사용했습니다.',
   Copied: '복사됨',
-  'Signing in from another browser or app? Enter this code there.':
-    '다른 브라우저나 앱에서 로그인하게 되면 이 코드를 입력하세요.',
   '{{percent}}% in use': '{{percent}}% 사용 중',
   Used: '사용 완료',
   'Delete {{code}}?': '{{code}} 코드를 삭제할까요?',
@@ -369,14 +363,12 @@ const translation: Record<string, string> = {
   'Signing in…': '로그인 중…',
   'Could not sign in. Try again.': '로그인하지 못했습니다. 다시 시도해 주세요.',
   Password: '비밀번호',
-  'New password ({{min}}+ characters)': '새 비밀번호 ({{min}}자 이상)',
-  'Use at least {{min}} characters.': '{{min}}자 이상 입력해 주세요.',
-  'Choose a stronger password.': '더 안전한 비밀번호를 사용해 주세요.',
+  'Use at least {{min}} characters.': '{{min}}자 이상 입력하세요.',
+  'Choose a stronger password.': '더 복잡한 비밀번호를 사용하세요.',
   'Could not save the password.': '비밀번호를 저장하지 못했습니다.',
   'Sign up': '가입',
   'You are invited to Art Recipe. Create an account to join.':
-    '아트 레시피에 초대되었습니다. 계정을 만들어 가입하세요.',
-  'Password ({{min}}+ characters)': '비밀번호 ({{min}}자 이상)',
+    '초대를 받으셨습니다. 계정을 만드세요.',
   'Confirm password': '비밀번호 확인',
   'Creating account…': '계정 만드는 중…',
   'Create account': '가입하기',
@@ -384,22 +376,21 @@ const translation: Record<string, string> = {
   'Forgot your password?': '비밀번호를 잊으셨나요?',
   'Back to sign in': '로그인으로 돌아가기',
   'Enter your email. We will send a link to set a new password.':
-    '이메일을 입력하면 새 비밀번호를 설정할 수 있는 링크를 보내 드립니다.',
+    '가입한 이메일로 재설정 링크를 보내 드립니다.',
   'We sent a confirmation email to {{email}}. Open the link to finish joining. If it opens in another browser, sign in there with your email and password.':
-    '{{email}}(으)로 확인 메일을 보냈습니다. 메일의 링크를 열면 가입이 완료됩니다. 다른 브라우저에서 열리면 그곳에서 이메일과 비밀번호로 로그인하세요.',
+    '{{email}}로 보낸 링크를 열면 가입이 완료됩니다.',
   'We sent a password reset link to {{email}}. Open it in this browser.':
-    '{{email}}(으)로 비밀번호 재설정 링크를 보냈습니다. 이 브라우저에서 열어 주세요.',
+    '{{email}}로 링크를 보냈습니다. 이 브라우저에서 여세요.',
   'The passwords do not match.': '비밀번호가 일치하지 않습니다.',
   'The email or password is incorrect.': '이메일 또는 비밀번호가 올바르지 않습니다.',
   'Confirm your email first. Open the link in the confirmation email.':
-    '먼저 이메일 인증을 완료해 주세요. 확인 메일의 링크를 열면 됩니다.',
-  'This email already has an account. Sign in instead.':
-    '이미 가입된 이메일입니다. 로그인해 주세요.',
+    '이메일 인증을 먼저 완료하세요.',
+  'This email already has an account. Sign in instead.': '이미 가입된 이메일입니다. 로그인하세요.',
   'Could not create the account. Try again.': '계정을 만들지 못했습니다. 다시 시도해 주세요.',
   'Could not send the reset link. Try again.':
     '재설정 링크를 보내지 못했습니다. 다시 시도해 주세요.',
   'This link could not sign you in here. If you just confirmed your email, sign in with your email and password.':
-    '이 링크로는 여기서 로그인할 수 없습니다. 방금 이메일 인증을 했다면 이메일과 비밀번호로 로그인해 주세요.',
+    '링크가 만료되었습니다. 이메일과 비밀번호로 로그인하세요.',
   'Set a new password.': '새 비밀번호를 설정하세요.',
   'Save password': '비밀번호 저장',
   'Or sign up with email': '또는 이메일로 가입',
@@ -407,11 +398,11 @@ const translation: Record<string, string> = {
   'New here? Create an account': '처음이신가요? 가입하기',
   'Delete account': '회원 탈퇴',
   'Your saved images and prompts will be deleted for good and cannot be restored. To come back, you will need a new invite.':
-    '탈퇴하면 저장한 이미지와 프롬프트가 모두 영구 삭제되며 복구할 수 없습니다. 다시 이용하려면 새 초대가 필요합니다.',
+    '이미지와 프롬프트가 모두 삭제되며 복구할 수 없습니다.',
   'Type your email to confirm': '확인을 위해 이메일을 입력하세요',
   'Could not delete the account. Try again.': '탈퇴하지 못했습니다. 다시 시도해 주세요.',
   'Deleting account…': '탈퇴 처리 중…',
-  'Your account has been deleted.': '탈퇴가 완료되었습니다. 이용해 주셔서 감사합니다.',
+  'Your account has been deleted.': '탈퇴가 완료되었습니다. 그동안 감사했습니다.',
   'Password changed.': '비밀번호를 변경했습니다.',
   'Change password': '비밀번호 변경',
   'A member who left': '탈퇴한 이용자',
@@ -419,20 +410,17 @@ const translation: Record<string, string> = {
   'Current password': '현재 비밀번호',
   'Confirm new password': '새 비밀번호 확인',
   'The new passwords do not match.': '새 비밀번호가 일치하지 않습니다.',
-  'Choose a password different from the current one.':
-    '현재 비밀번호와 다른 비밀번호를 사용해 주세요.',
+  'Choose a password different from the current one.': '현재와 다른 비밀번호를 입력하세요.',
   'The current password is incorrect.': '현재 비밀번호가 올바르지 않습니다.',
   'Could not change the password. Try again.':
     '비밀번호를 변경하지 못했습니다. 다시 시도해 주세요.',
   'Joining is by invitation only. Open the invite link you received to sign up.':
-    '가입은 초대제로만 가능합니다. 받은 초대 링크로 들어와 가입해 주세요.',
-  'Sign-up needs a valid invite link. Ask for a new invite.':
-    '유효한 초대 링크로만 가입할 수 있습니다. 새 초대를 요청해 주세요.',
-  'This invite link is no longer valid. Ask for a new invite.':
-    '사용할 수 없는 초대 링크입니다(만료·사용 완료·삭제됨). 새 초대를 요청해 주세요.',
+    '초대받은 분만 가입할 수 있습니다.',
+  'Sign-up needs a valid invite link. Ask for a new invite.': '유효한 초대 링크가 필요합니다.',
+  'This invite link is no longer valid. Ask for a new invite.': '사용할 수 없는 초대 링크입니다.',
   'Change plan': '요금제 변경하기',
   'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.':
-    '영문, 숫자, 하이픈, 밑줄을 사용해 {{min}}~{{max}}자로 입력해 주세요. 첫 글자는 영문 또는 숫자여야 합니다.',
+    '영문·숫자·-·_로 {{min}}~{{max}}자 입력하세요.',
   'Filename prefix saved.': '파일명 앞머리를 저장했습니다.',
   'Could not save the filename prefix.': '파일명 앞머리를 저장하지 못했습니다.',
   Usage: '사용량',
@@ -701,11 +689,12 @@ const translation: Record<string, string> = {
   'Help Tone calm': '고르고 잔잔한 빛의 평온한 분위기.',
   'Help Tone dreamy': '은은하게 번지는 빛과 흐림으로 꿈결 같은 분위기.',
   'Help Tone elegant': '절제된 빛과 매끄러운 계조의 세련된 분위기.',
-  'Welcome to Art Recipe': '아트 레시피 가입을 축하합니다',
+  'Welcome to Art Recipe': '가입을 축하합니다',
   'You have joined Art Recipe. Browse the gallery and make your own style prompts.':
-    '가입이 완료되었습니다. 갤러리를 둘러보고 나만의 스타일 프롬프트를 만들어 보세요.',
+    '나만의 스타일 프롬프트를 만들어 보세요.',
   'Get started': '시작하기',
-  'Your password has been reset. Sign in with your new password.':
-    '비밀번호 재설정이 완료되었습니다. 새 비밀번호로 로그인하세요.',
+  'Your password has been reset. Sign in with your new password.': '비밀번호가 변경되었습니다.',
+  '{{min}}+ characters': '{{min}}자 이상',
+  'New password': '새 비밀번호',
 };
 export default translation;

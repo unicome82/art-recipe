@@ -56,13 +56,12 @@ export default function PasswordReset({ finish }: { finish: (changed: boolean) =
             <p>{t('Set a new password.')}</p>
           </header>
           <form onSubmit={(event) => void save(event)}>
-            <label htmlFor="reset-password">
-              {t('New password ({{min}}+ characters)', { min: minPasswordLength })}
-            </label>
+            <label htmlFor="reset-password">{t('New password')}</label>
             <input
               id="reset-password"
               type="password"
               autoComplete="new-password"
+              placeholder={t('{{min}}+ characters', { min: minPasswordLength })}
               required
               value={password}
               onChange={(event) => setPassword(event.target.value)}

@@ -218,7 +218,7 @@ const translation: Record<string, string> = {
   'Opening Google…': 'Opening Google…',
   'Opening your gallery…': 'Opening your gallery…',
   'Sign-in setup is required.': 'Sign-in setup is required.',
-  'Sign in to your private gallery.': 'Sign in to your private gallery.',
+  'Sign in to your private gallery.': 'Sign in to your gallery.',
   'Could not start Google sign-in.': 'Could not start Google sign-in.',
   Account: 'Account',
   'Sign out': 'Sign out',
@@ -269,19 +269,17 @@ const translation: Record<string, string> = {
   'Image deleted.': 'Image deleted.',
   'Filename prefix': 'Filename prefix',
   'Set a filename prefix ({{min}}–{{max}} English characters).':
-    'Set a filename prefix ({{min}}–{{max}} English characters).',
-  'Leave blank to use the automatic prefix.': 'Leave blank to use the automatic prefix.',
-  'Art Recipe is invite-only. Enter your invite code to start.':
-    'Art Recipe is invite-only. Enter your invite code to start.',
+    '{{min}}–{{max}} English characters.',
+  'Leave blank to use the automatic prefix.': 'Leave blank for automatic.',
+  'Art Recipe is invite-only. Enter your invite code to start.': 'Enter your invite code.',
   'Invite code': 'Invite code',
   Join: 'Join',
   'Checking…': 'Checking…',
-  'This invite code is not valid or has been used up.':
-    'This invite code is not valid or has been used up.',
+  'This invite code is not valid or has been used up.': 'This invite code cannot be used.',
   'Too many attempts. Try again in an hour.': 'Too many attempts. Try again in an hour.',
   'Could not check the invite code. Try again.': 'Could not check the invite code. Try again.',
   'Could not check your invitation.': 'Could not check your invitation.',
-  'Signed in as {{email}}': 'Signed in as {{email}}',
+  'Signed in as {{email}}': '{{email}}',
   'Choose a plan': 'Choose a plan',
   'Paid plans are coming soon. Prices may change.':
     'Paid plans are coming soon. Prices may change.',
@@ -317,7 +315,7 @@ const translation: Record<string, string> = {
   'Stop {{email}}? This account can no longer save prompts or upload images.':
     'Stop {{email}}? This account can no longer save prompts or upload images.',
   'This account has been stopped. Contact the admin to use it again.':
-    'This account has been stopped. Contact the admin to use it again.',
+    'This account has been stopped. Contact the admin.',
   'Issue invite code': 'Issue invite code',
   'Issued codes': 'Issued codes',
   Expired: 'Expired',
@@ -333,8 +331,6 @@ const translation: Record<string, string> = {
   'Your gallery has used its 40 MB of image storage.':
     'Your gallery has used its 40 MB of image storage.',
   Copied: 'Copied',
-  'Signing in from another browser or app? Enter this code there.':
-    'Signing in from another browser or app? Enter this code there.',
   '{{percent}}% in use': '{{percent}}% in use',
   Used: 'Used',
   'Delete {{code}}?': 'Delete {{code}}?',
@@ -369,36 +365,32 @@ const translation: Record<string, string> = {
   'Signing in…': 'Signing in…',
   'Could not sign in. Try again.': 'Could not sign in. Try again.',
   Password: 'Password',
-  'New password ({{min}}+ characters)': 'New password ({{min}}+ characters)',
   'Use at least {{min}} characters.': 'Use at least {{min}} characters.',
-  'Choose a stronger password.': 'Choose a stronger password.',
+  'Choose a stronger password.': 'Use a stronger password.',
   'Could not save the password.': 'Could not save the password.',
   'Sign up': 'Sign up',
   'You are invited to Art Recipe. Create an account to join.':
-    'You are invited to Art Recipe. Create an account to join.',
-  'Password ({{min}}+ characters)': 'Password ({{min}}+ characters)',
+    'You are invited. Create your account.',
   'Confirm password': 'Confirm password',
   'Creating account…': 'Creating account…',
   'Create account': 'Create account',
   'Send reset link': 'Send reset link',
   'Forgot your password?': 'Forgot your password?',
   'Back to sign in': 'Back to sign in',
-  'Enter your email. We will send a link to set a new password.':
-    'Enter your email. We will send a link to set a new password.',
+  'Enter your email. We will send a link to set a new password.': 'We will email you a reset link.',
   'We sent a confirmation email to {{email}}. Open the link to finish joining. If it opens in another browser, sign in there with your email and password.':
-    'We sent a confirmation email to {{email}}. Open the link to finish joining. If it opens in another browser, sign in there with your email and password.',
+    'Open the link sent to {{email}} to finish signing up.',
   'We sent a password reset link to {{email}}. Open it in this browser.':
-    'We sent a password reset link to {{email}}. Open it in this browser.',
+    'Link sent to {{email}}. Open it in this browser.',
   'The passwords do not match.': 'The passwords do not match.',
   'The email or password is incorrect.': 'The email or password is incorrect.',
-  'Confirm your email first. Open the link in the confirmation email.':
-    'Confirm your email first. Open the link in the confirmation email.',
+  'Confirm your email first. Open the link in the confirmation email.': 'Confirm your email first.',
   'This email already has an account. Sign in instead.':
-    'This email already has an account. Sign in instead.',
+    'This email is already registered. Sign in.',
   'Could not create the account. Try again.': 'Could not create the account. Try again.',
   'Could not send the reset link. Try again.': 'Could not send the reset link. Try again.',
   'This link could not sign you in here. If you just confirmed your email, sign in with your email and password.':
-    'This link could not sign you in here. If you just confirmed your email, sign in with your email and password.',
+    'This link has expired. Sign in with your email and password.',
   'Set a new password.': 'Set a new password.',
   'Save password': 'Save password',
   'Or sign up with email': 'Or sign up with email',
@@ -406,7 +398,7 @@ const translation: Record<string, string> = {
   'New here? Create an account': 'New here? Create an account',
   'Delete account': 'Delete account',
   'Your saved images and prompts will be deleted for good and cannot be restored. To come back, you will need a new invite.':
-    'Your saved images and prompts will be deleted for good and cannot be restored. To come back, you will need a new invite.',
+    'All images and prompts will be deleted and cannot be restored.',
   'Type your email to confirm': 'Type your email to confirm',
   'Could not delete the account. Try again.': 'Could not delete the account. Try again.',
   'Deleting account…': 'Deleting account…',
@@ -419,18 +411,16 @@ const translation: Record<string, string> = {
   'Confirm new password': 'Confirm new password',
   'The new passwords do not match.': 'The new passwords do not match.',
   'Choose a password different from the current one.':
-    'Choose a password different from the current one.',
+    'Enter a password different from the current one.',
   'The current password is incorrect.': 'The current password is incorrect.',
   'Could not change the password. Try again.': 'Could not change the password. Try again.',
   'Joining is by invitation only. Open the invite link you received to sign up.':
-    'Joining is by invitation only. Open the invite link you received to sign up.',
-  'Sign-up needs a valid invite link. Ask for a new invite.':
-    'Sign-up needs a valid invite link. Ask for a new invite.',
-  'This invite link is no longer valid. Ask for a new invite.':
-    'This invite link is no longer valid. Ask for a new invite.',
+    'Sign-up is by invitation only.',
+  'Sign-up needs a valid invite link. Ask for a new invite.': 'A valid invite link is required.',
+  'This invite link is no longer valid. Ask for a new invite.': 'This invite link cannot be used.',
   'Change plan': 'Change plan',
   'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.':
-    'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.',
+    'Use {{min}}–{{max}} letters, numbers, - or _.',
   'Filename prefix saved.': 'Filename prefix saved.',
   'Could not save the filename prefix.': 'Could not save the filename prefix.',
   Usage: 'Usage',
@@ -733,9 +723,11 @@ const translation: Record<string, string> = {
   'Help Tone elegant': 'Restrained, refined light with smooth gradations.',
   'Welcome to Art Recipe': 'Welcome to Art Recipe',
   'You have joined Art Recipe. Browse the gallery and make your own style prompts.':
-    'You have joined Art Recipe. Browse the gallery and make your own style prompts.',
+    'Make your own style prompts.',
   'Get started': 'Get started',
   'Your password has been reset. Sign in with your new password.':
-    'Your password has been reset. Sign in with your new password.',
+    'Your password has been changed.',
+  '{{min}}+ characters': '{{min}}+ characters',
+  'New password': 'New password',
 };
 export default translation;
