@@ -92,6 +92,9 @@ export default function InviteGate({
   async function signOut() {
     if (!supabase || signingOut) return;
     setSigningOut(true);
+    // An account that never joined holds nothing, so leaving the invite screen removes it.
+    // The server refuses for members and admins; a failure still signs out.
+    if (!stopped) await supabase.rpc('delete_my_unjoined_account');
     const { error } = await supabase.auth.signOut({ scope: 'local' });
     if (error) setSigningOut(false);
   }
