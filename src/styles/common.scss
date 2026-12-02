@@ -93,7 +93,7 @@
 progress {
   width: 100%;
   min-width: 0;
-  height: 4px;
+  height: 2px;
   overflow: hidden;
   border: 0;
   background: $gray-100;
@@ -270,16 +270,6 @@ button.option-switch {
   .toast-message {
     min-width: 0;
     overflow-wrap: anywhere;
-  }
-}
-@keyframes sheet-up {
-  from {
-    transform: translateY(100%);
-  }
-}
-@keyframes fade-in {
-  from {
-    opacity: 0;
   }
 }
 @keyframes toast-in {
@@ -1649,8 +1639,10 @@ textarea,
   border-radius: 8px;
   background: $page;
   color: $ink;
+  // Column layout stays while a closing sheet slides away; only display waits for [open].
+  flex-direction: column;
   &[open] {
-    @include flex-column;
+    display: flex;
   }
   > .panel-heading,
   .save-style-actions {
@@ -1938,9 +1930,11 @@ textarea,
     > div {
       @include flex-row($gap: 12px);
     }
+    // Wide enough for about ten characters, never wider.
     input {
-      flex: 1;
-      min-width: 0;
+      flex: none;
+      width: calc(10ch + 2em);
+      max-width: 100%;
       height: var(--action-height, 36px);
     }
     // The example filename after the prefix, dimmed.
@@ -2736,9 +2730,9 @@ textarea,
         margin: -8px -16px 0 0;
       }
     }
+    gap: 12px;
     &[open] {
       display: grid;
-      gap: 12px;
     }
     h3 {
       font-size: 16px;
