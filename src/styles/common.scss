@@ -2312,6 +2312,20 @@ textarea,
     font-size: var(--text-small, 12px);
     font-variant-numeric: tabular-nums;
   }
+  // Beside an account: its code and state tags, all small.
+  .invite-code-meta {
+    @include flex-row($gap: 4px);
+    color: $muted;
+    font-size: var(--text-small, 12px);
+    font-variant-numeric: tabular-nums;
+    &:empty {
+      display: none;
+    }
+    .status-tag {
+      padding: 0 4px;
+      font-size: $option-heading-font-size;
+    }
+  }
   .invite-divider {
     margin-inline: 4px;
     color: $gray-200;

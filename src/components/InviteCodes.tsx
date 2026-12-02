@@ -244,21 +244,27 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
         {/* The account takes the code's place; tags and usage follow it, then the toggle. */}
         <div className="invite-row">
           <strong className="invite-email">{member.email}</strong>
-          {joinedCode && (
-            <span className="status-tag" data-status={joinedCode.state}>
-              {t(statusLabels[joinedCode.state])}
-            </span>
-          )}
-          {member.is_admin && (
-            <span className="status-tag" data-status="admin">
-              {t('Admin')}
-            </span>
-          )}
-          {member.suspended_at && (
-            <span className="status-tag" data-status="stopped">
-              {t('Stopped')}
-            </span>
-          )}
+          {/* The code it joined with follows small, its state tag right beside it. */}
+          <span className="invite-code-meta">
+            {joinedCode && (
+              <>
+                {joinedCode.code}
+                <span className="status-tag" data-status={joinedCode.state}>
+                  {t(statusLabels[joinedCode.state])}
+                </span>
+              </>
+            )}
+            {member.is_admin && (
+              <span className="status-tag" data-status="admin">
+                {t('Admin')}
+              </span>
+            )}
+            {member.suspended_at && (
+              <span className="status-tag" data-status="stopped">
+                {t('Stopped')}
+              </span>
+            )}
+          </span>
           <span className="invite-usage">
             {t('{{percent}}% in use', { percent })}
             <span className="invite-divider" aria-hidden="true">
@@ -282,7 +288,6 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
         </div>
         {open && (
           <div id={detailsId} className="invite-details">
-            {joinedCode && <p className="invite-meta">{joinedCode.code}</p>}
             <dl>
               <div>
                 <dt>{t('Joined')}</dt>
@@ -390,11 +395,14 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
                             count: left,
                           })}
                         </strong>
-                        <span className="status-tag" data-status={state}>
-                          {t(statusLabels[state])}
-                        </span>
-                        <span className="status-tag" data-status="left">
-                          {t('Left')}
+                        <span className="invite-code-meta">
+                          {invite.code}
+                          <span className="status-tag" data-status={state}>
+                            {t(statusLabels[state])}
+                          </span>
+                          <span className="status-tag" data-status="left">
+                            {t('Left')}
+                          </span>
                         </span>
                         <span className="invite-actions">
                           <button
@@ -406,7 +414,6 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
                           </button>
                         </span>
                       </div>
-                      <p className="invite-meta">{invite.code}</p>
                     </li>
                   );
                 return (
