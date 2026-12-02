@@ -1,8 +1,27 @@
 import { useEffect, useId, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
-import Icon from './Icon';
+import Icon, { type IconName } from './Icon';
+import welcomeArt from '../assets/login-art.webp';
 
-// Greets an account the first time it joins, ahead of the gallery.
+const features: { icon: IconName; title: string; text: string }[] = [
+  {
+    icon: 'explore',
+    title: 'Browse the gallery',
+    text: 'See the styles and prompts others made.',
+  },
+  {
+    icon: 'auto_awesome',
+    title: 'Make a prompt',
+    text: 'Pick options to build a style prompt.',
+  },
+  {
+    icon: 'collections_bookmark',
+    title: 'Save and organize',
+    text: 'Keep your prompts and images together.',
+  },
+];
+
+// Greets an account the first time it joins, with what it can do next.
 export default function WelcomeDialog({ close }: { close: () => void }) {
   const { t } = useTranslation();
   const id = useId();
@@ -14,7 +33,7 @@ export default function WelcomeDialog({ close }: { close: () => void }) {
   return (
     <dialog
       ref={dialog}
-      className="save-style-dialog password-dialog"
+      className="save-style-dialog welcome-dialog"
       aria-labelledby={`${id}-title`}
       onClose={close}
     >
@@ -28,9 +47,18 @@ export default function WelcomeDialog({ close }: { close: () => void }) {
           <Icon name="close" size="24" className="w200" />
         </button>
       </header>
-      <p role="status">
-        {t('You have joined Art Recipe. Browse the gallery and make your own style prompts.')}
-      </p>
+      <img className="welcome-art" src={welcomeArt} alt="" />
+      <ul className="welcome-features">
+        {features.map((feature) => (
+          <li key={feature.icon}>
+            <Icon name={feature.icon} size="24" />
+            <div>
+              <strong>{t(feature.title)}</strong>
+              <p>{t(feature.text)}</p>
+            </div>
+          </li>
+        ))}
+      </ul>
       <div className="save-style-actions">
         <button className="primary" type="button" onClick={() => dialog.current?.close()}>
           {t('Get started')}

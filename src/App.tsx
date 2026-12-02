@@ -1,4 +1,5 @@
 import { createPortal } from 'react-dom';
+import Toast from './components/Toast';
 import { useTranslation } from 'react-i18next';
 import Icon from './components/Icon';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
@@ -959,10 +960,7 @@ export default function App({
       )}
       {toast &&
         createPortal(
-          <div className="toast" role="status">
-            <Icon name="check" size="16" />
-            <span className="toast-message">{t(toast)}</span>
-          </div>,
+          <Toast key={toastVersion} message={t(toast)} />,
           Array.from(document.querySelectorAll('dialog[open]')).at(-1) ?? document.body,
         )}
     </>

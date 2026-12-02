@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import { useTranslation } from 'react-i18next';
+import Toast from '../Toast';
 import catalog from 'virtual:prompt-catalog';
 import { optionKey, visibleBuilderOptions, type BuilderOptions } from '../../utils/builderOptions';
 import { optionLabelKey } from '../../utils/optionChoices';
@@ -273,11 +274,7 @@ export default function BuilderSettings({ options, paid, type, tabs, save, cance
           </button>
         </div>
       </div>
-      {showPaywall && (
-        <div className="toast" role="status">
-          <span className="toast-message">{t('Custom categories require a paid plan.')}</span>
-        </div>
-      )}
+      {showPaywall && <Toast message={t('Custom categories require a paid plan.')} icon={null} />}
     </dialog>
   );
 }

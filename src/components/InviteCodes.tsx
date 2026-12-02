@@ -1,6 +1,7 @@
 import { forwardRef, useEffect, useId, useImperativeHandle, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Icon from './Icon';
+import Toast from './Toast';
 import { supabase } from '../utils/supabase';
 import { adminHideImage, adminRemoveImage } from '../utils/imageGallery';
 import { formatBytes } from '../utils/plans';
@@ -449,12 +450,7 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
           <ul className="invite-members">{others.map(memberRow)}</ul>
         </section>
       )}
-      {toast && (
-        <div key={toast.version} className="toast" role="status">
-          <Icon name="check" size="16" />
-          <span className="toast-message">{t(toast.message)}</span>
-        </div>
-      )}
+      {toast && <Toast key={toast.version} message={t(toast.message)} />}
     </dialog>
   );
 });

@@ -4,12 +4,13 @@ import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import { useTranslation } from 'react-i18next';
 import { authRedirect, supabase } from '../utils/supabase';
-import LanguageMenu from './LanguageMenu';
 import Turnstile, { turnstileSiteKey } from './Turnstile';
-import Logo from './Logo';
+import AuthScreen from './AuthScreen';
+import Toast from './Toast';
 import InviteGate from './InviteGate';
 import PasswordReset from './PasswordReset';
 import WelcomeDialog from './WelcomeDialog';
+import '../utils/revealAlerts';
 import { clearSavedInviteCode, savedInviteCode, takeInviteFromAddress } from '../utils/invite';
 import { minPasswordLength } from '../utils/password';
 import { loadFreshChunk } from '../utils/reloadOnStaleChunk';
@@ -47,6 +48,23 @@ function recoveringFlag() {
 }
 
 type Mode = 'signin' | 'signup' | 'reset';
+
+// Which fields an error message points at, so they show the error border.
+const errorFields = {
+  email: [
+    'The email or password is incorrect.',
+    'This email already has an account. Sign in instead.',
+    'Confirm your email first. Open the link in the confirmation email.',
+  ],
+  password: [
+    'The email or password is incorrect.',
+    'Use at least {{min}} characters.',
+    'Choose a stronger password.',
+  ],
+  confirm: ['The passwords do not match.'],
+};
+// Waiting time before the same email can be sent again.
+const resendSeconds = 60;
 
 function restoreAddress() {
   try {
@@ -186,6 +204,52 @@ export default function AuthGate() {
     } catch {
       // Continue with the current in-page login request.
     }
+  }
+
+  // A sent email can go again after a short wait, so repeated taps do not flood the inbox.
+  const [cooldown, setCooldown] = useState(0);
+  const [resent, setResent] = useState(0);
+  useEffect(() => {
+    if (cooldown <= 0) return;
+    const timer = window.setTimeout(() => setCooldown((value) => value - 1), 1000);
+    return () => window.clearTimeout(timer);
+  }, [cooldown]);
+
+  function markSent(kind: 'confirm' | 'reset', address: string) {
+    setSent({ kind, email: address });
+    setCooldown(resendSeconds);
+  }
+
+  async function resend() {
+    if (!supabase || !sent || pending) return;
+    const captcha = turnstileSiteKey ? { captchaToken } : {};
+    setPending('email');
+    setError('');
+    const { error } =
+      sent.kind === 'confirm'
+        ? await supabase.auth.resend({
+            type: 'signup',
+            email: sent.email,
+            options: { emailRedirectTo: authRedirect(), ...captcha },
+          })
+        : await supabase.auth.resetPasswordForEmail(sent.email, {
+            redirectTo: authRedirect(),
+            ...captcha,
+          });
+    if (error) setError('Could not send the email again. Try again.');
+    else {
+      if (sent.kind === 'reset') {
+        try {
+          localStorage.setItem(resetKey, '1');
+        } catch {
+          // The reset link still signs in; the new password can be set from the account menu.
+        }
+      }
+      setResent((value) => value + 1);
+      setCooldown(resendSeconds);
+    }
+    if (turnstileSiteKey) setCaptchaReset((value) => value + 1);
+    setPending(null);
   }
 
   function switchMode(next: Mode) {
@@ -343,7 +407,7 @@ export default function AuthGate() {
       // An existing confirmed email comes back as a user without identities.
       else if (data.user && data.user.identities?.length === 0)
         setError('This email already has an account. Sign in instead.');
-      else if (!data.session) setSent({ kind: 'confirm', email: address });
+      else if (!data.session) markSent('confirm', address);
     } else {
       const { error } = await supabase.auth.resetPasswordForEmail(address, {
         redirectTo: authRedirect(),
@@ -356,7 +420,7 @@ export default function AuthGate() {
         } catch {
           // The reset link still signs in; the new password can be set from the account menu.
         }
-        setSent({ kind: 'reset', email: address });
+        markSent('reset', address);
       }
     }
     if (turnstileSiteKey) setCaptchaReset((value) => value + 1);
@@ -391,6 +455,9 @@ export default function AuthGate() {
         accountCode={typeof metadataCode === 'string' ? metadataCode : ''}
         checkFailed={membership?.state === 'error'}
         suspended={membership?.state === 'suspended'}
+        emailAccount={Boolean(
+          session.user.identities?.some((identity) => identity.provider === 'email'),
+        )}
         retryCheck={() => {
           setMembership(null);
           setMembershipCheck((value) => value + 1);
@@ -404,49 +471,24 @@ export default function AuthGate() {
   }
   if (!session && resetDone) {
     return (
-      <main className="auth-page">
-        <div className="auth-panel">
-          <div className="auth-toolbar">
-            <button className="auth-back" onClick={() => showLogin(null)}>
-              {t('Back to gallery')}
-            </button>
-            <LanguageMenu />
-          </div>
-          <section className="auth-card" aria-labelledby="auth-title">
-            <header className="auth-heading">
-              <Logo />
-              <h1 id="auth-title">Art Recipe</h1>
-              <p role="status">
-                {t('Your password has been reset. Sign in with your new password.')}
-              </p>
-            </header>
-            <button className="primary" type="button" onClick={() => setResetDone(false)}>
-              {t('Sign in')}
-            </button>
-          </section>
-        </div>
-      </main>
+      <AuthScreen
+        back={{ label: t('Back to gallery'), onClick: () => showLogin(null) }}
+        status={{ icon: 'check_circle' }}
+        title={t('Your password has been changed')}
+      >
+        <button className="primary" type="button" onClick={() => setResetDone(false)}>
+          {t('Sign in')}
+        </button>
+      </AuthScreen>
     );
   }
   if (!session && inviteInvalid) {
     return (
-      <main className="auth-page">
-        <div className="auth-panel">
-          <div className="auth-toolbar">
-            <button className="auth-back" onClick={() => showLogin(null)}>
-              {t('Back to gallery')}
-            </button>
-            <LanguageMenu />
-          </div>
-          <section className="auth-card" aria-labelledby="auth-title">
-            <header className="auth-heading">
-              <Logo />
-              <h1 id="auth-title">Art Recipe</h1>
-              <p role="alert">{t('This invite link is no longer valid. Ask for a new invite.')}</p>
-            </header>
-          </section>
-        </div>
-      </main>
+      <AuthScreen
+        back={{ label: t('Back to gallery'), onClick: () => showLogin(null) }}
+        status={{ icon: 'error', error: true }}
+        title={t('This invite link is no longer valid. Ask for a new invite.')}
+      />
     );
   }
   if (session || (!loginAction && !linkFailed && !error && !invitePrompt && !afterReset)) {
@@ -478,172 +520,176 @@ export default function AuthGate() {
     signup: pending === 'email' ? 'Creating account…' : 'Create account',
     reset: pending === 'email' ? 'Sending link…' : 'Send reset link',
   }[mode];
+  const toGallery = { label: t('Back to gallery'), onClick: () => showLogin(null) };
+  const invalid = (field: keyof typeof errorFields) => errorFields[field].includes(error);
+  const alert = error && <p role="alert">{t(error, { min: minPasswordLength })}</p>;
+
+  if (!supabase)
+    return (
+      <AuthScreen
+        back={toGallery}
+        title={t('Sign in')}
+        description={t('Sign-in setup is required.')}
+      />
+    );
+
+  // After an email goes out the form gives way to one clear next step.
+  if (sent)
+    return (
+      <AuthScreen
+        back={toGallery}
+        status={{ icon: 'mail' }}
+        title={t('Check your email')}
+        description={t(
+          sent.kind === 'confirm'
+            ? 'We sent a confirmation email to {{email}}. Open the link to finish joining. If it opens in another browser, sign in there with your email and password.'
+            : 'We sent a password reset link to {{email}}. Open it in this browser.',
+          { email: sent.email },
+        )}
+      >
+        <div className="auth-actions">
+          {turnstileSiteKey && <Turnstile onToken={setCaptchaToken} resetKey={captchaReset} />}
+          <button
+            className="secondary"
+            type="button"
+            disabled={
+              cooldown > 0 || Boolean(pending) || Boolean(turnstileSiteKey && !captchaToken)
+            }
+            onClick={() => void resend()}
+          >
+            {cooldown > 0
+              ? t('Resend in {{seconds}}s', { seconds: cooldown })
+              : t(pending ? 'Sending link…' : 'Resend email')}
+          </button>
+          {alert}
+          <button className="auth-link" type="button" onClick={() => switchMode(mode)}>
+            {t('Use a different email')}
+          </button>
+        </div>
+        {resent > 0 && <Toast key={resent} message={t('Email sent again.')} />}
+      </AuthScreen>
+    );
 
   return (
-    <main className="auth-page">
-      <div className="auth-panel">
-        <div className="auth-toolbar">
-          <button className="auth-back" onClick={() => showLogin(null)}>
-            {t('Back to gallery')}
+    <AuthScreen
+      back={
+        mode === 'reset'
+          ? { label: t('Sign in'), arrow: true, onClick: () => switchMode('signin') }
+          : toGallery
+      }
+      title={t({ signin: 'Sign in', signup: 'Sign up', reset: 'Find password' }[mode])}
+      description={
+        mode === 'signup'
+          ? t('You are invited to Art Recipe. Create an account to join.')
+          : mode === 'reset'
+            ? t('Enter your email. We will send a link to set a new password.')
+            : undefined
+      }
+    >
+      {inviteCode && mode !== 'reset' && (
+        <div className="auth-invite">
+          <span>{t('Invite code')}</span>
+          <strong>{inviteCode}</strong>
+          <button className="secondary" type="button" onClick={() => void copyInviteCode()}>
+            {t(inviteCopied ? 'Copied' : 'Copy')}
           </button>
-          <LanguageMenu />
         </div>
-        <section className="auth-card" aria-labelledby="auth-title">
-          <header className="auth-heading">
-            <Logo />
-            <h1 id="auth-title">Art Recipe</h1>
-            {supabase && (
-              <p>
-                {t(
-                  invitePrompt
-                    ? 'You are invited to Art Recipe. Create an account to join.'
-                    : 'Sign in to your private gallery.',
-                )}
-              </p>
-            )}
-          </header>
-          {inviteCode && (
-            <div className="auth-invite">
-              <div>
-                <span>{t('Invite code')}</span>
-                <strong>{inviteCode}</strong>
-                <button className="secondary" type="button" onClick={() => void copyInviteCode()}>
-                  {t(inviteCopied ? 'Copied' : 'Copy')}
-                </button>
-              </div>
-            </div>
+      )}
+      {mode !== 'reset' && (
+        <>
+          <button
+            className="secondary auth-google"
+            disabled={Boolean(pending)}
+            onClick={() => void signInWithGoogle()}
+          >
+            <img src={googleLogo} alt="" width="20" height="20" />
+            {t(pending === 'google' ? 'Opening Google…' : 'Continue with Google')}
+          </button>
+          <div className="auth-divider">
+            {t(mode === 'signup' ? 'Or sign up with email' : 'Or use email')}
+          </div>
+        </>
+      )}
+      <form onSubmit={(event) => void submit(event)}>
+        <label htmlFor="auth-email">{t('Email address')}</label>
+        <input
+          id="auth-email"
+          type="email"
+          autoComplete="email"
+          required
+          value={email}
+          aria-invalid={invalid('email')}
+          onFocus={() => setCaptchaStarted(true)}
+          onChange={(event) => {
+            setEmail(event.target.value);
+            setCaptchaStarted(true);
+          }}
+        />
+        {mode !== 'reset' && (
+          <>
+            <label htmlFor="auth-password">{t('Password')}</label>
+            <input
+              id="auth-password"
+              type="password"
+              autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
+              placeholder={
+                mode === 'signup' ? t('{{min}}+ characters', { min: minPasswordLength }) : undefined
+              }
+              required
+              value={password}
+              aria-invalid={invalid('password')}
+              onChange={(event) => setPassword(event.target.value)}
+            />
+          </>
+        )}
+        {mode === 'signup' && (
+          <>
+            <label htmlFor="auth-password-confirm">{t('Confirm password')}</label>
+            <input
+              id="auth-password-confirm"
+              type="password"
+              autoComplete="new-password"
+              required
+              value={passwordConfirm}
+              aria-invalid={invalid('confirm')}
+              onChange={(event) => setPasswordConfirm(event.target.value)}
+            />
+          </>
+        )}
+        {turnstileSiteKey && captchaStarted && (
+          <Turnstile onToken={setCaptchaToken} resetKey={captchaReset} />
+        )}
+        <button
+          className="primary"
+          disabled={!email.trim() || Boolean(pending) || Boolean(turnstileSiteKey && !captchaToken)}
+          type="submit"
+        >
+          {t(submitLabel)}
+        </button>
+        {/* Errors sit right under the button that caused them. */}
+        {alert}
+      </form>
+      {mode === 'signin' && (
+        <button className="auth-link" type="button" onClick={() => switchMode('reset')}>
+          {t('Forgot your password?')}
+        </button>
+      )}
+      {!invitePrompt && mode === 'signin' && (
+        <p className="auth-hint">
+          {t('Joining is by invitation only. Open the invite link you received to sign up.')}
+        </p>
+      )}
+      {invitePrompt && mode !== 'reset' && (
+        <button
+          className="auth-link"
+          type="button"
+          onClick={() => switchMode(mode === 'signup' ? 'signin' : 'signup')}
+        >
+          {t(
+            mode === 'signup' ? 'Already have an account? Sign in' : 'New here? Create an account',
           )}
-          {!supabase ? (
-            <p>{t('Sign-in setup is required.')}</p>
-          ) : (
-            <>
-              {mode !== 'reset' && (
-                <>
-                  {/* Sign-up exists only on an invite link; everyone else signs in. */}
-                  {mode === 'signup' && <h2 className="auth-mode">{t('Sign up')}</h2>}
-                  <button
-                    className="secondary auth-google"
-                    disabled={Boolean(pending)}
-                    onClick={() => void signInWithGoogle()}
-                  >
-                    <img src={googleLogo} alt="" width="20" height="20" />
-                    {t(pending === 'google' ? 'Opening Google…' : 'Continue with Google')}
-                  </button>
-                  <div className="auth-divider">
-                    {t(mode === 'signup' ? 'Or sign up with email' : 'Or use email')}
-                  </div>
-                </>
-              )}
-              {mode === 'reset' && (
-                <p className="auth-hint">
-                  {t('Enter your email. We will send a link to set a new password.')}
-                </p>
-              )}
-              <form onSubmit={(event) => void submit(event)}>
-                <label htmlFor="auth-email">{t('Email address')}</label>
-                <input
-                  id="auth-email"
-                  type="email"
-                  autoComplete="email"
-                  required
-                  value={email}
-                  onFocus={() => setCaptchaStarted(true)}
-                  onChange={(event) => {
-                    setEmail(event.target.value);
-                    setCaptchaStarted(true);
-                  }}
-                />
-                {mode !== 'reset' && (
-                  <>
-                    <label htmlFor="auth-password">{t('Password')}</label>
-                    <input
-                      id="auth-password"
-                      type="password"
-                      autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
-                      placeholder={
-                        mode === 'signup'
-                          ? t('{{min}}+ characters', { min: minPasswordLength })
-                          : undefined
-                      }
-                      required
-                      value={password}
-                      onChange={(event) => setPassword(event.target.value)}
-                    />
-                  </>
-                )}
-                {mode === 'signup' && (
-                  <>
-                    <label htmlFor="auth-password-confirm">{t('Confirm password')}</label>
-                    <input
-                      id="auth-password-confirm"
-                      type="password"
-                      autoComplete="new-password"
-                      required
-                      value={passwordConfirm}
-                      onChange={(event) => setPasswordConfirm(event.target.value)}
-                    />
-                  </>
-                )}
-                {turnstileSiteKey && captchaStarted && (
-                  <Turnstile onToken={setCaptchaToken} resetKey={captchaReset} />
-                )}
-                <button
-                  className="primary"
-                  disabled={
-                    !email.trim() || Boolean(pending) || Boolean(turnstileSiteKey && !captchaToken)
-                  }
-                  type="submit"
-                >
-                  {t(submitLabel)}
-                </button>
-              </form>
-              {mode === 'signin' && (
-                <button className="auth-link" type="button" onClick={() => switchMode('reset')}>
-                  {t('Forgot your password?')}
-                </button>
-              )}
-              {!invitePrompt && mode === 'signin' && (
-                <p className="auth-hint auth-invite-only">
-                  {t(
-                    'Joining is by invitation only. Open the invite link you received to sign up.',
-                  )}
-                </p>
-              )}
-              {invitePrompt && mode !== 'reset' && (
-                <button
-                  className="auth-link"
-                  type="button"
-                  onClick={() => switchMode(mode === 'signup' ? 'signin' : 'signup')}
-                >
-                  {t(
-                    mode === 'signup'
-                      ? 'Already have an account? Sign in'
-                      : 'New here? Create an account',
-                  )}
-                </button>
-              )}
-              {mode === 'reset' && (
-                <button className="auth-link" type="button" onClick={() => switchMode('signin')}>
-                  {t('Back to sign in')}
-                </button>
-              )}
-              {sent && (
-                <p className="auth-sent" role="status">
-                  {t(
-                    {
-                      confirm:
-                        'We sent a confirmation email to {{email}}. Open the link to finish joining. If it opens in another browser, sign in there with your email and password.',
-                      reset: 'We sent a password reset link to {{email}}. Open it in this browser.',
-                    }[sent.kind],
-                    { email: sent.email },
-                  )}
-                </p>
-              )}
-              {error && <p role="alert">{t(error, { min: minPasswordLength })}</p>}
-            </>
-          )}
-        </section>
-      </div>
-    </main>
+        </button>
+      )}
+    </AuthScreen>
   );
 }

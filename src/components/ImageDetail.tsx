@@ -320,19 +320,12 @@ export default function ImageDetail(p: Props) {
         ) : p.remove ? (
           <p className="detail-status">{t('No prompt linked')}</p>
         ) : null}
-        {confirm && (
-          <p className="detail-status" role="status">
-            {t('Delete this image and its thumbnail?')}
-          </p>
-        )}
-        {deleteError && (
-          <p className="detail-status" role="alert">
-            {t('Could not delete the image. Try again.')}
-          </p>
-        )}
       </div>
       {(p.remove || p.restore) && !editing && (
         <div className={'prompt-actions detail-actions' + (confirm ? ' confirming' : '')}>
+          {/* Messages sit with the buttons they answer, not further up the scrolling panel. */}
+          {confirm && <p role="status">{t('Delete this image and its thumbnail?')}</p>}
+          {deleteError && <p role="alert">{t('Could not delete the image. Try again.')}</p>}
           {confirm ? (
             <>
               <button
@@ -346,7 +339,7 @@ export default function ImageDetail(p: Props) {
                 {t('Cancel')}
               </button>
               <button
-                className="primary action-button"
+                className="primary danger action-button"
                 disabled={deleting}
                 onClick={() => void remove()}
               >

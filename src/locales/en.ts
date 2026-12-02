@@ -218,7 +218,6 @@ const translation: Record<string, string> = {
   'Opening Google…': 'Opening Google…',
   'Opening your gallery…': 'Opening your gallery…',
   'Sign-in setup is required.': 'Sign-in setup is required.',
-  'Sign in to your private gallery.': 'Sign in to your gallery.',
   'Could not start Google sign-in.': 'Could not start Google sign-in.',
   Account: 'Account',
   'Sign out': 'Sign out',
@@ -271,7 +270,6 @@ const translation: Record<string, string> = {
   'Set a filename prefix ({{min}}–{{max}} English characters).':
     '{{min}}–{{max}} English characters.',
   'Leave blank to use the automatic prefix.': 'Leave blank for automatic.',
-  'Art Recipe is invite-only. Enter your invite code to start.': 'Enter your invite code.',
   'Invite code': 'Invite code',
   Join: 'Join',
   'Checking…': 'Checking…',
@@ -279,7 +277,6 @@ const translation: Record<string, string> = {
   'Too many attempts. Try again in an hour.': 'Too many attempts. Try again in an hour.',
   'Could not check the invite code. Try again.': 'Could not check the invite code. Try again.',
   'Could not check your invitation.': 'Could not check your invitation.',
-  'Signed in as {{email}}': '{{email}}',
   'Choose a plan': 'Choose a plan',
   'Paid plans are coming soon. Prices may change.':
     'Paid plans are coming soon. Prices may change.',
@@ -314,8 +311,6 @@ const translation: Record<string, string> = {
   'Could not change the account.': 'Could not change the account.',
   'Stop {{email}}? This account can no longer save prompts or upload images.':
     'Stop {{email}}? This account can no longer save prompts or upload images.',
-  'This account has been stopped. Contact the admin to use it again.':
-    'This account has been stopped. Contact the admin.',
   'Issue invite code': 'Issue invite code',
   'Issued codes': 'Issued codes',
   Expired: 'Expired',
@@ -376,7 +371,6 @@ const translation: Record<string, string> = {
   'Create account': 'Create account',
   'Send reset link': 'Send reset link',
   'Forgot your password?': 'Forgot your password?',
-  'Back to sign in': 'Back to sign in',
   'Enter your email. We will send a link to set a new password.': 'We will email you a reset link.',
   'We sent a confirmation email to {{email}}. Open the link to finish joining. If it opens in another browser, sign in there with your email and password.':
     'Open the link sent to {{email}} to finish signing up.',
@@ -391,7 +385,6 @@ const translation: Record<string, string> = {
   'Could not send the reset link. Try again.': 'Could not send the reset link. Try again.',
   'This link could not sign you in here. If you just confirmed your email, sign in with your email and password.':
     'This link has expired. Sign in with your email and password.',
-  'Set a new password.': 'Set a new password.',
   'Save password': 'Save password',
   'Or sign up with email': 'Or sign up with email',
   'Already have an account? Sign in': 'Already have an account? Sign in',
@@ -417,7 +410,7 @@ const translation: Record<string, string> = {
   'Joining is by invitation only. Open the invite link you received to sign up.':
     'Sign-up is by invitation only.',
   'Sign-up needs a valid invite link. Ask for a new invite.': 'A valid invite link is required.',
-  'This invite link is no longer valid. Ask for a new invite.': 'This invite link cannot be used.',
+  'This invite link is no longer valid. Ask for a new invite.': 'This invite link cannot be used',
   'Change plan': 'Change plan',
   'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.':
     'Use {{min}}–{{max}} letters, numbers, - or _.',
@@ -722,12 +715,29 @@ const translation: Record<string, string> = {
   'Help Tone dreamy': 'Soft glow and gentle blur, like a dream.',
   'Help Tone elegant': 'Restrained, refined light with smooth gradations.',
   'Welcome to Art Recipe': 'Welcome to Art Recipe',
-  'You have joined Art Recipe. Browse the gallery and make your own style prompts.':
-    'Make your own style prompts.',
   'Get started': 'Get started',
-  'Your password has been reset. Sign in with your new password.':
-    'Your password has been changed.',
   '{{min}}+ characters': '{{min}}+ characters',
   'New password': 'New password',
+  'Your password has been changed': 'Your password has been changed',
+  'Check your email': 'Check your email',
+  'Resend email': 'Resend email',
+  'Resend in {{seconds}}s': 'Resend in {{seconds}}s',
+  'Use a different email': 'Use a different email',
+  'Email sent again.': 'Email sent again.',
+  'Could not send the email again. Try again.': 'Could not send the email again. Try again.',
+  'Find password': 'Find password',
+  'Set a new password': 'Set a new password',
+  'This account has been stopped': 'This account has been stopped',
+  'Contact the admin': 'Contact the admin',
+  'Enter invite code': 'Enter invite code',
+  'Leaving without a code deletes this account.': 'Leaving without a code deletes this account.',
+  'Signing out deletes this account. Continue?': 'Signing out deletes this account. Continue?',
+  'e.g. {{prefix}}': 'e.g. {{prefix}}',
+  'Browse the gallery': 'Browse the gallery',
+  'See the styles and prompts others made.': 'See the styles and prompts others made.',
+  'Make a prompt': 'Make a prompt',
+  'Pick options to build a style prompt.': 'Pick options to build a style prompt.',
+  'Save and organize': 'Save and organize',
+  'Keep your prompts and images together.': 'Keep your prompts and images together.',
 };
 export default translation;

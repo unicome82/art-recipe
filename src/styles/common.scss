@@ -11,6 +11,16 @@
       background: $primary-hover-background;
     }
   }
+  // Destructive confirmations (delete image, delete account).
+  &.danger {
+    border-color: $error;
+    background: $error;
+    @media (min-width: 601px) and (hover: hover) {
+      &:hover:not(:disabled) {
+        background: $error-hover;
+      }
+    }
+  }
 }
 .secondary {
   @include button-frame;
@@ -43,11 +53,27 @@
     border: 1px solid $secondary-border;
   }
 }
+// A visible track, so an empty bar (0%) still reads as a bar.
 progress {
   width: 100%;
   min-width: 0;
   height: 6px;
-  accent-color: $ink;
+  overflow: hidden;
+  border: 0;
+  border-radius: 999px;
+  background: $gray-100;
+  appearance: none;
+  &::-webkit-progress-bar {
+    background: $gray-100;
+  }
+  &::-webkit-progress-value {
+    border-radius: 999px;
+    background: $ink;
+  }
+  &::-moz-progress-bar {
+    border-radius: 999px;
+    background: $ink;
+  }
 }
 .close-button {
   margin-right: -8px;
@@ -192,10 +218,9 @@ button.option-switch {
     }
   }
 }
+// Placed by script beside the control that was just pressed.
 .toast {
   position: fixed;
-  bottom: 24px;
-  left: 50%;
   z-index: 100;
   @include flex-row($gap: 12px);
   width: max-content;
@@ -204,13 +229,19 @@ button.option-switch {
   border-radius: 8px;
   @include selected-surface;
   font-size: var(--text-small, 12px);
-  transform: translateX(-50%);
+  animation: toast-in var(--transition-duration) ease-out;
   .material-symbol {
     flex-shrink: 0;
   }
   .toast-message {
     min-width: 0;
     overflow-wrap: anywhere;
+  }
+}
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
   }
 }
 .favorite-pulse {
@@ -973,6 +1004,10 @@ textarea,
     &.confirming > button {
       flex: 1;
     }
+    > p {
+      flex-basis: 100%;
+      font-size: var(--text-small, 12px);
+    }
   }
   @media (max-width: $tablet) {
     position: fixed;
@@ -1599,9 +1634,24 @@ textarea,
     margin: 0 -24px 20px;
     padding-inline: 24px;
     border-bottom: 0;
+    // One title style for every popup.
+    h2 {
+      font-size: 16px;
+      font-weight: 700;
+    }
   }
+  // Phones open popups as a sheet from the bottom edge, within thumb reach.
   @media (max-width: $mobile) {
     padding-inline: 20px;
+    padding-bottom: calc(24px + env(safe-area-inset-bottom));
+    &[open] {
+      width: 100%;
+      max-width: 100%;
+      max-height: 90dvh;
+      margin: auto 0 0;
+      border-width: 1px 0 0;
+      border-radius: 8px 8px 0 0;
+    }
     .panel-heading {
       margin-inline: -20px;
       padding-inline: 20px;
@@ -1621,11 +1671,10 @@ textarea,
     content: '';
     background: #c54c1c url('../assets/login-art.webp') center / cover no-repeat;
   }
+  // Phones keep the artwork as a band above the form.
   @media (max-width: $mobile) {
     grid-template-columns: minmax(0, 1fr);
-    &::before {
-      display: none;
-    }
+    grid-template-rows: clamp(96px, 14dvh, 160px) auto;
   }
 }
 .auth-panel {
@@ -1637,98 +1686,101 @@ textarea,
     margin-inline: -8px;
   }
   .auth-back {
-    min-height: 36px;
+    @include flex-row($gap: 4px, $display: inline-flex);
+    min-height: 44px;
     padding: 0 8px;
+    border: 0;
+    background: transparent;
     font-size: 12px;
     text-decoration: underline;
     text-underline-offset: 3px;
     text-transform: none;
     letter-spacing: normal;
   }
-  .auth-card {
-    margin: auto;
-  }
-  button {
-    border-radius: 999px;
+  @media (max-width: $mobile) {
+    padding: 12px 20px 40px;
   }
 }
+// Every sign-in screen starts at the same height, so switching screens never jumps.
 .auth-card {
   @include flex-column;
   width: min(100%, 400px);
+  margin: clamp(24px, 10dvh, 96px) auto 0;
   .auth-heading {
     display: grid;
     justify-items: center;
     gap: 8px;
-    margin-bottom: 32px;
+    margin-bottom: 28px;
     text-align: center;
-    .brand-logo {
-      width: 32px;
-      height: 28px;
-      margin-bottom: calc(15dvh / 2 - 4px);
+    h1 {
+      font-size: 24px;
+      line-height: 1.25;
+      font-weight: 800;
     }
     p {
       font-size: 14px;
     }
   }
-  h1 {
-    font-size: 28px;
-    line-height: 1.15;
+  // The brand stays small; the title says what the screen is for.
+  .auth-brand {
+    @include flex-row($gap: 8px);
+    margin-bottom: 12px;
+    color: $ink;
+    font-size: 14px;
     font-weight: 800;
+    .brand-logo {
+      width: 20px;
+      height: 16px;
+    }
+  }
+  // Result screens lead with an icon; errors and blocks use the error color.
+  .auth-status {
+    @include grid-center;
+    width: 56px;
+    height: 56px;
+    margin-bottom: 4px;
+    border-radius: 50%;
+    background: $gray-50;
+    color: $ink;
+    &.error {
+      background: rgba($error, 0.08);
+      color: $error;
+    }
   }
   p:where(:not([role='alert'])) {
     color: $muted;
+  }
+  p {
     overflow-wrap: anywhere;
   }
-  > p {
-    margin-top: 12px;
-  }
-  .auth-sent,
-  > [role='alert'] {
-    text-align: center;
-    white-space: pre-line;
-  }
-  // The invite code from the link, kept visible in case sign-in finishes elsewhere.
+  // The invite code from the link, as one line.
   .auth-invite {
-    display: grid;
-    gap: 8px;
+    @include flex-row($gap: 12px);
     margin-bottom: 24px;
-    padding: 16px;
-    border: 1px solid $selected-border;
+    padding: 8px 8px 8px 16px;
     border-radius: 8px;
-    > div {
-      @include flex-row($gap: 12px);
-      span {
-        color: $muted;
-        font-size: 12px;
-      }
-      strong {
-        margin-inline-end: auto;
-        font-size: 18px;
-        font-weight: 700;
-        font-variant-numeric: tabular-nums;
-        letter-spacing: calc(1em / 20);
-      }
-      button {
-        min-height: 28px;
-        padding: 0 12px;
-        font-size: 12px;
-      }
+    background: $gray-50;
+    span {
+      color: $muted;
+      font-size: 12px;
     }
-  }
-  .auth-mode {
-    margin-bottom: 16px;
-    font-size: 16px;
-    font-weight: 700;
-    text-align: center;
-  }
-  .auth-invite-only {
-    margin-top: 8px;
-    text-align: center;
+    strong {
+      margin-inline-end: auto;
+      font-size: 16px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: calc(1em / 20);
+    }
+    button {
+      min-height: 32px;
+      padding: 0 12px;
+      font-size: 12px;
+    }
   }
   .auth-link {
     align-self: center;
-    margin-top: 12px;
-    padding: 4px;
+    min-height: 44px;
+    padding: 0 8px;
     border: 0;
     background: transparent;
     color: $muted;
@@ -1738,9 +1790,10 @@ textarea,
     text-underline-offset: 3px;
     text-transform: none;
   }
-  > .auth-hint {
-    margin-bottom: 12px;
-    font-size: 13px;
+  .auth-hint {
+    margin-top: 12px;
+    font-size: 12px;
+    text-align: center;
   }
   .auth-divider {
     @include flex-row($gap: 16px);
@@ -1755,7 +1808,8 @@ textarea,
       background: $line;
     }
   }
-  form {
+  // Forms and result actions share one column; a message sits right under its button.
+  :is(form, .auth-actions) {
     @include flex-column;
     gap: 8px;
     label {
@@ -1764,17 +1818,18 @@ textarea,
     input + label {
       margin-top: 8px;
     }
-    button {
+    .primary {
       margin-top: 8px;
-      border-radius: 8px;
     }
-    .auth-hint {
-      font-size: 12px;
+    [role='alert'] {
+      font-size: 13px;
+      text-align: center;
     }
   }
   :is(.primary, .secondary) {
     min-height: 44px;
     padding-block: 8px;
+    border-radius: 8px;
     font-size: 13px;
   }
   .auth-google {
@@ -1786,12 +1841,7 @@ textarea,
     border-radius: 8px;
   }
   @media (max-width: $mobile) {
-    .auth-heading {
-      margin-bottom: 24px;
-      .brand-logo {
-        margin-bottom: 4px;
-      }
-    }
+    margin-top: 24px;
     .auth-divider {
       margin-block: 24px;
     }
@@ -1814,9 +1864,14 @@ textarea,
   > * {
     flex-shrink: 0;
   }
+  // Sections follow usage, each set off by a line.
+  > :is(.account-password, .account-filename, .account-leave) {
+    margin-top: 20px;
+    padding-top: 20px;
+    border-top: 1px solid $line;
+  }
   .account-password {
     @include flex-row($gap: 12px, $justify: space-between);
-    margin-top: 20px;
     > span {
       font-weight: 700;
     }
@@ -1856,7 +1911,6 @@ textarea,
   .account-filename {
     display: grid;
     gap: 12px;
-    margin-top: 20px;
     label {
       font-weight: 700;
     }
@@ -1899,10 +1953,6 @@ textarea,
   .account-leave {
     display: grid;
     gap: 8px;
-    margin-top: 16px;
-    padding: 16px;
-    border: 1px solid $line;
-    border-radius: 8px;
     font-size: var(--text-small, 12px);
     h3 {
       font-size: 14px;
@@ -1927,8 +1977,6 @@ textarea,
     display: grid;
     gap: 16px;
     margin-top: 20px;
-    padding-top: 16px;
-    border-top: 1px solid $line;
     &-heading {
       @include flex-row($gap: 8px, $justify: space-between);
       h3 {
@@ -1993,15 +2041,42 @@ textarea,
     }
   }
 }
+// First visit after joining: artwork and three things to try.
+.welcome-dialog {
+  width: min(400px, calc(100vw - 28px));
+  .welcome-art {
+    width: 100%;
+    height: 140px;
+    border-radius: 8px;
+    object-fit: cover;
+  }
+  .welcome-features {
+    display: grid;
+    gap: 16px;
+    margin-block: 20px;
+    list-style: none;
+    li {
+      display: flex;
+      gap: 12px;
+    }
+    strong {
+      font-size: 14px;
+      font-weight: 700;
+    }
+    p {
+      color: $muted;
+      font-size: var(--text-small, 12px);
+    }
+  }
+  .save-style-actions button {
+    flex: 1;
+  }
+}
 .plan-dialog {
   width: min(880px, calc(100vw - 28px));
   > .panel-heading {
     min-height: 56px;
     margin-bottom: 0;
-    h2 {
-      font-size: 16px;
-      font-weight: 700;
-    }
   }
   .plan-note {
     margin-bottom: 16px;
@@ -2072,10 +2147,6 @@ textarea,
   > .panel-heading {
     min-height: 56px;
     margin-bottom: 0;
-    h2 {
-      font-size: 16px;
-      font-weight: 700;
-    }
   }
   // The dialog scrolls as a flex column, so its parts keep their own height.
   > section,
@@ -2222,10 +2293,6 @@ textarea,
   > .panel-heading {
     min-height: 56px;
     margin-bottom: 16px;
-    h2 {
-      font-size: 16px;
-      font-weight: 700;
-    }
   }
   > form {
     gap: 12px;

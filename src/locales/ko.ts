@@ -218,7 +218,6 @@ const translation: Record<string, string> = {
   'Opening Google…': 'Google 로그인으로 이동 중…',
   'Opening your gallery…': '갤러리 여는 중…',
   'Sign-in setup is required.': '로그인 설정이 필요합니다.',
-  'Sign in to your private gallery.': '갤러리에 로그인하세요.',
   'Could not start Google sign-in.': 'Google 로그인을 시작하지 못했습니다.',
   Account: '계정',
   'Sign out': '로그아웃',
@@ -269,7 +268,6 @@ const translation: Record<string, string> = {
   'Filename prefix': '파일명 앞머리',
   'Set a filename prefix ({{min}}–{{max}} English characters).': '영문 {{min}}~{{max}}자',
   'Leave blank to use the automatic prefix.': '비워 두면 자동으로 설정됩니다.',
-  'Art Recipe is invite-only. Enter your invite code to start.': '초대코드를 입력하세요.',
   'Invite code': '초대코드',
   Join: '시작하기',
   'Checking…': '확인하는 중…',
@@ -278,7 +276,6 @@ const translation: Record<string, string> = {
   'Could not check the invite code. Try again.':
     '초대코드를 확인하지 못했습니다. 다시 시도해 주세요.',
   'Could not check your invitation.': '초대 여부를 확인하지 못했습니다.',
-  'Signed in as {{email}}': '{{email}}',
   'Choose a plan': '요금제 선택',
   'Paid plans are coming soon. Prices may change.':
     '유료 요금제는 준비 중입니다. 가격은 바뀔 수 있습니다.',
@@ -313,8 +310,6 @@ const translation: Record<string, string> = {
   'Could not change the account.': '계정 상태를 바꾸지 못했습니다.',
   'Stop {{email}}? This account can no longer save prompts or upload images.':
     '{{email}} 계정을 중지할까요? 이 계정은 프롬프트 저장과 이미지 업로드를 할 수 없게 됩니다.',
-  'This account has been stopped. Contact the admin to use it again.':
-    '이용이 중지된 계정입니다. 관리자에게 문의하세요.',
   'Issue invite code': '초대코드 발급',
   'Issued codes': '발급한 코드',
   Expired: '만료됨',
@@ -374,7 +369,6 @@ const translation: Record<string, string> = {
   'Create account': '가입하기',
   'Send reset link': '재설정 링크 보내기',
   'Forgot your password?': '비밀번호를 잊으셨나요?',
-  'Back to sign in': '로그인으로 돌아가기',
   'Enter your email. We will send a link to set a new password.':
     '가입한 이메일로 재설정 링크를 보내 드립니다.',
   'We sent a confirmation email to {{email}}. Open the link to finish joining. If it opens in another browser, sign in there with your email and password.':
@@ -391,7 +385,6 @@ const translation: Record<string, string> = {
     '재설정 링크를 보내지 못했습니다. 다시 시도해 주세요.',
   'This link could not sign you in here. If you just confirmed your email, sign in with your email and password.':
     '링크가 만료되었습니다. 이메일과 비밀번호로 로그인하세요.',
-  'Set a new password.': '새 비밀번호를 설정하세요.',
   'Save password': '비밀번호 저장',
   'Or sign up with email': '또는 이메일로 가입',
   'Already have an account? Sign in': '이미 계정이 있나요? 로그인',
@@ -417,7 +410,7 @@ const translation: Record<string, string> = {
   'Joining is by invitation only. Open the invite link you received to sign up.':
     '초대받은 분만 가입할 수 있습니다.',
   'Sign-up needs a valid invite link. Ask for a new invite.': '유효한 초대 링크가 필요합니다.',
-  'This invite link is no longer valid. Ask for a new invite.': '사용할 수 없는 초대 링크입니다.',
+  'This invite link is no longer valid. Ask for a new invite.': '사용할 수 없는 초대 링크입니다',
   'Change plan': '요금제 변경하기',
   'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.':
     '영문·숫자·-·_로 {{min}}~{{max}}자 입력하세요.',
@@ -690,11 +683,29 @@ const translation: Record<string, string> = {
   'Help Tone dreamy': '은은하게 번지는 빛과 흐림으로 꿈결 같은 분위기.',
   'Help Tone elegant': '절제된 빛과 매끄러운 계조의 세련된 분위기.',
   'Welcome to Art Recipe': '가입을 축하합니다',
-  'You have joined Art Recipe. Browse the gallery and make your own style prompts.':
-    '나만의 스타일 프롬프트를 만들어 보세요.',
   'Get started': '시작하기',
-  'Your password has been reset. Sign in with your new password.': '비밀번호가 변경되었습니다.',
   '{{min}}+ characters': '{{min}}자 이상',
   'New password': '새 비밀번호',
+  'Your password has been changed': '비밀번호가 변경되었습니다',
+  'Check your email': '메일을 확인하세요',
+  'Resend email': '메일 다시 보내기',
+  'Resend in {{seconds}}s': '{{seconds}}초 후 다시 보내기',
+  'Use a different email': '다른 이메일 사용',
+  'Email sent again.': '메일을 다시 보냈습니다.',
+  'Could not send the email again. Try again.': '메일을 다시 보내지 못했습니다. 다시 시도하세요.',
+  'Find password': '비밀번호 찾기',
+  'Set a new password': '새 비밀번호 설정',
+  'This account has been stopped': '이용이 중지된 계정입니다',
+  'Contact the admin': '관리자에게 문의하기',
+  'Enter invite code': '초대코드 입력',
+  'Leaving without a code deletes this account.': '초대코드 없이 나가면 이 계정은 삭제됩니다.',
+  'Signing out deletes this account. Continue?': '로그아웃하면 이 계정이 삭제됩니다. 계속할까요?',
+  'e.g. {{prefix}}': '예: {{prefix}}',
+  'Browse the gallery': '갤러리 둘러보기',
+  'See the styles and prompts others made.': '다른 사람의 스타일과 프롬프트를 살펴보세요.',
+  'Make a prompt': '프롬프트 만들기',
+  'Pick options to build a style prompt.': '옵션을 골라 스타일 프롬프트를 만드세요.',
+  'Save and organize': '저장하고 관리하기',
+  'Keep your prompts and images together.': '프롬프트와 이미지를 저장해 관리하세요.',
 };
 export default translation;

@@ -9,8 +9,8 @@ import {
   normalizeInviteCode,
   savedInviteCode,
 } from '../utils/invite';
-import LanguageMenu from './LanguageMenu';
-import Logo from './Logo';
+import AuthScreen from './AuthScreen';
+import { adminEmail } from '../utils/contact';
 
 const messages = {
   invalid: 'This invite code is not valid or has been used up.',
@@ -28,6 +28,8 @@ interface Props {
   checkFailed: boolean;
   // The admin stopped this account; an invite code cannot lift it.
   suspended: boolean;
+  // Email accounts are asked before leaving, since leaving deletes them.
+  emailAccount: boolean;
   retryCheck: () => void;
   // True when this redeem made the account a member, so the gallery can greet it.
   joined: (newMember: boolean) => void;
@@ -38,6 +40,7 @@ export default function InviteGate({
   accountCode,
   checkFailed,
   suspended,
+  emailAccount,
   retryCheck,
   joined,
 }: Props) {
@@ -91,6 +94,13 @@ export default function InviteGate({
 
   async function signOut() {
     if (!supabase || signingOut) return;
+    // An email account cannot come back without a new invite, so it is asked first.
+    if (
+      !stopped &&
+      emailAccount &&
+      !window.confirm(t('Signing out deletes this account. Continue?'))
+    )
+      return;
     setSigningOut(true);
     // An account that never joined holds nothing, so leaving the invite screen removes it.
     // The server refuses for members and admins; a failure still signs out.
@@ -99,59 +109,56 @@ export default function InviteGate({
     if (error) setSigningOut(false);
   }
 
+  if (stopped)
+    return (
+      <AuthScreen
+        back={{ label: t('Sign out'), disabled: signingOut, onClick: () => void signOut() }}
+        status={{ icon: 'block', error: true }}
+        title={t('This account has been stopped')}
+        description={email}
+      >
+        <a className="primary" href={`mailto:${adminEmail}`}>
+          {t('Contact the admin')}
+        </a>
+      </AuthScreen>
+    );
+
   return (
-    <main className="auth-page">
-      <div className="auth-panel">
-        <div className="auth-toolbar">
-          <button className="auth-back" disabled={signingOut} onClick={() => void signOut()}>
-            {t('Sign out')}
+    <AuthScreen
+      back={{ label: t('Sign out'), disabled: signingOut, onClick: () => void signOut() }}
+      title={t('Enter invite code')}
+      description={email}
+    >
+      {checkFailed ? (
+        <div className="auth-actions">
+          <button className="primary" type="button" onClick={retryCheck}>
+            {t('Try again')}
           </button>
-          <LanguageMenu />
+          <p role="alert">{t(messages.check)}</p>
         </div>
-        <section className="auth-card" aria-labelledby="invite-title">
-          <header className="auth-heading">
-            <Logo />
-            <h1 id="invite-title">Art Recipe</h1>
-            <p>
-              {t(
-                stopped
-                  ? 'This account has been stopped. Contact the admin to use it again.'
-                  : 'Art Recipe is invite-only. Enter your invite code to start.',
-              )}
-            </p>
-          </header>
-          {stopped ? null : checkFailed ? (
-            <>
-              <p role="alert">{t(messages.check)}</p>
-              <button className="primary" type="button" onClick={retryCheck}>
-                {t('Try again')}
-              </button>
-            </>
-          ) : (
-            <form onSubmit={submit}>
-              <label htmlFor="invite-code">{t('Invite code')}</label>
-              <input
-                id="invite-code"
-                value={code}
-                maxLength={inviteCodeMaxLength}
-                autoComplete="off"
-                autoCapitalize="characters"
-                spellCheck={false}
-                aria-invalid={error === 'invalid'}
-                onChange={(event) => {
-                  setCode(event.currentTarget.value);
-                  setError(null);
-                }}
-              />
-              <button className="primary" type="submit" disabled={!entered || pending}>
-                {t(pending ? 'Checking…' : 'Join')}
-              </button>
-            </form>
-          )}
+      ) : (
+        <form onSubmit={submit}>
+          <label htmlFor="invite-code">{t('Invite code')}</label>
+          <input
+            id="invite-code"
+            value={code}
+            maxLength={inviteCodeMaxLength}
+            autoComplete="off"
+            autoCapitalize="characters"
+            spellCheck={false}
+            aria-invalid={error === 'invalid'}
+            onChange={(event) => {
+              setCode(event.currentTarget.value);
+              setError(null);
+            }}
+          />
+          <button className="primary" type="submit" disabled={!entered || pending}>
+            {t(pending ? 'Checking…' : 'Join')}
+          </button>
           {error && <p role="alert">{t(messages[error])}</p>}
-          {email && <p className="auth-sent">{t('Signed in as {{email}}', { email })}</p>}
-        </section>
-      </div>
-    </main>
+        </form>
+      )}
+      <p className="auth-hint">{t('Leaving without a code deletes this account.')}</p>
+    </AuthScreen>
   );
 }

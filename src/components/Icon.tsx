@@ -36,7 +36,11 @@ export type IconName =
   | 'block'
   | 'check_circle'
   | 'content_paste'
-  | 'visibility_off';
+  | 'visibility_off'
+  | 'mail'
+  | 'error'
+  | 'arrow_back'
+  | 'explore';
 export type IconSize = `${12 | 14 | 16 | 18 | 20 | 22 | 24 | 28 | 32 | 36}`;
 interface Props {
   name: IconName;

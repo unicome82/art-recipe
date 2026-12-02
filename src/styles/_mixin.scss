@@ -65,6 +65,11 @@
   &:focus:not([readonly]):not(:disabled) {
     border-color: $field-focus-border;
   }
+  // A field named by an error message keeps the error color, focused or not.
+  &[aria-invalid='true'],
+  &[aria-invalid='true']:focus:not([readonly]):not(:disabled) {
+    border-color: $error;
+  }
 }
 
 @mixin selected-surface {

@@ -164,66 +164,6 @@ export default function AccountMenu({
             <Icon name="close" size="24" className="w200" />
           </button>
         </header>
-        <form className="account-filename" onSubmit={(event) => void savePrefix(event)}>
-          <label htmlFor={prefixId}>{t('Filename prefix')}</label>
-          <div>
-            <input
-              id={prefixId}
-              value={prefixInput}
-              placeholder={automaticPrefix}
-              maxLength={maxFilenamePrefixLength}
-              aria-describedby={`${prefixId}-help`}
-              aria-invalid={prefixStatus === 'invalid'}
-              autoComplete="off"
-              spellCheck={false}
-              disabled={savingPrefix}
-              onChange={(event) => {
-                setPrefixInput(event.currentTarget.value);
-                setPrefixStatus(null);
-              }}
-            />
-            <button
-              className="secondary"
-              type="submit"
-              disabled={savingPrefix || prefixInput.trim() === uploadPrefix}
-            >
-              {t(savingPrefix ? 'Saving…' : 'Save')}
-            </button>
-          </div>
-          <p id={`${prefixId}-help`}>
-            {t('Set a filename prefix ({{min}}–{{max}} English characters).', {
-              min: minFilenamePrefixLength,
-              max: maxFilenamePrefixLength,
-            })}
-            <br />
-            {t('Leave blank to use the automatic prefix.')}
-          </p>
-          {prefixStatus === 'saved' && <p role="status">{t('Filename prefix saved.')}</p>}
-          {prefixStatus === 'invalid' && (
-            <p role="alert">
-              {t(
-                'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.',
-                { min: minFilenamePrefixLength, max: maxFilenamePrefixLength },
-              )}
-            </p>
-          )}
-          {prefixStatus === 'error' && (
-            <p role="alert">{t('Could not save the filename prefix.')}</p>
-          )}
-        </form>
-        {emailLogin && (
-          <div className="account-password">
-            <span>{t('Password')}</span>
-            <button
-              className="secondary"
-              type="button"
-              aria-haspopup="dialog"
-              onClick={() => passwordDialog.current?.open()}
-            >
-              {t('Change password')}
-            </button>
-          </div>
-        )}
         <section className="account-usage" aria-labelledby={`${prefixId}-usage`}>
           <header className="account-usage-heading">
             <h3 id={`${prefixId}-usage`}>
@@ -231,7 +171,7 @@ export default function AccountMenu({
               {t('Usage')}
             </h3>
             <button
-              className="primary"
+              className="secondary"
               type="button"
               aria-haspopup="dialog"
               onClick={() => planDialog.current?.showModal()}
@@ -276,7 +216,65 @@ export default function AccountMenu({
             </button>
           )}
         </section>
-        {failed && <p role="alert">{t('Could not sign out. Try again.')}</p>}
+        {emailLogin && (
+          <div className="account-password">
+            <span>{t('Password')}</span>
+            <button
+              className="secondary"
+              type="button"
+              aria-haspopup="dialog"
+              onClick={() => passwordDialog.current?.open()}
+            >
+              {t('Change password')}
+            </button>
+          </div>
+        )}
+        <form className="account-filename" onSubmit={(event) => void savePrefix(event)}>
+          <label htmlFor={prefixId}>{t('Filename prefix')}</label>
+          <div>
+            <input
+              id={prefixId}
+              value={prefixInput}
+              placeholder={t('e.g. {{prefix}}', { prefix: automaticPrefix })}
+              maxLength={maxFilenamePrefixLength}
+              aria-describedby={`${prefixId}-help`}
+              aria-invalid={prefixStatus === 'invalid'}
+              autoComplete="off"
+              spellCheck={false}
+              disabled={savingPrefix}
+              onChange={(event) => {
+                setPrefixInput(event.currentTarget.value);
+                setPrefixStatus(null);
+              }}
+            />
+            {/* Save appears once the prefix differs from the saved one. */}
+            {prefixInput.trim() !== uploadPrefix && (
+              <button className="primary" type="submit" disabled={savingPrefix}>
+                {t(savingPrefix ? 'Saving…' : 'Save')}
+              </button>
+            )}
+          </div>
+          <p id={`${prefixId}-help`}>
+            {t('Set a filename prefix ({{min}}–{{max}} English characters).', {
+              min: minFilenamePrefixLength,
+              max: maxFilenamePrefixLength,
+            })}
+            <br />
+            {t('Leave blank to use the automatic prefix.')}
+          </p>
+          {prefixStatus === 'saved' && <p role="status">{t('Filename prefix saved.')}</p>}
+          {prefixStatus === 'invalid' && (
+            <p role="alert">
+              {t(
+                'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.',
+                { min: minFilenamePrefixLength, max: maxFilenamePrefixLength },
+              )}
+            </p>
+          )}
+          {prefixStatus === 'error' && (
+            <p role="alert">{t('Could not save the filename prefix.')}</p>
+          )}
+        </form>
         <div className="save-style-actions">
           {admin && (
             <button
@@ -291,6 +289,7 @@ export default function AccountMenu({
           <button className="secondary" disabled={pending} onClick={() => void signOut()}>
             {t(pending ? 'Signing out…' : 'Sign out')}
           </button>
+          {failed && <p role="alert">{t('Could not sign out. Try again.')}</p>}
         </div>
         {!admin &&
           (leaving ? (
@@ -311,7 +310,6 @@ export default function AccountMenu({
                 disabled={deletingAccount}
                 onChange={(event) => setLeaveEmail(event.currentTarget.value)}
               />
-              {leaveFailed && <p role="alert">{t('Could not delete the account. Try again.')}</p>}
               <div>
                 <button
                   className="secondary"
@@ -326,7 +324,7 @@ export default function AccountMenu({
                   {t('Cancel')}
                 </button>
                 <button
-                  className="primary"
+                  className="primary danger"
                   type="button"
                   disabled={
                     deletingAccount || leaveEmail.trim().toLowerCase() !== email.toLowerCase()
@@ -336,6 +334,7 @@ export default function AccountMenu({
                   {t(deletingAccount ? 'Deleting account…' : 'Delete account')}
                 </button>
               </div>
+              {leaveFailed && <p role="alert">{t('Could not delete the account. Try again.')}</p>}
             </section>
           ) : (
             <button className="account-leave-link" type="button" onClick={() => setLeaving(true)}>
