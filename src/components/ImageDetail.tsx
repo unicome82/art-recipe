@@ -174,7 +174,7 @@ export default function ImageDetail(p: Props) {
                     aria-label={t('Private (only me)')}
                     title={t('Private (only me)')}
                   >
-                    <Icon name="lock" size="20" />
+                    <Icon name="lock" size="20" className="fill" />
                   </span>
                 )}
                 <FavoriteButton

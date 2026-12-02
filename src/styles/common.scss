@@ -818,27 +818,18 @@ textarea,
       opacity: 1;
     }
   }
-  // The admin sees hidden images marked at the top right; the heart moves aside for it.
-  &-hidden {
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    @include grid-center;
-    color: $favorite;
-    text-shadow: $favorite-shadow;
-    pointer-events: none;
-  }
-  &:has(&-hidden) .tile-bookmark {
-    right: 36px;
-  }
-  &-private {
+  // Marks at the top left: the lock, then the admin's hidden mark.
+  &-marks {
     position: absolute;
     top: 8px;
     left: 8px;
-    @include grid-center;
+    @include flex-row($gap: 4px);
     color: $favorite;
     text-shadow: $favorite-shadow;
     pointer-events: none;
+    > span {
+      @include grid-center;
+    }
   }
   &-bookmark {
     opacity: 0;
@@ -978,6 +969,7 @@ textarea,
     right: 8px;
     bottom: 8px;
     z-index: 2;
+    border-radius: 4px; // Matches the size label at the bottom left.
     color: $white;
     @include sticky-surface($image-overlay);
     @media (width > $mobile) {
@@ -1004,6 +996,12 @@ textarea,
       @include grid-center;
       text-shadow: $favorite-shadow;
       pointer-events: none;
+      // The lock matches the heart beside it on phones.
+      @media (max-width: $mobile) {
+        .material-symbol {
+          font-size: var(--favorite-size, #{$favorite-size-wide});
+        }
+      }
     }
     .favorite-button {
       position: static;

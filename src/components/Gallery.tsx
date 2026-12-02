@@ -181,24 +181,27 @@ export default function Gallery(p: Props) {
                     {tile.deleting && <span>{t('Deletion incomplete')}</span>}
                   </span>
                 </button>
-                {tile.visibility === 'private' && !tile.hidden && (
-                  <span
-                    className="tile-private"
-                    role="img"
-                    aria-label={t(tile.thumbKey ? 'Private' : 'Private (only me)')}
-                  >
-                    <Icon name="lock" size="20" className="fill" />
-                  </span>
-                )}
-                {tile.hidden && (
-                  <span
-                    className="tile-hidden"
-                    role="img"
-                    aria-label={t(
-                      tile.hidden === 'admin' ? 'Hidden by admin' : 'Hidden while stopped',
+                {/* Top left: the lock, then the admin's hidden mark. */}
+                {(tile.visibility === 'private' || tile.hidden) && (
+                  <span className="tile-marks">
+                    {tile.visibility === 'private' && !tile.hidden && (
+                      <span
+                        role="img"
+                        aria-label={t(tile.thumbKey ? 'Private' : 'Private (only me)')}
+                      >
+                        <Icon name="lock" size="20" className="fill" />
+                      </span>
                     )}
-                  >
-                    <Icon name="visibility_off" size="20" />
+                    {tile.hidden && (
+                      <span
+                        role="img"
+                        aria-label={t(
+                          tile.hidden === 'admin' ? 'Hidden by admin' : 'Hidden while stopped',
+                        )}
+                      >
+                        <Icon name="visibility_off" size="20" />
+                      </span>
+                    )}
                   </span>
                 )}
                 {p.toggleBookmark && (
