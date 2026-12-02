@@ -917,16 +917,19 @@ textarea,
     flex-shrink: 0;
     padding: 0 20px 24px;
   }
-  // Admin-only icon tools on another member's image, in a dark box in the detail heading.
+  // Admin-only icon tools on another member's image, in a tinted pill at the heading's left.
   .admin-toolbar {
     @include flex-row($gap: 4px);
-    padding: 4px;
-    border-radius: 8px;
+    margin-right: auto;
+    padding: 2px;
+    border-radius: $button-radius;
     background: $admin-toolbar-background;
     backdrop-filter: blur(8px);
     -webkit-backdrop-filter: blur(8px);
     .icon-button {
-      color: $white;
+      width: 28px;
+      height: 28px;
+      color: $ink;
       &:disabled {
         opacity: 0.5;
       }
