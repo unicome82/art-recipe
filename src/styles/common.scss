@@ -1735,9 +1735,15 @@ textarea,
     label {
       font-size: 13px;
     }
+    input + label {
+      margin-top: 8px;
+    }
     button {
       margin-top: 8px;
       border-radius: 8px;
+    }
+    .auth-hint {
+      font-size: 12px;
     }
   }
   :is(.primary, .secondary) {

@@ -12,6 +12,8 @@ import {
 } from '../utils/imageName';
 
 type Usage = number | 'loading' | 'error';
+
+const minPasswordLength = 8;
 interface Props {
   email: string;
   uploadPrefix: string;
@@ -71,6 +73,42 @@ export default function AccountMenu({
   const [prefixInput, setPrefixInput] = useState(uploadPrefix);
   const [savingPrefix, setSavingPrefix] = useState(false);
   const [prefixStatus, setPrefixStatus] = useState<'saved' | 'invalid' | 'error' | null>(null);
+
+  // A password lets the account sign in with its email without waiting for a link.
+  const passwordId = useId();
+  const [password, setPassword] = useState('');
+  const [savingPassword, setSavingPassword] = useState(false);
+  const [passwordStatus, setPasswordStatus] = useState<
+    'saved' | 'short' | 'same' | 'weak' | 'reauth' | 'error' | null
+  >(null);
+  const passwordMessages = {
+    saved: 'Password saved. You can now sign in with your email and password.',
+    short: 'Use at least {{min}} characters.',
+    same: 'This is already your password.',
+    weak: 'Choose a stronger password.',
+    reauth: 'For security, sign out and sign in again, then set the password.',
+    error: 'Could not save the password.',
+  } as const;
+
+  async function savePassword(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!supabase || savingPassword) return;
+    if (password.length < minPasswordLength) {
+      setPasswordStatus('short');
+      return;
+    }
+    setSavingPassword(true);
+    setPasswordStatus(null);
+    const { error } = await supabase.auth.updateUser({ password });
+    setSavingPassword(false);
+    if (!error) {
+      setPassword('');
+      setPasswordStatus('saved');
+    } else if (error.code === 'same_password') setPasswordStatus('same');
+    else if (error.code === 'weak_password') setPasswordStatus('weak');
+    else if (error.code === 'reauthentication_needed') setPasswordStatus('reauth');
+    else setPasswordStatus('error');
+  }
 
   async function savePrefix(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -185,6 +223,36 @@ export default function AccountMenu({
           )}
           {prefixStatus === 'error' && (
             <p role="alert">{t('Could not save the filename prefix.')}</p>
+          )}
+        </form>
+        <form className="account-filename" onSubmit={(event) => void savePassword(event)}>
+          <label htmlFor={passwordId}>{t('Password')}</label>
+          <div>
+            <input
+              id={passwordId}
+              type="password"
+              autoComplete="new-password"
+              value={password}
+              placeholder={t('New password ({{min}}+ characters)', { min: minPasswordLength })}
+              aria-describedby={`${passwordId}-help`}
+              aria-invalid={passwordStatus === 'short' || passwordStatus === 'weak'}
+              disabled={savingPassword}
+              onChange={(event) => {
+                setPassword(event.currentTarget.value);
+                setPasswordStatus(null);
+              }}
+            />
+            <button className="secondary" type="submit" disabled={savingPassword || !password}>
+              {t(savingPassword ? 'Saving…' : 'Save')}
+            </button>
+          </div>
+          <p id={`${passwordId}-help`}>
+            {t('Set a password to sign in with your email without a link.')}
+          </p>
+          {passwordStatus && (
+            <p role={passwordStatus === 'saved' ? 'status' : 'alert'}>
+              {t(passwordMessages[passwordStatus], { min: minPasswordLength })}
+            </p>
           )}
         </form>
         <section className="account-usage" aria-labelledby={`${prefixId}-usage`}>

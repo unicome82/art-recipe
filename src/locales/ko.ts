@@ -375,6 +375,24 @@ const translation: Record<string, string> = {
   'Could not stop the uploader. Admin accounts cannot be stopped.':
     '작성자 이용을 정지하지 못했습니다. 관리자 계정은 정지할 수 없습니다.',
   'Uploader suspended.': '작성자 이용을 정지했습니다.',
+  'Password (if you set one)': '비밀번호 (설정한 경우)',
+  'Leave it empty to get a sign-in link by email.': '비워 두면 이메일로 로그인 링크를 보냅니다.',
+  'Signing in…': '로그인 중…',
+  'The email or password is incorrect. Leave the password empty to get a sign-in link.':
+    '이메일 또는 비밀번호가 올바르지 않습니다. 비밀번호를 비우면 로그인 링크를 받을 수 있습니다.',
+  'Could not sign in. Try again.': '로그인하지 못했습니다. 다시 시도해 주세요.',
+  Password: '비밀번호',
+  'New password ({{min}}+ characters)': '새 비밀번호 ({{min}}자 이상)',
+  'Set a password to sign in with your email without a link.':
+    '비밀번호를 설정하면 링크 없이 이메일과 비밀번호로 로그인할 수 있습니다.',
+  'Password saved. You can now sign in with your email and password.':
+    '비밀번호를 저장했습니다. 이제 이메일과 비밀번호로 로그인할 수 있습니다.',
+  'Use at least {{min}} characters.': '{{min}}자 이상 입력해 주세요.',
+  'This is already your password.': '현재 비밀번호와 같습니다.',
+  'Choose a stronger password.': '더 안전한 비밀번호를 사용해 주세요.',
+  'For security, sign out and sign in again, then set the password.':
+    '보안을 위해 로그아웃 후 다시 로그인한 뒤 설정해 주세요.',
+  'Could not save the password.': '비밀번호를 저장하지 못했습니다.',
   'Change plan': '요금제 변경하기',
   'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.':
     '영문, 숫자, 하이픈, 밑줄을 사용해 {{min}}~{{max}}자로 입력해 주세요. 첫 글자는 영문 또는 숫자여야 합니다.',

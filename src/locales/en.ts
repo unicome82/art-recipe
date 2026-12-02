@@ -375,6 +375,25 @@ const translation: Record<string, string> = {
   'Could not stop the uploader. Admin accounts cannot be stopped.':
     'Could not stop the uploader. Admin accounts cannot be stopped.',
   'Uploader suspended.': 'Uploader suspended.',
+  'Password (if you set one)': 'Password (if you set one)',
+  'Leave it empty to get a sign-in link by email.':
+    'Leave it empty to get a sign-in link by email.',
+  'Signing in…': 'Signing in…',
+  'The email or password is incorrect. Leave the password empty to get a sign-in link.':
+    'The email or password is incorrect. Leave the password empty to get a sign-in link.',
+  'Could not sign in. Try again.': 'Could not sign in. Try again.',
+  Password: 'Password',
+  'New password ({{min}}+ characters)': 'New password ({{min}}+ characters)',
+  'Set a password to sign in with your email without a link.':
+    'Set a password to sign in with your email without a link.',
+  'Password saved. You can now sign in with your email and password.':
+    'Password saved. You can now sign in with your email and password.',
+  'Use at least {{min}} characters.': 'Use at least {{min}} characters.',
+  'This is already your password.': 'This is already your password.',
+  'Choose a stronger password.': 'Choose a stronger password.',
+  'For security, sign out and sign in again, then set the password.':
+    'For security, sign out and sign in again, then set the password.',
+  'Could not save the password.': 'Could not save the password.',
   'Change plan': 'Change plan',
   'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.':
     'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.',

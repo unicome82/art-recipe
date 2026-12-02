@@ -75,6 +75,8 @@ export default function AuthGate() {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(Boolean(supabase));
   const [email, setEmail] = useState('');
+  // Optional: accounts that set a password sign in with it instead of an emailed link.
+  const [password, setPassword] = useState('');
   const [sentTo, setSentTo] = useState('');
   const [pending, setPending] = useState<'email' | 'google' | null>(null);
   const [error, setError] = useState('');
@@ -186,15 +188,30 @@ export default function AuthGate() {
         if (error) throw error;
         return;
       }
-      const { error } = await supabase.auth.signInWithOtp({
-        email: address,
-        options: {
-          emailRedirectTo: authRedirect(),
-          ...(turnstileSiteKey ? { captchaToken } : {}),
-        },
-      });
-      if (error) throw error;
-      setSentTo(address);
+      if (password) {
+        const { error } = await supabase.auth.signInWithPassword({
+          email: address,
+          password,
+          ...(turnstileSiteKey ? { options: { captchaToken } } : {}),
+        });
+        if (error) {
+          setError(
+            error.code === 'invalid_credentials'
+              ? 'The email or password is incorrect. Leave the password empty to get a sign-in link.'
+              : 'Could not sign in. Try again.',
+          );
+        } else setPassword('');
+      } else {
+        const { error } = await supabase.auth.signInWithOtp({
+          email: address,
+          options: {
+            emailRedirectTo: authRedirect(),
+            ...(turnstileSiteKey ? { captchaToken } : {}),
+          },
+        });
+        if (error) throw error;
+        setSentTo(address);
+      }
     } catch {
       setError(
         method === 'email' ? 'Could not send a sign-in link.' : 'Could not start Google sign-in.',
@@ -308,6 +325,18 @@ export default function AuthGate() {
                     setCaptchaStarted(true);
                   }}
                 />
+                <label htmlFor="auth-password">{t('Password (if you set one)')}</label>
+                <input
+                  id="auth-password"
+                  type="password"
+                  autoComplete="current-password"
+                  value={password}
+                  aria-describedby="auth-password-help"
+                  onChange={(event) => setPassword(event.target.value)}
+                />
+                <p id="auth-password-help" className="auth-hint">
+                  {t('Leave it empty to get a sign-in link by email.')}
+                </p>
                 {turnstileSiteKey && captchaStarted && (
                   <Turnstile onToken={setCaptchaToken} resetKey={captchaReset} />
                 )}
@@ -318,7 +347,15 @@ export default function AuthGate() {
                   }
                   type="submit"
                 >
-                  {t(pending === 'email' ? 'Sending link…' : 'Send sign-in link')}
+                  {t(
+                    password
+                      ? pending === 'email'
+                        ? 'Signing in…'
+                        : 'Sign in'
+                      : pending === 'email'
+                        ? 'Sending link…'
+                        : 'Send sign-in link',
+                  )}
                 </button>
               </form>
               {sentTo && (
