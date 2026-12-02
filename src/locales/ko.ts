@@ -705,7 +705,7 @@ const translation: Record<string, string> = {
   'You have joined Art Recipe. Browse the gallery and make your own style prompts.':
     '가입이 완료되었습니다. 갤러리를 둘러보고 나만의 스타일 프롬프트를 만들어 보세요.',
   'Get started': '시작하기',
-  'Your password has been changed. Sign in with your new password.':
-    '비밀번호를 변경했습니다. 새 비밀번호로 로그인하세요.',
+  'Your password has been reset. Sign in with your new password.':
+    '비밀번호 재설정이 완료되었습니다. 새 비밀번호로 로그인하세요.',
 };
 export default translation;

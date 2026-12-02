@@ -117,7 +117,7 @@ export default function AuthGate() {
   const [password, setPassword] = useState('');
   const [passwordConfirm, setPasswordConfirm] = useState('');
   const [sent, setSent] = useState<{
-    kind: 'confirm' | 'reset' | 'changed';
+    kind: 'confirm' | 'reset';
     email: string;
   } | null>(null);
   const [pending, setPending] = useState<'email' | 'google' | null>(null);
@@ -131,6 +131,8 @@ export default function AuthGate() {
   const [welcome, setWelcome] = useState(false);
   // After a password reset the sign-in page stays open until the person leaves it.
   const [afterReset, setAfterReset] = useState(false);
+  // A saved new password is confirmed on its own screen before the sign-in form.
+  const [resetDone, setResetDone] = useState(false);
   // Email forms need a fresh bot check each time when a Turnstile site key is configured.
   const [captchaToken, setCaptchaToken] = useState('');
   const [captchaReset, setCaptchaReset] = useState(0);
@@ -168,6 +170,7 @@ export default function AuthGate() {
     if (!action) setInvitePrompt(false);
     setInviteInvalid(false);
     setAfterReset(false);
+    setResetDone(false);
     setLoginAction(action);
     setLinkFailed(false);
     // Each visit opens on sign in, not a form left over from earlier in this tab.
@@ -197,15 +200,18 @@ export default function AuthGate() {
     if (!supabase) return;
     const callbackError = callbackFailed();
     const callbackCode = new URLSearchParams(window.location.search).has('code');
-    const resetRequested = callbackCode && takeResetRequest();
+    // Only the session the reset link opens asks for a new password, not later sign-ins.
+    let resetPending = callbackCode && takeResetRequest();
     const { data } = supabase.auth.onAuthStateChange((event, next) => {
       if (next) {
         restoreAddress();
         setInviteInvalid(false);
         setAfterReset(false);
+        setResetDone(false);
       }
       setSession(next);
-      if (event === 'PASSWORD_RECOVERY' || (next && resetRequested)) {
+      if (event === 'PASSWORD_RECOVERY' || (next && resetPending)) {
+        resetPending = false;
         setRecoveringFlag(true);
         setRecovering(true);
       }
@@ -370,7 +376,8 @@ export default function AuthGate() {
       <PasswordReset
         finish={async (changed) => {
           setAfterReset(true);
-          setSent(changed ? { kind: 'changed', email: session.user.email ?? '' } : null);
+          setResetDone(changed);
+          setSent(null);
           await supabase?.auth.signOut({ scope: 'local' });
         }}
       />
@@ -393,6 +400,32 @@ export default function AuthGate() {
           setMembership({ userId: session.user.id, state: 'member' });
         }}
       />
+    );
+  }
+  if (!session && resetDone) {
+    return (
+      <main className="auth-page">
+        <div className="auth-panel">
+          <div className="auth-toolbar">
+            <button className="auth-back" onClick={() => showLogin(null)}>
+              {t('Back to gallery')}
+            </button>
+            <LanguageMenu />
+          </div>
+          <section className="auth-card" aria-labelledby="auth-title">
+            <header className="auth-heading">
+              <Logo />
+              <h1 id="auth-title">Art Recipe</h1>
+              <p role="status">
+                {t('Your password has been reset. Sign in with your new password.')}
+              </p>
+            </header>
+            <button className="primary" type="button" onClick={() => setResetDone(false)}>
+              {t('Sign in')}
+            </button>
+          </section>
+        </div>
+      </main>
     );
   }
   if (!session && inviteInvalid) {
@@ -601,7 +634,6 @@ export default function AuthGate() {
                       confirm:
                         'We sent a confirmation email to {{email}}. Open the link to finish joining. If it opens in another browser, sign in there with your email and password.',
                       reset: 'We sent a password reset link to {{email}}. Open it in this browser.',
-                      changed: 'Your password has been changed. Sign in with your new password.',
                     }[sent.kind],
                     { email: sent.email },
                   )}

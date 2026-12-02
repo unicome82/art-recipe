@@ -735,7 +735,7 @@ const translation: Record<string, string> = {
   'You have joined Art Recipe. Browse the gallery and make your own style prompts.':
     'You have joined Art Recipe. Browse the gallery and make your own style prompts.',
   'Get started': 'Get started',
-  'Your password has been changed. Sign in with your new password.':
-    'Your password has been changed. Sign in with your new password.',
+  'Your password has been reset. Sign in with your new password.':
+    'Your password has been reset. Sign in with your new password.',
 };
 export default translation;
