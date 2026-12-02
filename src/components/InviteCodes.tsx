@@ -2,6 +2,7 @@ import { forwardRef, useEffect, useId, useImperativeHandle, useRef, useState } f
 import { useTranslation } from 'react-i18next';
 import Icon from './Icon';
 import { supabase } from '../utils/supabase';
+import { adminHideImage, adminRemoveImage } from '../utils/imageGallery';
 import { formatBytes } from '../utils/plans';
 import {
   defaultInviteDays,
@@ -22,6 +23,14 @@ export interface InviteCodesHandle {
 }
 
 type Loaded<T> = T[] | 'loading' | 'error';
+
+interface HiddenImage {
+  id: string;
+  file_name: string;
+  email: string;
+  hidden_at: string;
+  hidden_reason: 'admin' | 'suspended';
+}
 
 // An unused code shows no status; the rest say why the code no longer works.
 const statusLabels: Record<Exclude<InviteStatus, 'active'>, string> = {
@@ -45,6 +54,7 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [codes, setCodes] = useState<Loaded<InviteCode>>('loading');
   const [members, setMembers] = useState<Loaded<StudioMember>>('loading');
+  const [hiddenImages, setHiddenImages] = useState<HiddenImage[]>([]);
   const [expanded, setExpanded] = useState<Set<string>>(new Set());
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
@@ -79,10 +89,12 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
 
   async function load() {
     if (!supabase) return;
-    const [codeRows, memberRows] = await Promise.all([
+    const [codeRows, memberRows, hiddenRows] = await Promise.all([
       supabase.rpc('list_invite_codes'),
       supabase.rpc('list_studio_members'),
+      supabase.rpc('list_hidden_images'),
     ]);
+    setHiddenImages(Array.isArray(hiddenRows.data) ? (hiddenRows.data as HiddenImage[]) : []);
     setCodes(
       codeRows.error || !Array.isArray(codeRows.data) ? 'error' : (codeRows.data as InviteCode[]),
     );
@@ -165,6 +177,30 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
     const stopped = await supabase.rpc('stop_invite_code', { target });
     const removed = stopped.error ? stopped : await supabase.rpc('delete_invite_code', { target });
     if (removed.error) setError('Could not delete the code.');
+    void load();
+  }
+
+  async function showImage(image: HiddenImage) {
+    try {
+      await adminHideImage(image.id, false);
+    } catch {
+      setError('Could not show the image again.');
+    }
+    void load();
+  }
+
+  async function deleteImage(image: HiddenImage) {
+    if (
+      !window.confirm(
+        t('Delete {{name}} for good? This cannot be undone.', { name: image.file_name }),
+      )
+    )
+      return;
+    try {
+      await adminRemoveImage(image.id);
+    } catch {
+      setError('Could not delete the image. Try again.');
+    }
     void load();
   }
 
@@ -355,6 +391,43 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
           </ul>
         )}
       </section>
+      {hiddenImages.length > 0 && (
+        <section className="invite-hidden" aria-labelledby={`${id}-hidden`}>
+          <h3 id={`${id}-hidden`}>
+            {t('Hidden images')}
+            <span className="invite-count">{hiddenImages.length}</span>
+          </h3>
+          <ul className="invite-members">
+            {hiddenImages.map((image) => (
+              <li key={image.id} className="invite-member">
+                <div className="invite-row">
+                  <span className="invite-email">{image.file_name}</span>
+                  {image.hidden_reason === 'admin' && (
+                    <button
+                      className="secondary"
+                      type="button"
+                      onClick={() => void showImage(image)}
+                    >
+                      {t('Show again')}
+                    </button>
+                  )}
+                  <button
+                    className="secondary"
+                    type="button"
+                    onClick={() => void deleteImage(image)}
+                  >
+                    {t('Delete')}
+                  </button>
+                </div>
+                <p className="invite-meta">
+                  {image.email} · {format(image.hidden_at)} ·{' '}
+                  {t(image.hidden_reason === 'admin' ? 'Hidden by admin' : 'Hidden while stopped')}
+                </p>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
       {admins.length > 0 && (
         <section className="invite-codeless" aria-labelledby={`${id}-admins`}>
           <h3 id={`${id}-admins`}>{t('Admin')}</h3>

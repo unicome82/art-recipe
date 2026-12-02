@@ -16,6 +16,8 @@ interface Props {
   promptOptions: Omit<SelectedOptionsProps, 'remove'> | null;
   restore?: () => void;
   remove?: () => Promise<boolean>;
+  // Admin-only tools for another member's image.
+  moderate?: { hide: () => Promise<boolean>; remove: () => Promise<boolean> };
   update?: (name: string, visibility: ImageVisibility, promptId?: string) => Promise<string | null>;
   prompts: { id: string; name: string }[];
   promptsReady: boolean;
@@ -38,6 +40,26 @@ export default function ImageDetail(p: Props) {
   const [confirm, setConfirm] = useState(image.deleting);
   const [deleting, setDeleting] = useState(false);
   const [deleteError, setDeleteError] = useState(false);
+  const [moderating, setModerating] = useState(false);
+  const [moderateError, setModerateError] = useState('');
+
+  async function moderate(action: 'hide' | 'remove') {
+    if (!p.moderate || moderating) return;
+    const question =
+      action === 'hide'
+        ? 'Hide this image from the public gallery?'
+        : 'Delete this image for good? This cannot be undone.';
+    if (!window.confirm(t(question))) return;
+    setModerating(true);
+    setModerateError('');
+    const done = await p.moderate[action]();
+    if (!done) {
+      setModerateError(
+        action === 'hide' ? 'Could not hide the image.' : 'Could not delete the image. Try again.',
+      );
+      setModerating(false);
+    }
+  }
   async function remove() {
     if (deleting || !p.remove) return;
     setDeleting(true);
@@ -58,6 +80,30 @@ export default function ImageDetail(p: Props) {
         </button>
       </div>
       <div className="detail-scroll">
+        {p.moderate && (
+          <div className="admin-toolbar" role="toolbar" aria-label={t('Admin tools')}>
+            <span>{t('Admin')}</span>
+            <button
+              className="secondary"
+              type="button"
+              disabled={moderating}
+              onClick={() => void moderate('hide')}
+            >
+              <Icon name="visibility_off" size="16" />
+              {t('Hide')}
+            </button>
+            <button
+              className="secondary"
+              type="button"
+              disabled={moderating}
+              onClick={() => void moderate('remove')}
+            >
+              <Icon name="delete" size="16" />
+              {t('Delete')}
+            </button>
+            {moderateError && <p role="alert">{t(moderateError)}</p>}
+          </div>
+        )}
         <div
           className="detail-preview"
           style={{

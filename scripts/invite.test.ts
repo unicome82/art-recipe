@@ -147,3 +147,27 @@ test('only the admin can delete a stopped code that nobody joined with', () => {
     /not exists \(select 1 from public\.studio_members m where m\.invite_code = c\.code\)/,
   );
 });
+
+test('admin moderation is limited to admins and hidden images stay private', () => {
+  const sql = readFileSync(
+    new URL('../supabase/migrations/202612020007_admin_moderation.sql', import.meta.url),
+    'utf8',
+  );
+  for (const name of [
+    'admin_hide_image',
+    'list_hidden_images',
+    'admin_begin_image_removal',
+    'admin_finish_image_removal',
+    'set_member_suspended',
+  ]) {
+    const start = sql.indexOf(`function public.${name}(`);
+    const body = sql.slice(start, sql.indexOf('$$;', start));
+    assert.ok(start >= 0 && body.includes('perform public.require_studio_admin();'), name);
+  }
+  assert.ok(
+    sql.includes(
+      "visibility = case when hidden_at is null then image_visibility else 'private' end",
+    ),
+  );
+  assert.ok(sql.includes("hidden_reason = 'suspended'"));
+});

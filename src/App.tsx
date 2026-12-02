@@ -25,6 +25,8 @@ import {
 import {
   useGalleryImage,
   useImageGallery,
+  adminHideImage,
+  adminRemoveImage,
   usePublicFavorites,
   usePublicGallery,
 } from './utils/imageGallery';
@@ -40,6 +42,7 @@ import { useBuilderDraft } from './utils/useBuilderDraft';
 import { automaticFilenamePrefix } from './utils/imageName';
 import { optionLabelKey } from './utils/optionChoices';
 import { usePresets } from './utils/usePresets';
+import { supabase } from './utils/supabase';
 import { useNearViewport } from './utils/useNearViewport';
 import { readViewState, writeViewState } from './utils/urlState';
 function storedBookmarks(key: string): string[] {
@@ -190,6 +193,19 @@ export default function App({
   const filtersOpen = builder && !promptView;
   const selected = galleryTiles.find((tile) => tile.id === selectedId);
   const owned = selected && ownedById.get(selected.id);
+  // Admin tools appear on other members' images; the server checks admin access again.
+  const [isAdmin, setIsAdmin] = useState(false);
+  useEffect(() => {
+    const client = supabase;
+    if (!client || !userId) return;
+    let active = true;
+    void client.rpc('is_studio_admin').then(({ data }) => {
+      if (active) setIsAdmin(data === true);
+    });
+    return () => {
+      active = false;
+    };
+  }, [userId]);
   const detail = owned ?? selected;
   const fullImage = useGalleryImage(detail && !detail.deleting ? detail.id : null, 'full', !owned);
   const detailThumbnail = useGalleryImage(
@@ -798,6 +814,35 @@ export default function App({
                       } catch {
                         return false;
                       }
+                    }
+                  : undefined
+              }
+              moderate={
+                isAdmin && !owned
+                  ? {
+                      hide: async () => {
+                        try {
+                          await adminHideImage(selected.id, true);
+                        } catch {
+                          return false;
+                        }
+                        publicGallery.refresh();
+                        setSelectedId((current) => (current === selected.id ? null : current));
+                        showToast('Image hidden.');
+                        return true;
+                      },
+                      remove: async () => {
+                        try {
+                          await adminRemoveImage(selected.id);
+                        } catch {
+                          return false;
+                        }
+                        publicGallery.refresh();
+                        setBookmarks((current) => current.filter((id) => id !== selected.id));
+                        setSelectedId((current) => (current === selected.id ? null : current));
+                        showToast('Image deleted.');
+                        return true;
+                      },
                     }
                   : undefined
               }

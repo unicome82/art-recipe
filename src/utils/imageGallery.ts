@@ -98,6 +98,29 @@ async function removeStoredImage(userId: string | undefined, id: string) {
   if (done.error) throw done.error;
 }
 
+// The admin removes any member's image: the server marks it and returns its file paths,
+// storage lets the admin delete those files, and the row goes once both are gone.
+export async function adminRemoveImage(id: string) {
+  if (!supabase) throw new Error('Storage unavailable');
+  const begin = await supabase.rpc('admin_begin_image_removal', { image_id: id });
+  if (begin.error) throw begin.error;
+  const keys = (begin.data as { file_key: string; thumb_key: string }[] | null)?.[0];
+  if (keys) {
+    const removed = await supabase.storage
+      .from(imageBucket)
+      .remove([keys.file_key, keys.thumb_key]);
+    if (removed.error) throw removed.error;
+  }
+  const done = await supabase.rpc('admin_finish_image_removal', { image_id: id });
+  if (done.error) throw done.error;
+}
+
+export async function adminHideImage(id: string, hide: boolean) {
+  if (!supabase) throw new Error('Storage unavailable');
+  const { error } = await supabase.rpc('admin_hide_image', { image_id: id, hide });
+  if (error) throw error;
+}
+
 // An upload stopped midway keeps its quota slot and name until removed; uploads finish in
 // seconds, so an hour-old reservation is abandoned.
 const abandonedUploadAge = 60 * 60 * 1000;

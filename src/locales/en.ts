@@ -354,6 +354,20 @@ const translation: Record<string, string> = {
     'There is no image to paste. Copy an image first.',
   'Could not read the clipboard. Allow pasting and try again.':
     'Could not read the clipboard. Allow pasting and try again.',
+  'Admin tools': 'Admin tools',
+  Hide: 'Hide',
+  'Hide this image from the public gallery?': 'Hide this image from the public gallery?',
+  'Delete this image for good? This cannot be undone.':
+    'Delete this image for good? This cannot be undone.',
+  'Could not hide the image.': 'Could not hide the image.',
+  'Image hidden.': 'Image hidden.',
+  'Hidden images': 'Hidden images',
+  'Show again': 'Show again',
+  'Could not show the image again.': 'Could not show the image again.',
+  'Delete {{name}} for good? This cannot be undone.':
+    'Delete {{name}} for good? This cannot be undone.',
+  'Hidden by admin': 'Hidden by admin',
+  'Hidden while stopped': 'Hidden while stopped',
   'Change plan': 'Change plan',
   'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.':
     'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.',
