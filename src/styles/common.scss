@@ -1716,29 +1716,15 @@ textarea,
       font-size: 12px;
     }
   }
-  // Sign in / Sign up tabs share the builder's underlined tab look.
-  .auth-tabs {
-    @include flex-row($gap: 20px);
-    margin-bottom: 20px;
-    border-bottom: 1px solid $line;
-    button {
-      height: 40px;
-      padding: 0;
-      border: 0;
-      border-bottom: 2px solid transparent;
-      border-radius: 0;
-      background: transparent;
-      color: $black;
-      font-size: 14px;
-      font-weight: 500;
-      letter-spacing: normal;
-      text-transform: none;
-      opacity: 0.5;
-      &[aria-selected='true'] {
-        border-bottom-color: $black;
-        opacity: 1;
-      }
-    }
+  .auth-mode {
+    margin-bottom: 16px;
+    font-size: 16px;
+    font-weight: 700;
+    text-align: center;
+  }
+  .auth-invite-only {
+    margin-top: 8px;
+    text-align: center;
   }
   .auth-link {
     align-self: center;

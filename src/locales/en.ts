@@ -424,6 +424,10 @@ const translation: Record<string, string> = {
     'Choose a password different from the current one.',
   'The current password is incorrect.': 'The current password is incorrect.',
   'Could not change the password. Try again.': 'Could not change the password. Try again.',
+  'Joining is by invitation only. Open the invite link you received to sign up.':
+    'Joining is by invitation only. Open the invite link you received to sign up.',
+  'Sign-up needs a valid invite link. Ask for a new invite.':
+    'Sign-up needs a valid invite link. Ask for a new invite.',
   'Change plan': 'Change plan',
   'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.':
     'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.',

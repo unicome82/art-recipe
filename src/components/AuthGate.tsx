@@ -265,9 +265,11 @@ export default function AuthGate() {
         setError(
           error.code === 'weak_password'
             ? 'Choose a stronger password.'
-            : error.code === 'user_already_exists'
-              ? 'This email already has an account. Sign in instead.'
-              : 'Could not create the account. Try again.',
+            : error.message?.includes('invite_required')
+              ? 'Sign-up needs a valid invite link. Ask for a new invite.'
+              : error.code === 'user_already_exists'
+                ? 'This email already has an account. Sign in instead.'
+                : 'Could not create the account. Try again.',
         );
       // An existing confirmed email comes back as a user without identities.
       else if (data.user && data.user.identities?.length === 0)
@@ -385,22 +387,8 @@ export default function AuthGate() {
             <>
               {mode !== 'reset' && (
                 <>
-                  {/* An invite link is for joining, so it shows sign-up alone. */}
-                  {!invitePrompt && (
-                    <div className="auth-tabs" role="tablist">
-                      {(['signin', 'signup'] as const).map((tab) => (
-                        <button
-                          key={tab}
-                          type="button"
-                          role="tab"
-                          aria-selected={mode === tab}
-                          onClick={() => switchMode(tab)}
-                        >
-                          {t(tab === 'signin' ? 'Sign in' : 'Sign up')}
-                        </button>
-                      ))}
-                    </div>
-                  )}
+                  {/* Sign-up exists only on an invite link; everyone else signs in. */}
+                  {mode === 'signup' && <h2 className="auth-mode">{t('Sign up')}</h2>}
                   <button
                     className="secondary auth-google"
                     disabled={Boolean(pending)}
@@ -480,6 +468,13 @@ export default function AuthGate() {
                 <button className="auth-link" type="button" onClick={() => switchMode('reset')}>
                   {t('Forgot your password?')}
                 </button>
+              )}
+              {!invitePrompt && mode === 'signin' && (
+                <p className="auth-hint auth-invite-only">
+                  {t(
+                    'Joining is by invitation only. Open the invite link you received to sign up.',
+                  )}
+                </p>
               )}
               {invitePrompt && mode !== 'reset' && (
                 <button

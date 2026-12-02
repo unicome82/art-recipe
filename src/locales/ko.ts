@@ -426,6 +426,10 @@ const translation: Record<string, string> = {
   'The current password is incorrect.': '현재 비밀번호가 올바르지 않습니다.',
   'Could not change the password. Try again.':
     '비밀번호를 변경하지 못했습니다. 다시 시도해 주세요.',
+  'Joining is by invitation only. Open the invite link you received to sign up.':
+    '가입은 초대제로만 가능합니다. 받은 초대 링크로 들어와 가입해 주세요.',
+  'Sign-up needs a valid invite link. Ask for a new invite.':
+    '유효한 초대 링크로만 가입할 수 있습니다. 새 초대를 요청해 주세요.',
   'Change plan': '요금제 변경하기',
   'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.':
     '영문, 숫자, 하이픈, 밑줄을 사용해 {{min}}~{{max}}자로 입력해 주세요. 첫 글자는 영문 또는 숫자여야 합니다.',
