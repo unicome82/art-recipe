@@ -63,6 +63,7 @@ export function generateInviteCode(
   return `ART-${Array.from(bytes, (byte) => codeAlphabet[byte % codeAlphabet.length]).join('')}`;
 }
 
+// People per code, counting the admin who shares it; the server stores the invite seats left.
 export const defaultInviteUses = 20;
 export const defaultInviteDays = 30;
 export const maxInviteUses = 1000;
@@ -94,6 +95,11 @@ export function activeInviteCodes(codes: InviteCode[], now = Date.now()) {
 }
 
 export type InviteStatus = 'active' | 'expired' | 'used-up';
+
+// The admin counts as the first person on every code, so a 20-person code invites 19 others.
+export function inviteSeats(invite: Pick<InviteCode, 'used_count' | 'max_uses'>) {
+  return { used: invite.used_count + 1, total: invite.max_uses + 1 };
+}
 
 export function inviteStatus(invite: InviteCode, now = Date.now()): InviteStatus {
   if (invite.expires_at && Date.parse(invite.expires_at) <= now) return 'expired';

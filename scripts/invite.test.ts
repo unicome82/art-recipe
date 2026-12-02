@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
   activeInviteCodes,
+  defaultInviteUses,
+  inviteSeats,
   isInviteResult,
   endOfLocalDay,
   generateInviteCode,
@@ -121,4 +123,12 @@ test('suspended accounts are blocked and only the admin can change them', () => 
   assert.equal((suspension.match(/m\.suspended_at is null/g) ?? []).length, 3);
   assert.ok(isInviteResult('suspended'));
   assert.ok(suspension.includes("'suspended'"));
+});
+
+test('the admin counts as the first person on every code', () => {
+  assert.deepEqual(inviteSeats({ used_count: 0, max_uses: defaultInviteUses - 1 }), {
+    used: 1,
+    total: defaultInviteUses,
+  });
+  assert.deepEqual(inviteSeats({ used_count: 2, max_uses: 19 }), { used: 3, total: 20 });
 });

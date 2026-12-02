@@ -1870,7 +1870,7 @@ textarea,
   }
 }
 .invite-dialog {
-  width: min(560px, calc(100vw - 28px));
+  width: min(600px, calc(100vw - 28px));
   > .panel-heading {
     min-height: 56px;
     margin-bottom: 0;
@@ -1879,63 +1879,114 @@ textarea,
       font-weight: 700;
     }
   }
-  // The dialog scrolls as a flex column, so its sections keep their own height.
-  > section {
+  // The dialog scrolls as a flex column, so its parts keep their own height.
+  > section,
+  > form {
     display: grid;
     flex-shrink: 0;
-    gap: 12px;
     font-size: var(--text-small, 12px);
-    h3 {
-      @include flex-row($gap: 8px);
-      font-size: 14px;
-      font-weight: 700;
-    }
   }
-  .invite-members {
+  > section {
+    gap: 4px;
     margin-top: 20px;
     padding-top: 16px;
     border-top: 1px solid $line;
-    gap: 4px;
+    h3 {
+      @include flex-row($gap: 8px);
+      margin-bottom: 4px;
+      font-size: 14px;
+      font-weight: 700;
+    }
     ul {
       list-style: none;
     }
     li {
-      min-height: 48px;
+      display: grid;
+      gap: 4px;
+      padding-block: 12px;
       border-bottom: 1px solid $line;
-      &[data-suspended] .invite-email {
-        color: $muted;
-        text-decoration: line-through;
-      }
-      button {
-        min-height: 28px;
-        padding: 0 8px;
-        font-size: var(--text-small, 12px);
-      }
     }
   }
-  .invite-count,
-  .invite-admin {
+  // The code about to be issued sits in one emphasized box with a strong issue button.
+  .invite-issue {
+    justify-items: center;
+    gap: 8px;
+    padding: 24px 20px 20px;
+    border: 1px solid $selected-border;
+    border-radius: 8px;
+    text-align: center;
+    > button {
+      justify-self: stretch;
+      min-height: 48px;
+      margin-top: 8px;
+      font-size: 14px;
+    }
+  }
+  .invite-next {
+    @include flex-row($gap: 4px);
+    margin-right: -40px;
+    strong {
+      font-size: 28px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: calc(1em / 20);
+    }
+  }
+  .invite-count {
     color: $muted;
     font-weight: 500;
     font-variant-numeric: tabular-nums;
   }
-  .invite-form {
-    display: grid;
-    gap: 8px;
-  }
+  // Items wrap whole onto the next line on narrow screens instead of breaking mid-word.
   .invite-row {
-    @include flex-row($gap: 12px, $justify: space-between);
-  }
-  .invite-next {
-    @include flex-row($gap: 4px);
+    @include flex-row($gap: 4px 12px);
+    flex-wrap: wrap;
+    > :not(.invite-email),
+    button {
+      white-space: nowrap;
+    }
     strong {
       font-size: 14px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
     }
   }
-  .invite-meta {
+  .invite-meta,
+  .invite-accounts,
+  .invite-admin {
     color: $muted;
+  }
+  .invite-codes .invite-meta {
+    margin-inline-end: auto;
+  }
+  .invite-usage {
+    font-weight: 500;
+    font-variant-numeric: tabular-nums;
+  }
+  .invite-accounts {
+    overflow-wrap: anywhere;
+  }
+  [data-status]:not([data-status='active']) {
+    color: $muted;
+  }
+  .invite-actions {
+    @include flex-row($gap: 4px);
+  }
+  li button {
+    min-height: 28px;
+    padding: 0 8px;
+    font-size: var(--text-small, 12px);
+  }
+  .invite-members li {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 48px;
+    padding-block: 0;
+    &[data-suspended] .invite-email {
+      color: $muted;
+      text-decoration: line-through;
+    }
   }
   .invite-email {
     flex: 1;
@@ -1944,50 +1995,8 @@ textarea,
     white-space: nowrap;
     text-overflow: ellipsis;
   }
-  .invite-note-field {
-    @include flex-row($gap: 8px);
-    input {
-      flex: 1;
-      min-width: 0;
-      height: var(--action-height, 36px);
-    }
-    button {
-      @include prompt-action-button;
-    }
-  }
-  .invite-cards {
-    display: grid;
-    gap: 8px;
-    list-style: none;
-  }
-  // Each shared code sits in its own bordered card with the code set large.
-  .invite-card {
-    display: grid;
-    gap: 8px;
-    padding: 16px;
-    border: 1px solid $selected-border;
-    border-radius: 8px;
-    strong {
-      font-size: 24px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      letter-spacing: calc(1em / 20);
-      overflow-wrap: anywhere;
-    }
-    .invite-usage {
-      flex-shrink: 0;
-      font-size: 14px;
-      font-weight: 500;
-      font-variant-numeric: tabular-nums;
-    }
-  }
-  .invite-actions {
-    display: flex;
-    gap: 8px;
-    margin-top: 4px;
-    button {
-      flex: 1;
-    }
+  [role='alert'] {
+    color: $ink;
   }
 }
 .upload-dialog {
