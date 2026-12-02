@@ -1066,13 +1066,7 @@ textarea,
 }
 // Image detail and saved prompt tags.
 .option-tags > span {
-  padding: 4px 8px;
-  border: 1px solid $tag-border;
-  border-radius: 999px;
-  background: transparent;
-  color: $ink;
-  font-size: var(--text-small, 12px);
-  line-height: 1.4;
+  @include tag-pill;
 }
 
 // ImagePreview
@@ -1709,19 +1703,10 @@ textarea,
     @include flex-row($justify: space-between);
     margin-inline: -8px;
   }
-  .auth-back-icon {
-    width: 44px;
-    height: 44px;
-  }
   .auth-back {
+    @include tag-pill;
     @include flex-row($gap: 4px, $display: inline-flex);
-    min-height: 44px;
-    padding: 0 8px;
-    border: 0;
-    background: transparent;
-    font-size: 12px;
-    text-decoration: underline;
-    text-underline-offset: 3px;
+    margin-inline-start: 8px;
     text-transform: none;
     letter-spacing: normal;
   }
@@ -1747,6 +1732,7 @@ textarea,
     }
     p {
       font-size: 14px;
+      white-space: pre-line;
       text-wrap: balance;
     }
   }
@@ -1860,6 +1846,11 @@ textarea,
   .auth-google {
     background: $white;
     text-transform: none;
+  }
+  // The two main ways in (Google and the form's submit) stand taller and round.
+  .auth-main {
+    min-height: 52px;
+    border-radius: 999px;
   }
   input {
     min-height: 44px;

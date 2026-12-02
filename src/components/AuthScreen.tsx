@@ -27,28 +27,15 @@ export default function AuthScreen({ back, title, description, status, children 
       <div className="auth-panel">
         <div className="auth-toolbar">
           {back ? (
-            back.icon ? (
-              <button
-                className="icon-button auth-back-icon"
-                type="button"
-                aria-label={back.label}
-                title={back.label}
-                disabled={back.disabled}
-                onClick={back.onClick}
-              >
-                <Icon name="arrow_back" size="24" className="w300" />
-              </button>
-            ) : (
-              <button
-                className="auth-back"
-                type="button"
-                disabled={back.disabled}
-                onClick={back.onClick}
-              >
-                {back.arrow && <Icon name="arrow_back" size="16" />}
-                {back.label}
-              </button>
-            )
+            <button
+              className="auth-back"
+              type="button"
+              disabled={back.disabled}
+              onClick={back.onClick}
+            >
+              {back.arrow && <Icon name="arrow_back" size="16" />}
+              {back.label}
+            </button>
           ) : (
             <span />
           )}

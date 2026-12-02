@@ -472,7 +472,7 @@ export default function AuthGate() {
   if (!session && resetDone) {
     return (
       <AuthScreen
-        back={{ label: t('Back to gallery'), icon: true, onClick: () => showLogin(null) }}
+        back={{ label: t('Back to gallery'), onClick: () => showLogin(null) }}
         status={{ icon: 'check_circle' }}
         title={t('Your password has been changed')}
       >
@@ -485,7 +485,7 @@ export default function AuthGate() {
   if (!session && inviteInvalid) {
     return (
       <AuthScreen
-        back={{ label: t('Back to gallery'), icon: true, onClick: () => showLogin(null) }}
+        back={{ label: t('Back to gallery'), onClick: () => showLogin(null) }}
         status={{ icon: 'error', error: true }}
         title={t('This invite link is no longer valid. Ask for a new invite.')}
       />
@@ -520,7 +520,7 @@ export default function AuthGate() {
     signup: pending === 'email' ? 'Creating account…' : 'Create account',
     reset: pending === 'email' ? 'Sending link…' : 'Send reset link',
   }[mode];
-  const toGallery = { label: t('Back to gallery'), icon: true, onClick: () => showLogin(null) };
+  const toGallery = { label: t('Back to gallery'), onClick: () => showLogin(null) };
   const invalid = (field: keyof typeof errorFields) => errorFields[field].includes(error);
   const alert = error && <p role="alert">{t(error, { min: minPasswordLength })}</p>;
 
@@ -600,7 +600,7 @@ export default function AuthGate() {
       {mode !== 'reset' && (
         <>
           <button
-            className="secondary auth-google"
+            className="secondary auth-google auth-main"
             disabled={Boolean(pending)}
             onClick={() => void signInWithGoogle()}
           >
@@ -679,7 +679,7 @@ export default function AuthGate() {
           </button>
         )}
         <button
-          className="primary"
+          className="primary auth-main"
           disabled={!email.trim() || Boolean(pending) || Boolean(turnstileSiteKey && !captchaToken)}
           type="submit"
         >

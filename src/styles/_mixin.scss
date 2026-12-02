@@ -124,3 +124,14 @@
     border-color: $field-focus-border;
   }
 }
+
+// Pill tag: image detail tags and the sign-in screens' back button.
+@mixin tag-pill {
+  padding: 4px 8px;
+  border: 1px solid $tag-border;
+  border-radius: 999px;
+  background: transparent;
+  color: $ink;
+  font-size: var(--text-small, 12px);
+  line-height: 1.4;
+}
