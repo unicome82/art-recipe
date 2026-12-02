@@ -2,7 +2,8 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import {
-  currentInviteCode,
+  activeInviteCodes,
+  isInviteResult,
   endOfLocalDay,
   generateInviteCode,
   inviteCodePattern,
@@ -20,6 +21,10 @@ const admin = readFileSync(
 );
 const members = readFileSync(
   new URL('../supabase/migrations/202612020002_list_studio_members.sql', import.meta.url),
+  'utf8',
+);
+const suspension = readFileSync(
+  new URL('../supabase/migrations/202612020003_member_suspension.sql', import.meta.url),
   'utf8',
 );
 
@@ -75,7 +80,7 @@ test('admin invite functions check admin access and share the client limits', ()
   assert.doesNotMatch(admin, /grant execute on function[^;]*require_studio_admin/);
 });
 
-test('the current invite code is the newest one that still accepts people', () => {
+test('active invite codes are the ones that still accept people, newest first', () => {
   const now = Date.parse('2026-12-02T00:00:00Z');
   const invite = (code: string, created: string, extra: Partial<InviteCode> = {}): InviteCode => ({
     code,
@@ -91,8 +96,11 @@ test('the current invite code is the newest one that still accepts people', () =
     invite('ART-FULL', '2026-12-01T00:00:00Z', { used_count: 20 }),
     invite('ART-NEW', '2026-11-20T00:00:00Z'),
   ];
-  assert.equal(currentInviteCode(codes, now)?.code, 'ART-NEW');
-  assert.equal(currentInviteCode([codes[1]], now), undefined);
+  assert.deepEqual(
+    activeInviteCodes(codes, now).map((invite) => invite.code),
+    ['ART-NEW', 'ART-OLD'],
+  );
+  assert.deepEqual(activeInviteCodes([codes[1]], now), []);
 });
 
 test('the member list is limited to admin accounts', () => {
@@ -101,4 +109,16 @@ test('the member list is limited to admin accounts', () => {
     members,
     /grant execute on function public\.list_studio_members\(\) to authenticated/,
   );
+});
+
+test('suspended accounts are blocked and only the admin can change them', () => {
+  for (const name of ['list_studio_members', 'set_member_suspended']) {
+    const start = suspension.indexOf(`create function public.${name}(`);
+    const body = suspension.slice(start, suspension.indexOf('$$;', start));
+    assert.ok(start >= 0 && body.includes('perform public.require_studio_admin();'), name);
+  }
+  assert.match(suspension, /admin_cannot_be_suspended/);
+  assert.equal((suspension.match(/m\.suspended_at is null/g) ?? []).length, 3);
+  assert.ok(isInviteResult('suspended'));
+  assert.ok(suspension.includes("'suspended'"));
 });

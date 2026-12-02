@@ -333,6 +333,16 @@ const translation: Record<string, string> = {
   'Manage invites': 'Manage invites',
   'You are invited to Art Recipe. Sign in to join.':
     'You are invited to Art Recipe. Sign in to join.',
+  'Invite codes': 'Invite codes',
+  'New random code': 'New random code',
+  Stopped: 'Stopped',
+  Resume: 'Resume',
+  Admin: 'Admin',
+  'Could not change the account.': 'Could not change the account.',
+  'Stop {{email}}? This account can no longer save prompts or upload images.':
+    'Stop {{email}}? This account can no longer save prompts or upload images.',
+  'This account has been stopped. Contact the admin to use it again.':
+    'This account has been stopped. Contact the admin to use it again.',
   'Change plan': 'Change plan',
   'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.':
     'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.',

@@ -23,21 +23,24 @@ interface Props {
   email: string;
   // The membership lookup failed, so offer a retry before asking for a code.
   checkFailed: boolean;
+  // The admin stopped this account; an invite code cannot lift it.
+  suspended: boolean;
   retryCheck: () => void;
   joined: () => void;
 }
 
-export default function InviteGate({ email, checkFailed, retryCheck, joined }: Props) {
+export default function InviteGate({ email, checkFailed, suspended, retryCheck, joined }: Props) {
   const { t } = useTranslation();
   const [code, setCode] = useState(savedInviteCode);
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<keyof typeof messages | null>(null);
   const [signingOut, setSigningOut] = useState(false);
+  const [stopped, setStopped] = useState(suspended);
   const entered = normalizeInviteCode(code);
   // A code from an invite link joins automatically once, right after sign-in.
   const autoRedeemed = useRef(false);
   useEffect(() => {
-    if (autoRedeemed.current || checkFailed || !savedInviteCode()) return;
+    if (autoRedeemed.current || checkFailed || stopped || !savedInviteCode()) return;
     autoRedeemed.current = true;
     void redeem(normalizeInviteCode(savedInviteCode()));
     // Runs once for the stored code; later attempts come from the form.
@@ -66,7 +69,8 @@ export default function InviteGate({ email, checkFailed, retryCheck, joined }: P
       }
       // A link code that no longer works is cleared so the form starts empty next time.
       clearSavedInviteCode();
-      setError(data);
+      if (data === 'suspended') setStopped(true);
+      else setError(data);
     } catch {
       setError('error');
     }
@@ -93,9 +97,15 @@ export default function InviteGate({ email, checkFailed, retryCheck, joined }: P
           <header className="auth-heading">
             <Logo />
             <h1 id="invite-title">Art Recipe</h1>
-            <p>{t('Art Recipe is invite-only. Enter your invite code to start.')}</p>
+            <p>
+              {t(
+                stopped
+                  ? 'This account has been stopped. Contact the admin to use it again.'
+                  : 'Art Recipe is invite-only. Enter your invite code to start.',
+              )}
+            </p>
           </header>
-          {checkFailed ? (
+          {stopped ? null : checkFailed ? (
             <>
               <p role="alert">{t(messages.check)}</p>
               <button className="primary" type="button" onClick={retryCheck}>

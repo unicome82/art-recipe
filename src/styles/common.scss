@@ -1900,55 +1900,49 @@ textarea,
       list-style: none;
     }
     li {
-      min-height: 44px;
+      min-height: 48px;
       border-bottom: 1px solid $line;
+      &[data-suspended] .invite-email {
+        color: $muted;
+        text-decoration: line-through;
+      }
+      button {
+        min-height: 28px;
+        padding: 0 8px;
+        font-size: var(--text-small, 12px);
+      }
     }
   }
-  .invite-count {
+  .invite-count,
+  .invite-admin {
     color: $muted;
     font-weight: 500;
     font-variant-numeric: tabular-nums;
   }
   .invite-form {
     display: grid;
-    gap: 12px;
+    gap: 8px;
   }
-  // Code and expiry on the left, people on the right; only the code is bold.
   .invite-row {
     @include flex-row($gap: 12px, $justify: space-between);
+  }
+  .invite-next {
+    @include flex-row($gap: 4px);
     strong {
       font-size: 14px;
       font-weight: 700;
       font-variant-numeric: tabular-nums;
     }
   }
-  .invite-expiry {
-    margin-inline: 8px auto;
+  .invite-meta {
     color: $muted;
-    white-space: nowrap;
   }
-  .invite-usage,
-  .invite-joined {
-    flex-shrink: 0;
-    color: $muted;
-    font-variant-numeric: tabular-nums;
-  }
-  .invite-note,
   .invite-email {
+    flex: 1;
     min-width: 0;
     overflow: hidden;
     white-space: nowrap;
     text-overflow: ellipsis;
-  }
-  .invite-note {
-    color: $muted;
-  }
-  .invite-actions {
-    display: flex;
-    gap: 8px;
-    button {
-      flex: 1;
-    }
   }
   .invite-note-field {
     @include flex-row($gap: 8px);
@@ -1959,6 +1953,40 @@ textarea,
     }
     button {
       @include prompt-action-button;
+    }
+  }
+  .invite-cards {
+    display: grid;
+    gap: 8px;
+    list-style: none;
+  }
+  // Each shared code sits in its own bordered card with the code set large.
+  .invite-card {
+    display: grid;
+    gap: 8px;
+    padding: 16px;
+    border: 1px solid $selected-border;
+    border-radius: 8px;
+    strong {
+      font-size: 24px;
+      font-weight: 700;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: calc(1em / 20);
+      overflow-wrap: anywhere;
+    }
+    .invite-usage {
+      flex-shrink: 0;
+      font-size: 14px;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+    }
+  }
+  .invite-actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 4px;
+    button {
+      flex: 1;
     }
   }
 }

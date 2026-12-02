@@ -88,7 +88,7 @@ export default function AuthGate() {
   // Signed-in accounts need a redeemed invite before the gallery opens.
   const [membership, setMembership] = useState<{
     userId: string;
-    state: 'member' | 'guest' | 'error';
+    state: 'member' | 'suspended' | 'guest' | 'error';
   } | null>(null);
   const [membershipCheck, setMembershipCheck] = useState(0);
   // A signed-out visit from an invite link opens sign-in with the invitation shown.
@@ -142,9 +142,10 @@ export default function AuthGate() {
     const client = supabase;
     if (!client || !userId) return;
     let active = true;
-    void client.rpc('is_studio_member').then(({ data, error }) => {
+    void client.rpc('studio_membership').then(({ data, error }) => {
       if (!active) return;
-      const state = error ? 'error' : data === true ? 'member' : 'guest';
+      const state =
+        error || (data !== 'member' && data !== 'suspended' && data !== 'guest') ? 'error' : data;
       // A member who opens an invite link has nothing to redeem.
       if (state === 'member') clearSavedInviteCode();
       setMembership({ userId, state });
@@ -201,6 +202,7 @@ export default function AuthGate() {
       <InviteGate
         email={session.user.email ?? ''}
         checkFailed={membership?.state === 'error'}
+        suspended={membership?.state === 'suspended'}
         retryCheck={() => {
           setMembership(null);
           setMembershipCheck((value) => value + 1);

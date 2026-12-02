@@ -335,6 +335,16 @@ const translation: Record<string, string> = {
   'Manage invites': '초대 관리',
   'You are invited to Art Recipe. Sign in to join.':
     '아트 레시피에 초대되었습니다. 로그인하면 바로 가입됩니다.',
+  'Invite codes': '초대코드',
+  'New random code': '새 코드 생성',
+  Stopped: '중지됨',
+  Resume: '재개',
+  Admin: '관리자',
+  'Could not change the account.': '계정 상태를 바꾸지 못했습니다.',
+  'Stop {{email}}? This account can no longer save prompts or upload images.':
+    '{{email}} 계정을 중지할까요? 이 계정은 프롬프트 저장과 이미지 업로드를 할 수 없게 됩니다.',
+  'This account has been stopped. Contact the admin to use it again.':
+    '이용이 중지된 계정입니다. 다시 이용하려면 관리자에게 문의해 주세요.',
   'Change plan': '요금제 변경하기',
   'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.':
     '영문, 숫자, 하이픈, 밑줄을 사용해 {{min}}~{{max}}자로 입력해 주세요. 첫 글자는 영문 또는 숫자여야 합니다.',

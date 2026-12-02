@@ -8,10 +8,16 @@ export function normalizeInviteCode(value: string) {
   return value.trim().toUpperCase();
 }
 
-export type InviteResult = 'joined' | 'member' | 'invalid' | 'limited';
+export type InviteResult = 'joined' | 'member' | 'suspended' | 'invalid' | 'limited';
 
 export function isInviteResult(value: unknown): value is InviteResult {
-  return value === 'joined' || value === 'member' || value === 'invalid' || value === 'limited';
+  return (
+    value === 'joined' ||
+    value === 'member' ||
+    value === 'suspended' ||
+    value === 'invalid' ||
+    value === 'limited'
+  );
 }
 
 // An invite link (?invite=CODE) is kept across the sign-in redirect, which may open a new tab.
@@ -72,9 +78,19 @@ export interface InviteCode {
 }
 
 export interface StudioMember {
+  user_id: string;
   email: string;
   joined_at: string;
   invite_code: string | null;
+  suspended_at: string | null;
+  is_admin: boolean;
+}
+
+// Every code that still accepts people, newest first; several can be shared at once.
+export function activeInviteCodes(codes: InviteCode[], now = Date.now()) {
+  return [...codes]
+    .filter((invite) => inviteStatus(invite, now) === 'active')
+    .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at));
 }
 
 export type InviteStatus = 'active' | 'expired' | 'used-up';
@@ -83,13 +99,6 @@ export function inviteStatus(invite: InviteCode, now = Date.now()): InviteStatus
   if (invite.expires_at && Date.parse(invite.expires_at) <= now) return 'expired';
   if (invite.used_count >= invite.max_uses) return 'used-up';
   return 'active';
-}
-
-// The admin shares one code at a time: the newest one that still accepts people.
-export function currentInviteCode(codes: InviteCode[], now = Date.now()) {
-  return [...codes]
-    .sort((a, b) => Date.parse(b.created_at) - Date.parse(a.created_at))
-    .find((invite) => inviteStatus(invite, now) === 'active');
 }
 
 export function inviteLink(code: string, origin = window.location.origin) {

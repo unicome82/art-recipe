@@ -11,7 +11,7 @@ import { useTranslation } from 'react-i18next';
 import Icon from './Icon';
 import { supabase } from '../utils/supabase';
 import {
-  currentInviteCode,
+  activeInviteCodes,
   defaultInviteDays,
   defaultInviteUses,
   endOfLocalDay,
@@ -37,7 +37,7 @@ function defaultExpiry() {
 
 // Shown only to admin accounts; the server checks admin access again on every call.
 // Rendered beside the account dialog, not inside it, so account styles do not apply here.
-// One invite code is in use at a time; people who open its link and sign in become members.
+// Several invite codes can be shared at once; people who open a link and sign in become members.
 const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
   const { t, i18n } = useTranslation();
   const id = useId();
@@ -45,13 +45,13 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
   const [codes, setCodes] = useState<Loaded<InviteCode>>('loading');
   const [members, setMembers] = useState<Loaded<StudioMember>>('loading');
   const [code, setCode] = useState(generateInviteCode);
-  const [expiry, setExpiry] = useState(defaultExpiry);
   const [note, setNote] = useState('');
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
   const [toast, setToast] = useState<{ message: string; version: number } | null>(null);
   const dateFormat = new Intl.DateTimeFormat(i18n.resolvedLanguage, { dateStyle: 'medium' });
-  const current = Array.isArray(codes) ? currentInviteCode(codes) : undefined;
+  const expiry = defaultExpiry();
+  const active = Array.isArray(codes) ? activeInviteCodes(codes) : codes;
 
   useEffect(() => {
     if (!toast) return;
@@ -61,8 +61,6 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
 
   async function load() {
     if (!supabase) return;
-    setCodes('loading');
-    setMembers('loading');
     const [codeList, memberList] = await Promise.all([
       supabase.rpc('list_invite_codes'),
       supabase.rpc('list_studio_members'),
@@ -80,8 +78,9 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
   function open() {
     setError('');
     setToast(null);
+    setCodes('loading');
+    setMembers('loading');
     setCode(generateInviteCode());
-    setExpiry(defaultExpiry());
     dialog.current?.showModal();
     void load();
   }
@@ -116,13 +115,12 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
       );
       return;
     }
-    setExpiry(defaultExpiry());
     setNote('');
     await copy(code);
     void load();
   }
 
-  async function stop(target: string) {
+  async function stopCode(target: string) {
     if (
       !supabase ||
       !window.confirm(t('Stop {{code}}? People who joined keep access.', { code: target }))
@@ -130,6 +128,25 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
       return;
     const { error } = await supabase.rpc('stop_invite_code', { target });
     if (error) setError('Could not stop the code.');
+    void load();
+  }
+
+  async function setSuspended(member: StudioMember, suspend: boolean) {
+    if (
+      !supabase ||
+      (suspend &&
+        !window.confirm(
+          t('Stop {{email}}? This account can no longer save prompts or upload images.', {
+            email: member.email,
+          }),
+        ))
+    )
+      return;
+    const { error } = await supabase.rpc('set_member_suspended', {
+      target: member.user_id,
+      suspend,
+    });
+    if (error) setError('Could not change the account.');
     void load();
   }
 
@@ -149,61 +166,87 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
           <Icon name="close" size="24" className="w200" />
         </button>
       </header>
-      <section className="invite-current" aria-labelledby={`${id}-code`}>
-        <h3 id={`${id}-code`}>{t('Invite code')}</h3>
-        {codes === 'loading' ? (
-          <p role="status">{t('Loading…')}</p>
-        ) : codes === 'error' ? (
-          <p role="alert">{t('Could not load invite codes.')}</p>
-        ) : current ? (
-          <>
-            <p className="invite-row">
-              <strong>{current.code}</strong>
-              <span className="invite-expiry">
-                {current.expires_at
-                  ? t('Expires {{date}}', { date: dateFormat.format(new Date(current.expires_at)) })
-                  : t('No expiry')}
-              </span>
-              <span className="invite-usage">
-                {current.used_count} / {current.max_uses}
-              </span>
-            </p>
-            {current.note && <p className="invite-note">{current.note}</p>}
-            <div className="invite-actions">
-              <button className="primary" type="button" onClick={() => void copy(current.code)}>
-                {t('Copy invite link')}
-              </button>
-              <button className="secondary" type="button" onClick={() => void stop(current.code)}>
-                {t('Stop')}
-              </button>
-            </div>
-          </>
-        ) : (
-          <form className="invite-form" onSubmit={(event) => void issue(event)}>
-            <p className="invite-row">
+      <section className="invite-codes" aria-labelledby={`${id}-codes`}>
+        <h3 id={`${id}-codes`}>
+          {t('Invite codes')}
+          {Array.isArray(active) && <span className="invite-count">{active.length}</span>}
+        </h3>
+        <form className="invite-form" onSubmit={(event) => void issue(event)}>
+          <p className="invite-row">
+            <span className="invite-next">
               <strong>{code}</strong>
-              <span className="invite-expiry">
-                {t('Expires {{date}}', { date: dateFormat.format(expiry) })}
-              </span>
-              <span className="invite-usage">
-                {t('Up to {{count}} people', { count: defaultInviteUses })}
-              </span>
-            </p>
-            <div className="invite-note-field">
-              <input
-                value={note}
-                maxLength={maxInviteNoteLength}
-                placeholder={t('Note (optional)')}
-                aria-label={t('Note')}
-                onChange={(event) => setNote(event.currentTarget.value)}
-              />
-              <button className="primary" type="submit" disabled={pending}>
-                {t(pending ? 'Issuing…' : 'Issue')}
+              <button
+                className="icon-button"
+                type="button"
+                aria-label={t('New random code')}
+                onClick={() => setCode(generateInviteCode())}
+              >
+                <Icon name="refresh" size="20" />
               </button>
-            </div>
-          </form>
-        )}
+            </span>
+            <span className="invite-meta">
+              {t('Expires {{date}}', { date: dateFormat.format(expiry) })} ·{' '}
+              {t('Up to {{count}} people', { count: defaultInviteUses })}
+            </span>
+          </p>
+          <div className="invite-note-field">
+            <input
+              value={note}
+              maxLength={maxInviteNoteLength}
+              placeholder={t('Note (optional)')}
+              aria-label={t('Note')}
+              onChange={(event) => setNote(event.currentTarget.value)}
+            />
+            <button className="primary" type="submit" disabled={pending}>
+              {t(pending ? 'Issuing…' : 'Issue')}
+            </button>
+          </div>
+        </form>
         {error && <p role="alert">{t(error)}</p>}
+        {active === 'loading' ? (
+          <p role="status">{t('Loading…')}</p>
+        ) : active === 'error' ? (
+          <p role="alert">{t('Could not load invite codes.')}</p>
+        ) : (
+          active.length > 0 && (
+            <ul className="invite-cards">
+              {active.map((invite) => (
+                <li key={invite.code} className="invite-card">
+                  <div className="invite-row">
+                    <strong>{invite.code}</strong>
+                    <span className="invite-usage">
+                      {invite.used_count} / {invite.max_uses}
+                    </span>
+                  </div>
+                  <p className="invite-meta">
+                    {invite.expires_at
+                      ? t('Expires {{date}}', {
+                          date: dateFormat.format(new Date(invite.expires_at)),
+                        })
+                      : t('No expiry')}
+                    {invite.note && ` · ${invite.note}`}
+                  </p>
+                  <div className="invite-actions">
+                    <button
+                      className="primary"
+                      type="button"
+                      onClick={() => void copy(invite.code)}
+                    >
+                      {t('Copy invite link')}
+                    </button>
+                    <button
+                      className="secondary"
+                      type="button"
+                      onClick={() => void stopCode(invite.code)}
+                    >
+                      {t('Stop')}
+                    </button>
+                  </div>
+                </li>
+              ))}
+            </ul>
+          )
+        )}
       </section>
       <section className="invite-members" aria-labelledby={`${id}-members`}>
         <h3 id={`${id}-members`}>
@@ -224,11 +267,28 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
         ) : (
           <ul>
             {members.map((member) => (
-              <li key={`${member.email}-${member.joined_at}`} className="invite-row">
+              <li
+                key={member.user_id}
+                className="invite-row"
+                data-suspended={member.suspended_at ? '' : undefined}
+              >
                 <span className="invite-email">{member.email}</span>
-                <span className="invite-joined">
-                  {dateFormat.format(new Date(member.joined_at))}
+                <span className="invite-meta">
+                  {member.suspended_at
+                    ? t('Stopped')
+                    : dateFormat.format(new Date(member.joined_at))}
                 </span>
+                {member.is_admin ? (
+                  <span className="invite-admin">{t('Admin')}</span>
+                ) : (
+                  <button
+                    className="secondary"
+                    type="button"
+                    onClick={() => void setSuspended(member, !member.suspended_at)}
+                  >
+                    {t(member.suspended_at ? 'Resume' : 'Stop')}
+                  </button>
+                )}
               </li>
             ))}
           </ul>
