@@ -921,7 +921,7 @@ textarea,
   .admin-toolbar {
     @include flex-row($gap: 4px);
     margin-right: auto;
-    padding: 2px;
+    padding: 2px 8px;
     border-radius: $button-radius;
     background: $admin-toolbar-background;
     backdrop-filter: blur(8px);
@@ -2341,6 +2341,11 @@ textarea,
     color: $muted;
     font-size: var(--text-small, 12px);
     font-variant-numeric: tabular-nums;
+  }
+  // A profile mark leads each account.
+  .invite-avatar {
+    flex-shrink: 0;
+    color: $muted;
   }
   // An account's own state (stopped), as a plain tag before the account.
   .invite-account-tag {
