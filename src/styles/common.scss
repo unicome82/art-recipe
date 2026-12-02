@@ -2453,14 +2453,25 @@ textarea,
     .upload-instructions {
       display: grid;
       gap: 4px;
-      p + p {
+      p:last-child {
         color: $muted;
         font-size: 12px;
       }
     }
+    &-buttons {
+      @include flex-row($gap: 12px, $justify: center);
+    }
     &-file {
-      @include prompt-action-button;
+      display: flex;
       position: relative;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 120px;
+      aspect-ratio: 3 / 4;
+      padding: 0 8px;
+      border-radius: 8px;
       background: $page;
       cursor: pointer;
       &:focus-within {
@@ -2487,6 +2498,9 @@ textarea,
     gap: 8px 16px;
     padding: 0;
     list-style: none;
+    @media (max-width: $mobile) {
+      grid-template-columns: minmax(0, 1fr);
+    }
     > li {
       display: grid;
       position: relative;
@@ -2497,10 +2511,6 @@ textarea,
       padding: 12px 48px 12px 12px;
       border: 1px solid $line;
       border-radius: 8px;
-      @media (max-width: $mobile) {
-        grid-template-columns: minmax(0, 1fr);
-        padding: 8px;
-      }
     }
   }
   .upload-preview {
@@ -2510,9 +2520,6 @@ textarea,
     overflow: hidden;
     background: $gray-50;
     width: var(--upload-thumbnail-size);
-    @media (max-width: $mobile) {
-      max-width: calc(100% - 40px);
-    }
     img {
       position: absolute;
       inset: 0;

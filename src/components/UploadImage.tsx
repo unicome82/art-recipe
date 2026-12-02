@@ -95,7 +95,7 @@ export default function UploadImage({
   const { t } = useTranslation();
   const dialog = useRef<HTMLDialogElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
-  // Phones have no paste shortcut here, so they get a button that reads the clipboard.
+  // Phones cannot drag files in, so they see no drag hint; the paste button reads the clipboard.
   const mobile = useMediaQuery(mobileQuery);
   const canReadClipboard = typeof navigator !== 'undefined' && Boolean(navigator.clipboard?.read);
   const titleId = useId();
@@ -285,34 +285,36 @@ export default function UploadImage({
         }}
       >
         <div className="upload-picker">
-          <label className="secondary upload-picker-file">
-            <Icon name="cloud_upload" size="16" />
-            <span>{t('Choose images')}</span>
-            <input
-              type="file"
-              multiple
-              accept={imageFormats.join(',')}
-              disabled={uploading || full}
-              ref={fileInput}
-              onChange={(event) => {
-                addFiles(Array.from(event.currentTarget.files ?? []));
-                event.currentTarget.value = '';
-              }}
-            />
-          </label>
-          {mobile && canReadClipboard && (
-            <button
-              className="secondary upload-picker-file"
-              type="button"
-              disabled={uploading || full}
-              onClick={() => void pasteFromClipboard()}
-            >
-              <Icon name="content_paste" size="16" />
-              <span>{t('Paste image')}</span>
-            </button>
-          )}
+          <div className="upload-picker-buttons">
+            <label className="secondary upload-picker-file">
+              <Icon name="cloud_upload" size="24" />
+              <span>{t('Choose images')}</span>
+              <input
+                type="file"
+                multiple
+                accept={imageFormats.join(',')}
+                disabled={uploading || full}
+                ref={fileInput}
+                onChange={(event) => {
+                  addFiles(Array.from(event.currentTarget.files ?? []));
+                  event.currentTarget.value = '';
+                }}
+              />
+            </label>
+            {canReadClipboard && (
+              <button
+                className="secondary upload-picker-file"
+                type="button"
+                disabled={uploading || full}
+                onClick={() => void pasteFromClipboard()}
+              >
+                <Icon name="content_paste" size="24" />
+                <span>{t('Paste image')}</span>
+              </button>
+            )}
+          </div>
           <div className="upload-instructions">
-            <p>{t('Paste an image or drag files here.')}</p>
+            {!mobile && <p>{t('Paste an image or drag files here.')}</p>}
             <p>{t('Up to 5 images · JPEG, PNG, WebP · 10 MB each')}</p>
           </div>
         </div>
