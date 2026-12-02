@@ -247,13 +247,8 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
         <div className="invite-row invite-member-row">
           <div className="invite-member-main">
             <strong className="invite-email">{member.email}</strong>
-            {/* Account state tags sit beside the account. */}
+            {/* A stopped account's tag sits beside it. */}
             <span className="invite-code-meta">
-              {member.is_admin && (
-                <span className="status-tag" data-status="admin">
-                  {t('Admin')}
-                </span>
-              )}
               {member.suspended_at && (
                 <span className="status-tag" data-status="stopped">
                   {t('Stopped')}
@@ -413,9 +408,6 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
                               {t(statusLabels[state])}
                             </span>
                           )}
-                          <span className="status-tag" data-status="left">
-                            {t('Left')}
-                          </span>
                         </span>
                         <span className="invite-actions">
                           <button

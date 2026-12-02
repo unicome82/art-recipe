@@ -46,12 +46,6 @@
   &[data-status='stopped'] {
     @include color-tag($tag-red);
   }
-  &[data-status='admin'] {
-    @include color-tag($tag-blue);
-  }
-  &[data-status='left'] {
-    @include color-tag($tag-purple);
-  }
 }
 // An input whose label rests inside it like a placeholder, then moves up onto the
 // top-left border line once the field is focused or filled.
