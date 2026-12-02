@@ -18,7 +18,8 @@
 
 ## 3. 이메일 로그인
 
-- [ ] Resend에서 발신 도메인 추가 → DNS 레코드 등록 → Verified 확인
+- [x] 베타 메일 발송: 서비스용 Gmail(2단계 인증 + 앱 비밀번호)을 Supabase Auth SMTP(`smtp.gmail.com:587`)에 연결, 가입 확인·비밀번호 재설정 템플릿 한국어로 변경
+- [ ] (정식 운영) 도메인 구입 후 Resend에서 발신 도메인 추가 → DNS 레코드 등록 → Verified 확인
 - [ ] Supabase Auth의 SMTP에 `smtp.resend.com`, 포트 `587`, 사용자 `resend`, Resend API 키, 검증된 발신 주소 입력
 - [ ] Supabase에서 이메일 로그인 활성화
 
@@ -57,7 +58,7 @@
 - [ ] Edge Functions의 `public-image` 코드 갱신 후 Deploy
 - [ ] Cloudflare Turnstile 위젯 생성 → Site Key를 Pages 환경 변수 `VITE_TURNSTILE_SITE_KEY`에, Secret Key를 Supabase Auth의 Bot and Abuse Protection(CAPTCHA, Turnstile)에 입력
 - [ ] Supabase Auth의 Rate Limits 확인(이메일 발송·로그인 요청)
-- [ ] 3장의 SMTP(Resend) 연결
+- [x] SMTP 연결 (베타: Gmail, 정식 운영 시 Resend로 교체)
 - [ ] Supabase Advisors의 Security·Performance 경고 확인
 - [ ] 사용하지 않는 Cloudflare Worker `my-studio-upload` 비활성화 또는 삭제, Pages의 `VITE_IMAGE_UPLOAD_URL` 제거
 

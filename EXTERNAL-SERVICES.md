@@ -8,7 +8,7 @@
 | Supabase Postgres / Data API | 사용자별 프롬프트, 이미지 정보·설정 스냅샷, RLS, 이미지 용량 40MB·프롬프트 20개 한도, 초대코드 회원 | 기본 마이그레이션 3개 적용, 프롬프트 수정·저장 확인. Storage 전환 SQL도 적용 확인 |
 | Supabase Storage             | 비공개 `my-studio-images` 버킷에 WebP 저장본과 썸네일 보관                                          | 마이그레이션 실행 확인. 실제 환경 업로드 검증 필요                                |
 | Google Cloud OAuth           | Art Recipe Google 로그인                                                                            | OAuth 클라이언트와 Supabase 연동, 로그인 확인                                     |
-| Resend                       | Supabase Auth의 이메일 매직링크 SMTP 발송                                                           | 설정 예정. Google 로그인과 별도로 연결                                            |
+| Gmail SMTP / Resend          | Supabase Auth의 가입 확인·비밀번호 재설정 메일 발송                                                 | 베타는 서비스용 Gmail 앱 비밀번호로 연결. 정식 운영 시 도메인과 Resend로 교체     |
 | jsDelivr                     | Pretendard 글꼴과 Material Symbols 아이콘 제공                                                      | 프런트엔드에서 사용 중                                                            |
 | npm Registry                 | 개발·배포 빌드의 npm 의존성 배포                                                                    | 빌드 시 사용                                                                      |
 
