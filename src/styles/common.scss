@@ -826,6 +826,9 @@ textarea,
     color: $favorite;
     text-shadow: $favorite-shadow;
     pointer-events: none;
+    .material-symbol {
+      overflow: visible;
+    }
   }
   &-bookmark {
     opacity: 0;
@@ -986,21 +989,36 @@ textarea,
       pointer-events: auto;
     }
   }
+  // Lock at the top-left as on thumbnails, heart at the top-right, centered on one line.
+  // The strip lets clicks through to the image except on the heart.
   &-photo-actions {
     position: absolute;
     top: 8px;
     right: 8px;
+    left: 8px;
     z-index: 2;
-    @include flex-row($gap: 4px);
+    @include flex-row($gap: 4px, $justify: space-between);
     color: $favorite;
+    pointer-events: none;
     > span {
       @include grid-center;
       text-shadow: $favorite-shadow;
-      pointer-events: none;
+      // Like the heart, the glyph box must not clip the soft shadow into a square.
+      .material-symbol {
+        overflow: visible;
+      }
     }
     .favorite-button {
       position: static;
+      margin-left: auto;
+      pointer-events: auto;
       --favorite-size: #{$favorite-size-wide};
+    }
+    // The lock stays a little smaller than the heart (20px beside 24px on wide screens).
+    @media (max-width: $mobile) {
+      > span .material-symbol {
+        font-size: calc(#{$favorite-size-wide} - 4px);
+      }
     }
   }
   &-photo-info {
