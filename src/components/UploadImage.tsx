@@ -423,14 +423,6 @@ export default function UploadImage({
         )}
         <div className="save-style-actions">
           <button
-            className="secondary action-button"
-            type="button"
-            onClick={dismiss}
-            disabled={uploading}
-          >
-            {t('Cancel')}
-          </button>
-          <button
             className="primary action-button"
             type="submit"
             disabled={!canUpload || uploading}
