@@ -2497,6 +2497,14 @@ textarea,
   &-heading {
     @include flex-row($gap: 4px);
     min-height: 32px;
+    // Phones put upload, edit and delete on their own line under the title.
+    @media (max-width: $mobile) {
+      flex-wrap: wrap;
+      > .preset-item-actions {
+        flex-basis: 100%;
+        margin-left: 0;
+      }
+    }
   }
   &-actions {
     @include flex-row($gap: 4px);
