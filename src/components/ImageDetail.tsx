@@ -153,30 +153,38 @@ export default function ImageDetail(p: Props) {
               <Icon name="content_copy" size="20" />
             </button>
           )}
-          <p className="detail-photo-info">
-            {t('Image dimensions and size', {
-              width: image.width,
-              height: image.height,
-              size: new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(
-                image.bytes / 1024,
-              ),
-            })}
-          </p>
-          <div className="detail-photo-actions">
-            {image.visibility === 'private' && (
-              <span role="img" aria-label={t('Private (only me)')} title={t('Private (only me)')}>
-                <Icon name="lock" size="20" />
-              </span>
-            )}
-            <FavoriteButton
-              active={p.bookmarked}
-              label={t(
-                p.bookmarked ? 'Remove {{name}} from favorites' : 'Add {{name}} to favorites',
-                { name: imageName(image) },
-              )}
-              toggle={p.toggleBookmark}
-            />
-          </div>
+          {!p.guest && (
+            <>
+              <p className="detail-photo-info">
+                {t('Image dimensions and size', {
+                  width: image.width,
+                  height: image.height,
+                  size: new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(
+                    image.bytes / 1024,
+                  ),
+                })}
+              </p>
+              <div className="detail-photo-actions">
+                {image.visibility === 'private' && (
+                  <span
+                    role="img"
+                    aria-label={t('Private (only me)')}
+                    title={t('Private (only me)')}
+                  >
+                    <Icon name="lock" size="20" />
+                  </span>
+                )}
+                <FavoriteButton
+                  active={p.bookmarked}
+                  label={t(
+                    p.bookmarked ? 'Remove {{name}} from favorites' : 'Add {{name}} to favorites',
+                    { name: imageName(image) },
+                  )}
+                  toggle={p.toggleBookmark}
+                />
+              </div>
+            </>
+          )}
         </div>
         {p.imageError && !image.deleting && (
           <div className="detail-status">
