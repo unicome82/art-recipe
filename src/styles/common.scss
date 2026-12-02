@@ -2021,9 +2021,9 @@ textarea,
     p:where(:not([role='alert'])) {
       color: $muted;
     }
-    // More room above the email prompt, less between it and the field.
+    // More room above the email prompt; under it, the same gap as under the warning.
     &-prompt {
-      margin-block: 12px -4px;
+      margin-top: 12px;
     }
     &-usage {
       display: grid;
@@ -2231,7 +2231,7 @@ textarea,
     z-index: 2;
     @include sticky-surface;
     margin-inline: -24px;
-    padding: 0 24px 12px;
+    padding: 0 24px 16px;
     gap: 8px;
     // Its bottom line spans the content width, like the other dividers.
     &::after {
@@ -2256,10 +2256,10 @@ textarea,
       font-size: 14px;
     }
   }
-  // Every divider has the same 12px above and below: items pad 12px, sections add none.
+  // Every divider has the same 16px above and below: items pad 16px, sections add none.
   > section {
     gap: 0;
-    padding-top: 12px;
+    padding-top: 16px;
     border-top: 1px solid $line;
     // The sticky issue button draws the line above the first section.
     &:first-of-type {
@@ -2300,7 +2300,7 @@ textarea,
   .invite-code-item {
     display: grid;
     gap: 4px;
-    padding-block: 12px;
+    padding-block: 16px;
     &:not(:last-child) {
       border-bottom: 1px solid $line;
     }
@@ -2383,8 +2383,8 @@ textarea,
   }
   .invite-member {
     display: grid;
-    gap: 8px;
-    padding-block: 12px;
+    gap: 12px;
+    padding-block: 16px;
     &:not(:last-child) {
       border-bottom: 1px solid $line;
     }
@@ -2403,13 +2403,13 @@ textarea,
   // Expanded account: the code and its validity in small type, dates, then stop.
   .invite-details {
     display: grid;
-    gap: 8px;
+    gap: 12px;
     justify-items: start;
     // A borderless 2×2 table: label and value columns line up across rows.
     dl {
       display: grid;
       grid-template-columns: max-content minmax(0, 1fr) max-content minmax(0, 1fr);
-      gap: 4px 12px;
+      gap: 8px 12px;
       justify-self: stretch;
       > div {
         display: contents;
