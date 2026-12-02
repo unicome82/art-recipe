@@ -1,4 +1,12 @@
-import { forwardRef, useId, useImperativeHandle, useRef, useState, type FormEvent } from 'react';
+import {
+  forwardRef,
+  useEffect,
+  useId,
+  useImperativeHandle,
+  useRef,
+  useState,
+  type FormEvent,
+} from 'react';
 import { useTranslation } from 'react-i18next';
 import Icon from './Icon';
 import { supabase } from '../utils/supabase';
@@ -7,45 +15,44 @@ import {
   defaultInviteUses,
   endOfLocalDay,
   generateInviteCode,
-  inviteCodeMaxLength,
-  inviteCodePattern,
   inviteLink,
   inviteStatus,
   localDateInput,
   maxInviteNoteLength,
-  maxInviteUses,
-  normalizeInviteCode,
   type InviteCode,
 } from '../utils/invite';
-
-const statusLabels = { active: 'Active', expired: 'Expired', 'used-up': 'Used up' } as const;
-
-function defaultExpiry() {
-  const date = new Date();
-  date.setDate(date.getDate() + defaultInviteDays);
-  return localDateInput(date);
-}
 
 export interface InviteCodesHandle {
   open: () => void;
 }
 
+function defaultExpiry() {
+  const date = new Date();
+  date.setDate(date.getDate() + defaultInviteDays);
+  return endOfLocalDay(localDateInput(date));
+}
+
 // Shown only to admin accounts; the server checks admin access again on every call.
 // Rendered beside the account dialog, not inside it, so account styles do not apply here.
+// Each code gets a generated name, the default number of people and expiry; only the note is typed.
 const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
   const { t, i18n } = useTranslation();
   const id = useId();
   const dialog = useRef<HTMLDialogElement>(null);
   const [codes, setCodes] = useState<InviteCode[] | 'loading' | 'error'>('loading');
   const [code, setCode] = useState(generateInviteCode);
-  const [uses, setUses] = useState(String(defaultInviteUses));
   const [expiry, setExpiry] = useState(defaultExpiry);
   const [note, setNote] = useState('');
   const [pending, setPending] = useState(false);
-  const [status, setStatus] = useState('');
   const [error, setError] = useState('');
+  const [toast, setToast] = useState<{ message: string; version: number } | null>(null);
   const dateFormat = new Intl.DateTimeFormat(i18n.resolvedLanguage, { dateStyle: 'medium' });
-  const today = localDateInput(new Date());
+
+  useEffect(() => {
+    if (!toast) return;
+    const timer = window.setTimeout(() => setToast(null), 2800);
+    return () => window.clearTimeout(timer);
+  }, [toast]);
 
   async function load() {
     if (!supabase) return;
@@ -55,58 +62,48 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
   }
 
   function open() {
-    setStatus('');
     setError('');
+    setToast(null);
+    setCode(generateInviteCode());
+    setExpiry(defaultExpiry());
     dialog.current?.showModal();
     void load();
   }
   useImperativeHandle(ref, () => ({ open }));
 
   async function copy(value: string) {
-    const link = inviteLink(value);
     try {
-      await navigator.clipboard.writeText(link);
-      setStatus(t('Invite link copied: {{link}}', { link }));
+      await navigator.clipboard.writeText(inviteLink(value));
+      setToast({ message: 'Invite link copied.', version: Date.now() });
     } catch {
-      setStatus(t('Invite link: {{link}}', { link }));
+      setError('Could not copy the invite link.');
     }
   }
 
   async function issue(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!supabase || pending) return;
-    const entered = normalizeInviteCode(code);
-    const count = Number(uses);
-    if (
-      !inviteCodePattern.test(entered) ||
-      !Number.isInteger(count) ||
-      count < 1 ||
-      count > maxInviteUses ||
-      !expiry ||
-      expiry < today
-    ) {
-      setError('Check the code, number of people, and expiry date.');
-      return;
-    }
     setPending(true);
     setError('');
-    setStatus('');
     const { error } = await supabase.rpc('create_invite_code', {
-      new_code: entered,
-      uses: count,
-      expires: endOfLocalDay(expiry).toISOString(),
+      new_code: code,
+      uses: defaultInviteUses,
+      expires: expiry.toISOString(),
       memo: note.trim(),
     });
     setPending(false);
     if (error) {
+      // A generated name can collide with an existing code; the next attempt gets a new one.
+      setCode(generateInviteCode());
       setError(
         error.code === 'PT409' ? 'This invite code already exists.' : 'Could not issue the code.',
       );
       return;
     }
     setCode(generateInviteCode());
+    setExpiry(defaultExpiry());
     setNote('');
-    await copy(entered);
+    await copy(code);
     void load();
   }
 
@@ -138,67 +135,28 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
         </button>
       </header>
       <form className="invite-form" onSubmit={(event) => void issue(event)}>
-        <label>
-          <span>{t('Code')}</span>
-          <span className="invite-code-field">
-            <input
-              value={code}
-              maxLength={inviteCodeMaxLength}
-              autoComplete="off"
-              autoCapitalize="characters"
-              spellCheck={false}
-              required
-              onChange={(event) => setCode(event.currentTarget.value)}
-            />
-            <button
-              className="icon-button"
-              type="button"
-              aria-label={t('New random code')}
-              onClick={() => setCode(generateInviteCode())}
-            >
-              <Icon name="refresh" size="20" />
-            </button>
+        <p className="invite-row">
+          <strong>{code}</strong>
+          <span className="invite-expiry">
+            {t('Expires {{date}}', { date: dateFormat.format(expiry) })}
           </span>
-        </label>
-        <label>
-          <span>{t('People')}</span>
-          <input
-            type="number"
-            inputMode="numeric"
-            min={1}
-            max={maxInviteUses}
-            required
-            value={uses}
-            onChange={(event) => setUses(event.currentTarget.value)}
-          />
-        </label>
-        <label>
-          <span>{t('Expires')}</span>
-          <input
-            type="date"
-            min={today}
-            required
-            value={expiry}
-            onChange={(event) => setExpiry(event.currentTarget.value)}
-          />
-        </label>
-        <label>
-          <span>{t('Note')}</span>
+          <span className="invite-usage">
+            {t('Up to {{count}} people', { count: defaultInviteUses })}
+          </span>
+        </p>
+        <div className="invite-note-field">
           <input
             value={note}
             maxLength={maxInviteNoteLength}
+            placeholder={t('Note (optional)')}
+            aria-label={t('Note')}
             onChange={(event) => setNote(event.currentTarget.value)}
           />
-        </label>
-        <button className="primary" type="submit" disabled={pending}>
-          {t(pending ? 'Issuing…' : 'Issue and copy link')}
-        </button>
+          <button className="primary" type="submit" disabled={pending}>
+            {t(pending ? 'Issuing…' : 'Issue')}
+          </button>
+        </div>
       </form>
-      {status && (
-        <p className="invite-status" role="status">
-          {status}
-        </p>
-      )}
       {error && <p role="alert">{t(error)}</p>}
       <section className="invite-list" aria-labelledby={`${id}-list`}>
         <h3 id={`${id}-list`}>{t('Issued codes')}</h3>
@@ -218,37 +176,44 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
             {codes.map((invite) => {
               const state = inviteStatus(invite);
               return (
-                <li key={invite.code} data-status={state}>
+                <li key={invite.code} className="invite-row" data-status={state}>
                   <div className="invite-code">
-                    <strong>{invite.code}</strong>
-                    {invite.note && <span>{invite.note}</span>}
+                    <span>
+                      <strong>{invite.code}</strong>
+                      <span className="invite-expiry">
+                        {state === 'expired'
+                          ? t('Expired')
+                          : invite.expires_at
+                            ? t('Expires {{date}}', {
+                                date: dateFormat.format(new Date(invite.expires_at)),
+                              })
+                            : t('No expiry')}
+                      </span>
+                    </span>
+                    {invite.note && <span className="invite-note">{invite.note}</span>}
                   </div>
+                  <span className="invite-actions">
+                    {state === 'active' && (
+                      <>
+                        <button
+                          className="secondary"
+                          type="button"
+                          onClick={() => void copy(invite.code)}
+                        >
+                          {t('Copy link')}
+                        </button>
+                        <button
+                          className="secondary"
+                          type="button"
+                          onClick={() => void stop(invite.code)}
+                        >
+                          {t('Stop')}
+                        </button>
+                      </>
+                    )}
+                  </span>
                   <span className="invite-usage">
                     {invite.used_count} / {invite.max_uses}
-                  </span>
-                  <span className="invite-expiry">
-                    {invite.expires_at ? dateFormat.format(new Date(invite.expires_at)) : '—'}
-                  </span>
-                  <span className="selected-option fixed-option">{t(statusLabels[state])}</span>
-                  <span className="invite-actions">
-                    <button
-                      className="icon-button"
-                      type="button"
-                      aria-label={t('Copy invite link for {{code}}', { code: invite.code })}
-                      onClick={() => void copy(invite.code)}
-                    >
-                      <Icon name="link" size="20" />
-                    </button>
-                    {state === 'active' && (
-                      <button
-                        className="icon-button"
-                        type="button"
-                        aria-label={t('Stop {{code}}', { code: invite.code })}
-                        onClick={() => void stop(invite.code)}
-                      >
-                        <Icon name="block" size="20" />
-                      </button>
-                    )}
                   </span>
                 </li>
               );
@@ -256,6 +221,12 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
           </ul>
         )}
       </section>
+      {toast && (
+        <div key={toast.version} className="toast" role="status">
+          <Icon name="check" size="16" />
+          <span className="toast-message">{t(toast.message)}</span>
+        </div>
+      )}
     </dialog>
   );
 });

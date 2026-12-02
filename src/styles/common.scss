@@ -1870,7 +1870,7 @@ textarea,
   }
 }
 .invite-dialog {
-  width: min(720px, calc(100vw - 28px));
+  width: min(560px, calc(100vw - 28px));
   > .panel-heading {
     min-height: 56px;
     margin-bottom: 0;
@@ -1886,47 +1886,45 @@ textarea,
   }
   .invite-form {
     display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 1fr) minmax(0, 2fr) minmax(0, 2fr);
-    align-items: end;
     gap: 12px;
-    label {
-      display: grid;
-      gap: 8px;
-      min-width: 0;
-      font-size: var(--text-small, 12px);
+  }
+  // Code and expiry on the left, people on the right; only the code is bold.
+  .invite-row {
+    @include flex-row($gap: 12px, $justify: space-between);
+    font-size: var(--text-small, 12px);
+    strong {
+      font-size: 14px;
       font-weight: 700;
+      font-variant-numeric: tabular-nums;
     }
+  }
+  .invite-expiry {
+    margin-inline-start: 8px;
+    color: $muted;
+    white-space: nowrap;
+  }
+  .invite-form .invite-expiry {
+    margin-inline-end: auto;
+  }
+  .invite-usage {
+    flex-shrink: 0;
+    color: $muted;
+    font-variant-numeric: tabular-nums;
+  }
+  .invite-note-field {
+    @include flex-row($gap: 8px);
     input {
-      width: 100%;
+      flex: 1;
       min-width: 0;
       height: var(--action-height, 36px);
     }
-    > button {
-      grid-column: 1 / -1;
-    }
-    @media (max-width: $mobile) {
-      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-      label:first-child,
-      label:last-of-type {
-        grid-column: 1 / -1;
-      }
+    button {
+      @include prompt-action-button;
     }
   }
-  .invite-code-field {
-    @include flex-row($gap: 4px);
-    margin-right: -8px;
-    input {
-      flex: 1;
-    }
-  }
-  .invite-status,
   [role='alert'] {
     margin-top: 12px;
     font-size: var(--text-small, 12px);
-    overflow-wrap: anywhere;
-  }
-  .invite-status {
-    color: $muted;
   }
   .invite-list {
     margin-top: 20px;
@@ -1942,48 +1940,37 @@ textarea,
       list-style: none;
     }
     li {
-      display: grid;
-      grid-template-columns: minmax(0, 1fr) 64px 104px 72px 80px;
-      align-items: center;
-      gap: 12px;
       min-height: 52px;
+      padding-block: 8px;
       border-bottom: 1px solid $line;
       &:not([data-status='active']) {
         color: $muted;
       }
-      @media (max-width: $mobile) {
-        grid-template-columns: minmax(0, 1fr) auto auto auto;
-        gap: 4px 12px;
-        padding-block: 8px;
-        .invite-code {
-          grid-column: 1 / -1;
-        }
-      }
     }
     .invite-code {
       display: grid;
+      flex: 1;
+      gap: 2px;
       min-width: 0;
-      strong {
-        font-size: 14px;
-        font-weight: 700;
-        font-variant-numeric: tabular-nums;
-      }
-      span {
-        color: $muted;
-        overflow: hidden;
-        white-space: nowrap;
-        text-overflow: ellipsis;
+    }
+    .invite-note {
+      color: $muted;
+      overflow: hidden;
+      white-space: nowrap;
+      text-overflow: ellipsis;
+    }
+    .invite-actions {
+      @include flex-row($gap: 4px);
+      button {
+        min-height: 28px;
+        padding: 0 8px;
+        font-size: var(--text-small, 12px);
       }
     }
     .invite-usage {
-      font-variant-numeric: tabular-nums;
-    }
-    .selected-option {
-      justify-self: start;
-    }
-    .invite-actions {
-      @include flex-row($justify: flex-end);
-      margin-right: -8px;
+      min-width: 48px;
+      color: inherit;
+      text-align: end;
     }
   }
 }
