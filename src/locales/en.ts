@@ -302,11 +302,11 @@ const translation: Record<string, string> = {
   'Invite link copied.': 'Invite link copied.',
   'Could not copy the invite link.': 'Could not copy the invite link.',
   'No expiry': 'No expiry',
-  Stop: 'Stop',
+  Stop: 'Suspend',
   Invite: 'Invite',
   'Manage invites': 'Manage invites',
   Stopped: 'Stopped',
-  Resume: 'Resume',
+  Resume: 'Resume access',
   Admin: 'Admin',
   'Could not change the account.': 'Could not change the account.',
   'Stop {{email}}? This account can no longer save prompts or upload images.':

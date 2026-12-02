@@ -2231,6 +2231,20 @@ textarea,
     margin-inline: -24px;
     padding: 0 24px 12px;
     gap: 8px;
+    // Its bottom line spans the content width, like the other dividers.
+    &::after {
+      content: '';
+      position: absolute;
+      right: 24px;
+      bottom: 0;
+      left: 24px;
+      height: 1px;
+      background: $line;
+      @media (max-width: $mobile) {
+        right: 20px;
+        left: 20px;
+      }
+    }
     @media (max-width: $mobile) {
       margin-inline: -20px;
       padding-inline: 20px;
@@ -2240,14 +2254,17 @@ textarea,
       font-size: 14px;
     }
   }
+  // Every divider has the same 12px above and below: items pad 12px, sections add none.
   > section {
-    gap: 4px;
-    margin-top: 20px;
-    padding-top: 16px;
+    gap: 0;
+    padding-top: 12px;
     border-top: 1px solid $line;
+    // The sticky issue button draws the line above the first section.
+    &:first-of-type {
+      border-top: 0;
+    }
     h3 {
       @include flex-row($gap: 8px);
-      margin-bottom: 4px;
       font-size: 14px;
       font-weight: 700;
     }
@@ -2296,7 +2313,6 @@ textarea,
   // The account's line wraps on its own; the toggle keeps the right end of the first line.
   .invite-member-row {
     flex-wrap: nowrap;
-    align-items: flex-start;
   }
   .invite-member-main {
     @include flex-row($gap: 4px 8px);
@@ -2304,9 +2320,10 @@ textarea,
     flex-wrap: wrap;
     min-width: 0;
   }
+  // The toggle overlaps the line's padding so it never makes the row taller.
   .invite-toggle {
     flex-shrink: 0;
-    margin-top: -6px;
+    margin-block: -6px;
     margin-left: auto;
     margin-right: -8px;
   }
@@ -2365,7 +2382,7 @@ textarea,
   .invite-member {
     display: grid;
     gap: 8px;
-    padding-block: 10px;
+    padding-block: 12px;
     &:not(:last-child) {
       border-bottom: 1px solid $line;
     }

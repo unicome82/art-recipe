@@ -301,11 +301,11 @@ const translation: Record<string, string> = {
   'Invite link copied.': '초대 링크를 복사했습니다.',
   'Could not copy the invite link.': '초대 링크를 복사하지 못했습니다.',
   'No expiry': '만료일 없음',
-  Stop: '중지',
+  Stop: '이용 중지',
   Invite: '초대',
   'Manage invites': '초대 관리',
   Stopped: '중지됨',
-  Resume: '재개',
+  Resume: '이용 재개',
   Admin: '관리자',
   'Could not change the account.': '계정 상태를 바꾸지 못했습니다.',
   'Stop {{email}}? This account can no longer save prompts or upload images.':
