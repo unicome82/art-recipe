@@ -1825,6 +1825,20 @@ textarea,
 }
 .account-dialog {
   width: min(400px, calc(100vw - 28px));
+  // The popup scrolls as a flex column, so its parts keep their height instead of overlapping.
+  > * {
+    flex-shrink: 0;
+  }
+  .account-password {
+    @include flex-row($gap: 12px, $justify: space-between);
+    margin-top: 20px;
+    > span {
+      font-weight: 700;
+    }
+    button {
+      @include prompt-action-button;
+    }
+  }
   > .panel-heading {
     justify-content: flex-end;
     gap: 12px;
@@ -1964,6 +1978,33 @@ textarea,
       font-size: $option-heading-font-size;
       font-variant-numeric: tabular-nums;
       white-space: nowrap;
+    }
+  }
+}
+.password-dialog {
+  width: min(400px, calc(100vw - 28px));
+  > form {
+    gap: 8px;
+    label {
+      font-size: 13px;
+    }
+    input {
+      height: var(--action-height, 36px);
+    }
+    input + label {
+      margin-top: 8px;
+    }
+    [role='alert'] {
+      font-size: var(--text-small, 12px);
+    }
+  }
+  > [role='status'] {
+    font-size: 14px;
+  }
+  .save-style-actions {
+    margin-top: 16px;
+    button {
+      flex: 1;
     }
   }
 }

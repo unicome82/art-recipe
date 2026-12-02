@@ -373,8 +373,6 @@ const translation: Record<string, string> = {
   'Use at least {{min}} characters.': '{{min}}자 이상 입력해 주세요.',
   'This is already your password.': '현재 비밀번호와 같습니다.',
   'Choose a stronger password.': '더 안전한 비밀번호를 사용해 주세요.',
-  'For security, sign out and sign in again, then set the password.':
-    '보안을 위해 로그아웃 후 다시 로그인한 뒤 설정해 주세요.',
   'Could not save the password.': '비밀번호를 저장하지 못했습니다.',
   'Sign up': '가입',
   'You are invited to Art Recipe. Create an account to join.':
@@ -416,11 +414,18 @@ const translation: Record<string, string> = {
   'Could not delete the account. Try again.': '탈퇴하지 못했습니다. 다시 시도해 주세요.',
   'Deleting account…': '탈퇴 처리 중…',
   'Your account has been deleted.': '탈퇴가 완료되었습니다. 이용해 주셔서 감사합니다.',
-  'Change the password you use to sign in.': '로그인에 쓰는 비밀번호를 바꿀 수 있습니다.',
   'Password changed.': '비밀번호를 변경했습니다.',
   'Change password': '비밀번호 변경',
   'A member who left': '탈퇴한 이용자',
   '{{count}} members who left': '탈퇴한 이용자 {{count}}명',
+  'Current password': '현재 비밀번호',
+  'Confirm new password': '새 비밀번호 확인',
+  'The new passwords do not match.': '새 비밀번호가 일치하지 않습니다.',
+  'Choose a password different from the current one.':
+    '현재 비밀번호와 다른 비밀번호를 사용해 주세요.',
+  'The current password is incorrect.': '현재 비밀번호가 올바르지 않습니다.',
+  'Could not change the password. Try again.':
+    '비밀번호를 변경하지 못했습니다. 다시 시도해 주세요.',
   'Change plan': '요금제 변경하기',
   'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.':
     '영문, 숫자, 하이픈, 밑줄을 사용해 {{min}}~{{max}}자로 입력해 주세요. 첫 글자는 영문 또는 숫자여야 합니다.',

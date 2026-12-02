@@ -5,7 +5,7 @@ import PlanDialog from './PlanDialog';
 import InviteCodes, { type InviteCodesHandle } from './InviteCodes';
 import { supabase } from '../utils/supabase';
 import { freePlan } from '../utils/plans';
-import { minPasswordLength } from '../utils/password';
+import PasswordDialog, { type PasswordDialogHandle } from './PasswordDialog';
 import { deleteMyAccount } from '../utils/account';
 import {
   filenamePrefix,
@@ -54,6 +54,7 @@ export default function AccountMenu({
   const format = new Intl.NumberFormat(i18n.resolvedLanguage);
   const dialog = useRef<HTMLDialogElement>(null);
   const planDialog = useRef<HTMLDialogElement>(null);
+  const passwordDialog = useRef<PasswordDialogHandle>(null);
   const inviteCodes = useRef<InviteCodesHandle>(null);
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
@@ -75,42 +76,6 @@ export default function AccountMenu({
   const [prefixInput, setPrefixInput] = useState(uploadPrefix);
   const [savingPrefix, setSavingPrefix] = useState(false);
   const [prefixStatus, setPrefixStatus] = useState<'saved' | 'invalid' | 'error' | null>(null);
-
-  // A password lets the account sign in with its email without waiting for a link.
-  const passwordId = useId();
-  const [password, setPassword] = useState('');
-  const [savingPassword, setSavingPassword] = useState(false);
-  const [passwordStatus, setPasswordStatus] = useState<
-    'saved' | 'short' | 'same' | 'weak' | 'reauth' | 'error' | null
-  >(null);
-  const passwordMessages = {
-    saved: 'Password changed.',
-    short: 'Use at least {{min}} characters.',
-    same: 'This is already your password.',
-    weak: 'Choose a stronger password.',
-    reauth: 'For security, sign out and sign in again, then set the password.',
-    error: 'Could not save the password.',
-  } as const;
-
-  async function savePassword(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    if (!supabase || savingPassword) return;
-    if (password.length < minPasswordLength) {
-      setPasswordStatus('short');
-      return;
-    }
-    setSavingPassword(true);
-    setPasswordStatus(null);
-    const { error } = await supabase.auth.updateUser({ password });
-    setSavingPassword(false);
-    if (!error) {
-      setPassword('');
-      setPasswordStatus('saved');
-    } else if (error.code === 'same_password') setPasswordStatus('same');
-    else if (error.code === 'weak_password') setPasswordStatus('weak');
-    else if (error.code === 'reauthentication_needed') setPasswordStatus('reauth');
-    else setPasswordStatus('error');
-  }
 
   async function savePrefix(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -247,34 +212,17 @@ export default function AccountMenu({
           )}
         </form>
         {emailLogin && (
-          <form className="account-filename" onSubmit={(event) => void savePassword(event)}>
-            <label htmlFor={passwordId}>{t('Change password')}</label>
-            <div>
-              <input
-                id={passwordId}
-                type="password"
-                autoComplete="new-password"
-                value={password}
-                placeholder={t('New password ({{min}}+ characters)', { min: minPasswordLength })}
-                aria-describedby={`${passwordId}-help`}
-                aria-invalid={passwordStatus === 'short' || passwordStatus === 'weak'}
-                disabled={savingPassword}
-                onChange={(event) => {
-                  setPassword(event.currentTarget.value);
-                  setPasswordStatus(null);
-                }}
-              />
-              <button className="secondary" type="submit" disabled={savingPassword || !password}>
-                {t(savingPassword ? 'Saving…' : 'Save')}
-              </button>
-            </div>
-            <p id={`${passwordId}-help`}>{t('Change the password you use to sign in.')}</p>
-            {passwordStatus && (
-              <p role={passwordStatus === 'saved' ? 'status' : 'alert'}>
-                {t(passwordMessages[passwordStatus], { min: minPasswordLength })}
-              </p>
-            )}
-          </form>
+          <div className="account-password">
+            <span>{t('Password')}</span>
+            <button
+              className="secondary"
+              type="button"
+              aria-haspopup="dialog"
+              onClick={() => passwordDialog.current?.open()}
+            >
+              {t('Change password')}
+            </button>
+          </div>
         )}
         <section className="account-usage" aria-labelledby={`${prefixId}-usage`}>
           <header className="account-usage-heading">
@@ -396,6 +344,7 @@ export default function AccountMenu({
           ))}
       </dialog>
       <PlanDialog ref={planDialog} current="free" />
+      {emailLogin && <PasswordDialog ref={passwordDialog} email={email} />}
       {admin && <InviteCodes ref={inviteCodes} />}
     </>
   );

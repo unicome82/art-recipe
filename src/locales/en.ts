@@ -373,8 +373,6 @@ const translation: Record<string, string> = {
   'Use at least {{min}} characters.': 'Use at least {{min}} characters.',
   'This is already your password.': 'This is already your password.',
   'Choose a stronger password.': 'Choose a stronger password.',
-  'For security, sign out and sign in again, then set the password.':
-    'For security, sign out and sign in again, then set the password.',
   'Could not save the password.': 'Could not save the password.',
   'Sign up': 'Sign up',
   'You are invited to Art Recipe. Create an account to join.':
@@ -415,11 +413,17 @@ const translation: Record<string, string> = {
   'Could not delete the account. Try again.': 'Could not delete the account. Try again.',
   'Deleting account…': 'Deleting account…',
   'Your account has been deleted.': 'Your account has been deleted.',
-  'Change the password you use to sign in.': 'Change the password you use to sign in.',
   'Password changed.': 'Password changed.',
   'Change password': 'Change password',
   'A member who left': 'A member who left',
   '{{count}} members who left': '{{count}} members who left',
+  'Current password': 'Current password',
+  'Confirm new password': 'Confirm new password',
+  'The new passwords do not match.': 'The new passwords do not match.',
+  'Choose a password different from the current one.':
+    'Choose a password different from the current one.',
+  'The current password is incorrect.': 'The current password is incorrect.',
+  'Could not change the password. Try again.': 'Could not change the password. Try again.',
   'Change plan': 'Change plan',
   'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.':
     'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.',
