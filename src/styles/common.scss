@@ -2469,6 +2469,7 @@ textarea,
     &-file {
       @include prompt-action-button;
       position: relative;
+      border-radius: 8px;
       background: $page;
       white-space: nowrap;
       cursor: pointer;
