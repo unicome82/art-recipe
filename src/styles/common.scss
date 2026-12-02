@@ -173,6 +173,15 @@ button.option-switch {
   &::backdrop {
     @include popup-backdrop;
   }
+  // The header stays in view while the popup scrolls.
+  > .panel-heading {
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    @include sticky-surface;
+    margin-inline: -24px;
+    padding-inline: 24px;
+  }
   .prompt-textarea {
     height: 352px;
     margin: 16px 0 16px;
@@ -1552,12 +1561,22 @@ textarea,
   &::backdrop {
     @include popup-backdrop;
   }
+  // The header stays in view while the popup scrolls, across the full popup width.
   .panel-heading {
-    margin-bottom: 20px;
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    @include sticky-surface;
+    margin: 0 -24px 20px;
+    padding-inline: 24px;
     border-bottom: 0;
   }
   @media (max-width: $mobile) {
     padding-inline: 20px;
+    .panel-heading {
+      margin-inline: -20px;
+      padding-inline: 20px;
+    }
   }
 }
 .auth-loading {
@@ -1869,6 +1888,10 @@ textarea,
     > header {
       @include flex-row($gap: 8px, $justify: space-between);
       min-height: 24px;
+    }
+    .plan-check {
+      display: flex;
+      color: $ink;
     }
     h3 {
       font-size: 16px;

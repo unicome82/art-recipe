@@ -6,6 +6,7 @@ import ImagePromptField from './ImagePromptField';
 import { freePlan } from '../utils/plans';
 import { imageFormats, maxUploadBytes } from '../utils/uploadLimits';
 import { uploadImage } from '../utils/uploadImage';
+import { mobileQuery, useMediaQuery } from '../utils/useMediaQuery';
 
 interface Props {
   close: () => void;
@@ -93,6 +94,9 @@ export default function UploadImage({
   const { t } = useTranslation();
   const dialog = useRef<HTMLDialogElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
+  // Phones have no paste shortcut here, so they get a button that reads the clipboard.
+  const mobile = useMediaQuery(mobileQuery);
+  const canReadClipboard = typeof navigator !== 'undefined' && Boolean(navigator.clipboard?.read);
   const titleId = useId();
   const [queue, setQueue] = useState<QueuedImage[]>([]);
   const [completedNames, setCompletedNames] = useState<string[]>([]);
@@ -128,6 +132,23 @@ export default function UploadImage({
     element?.showModal();
     return () => element?.close();
   }, []);
+
+  async function pasteFromClipboard() {
+    setError('');
+    try {
+      const files: File[] = [];
+      for (const item of await navigator.clipboard.read()) {
+        const type = item.types.find((entry) => entry.startsWith('image/'));
+        if (!type) continue;
+        const blob = await item.getType(type);
+        files.push(new File([blob], `pasted-image.${type.split('/')[1] || 'png'}`, { type }));
+      }
+      if (files.length) addFiles(files);
+      else setError('There is no image to paste. Copy an image first.');
+    } catch {
+      setError('Could not read the clipboard. Allow pasting and try again.');
+    }
+  }
 
   function addFiles(files: File[]) {
     if (uploading || !files.length) return;
@@ -275,6 +296,17 @@ export default function UploadImage({
               }}
             />
           </label>
+          {mobile && canReadClipboard && (
+            <button
+              className="secondary upload-picker-file"
+              type="button"
+              disabled={uploading || full}
+              onClick={() => void pasteFromClipboard()}
+            >
+              <Icon name="content_paste" size="16" />
+              <span>{t('Paste image')}</span>
+            </button>
+          )}
           <div className="upload-instructions">
             <p>{t('Paste an image or drag files here.')}</p>
             <p>{t('Up to 5 images · JPEG, PNG, WebP · 10 MB each')}</p>

@@ -32,7 +32,9 @@ const PlanDialog = forwardRef<HTMLDialogElement, Props>(function PlanDialog({ cu
               <header>
                 <h3>{plan.name}</h3>
                 {selected && (
-                  <span className="selected-option fixed-option">{t('Current plan')}</span>
+                  <span className="plan-check" role="img" aria-label={t('Current plan')}>
+                    <Icon name="check_circle" size="24" className="fill" />
+                  </span>
                 )}
               </header>
               <p className="plan-price">

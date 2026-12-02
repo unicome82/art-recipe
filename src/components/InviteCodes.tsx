@@ -158,14 +158,13 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
     void load();
   }
 
-  async function stopCode(target: string) {
-    if (
-      !supabase ||
-      !window.confirm(t('Stop {{code}}? People who joined keep access.', { code: target }))
-    )
-      return;
-    const { error } = await supabase.rpc('stop_invite_code', { target });
-    if (error) setError('Could not stop the code.');
+  // An unused code is removed outright: stopping it first closes the link even if the
+  // delete fails, and the server only deletes stopped codes that nobody joined with.
+  async function removeUnusedCode(target: string) {
+    if (!supabase || !window.confirm(t('Delete {{code}}?', { code: target }))) return;
+    const stopped = await supabase.rpc('stop_invite_code', { target });
+    const removed = stopped.error ? stopped : await supabase.rpc('delete_invite_code', { target });
+    if (removed.error) setError('Could not delete the code.');
     void load();
   }
 
@@ -334,19 +333,21 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
                         <button
                           className="secondary"
                           type="button"
-                          onClick={() => void stopCode(invite.code)}
+                          onClick={() => void removeUnusedCode(invite.code)}
                         >
-                          {t('Stop')}
+                          {t('Delete')}
                         </button>
                       </span>
                     )}
                   </div>
-                  <p className="invite-meta">
-                    {t('Valid {{start}} – {{end}}', {
-                      start: longDate.format(new Date(invite.created_at)),
-                      end: invite.expires_at ? longDate.format(new Date(invite.expires_at)) : '—',
-                    })}
-                  </p>
+                  {state !== 'stopped' && (
+                    <p className="invite-meta">
+                      {t('Valid {{start}} – {{end}}', {
+                        start: longDate.format(new Date(invite.created_at)),
+                        end: invite.expires_at ? longDate.format(new Date(invite.expires_at)) : '—',
+                      })}
+                    </p>
+                  )}
                   {joined.length > 0 && <ul className="invite-members">{joined.map(memberRow)}</ul>}
                 </li>
               );

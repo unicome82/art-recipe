@@ -310,9 +310,6 @@ const translation: Record<string, string> = {
   'Original and bulk download': '원본·일괄 다운로드',
   'Issuing…': '발급하는 중…',
   'Could not issue the code.': '코드를 발급하지 못했습니다.',
-  'Could not stop the code.': '코드를 중지하지 못했습니다.',
-  'Stop {{code}}? People who joined keep access.':
-    '{{code}} 코드를 중지할까요? 이미 가입한 사람은 계속 이용할 수 있습니다.',
   'Loading…': '불러오는 중…',
   'Could not load invite codes.': '초대코드를 불러오지 못했습니다.',
   'Invite link copied.': '초대 링크를 복사했습니다.',
@@ -352,6 +349,11 @@ const translation: Record<string, string> = {
   'Delete {{code}}?': '{{code}} 코드를 삭제할까요?',
   'Could not delete the code.': '코드를 삭제하지 못했습니다.',
   'Valid {{start}} – {{end}}': '유효기간 {{start}} ~ {{end}}',
+  'Paste image': '이미지 붙여넣기',
+  'There is no image to paste. Copy an image first.':
+    '붙여넣을 이미지가 없습니다. 먼저 이미지를 복사해 주세요.',
+  'Could not read the clipboard. Allow pasting and try again.':
+    '클립보드를 읽지 못했습니다. 붙여넣기를 허용한 뒤 다시 시도해 주세요.',
   'Change plan': '요금제 변경하기',
   'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.':
     '영문, 숫자, 하이픈, 밑줄을 사용해 {{min}}~{{max}}자로 입력해 주세요. 첫 글자는 영문 또는 숫자여야 합니다.',

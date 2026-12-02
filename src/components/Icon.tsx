@@ -33,7 +33,9 @@ export type IconName =
   | 'expand_more'
   | 'help'
   | 'link'
-  | 'block';
+  | 'block'
+  | 'check_circle'
+  | 'content_paste';
 export type IconSize = `${12 | 14 | 16 | 18 | 20 | 22 | 24 | 28 | 32 | 36}`;
 interface Props {
   name: IconName;

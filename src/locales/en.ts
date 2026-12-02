@@ -309,8 +309,6 @@ const translation: Record<string, string> = {
   'Original and bulk download': 'Original and bulk download',
   'Issuing…': 'Issuing…',
   'Could not issue the code.': 'Could not issue the code.',
-  'Could not stop the code.': 'Could not stop the code.',
-  'Stop {{code}}? People who joined keep access.': 'Stop {{code}}? People who joined keep access.',
   'Loading…': 'Loading…',
   'Could not load invite codes.': 'Could not load invite codes.',
   'Invite link copied.': 'Invite link copied.',
@@ -351,6 +349,11 @@ const translation: Record<string, string> = {
   'Delete {{code}}?': 'Delete {{code}}?',
   'Could not delete the code.': 'Could not delete the code.',
   'Valid {{start}} – {{end}}': 'Valid {{start}} – {{end}}',
+  'Paste image': 'Paste image',
+  'There is no image to paste. Copy an image first.':
+    'There is no image to paste. Copy an image first.',
+  'Could not read the clipboard. Allow pasting and try again.':
+    'Could not read the clipboard. Allow pasting and try again.',
   'Change plan': 'Change plan',
   'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.':
     'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.',
