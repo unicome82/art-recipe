@@ -898,7 +898,10 @@ textarea,
     padding: 12px;
     border: 1px solid $line;
     border-radius: 8px;
-    --field-font-size: var(--text-input);
+    // Phones keep inputs at 16px so focusing one does not zoom the page.
+    @media (width > $mobile) {
+      --field-font-size: var(--text-input);
+    }
     .prompt-actions > button {
       @include prompt-action-button;
       flex: 1;
@@ -2437,7 +2440,10 @@ textarea,
 }
 .upload-dialog {
   --upload-thumbnail-size: 80px;
-  --field-font-size: var(--text-input);
+  // Phones keep inputs at 16px so focusing one does not zoom the page.
+  @media (width > $mobile) {
+    --field-font-size: var(--text-input);
+  }
   width: min(960px, calc(100vw - 28px));
   > .panel-heading {
     min-height: 56px;
