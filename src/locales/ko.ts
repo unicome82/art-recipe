@@ -430,6 +430,8 @@ const translation: Record<string, string> = {
     '가입은 초대제로만 가능합니다. 받은 초대 링크로 들어와 가입해 주세요.',
   'Sign-up needs a valid invite link. Ask for a new invite.':
     '유효한 초대 링크로만 가입할 수 있습니다. 새 초대를 요청해 주세요.',
+  'This invite link is no longer valid. Ask for a new invite.':
+    '사용할 수 없는 초대 링크입니다(만료·사용 완료·삭제됨). 새 초대를 요청해 주세요.',
   'Change plan': '요금제 변경하기',
   'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.':
     '영문, 숫자, 하이픈, 밑줄을 사용해 {{min}}~{{max}}자로 입력해 주세요. 첫 글자는 영문 또는 숫자여야 합니다.',

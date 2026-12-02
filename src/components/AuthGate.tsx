@@ -116,6 +116,8 @@ export default function AuthGate() {
   const [membershipCheck, setMembershipCheck] = useState(0);
   // A signed-out visit from an invite link opens sign-in with the invitation shown.
   const [invitePrompt, setInvitePrompt] = useState(invitedByLink);
+  // The link's code is checked before sign-up shows; a code that no longer works never does.
+  const [inviteChecked, setInviteChecked] = useState(!invitedByLink);
   const [inviteCopied, setInviteCopied] = useState(false);
   const inviteCode = invitePrompt ? savedInviteCode() : '';
 
@@ -186,6 +188,23 @@ export default function AuthGate() {
       }
     });
     return () => data.subscription.unsubscribe();
+  }, []);
+
+  useEffect(() => {
+    const client = supabase;
+    if (!client || !invitedByLink) return;
+    void client
+      .rpc('invite_code_valid', { entered_code: savedInviteCode() })
+      .then(({ data, error }) => {
+        // If the check itself fails, sign-up stays open; the server still refuses bad codes.
+        if (!error && data === false) {
+          clearSavedInviteCode();
+          setInvitePrompt(false);
+          setMode('signin');
+          setError('This invite link is no longer valid. Ask for a new invite.');
+        }
+        setInviteChecked(true);
+      });
   }, []);
 
   useEffect(() => {
@@ -300,7 +319,7 @@ export default function AuthGate() {
     </p>
   );
   // Wait for the stored session so the gallery restores signed-in screens from the address.
-  if (loading) return opening;
+  if (loading || (!session && !inviteChecked)) return opening;
   if (session && recovering) return <PasswordReset done={() => setRecovering(false)} />;
   if (session && membership?.userId !== session.user.id) return opening;
   if (session && membership?.state !== 'member') {

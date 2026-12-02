@@ -203,3 +203,17 @@ test('used codes whose members all left can be deleted, codes with members canno
     /not exists \(select 1 from public\.studio_members m where m\.invite_code = c\.code\)/,
   );
 });
+
+test('the public invite check answers for one code and requires every validity rule', () => {
+  const sql = readFileSync(
+    new URL('../supabase/migrations/202612020012_check_invite_code.sql', import.meta.url),
+    'utf8',
+  );
+  for (const rule of [
+    'c.stopped_at is null',
+    'c.used_count < c.max_uses',
+    '(c.expires_at is null or c.expires_at > now())',
+  ])
+    assert.ok(sql.includes(rule), rule);
+  assert.ok(sql.includes('returns boolean'));
+});

@@ -428,6 +428,8 @@ const translation: Record<string, string> = {
     'Joining is by invitation only. Open the invite link you received to sign up.',
   'Sign-up needs a valid invite link. Ask for a new invite.':
     'Sign-up needs a valid invite link. Ask for a new invite.',
+  'This invite link is no longer valid. Ask for a new invite.':
+    'This invite link is no longer valid. Ask for a new invite.',
   'Change plan': 'Change plan',
   'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.':
     'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.',
