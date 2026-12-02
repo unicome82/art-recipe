@@ -217,7 +217,12 @@ export default function App({
   // signed-out visitors see only the image's filter tags.
   const publicSettings = usePublicImageSettings(userId && selected && !owned ? selected.id : null);
   const settings = owned ?? (userId ? publicSettings : selected);
-  const fullImage = useGalleryImage(detail && !detail.deleting ? detail.id : null, 'full', !owned);
+  const fullImage = useGalleryImage(
+    detail && !detail.deleting ? detail.id : null,
+    'full',
+    !owned,
+    owned ? undefined : selected?.fileKey,
+  );
   const detailThumbnail = useGalleryImage(
     owned && !owned.deleting && !selected?.thumb ? owned.id : null,
     'thumbnail',
@@ -832,17 +837,33 @@ export default function App({
               moderate={
                 isAdmin && !owned
                   ? {
-                      hide: async () => {
-                        try {
-                          await adminHideImage(selected.id, true);
-                        } catch {
-                          return false;
-                        }
-                        publicGallery.refresh();
-                        setSelectedId((current) => (current === selected.id ? null : current));
-                        showToast('Image hidden.');
-                        return true;
-                      },
+                      // The admin keeps seeing a hidden image, so the detail stays open.
+                      hide:
+                        selected.visibility !== 'private'
+                          ? async () => {
+                              try {
+                                await adminHideImage(selected.id, true);
+                              } catch {
+                                return false;
+                              }
+                              publicGallery.refresh();
+                              showToast('Image hidden.');
+                              return true;
+                            }
+                          : undefined,
+                      unhide:
+                        selected.hidden === 'admin'
+                          ? async () => {
+                              try {
+                                await adminHideImage(selected.id, false);
+                              } catch {
+                                return false;
+                              }
+                              publicGallery.refresh();
+                              showToast('Image shown again.');
+                              return true;
+                            }
+                          : undefined,
                       suspend: async () => {
                         try {
                           await adminSuspendImageOwner(selected.id);

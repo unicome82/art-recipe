@@ -16,6 +16,9 @@ interface ImageRow {
   created_at: string;
   deleting?: boolean;
   visibility?: ImageVisibility;
+  hidden_reason?: 'admin' | 'suspended' | null;
+  file_key?: string | null;
+  thumb_key?: string | null;
   prompt_id?: string | null;
   storage_state?: string;
   filter_type?: ImageType | null;
@@ -249,8 +252,12 @@ function asPublicTile(row: ImageRow, index: number): GalleryTile {
     ...asTile(row, index),
     type: row.filter_type ?? null,
     selection: row.filter_options ?? {},
-    visibility: 'public',
-    thumb: publicImageUrl(row.id, 'thumbnail'),
+    // The admin also gets hidden and private images, read from storage by their paths.
+    visibility: row.visibility ?? 'public',
+    hidden: row.hidden_reason ?? null,
+    fileKey: row.file_key ?? undefined,
+    thumbKey: row.thumb_key ?? undefined,
+    thumb: row.thumb_key ? '' : publicImageUrl(row.id, 'thumbnail'),
   };
 }
 
@@ -403,7 +410,13 @@ export function usePublicGallery(sort: GallerySort, filters: Selection) {
   };
 }
 
-export function useGalleryImage(id: string | null, rendition: Rendition, publicImage = false) {
+export function useGalleryImage(
+  id: string | null,
+  rendition: Rendition,
+  publicImage = false,
+  // A storage path the admin reads another member's non-public image from.
+  storageKey?: string,
+) {
   const [image, setImage] = useState<{ id: string; url?: string; error?: boolean } | null>(null);
   const [retry, setRetry] = useState(0);
   useEffect(() => {
@@ -415,7 +428,11 @@ export function useGalleryImage(id: string | null, rendition: Rendition, publicI
       try {
         if (!supabase) throw new Error('Storage unavailable');
         let blob: Blob;
-        if (publicImage) {
+        if (storageKey) {
+          const result = await supabase.storage.from(imageBucket).download(storageKey);
+          if (result.error) throw result.error;
+          blob = result.data;
+        } else if (publicImage) {
           const response = await fetch(publicImageUrl(imageId, rendition), {
             signal: controller.signal,
           });
@@ -443,7 +460,7 @@ export function useGalleryImage(id: string | null, rendition: Rendition, publicI
       controller.abort();
       if (url) URL.revokeObjectURL(url);
     };
-  }, [id, rendition, retry, publicImage]);
+  }, [id, rendition, retry, publicImage, storageKey]);
   const active = image?.id === id ? image : null;
   return {
     url: active?.url ?? '',

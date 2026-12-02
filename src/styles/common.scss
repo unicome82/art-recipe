@@ -818,6 +818,19 @@ textarea,
       opacity: 1;
     }
   }
+  // The admin sees hidden images marked at the top right; the heart moves aside for it.
+  &-hidden {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    @include grid-center;
+    color: $favorite;
+    text-shadow: $favorite-shadow;
+    pointer-events: none;
+  }
+  &:has(&-hidden) .tile-bookmark {
+    right: 36px;
+  }
   &-private {
     position: absolute;
     top: 8px;
@@ -904,32 +917,23 @@ textarea,
     flex-shrink: 0;
     padding: 0 20px 24px;
   }
-  // Admin-only tools on another member's image, tinted so they read as admin controls.
+  // Admin-only icon tools on another member's image, in a dark box in the detail heading.
   .admin-toolbar {
-    @include flex-row($gap: 8px);
-    flex-wrap: wrap;
-    margin: 0 -20px 12px;
-    padding: 8px 20px;
-    border-block: 1px solid $option-tag-border;
-    background: $option-tag-bg;
-    font-size: var(--text-small, 12px);
-    > span {
-      margin-inline-end: auto;
-      color: $selected-summary;
-      font-weight: 700;
+    @include flex-row($gap: 4px);
+    padding: 4px;
+    border-radius: 8px;
+    background: $admin-toolbar-background;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    .icon-button {
+      color: $white;
+      &:disabled {
+        opacity: 0.5;
+      }
     }
-    button {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      min-height: 28px;
-      padding: 0 10px;
-      background: $page;
-      font-size: var(--text-small, 12px);
-    }
-    [role='alert'] {
-      flex-basis: 100%;
-    }
+  }
+  .admin-error {
+    margin-bottom: 12px;
   }
   &-preview {
     position: relative;
