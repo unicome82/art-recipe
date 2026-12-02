@@ -2275,7 +2275,7 @@ textarea,
   }
   // Items wrap whole onto the next line on narrow screens instead of breaking mid-word.
   .invite-row {
-    @include flex-row($gap: 4px 12px);
+    @include flex-row($gap: 4px 8px);
     flex-wrap: wrap;
     > :not(.invite-email),
     button {
@@ -2303,39 +2303,31 @@ textarea,
     margin-inline-end: auto;
   }
   .invite-toggle {
+    margin-left: auto;
     margin-right: -8px;
   }
-  // Usage beside each account: storage percent | prompts; on phones it takes its own line.
+  // Usage right after the account and its tags, small, with a faint divider.
   .invite-usage {
     color: $muted;
     font-size: var(--text-small, 12px);
     font-variant-numeric: tabular-nums;
-    @media (max-width: $mobile) {
-      order: 1;
-      flex-basis: 100%;
-    }
+  }
+  .invite-divider {
+    margin-inline: 4px;
+    color: $gray-200;
   }
   .invite-actions {
     @include flex-row($gap: 4px);
+    margin-left: auto;
     button {
       display: inline-flex;
       align-items: center;
       gap: 4px;
     }
   }
-  // Sits where the joined account would be, in the same box.
-  .invite-left {
-    @include flex-row($gap: 8px);
-    margin-top: 8px;
-    padding: 10px 12px;
-    border-radius: 4px;
-    background: $gray-50;
-  }
-  .invite-code-item .invite-members {
-    margin-top: 8px;
-    padding: 0 12px;
-    border-radius: 4px;
-    background: $gray-50;
+  // A used code's account sits in the code's place, with no box around it.
+  .invite-code-item .invite-member {
+    padding-block: 0;
   }
   .invite-member {
     display: grid;
@@ -2349,13 +2341,12 @@ textarea,
       text-decoration: line-through;
     }
   }
+  // An account reads at the code's size; a long one wraps instead of being cut.
   .invite-email {
-    flex: 1;
     min-width: 0;
-    overflow: hidden;
-    font-weight: 500;
-    white-space: nowrap;
-    text-overflow: ellipsis;
+    font-size: 14px;
+    font-weight: 700;
+    overflow-wrap: anywhere;
   }
   // Expanded account: the code and its validity in small type, dates, then stop.
   .invite-details {
