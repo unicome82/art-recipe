@@ -9,9 +9,10 @@ import Turnstile, { turnstileSiteKey } from './Turnstile';
 import Logo from './Logo';
 import InviteGate from './InviteGate';
 import { clearSavedInviteCode, takeInviteFromAddress } from '../utils/invite';
+import { loadFreshChunk } from '../utils/reloadOnStaleChunk';
 import type { SignInAction } from '../App';
 
-const App = lazy(() => import('../App'));
+const App = lazy(() => loadFreshChunk(() => import('../App')));
 
 // Read before the session restores so the gallery address never keeps the code.
 const invitedByLink = takeInviteFromAddress();
