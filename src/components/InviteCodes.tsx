@@ -33,13 +33,13 @@ interface HiddenImage {
   hidden_reason: 'admin' | 'suspended';
 }
 
-// Every code shows its state as a colored tag (see .status-tag).
-const statusLabels: Record<InviteStatus, string> = {
-  active: 'Available',
+// An unused code that still works needs no tag.
+const statusLabels: Record<Exclude<InviteStatus, 'active'>, string> = {
   stopped: 'Stopped',
   expired: 'Expired',
   'used-up': 'Used',
 };
+const megabyte = 1024 * 1024;
 
 // The code an account joined with, shown small inside the account's details.
 interface JoinedCode {
@@ -67,6 +67,7 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
   const [pending, setPending] = useState(false);
   const [error, setError] = useState('');
   const [toast, setToast] = useState<{ message: string; version: number } | null>(null);
+  const megabytes = new Intl.NumberFormat(i18n.resolvedLanguage, { maximumFractionDigits: 1 });
   const dateFormat = new Intl.DateTimeFormat(i18n.resolvedLanguage, { dateStyle: 'medium' });
   const format = (value: string | null) => (value ? dateFormat.format(new Date(value)) : '—');
   // A code's validity reads as full dates, e.g. 2026년 12월 2일 ~ 2027년 1월 1일.
@@ -241,40 +242,26 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
         className="invite-member"
         data-suspended={member.suspended_at ? '' : undefined}
       >
-        {/* The account takes the code's place; tags and usage follow it, then the toggle. */}
-        <div className="invite-row">
-          <strong className="invite-email">{member.email}</strong>
-          {/* The code it joined with follows small, its state tag right beside it. */}
-          <span className="invite-code-meta">
-            {joinedCode && (
-              <>
-                {joinedCode.code}
-                <span className="status-tag" data-status={joinedCode.state}>
-                  {t(statusLabels[joinedCode.state])}
+        {/* The account takes the code's place; its code, tags and storage share the line,
+            wrapping as needed, and the toggle stays at the right end. */}
+        <div className="invite-row invite-member-row">
+          <div className="invite-member-main">
+            <strong className="invite-email">{member.email}</strong>
+            {/* Account state tags sit beside the account. */}
+            <span className="invite-code-meta">
+              {member.is_admin && (
+                <span className="status-tag" data-status="admin">
+                  {t('Admin')}
                 </span>
-              </>
-            )}
-            {member.is_admin && (
-              <span className="status-tag" data-status="admin">
-                {t('Admin')}
-              </span>
-            )}
-            {member.suspended_at && (
-              <span className="status-tag" data-status="stopped">
-                {t('Stopped')}
-              </span>
-            )}
-          </span>
-          <span className="invite-usage">
-            {t('{{percent}}% in use', { percent })}
-            <span className="invite-divider" aria-hidden="true">
-              |
+              )}
+              {member.suspended_at && (
+                <span className="status-tag" data-status="stopped">
+                  {t('Stopped')}
+                </span>
+              )}
             </span>
-            {t('Prompts {{count}}/{{limit}}', {
-              count: member.prompt_count,
-              limit: freePlan.prompts,
-            })}
-          </span>
+            <span className="invite-usage">{t('{{percent}}% in use', { percent })}</span>
+          </div>
           <button
             className="icon-button invite-toggle"
             type="button"
@@ -297,6 +284,19 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
                 <dt>{t('Last sign-in')}</dt>
                 <dd>{format(member.last_sign_in_at)}</dd>
               </div>
+              <div>
+                <dt>{t('Image storage')}</dt>
+                <dd>
+                  {megabytes.format(member.image_bytes / megabyte)}/
+                  {megabytes.format(freePlan.storageBytes / megabyte)}MB
+                </dd>
+              </div>
+              <div>
+                <dt>{t('Saved prompts')}</dt>
+                <dd>
+                  {member.prompt_count}/{freePlan.prompts}
+                </dd>
+              </div>
             </dl>
             {!member.is_admin && (
               <button
@@ -306,6 +306,17 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
               >
                 {t(member.suspended_at ? 'Resume' : 'Stop')}
               </button>
+            )}
+            {/* The code it joined with, small, on the last line with its state tag. */}
+            {joinedCode && (
+              <p className="invite-code-meta">
+                {joinedCode.code}
+                {joinedCode.state !== 'active' && (
+                  <span className="status-tag" data-status={joinedCode.state}>
+                    {t(statusLabels[joinedCode.state])}
+                  </span>
+                )}
+              </p>
             )}
           </div>
         )}
@@ -397,9 +408,11 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
                         </strong>
                         <span className="invite-code-meta">
                           {invite.code}
-                          <span className="status-tag" data-status={state}>
-                            {t(statusLabels[state])}
-                          </span>
+                          {state !== 'active' && (
+                            <span className="status-tag" data-status={state}>
+                              {t(statusLabels[state])}
+                            </span>
+                          )}
                           <span className="status-tag" data-status="left">
                             {t('Left')}
                           </span>
@@ -421,9 +434,11 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
                     <div className="invite-row">
                       <span className="invite-name">
                         <strong>{invite.code}</strong>
-                        <span className="status-tag" data-status={state}>
-                          {t(statusLabels[state])}
-                        </span>
+                        {state !== 'active' && (
+                          <span className="status-tag" data-status={state}>
+                            {t(statusLabels[state])}
+                          </span>
+                        )}
                       </span>
                       {state === 'stopped' && (
                         <span className="invite-actions">
@@ -431,6 +446,18 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
                             className="secondary"
                             type="button"
                             onClick={() => void deleteCode(invite.code)}
+                          >
+                            {t('Delete')}
+                          </button>
+                        </span>
+                      )}
+                      {/* An expired code nobody used can go; it is stopped first, then deleted. */}
+                      {state === 'expired' && (
+                        <span className="invite-actions">
+                          <button
+                            className="secondary"
+                            type="button"
+                            onClick={() => void removeUnusedCode(invite.code)}
                           >
                             {t('Delete')}
                           </button>

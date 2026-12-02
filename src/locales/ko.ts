@@ -708,7 +708,6 @@ const translation: Record<string, string> = {
   '-filename.webp': '-파일명.webp',
   Available: '사용 가능',
   Left: '탈퇴',
-  'Prompts {{count}}/{{limit}}': '프롬프트 {{count}}/{{limit}}',
   'Delete this account? Your images and prompts are deleted and cannot be restored.':
     '탈퇴할까요? 이미지와 프롬프트가 모두 삭제되며 복구할 수 없습니다.',
   'Leave the service': '탈퇴하기',

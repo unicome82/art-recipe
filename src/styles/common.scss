@@ -40,9 +40,6 @@
   font-size: var(--text-small, 12px);
   line-height: 1.4;
   white-space: nowrap;
-  &[data-status='active'] {
-    @include color-tag($tag-green);
-  }
   &[data-status='used-up'] {
     @include color-tag($tag-orange);
   }
@@ -2277,7 +2274,7 @@ textarea,
   .invite-row {
     @include flex-row($gap: 4px 8px);
     flex-wrap: wrap;
-    > :not(.invite-email),
+    > :not(.invite-email, .invite-member-main),
     button {
       white-space: nowrap;
     }
@@ -2302,7 +2299,20 @@ textarea,
     @include flex-row($gap: 8px);
     margin-inline-end: auto;
   }
+  // The account's line wraps on its own; the toggle keeps the right end of the first line.
+  .invite-member-row {
+    flex-wrap: nowrap;
+    align-items: flex-start;
+  }
+  .invite-member-main {
+    @include flex-row($gap: 4px 8px);
+    flex: 1;
+    flex-wrap: wrap;
+    min-width: 0;
+  }
   .invite-toggle {
+    flex-shrink: 0;
+    margin-top: -6px;
     margin-left: auto;
     margin-right: -8px;
   }
@@ -2312,7 +2322,7 @@ textarea,
     font-size: var(--text-small, 12px);
     font-variant-numeric: tabular-nums;
   }
-  // Beside an account: its code and state tags, all small.
+  // Small code and state tags: beside an account, or on the last line of its details.
   .invite-code-meta {
     @include flex-row($gap: 4px);
     color: $muted;
@@ -2325,10 +2335,6 @@ textarea,
       padding: 0 4px;
       font-size: $option-heading-font-size;
     }
-  }
-  .invite-divider {
-    margin-inline: 4px;
-    color: $gray-200;
   }
   .invite-actions {
     @include flex-row($gap: 4px);

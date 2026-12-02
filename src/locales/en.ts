@@ -740,7 +740,6 @@ const translation: Record<string, string> = {
   '-filename.webp': '-filename.webp',
   Available: 'Available',
   Left: 'Left',
-  'Prompts {{count}}/{{limit}}': 'Prompts {{count}}/{{limit}}',
   'Delete this account? Your images and prompts are deleted and cannot be restored.':
     'Delete this account? Your images and prompts are deleted and cannot be restored.',
   'Leave the service': 'Delete my account',
