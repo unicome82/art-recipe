@@ -180,3 +180,13 @@ test('suspending an image owner goes through the admin-only suspension', () => {
   assert.ok(sql.includes('perform public.require_studio_admin();'));
   assert.ok(sql.includes('perform public.set_member_suspended(owner_id, true);'));
 });
+
+test('members delete their own account only after their image files are gone', () => {
+  const sql = readFileSync(
+    new URL('../supabase/migrations/202612020009_delete_my_account.sql', import.meta.url),
+    'utf8',
+  );
+  assert.ok(sql.includes('delete from auth.users where id = me;'));
+  assert.ok(sql.includes("message = 'account_files_remaining'"));
+  assert.equal((sql.match(/message = 'admin_cannot_leave'/g) ?? []).length, 2);
+});

@@ -1883,6 +1883,47 @@ textarea,
       flex: none;
     }
   }
+  .account-leave-link {
+    align-self: center;
+    margin-top: 12px;
+    padding: 4px;
+    border: 0;
+    background: transparent;
+    color: $muted;
+    font-size: var(--text-small, 12px);
+    letter-spacing: normal;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    text-transform: none;
+  }
+  // Leaving needs the account email typed in before the delete button turns on.
+  .account-leave {
+    display: grid;
+    gap: 8px;
+    margin-top: 16px;
+    padding: 16px;
+    border: 1px solid $line;
+    border-radius: 8px;
+    font-size: var(--text-small, 12px);
+    h3 {
+      font-size: 14px;
+      font-weight: 700;
+    }
+    p {
+      color: $muted;
+    }
+    input {
+      height: var(--action-height, 36px);
+    }
+    > div {
+      display: flex;
+      gap: 8px;
+      margin-top: 4px;
+      button {
+        flex: 1;
+      }
+    }
+  }
   .account-usage {
     display: grid;
     gap: 16px;

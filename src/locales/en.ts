@@ -370,10 +370,6 @@ const translation: Record<string, string> = {
   'Could not sign in. Try again.': 'Could not sign in. Try again.',
   Password: 'Password',
   'New password ({{min}}+ characters)': 'New password ({{min}}+ characters)',
-  'Set a password to sign in with your email without a link.':
-    'Set a password to sign in with your email without a link.',
-  'Password saved. You can now sign in with your email and password.':
-    'Password saved. You can now sign in with your email and password.',
   'Use at least {{min}} characters.': 'Use at least {{min}} characters.',
   'This is already your password.': 'This is already your password.',
   'Choose a stronger password.': 'Choose a stronger password.',
@@ -412,6 +408,16 @@ const translation: Record<string, string> = {
   'Or sign up with email': 'Or sign up with email',
   'Already have an account? Sign in': 'Already have an account? Sign in',
   'New here? Create an account': 'New here? Create an account',
+  'Delete account': 'Delete account',
+  'Your saved images and prompts will be deleted for good and cannot be restored. To come back, you will need a new invite.':
+    'Your saved images and prompts will be deleted for good and cannot be restored. To come back, you will need a new invite.',
+  'Type your email to confirm': 'Type your email to confirm',
+  'Could not delete the account. Try again.': 'Could not delete the account. Try again.',
+  'Deleting account…': 'Deleting account…',
+  'Your account has been deleted.': 'Your account has been deleted.',
+  'Change the password you use to sign in.': 'Change the password you use to sign in.',
+  'Password changed.': 'Password changed.',
+  'Change password': 'Change password',
   'Change plan': 'Change plan',
   'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.':
     'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.',

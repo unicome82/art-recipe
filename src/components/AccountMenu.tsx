@@ -6,6 +6,7 @@ import InviteCodes, { type InviteCodesHandle } from './InviteCodes';
 import { supabase } from '../utils/supabase';
 import { freePlan } from '../utils/plans';
 import { minPasswordLength } from '../utils/password';
+import { deleteMyAccount } from '../utils/account';
 import {
   filenamePrefix,
   maxFilenamePrefixLength,
@@ -83,7 +84,7 @@ export default function AccountMenu({
     'saved' | 'short' | 'same' | 'weak' | 'reauth' | 'error' | null
   >(null);
   const passwordMessages = {
-    saved: 'Password saved. You can now sign in with your email and password.',
+    saved: 'Password changed.',
     short: 'Use at least {{min}} characters.',
     same: 'This is already your password.',
     weak: 'Choose a stronger password.',
@@ -131,6 +132,25 @@ export default function AccountMenu({
       setPrefixStatus('error');
     } finally {
       setSavingPrefix(false);
+    }
+  }
+
+  // Leaving is confirmed by typing the account email; admins keep their account.
+  const [leaving, setLeaving] = useState(false);
+  const [leaveEmail, setLeaveEmail] = useState('');
+  const [deletingAccount, setDeletingAccount] = useState(false);
+  const [leaveFailed, setLeaveFailed] = useState(false);
+
+  async function leave() {
+    if (deletingAccount || leaveEmail.trim().toLowerCase() !== email.toLowerCase()) return;
+    setDeletingAccount(true);
+    setLeaveFailed(false);
+    try {
+      await deleteMyAccount();
+      window.alert(t('Your account has been deleted.'));
+    } catch {
+      setLeaveFailed(true);
+      setDeletingAccount(false);
     }
   }
 
@@ -228,7 +248,7 @@ export default function AccountMenu({
         </form>
         {emailLogin && (
           <form className="account-filename" onSubmit={(event) => void savePassword(event)}>
-            <label htmlFor={passwordId}>{t('Password')}</label>
+            <label htmlFor={passwordId}>{t('Change password')}</label>
             <div>
               <input
                 id={passwordId}
@@ -248,9 +268,7 @@ export default function AccountMenu({
                 {t(savingPassword ? 'Saving…' : 'Save')}
               </button>
             </div>
-            <p id={`${passwordId}-help`}>
-              {t('Set a password to sign in with your email without a link.')}
-            </p>
+            <p id={`${passwordId}-help`}>{t('Change the password you use to sign in.')}</p>
             {passwordStatus && (
               <p role={passwordStatus === 'saved' ? 'status' : 'alert'}>
                 {t(passwordMessages[passwordStatus], { min: minPasswordLength })}
@@ -326,6 +344,56 @@ export default function AccountMenu({
             {t(pending ? 'Signing out…' : 'Sign out')}
           </button>
         </div>
+        {!admin &&
+          (leaving ? (
+            <section className="account-leave" aria-labelledby={`${prefixId}-leave`}>
+              <h3 id={`${prefixId}-leave`}>{t('Delete account')}</h3>
+              <p>
+                {t(
+                  'Your saved images and prompts will be deleted for good and cannot be restored. To come back, you will need a new invite.',
+                )}
+              </p>
+              <label htmlFor={`${prefixId}-leave-email`}>{t('Type your email to confirm')}</label>
+              <input
+                id={`${prefixId}-leave-email`}
+                type="email"
+                autoComplete="off"
+                value={leaveEmail}
+                placeholder={email}
+                disabled={deletingAccount}
+                onChange={(event) => setLeaveEmail(event.currentTarget.value)}
+              />
+              {leaveFailed && <p role="alert">{t('Could not delete the account. Try again.')}</p>}
+              <div>
+                <button
+                  className="secondary"
+                  type="button"
+                  disabled={deletingAccount}
+                  onClick={() => {
+                    setLeaving(false);
+                    setLeaveEmail('');
+                    setLeaveFailed(false);
+                  }}
+                >
+                  {t('Cancel')}
+                </button>
+                <button
+                  className="primary"
+                  type="button"
+                  disabled={
+                    deletingAccount || leaveEmail.trim().toLowerCase() !== email.toLowerCase()
+                  }
+                  onClick={() => void leave()}
+                >
+                  {t(deletingAccount ? 'Deleting account…' : 'Delete account')}
+                </button>
+              </div>
+            </section>
+          ) : (
+            <button className="account-leave-link" type="button" onClick={() => setLeaving(true)}>
+              {t('Delete account')}
+            </button>
+          ))}
       </dialog>
       <PlanDialog ref={planDialog} current="free" />
       {admin && <InviteCodes ref={inviteCodes} />}
