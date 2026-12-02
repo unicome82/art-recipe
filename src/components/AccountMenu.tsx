@@ -18,6 +18,7 @@ interface Props {
   uploadPrefix: string;
   automaticPrefix: string;
   avatarUrl?: string;
+  emailLogin: boolean;
   imageUsage: Usage;
   promptUsage: Usage;
   retryUsage: () => void;
@@ -43,6 +44,7 @@ export default function AccountMenu({
   uploadPrefix,
   automaticPrefix,
   avatarUrl,
+  emailLogin,
   imageUsage,
   promptUsage,
   retryUsage,
@@ -224,36 +226,38 @@ export default function AccountMenu({
             <p role="alert">{t('Could not save the filename prefix.')}</p>
           )}
         </form>
-        <form className="account-filename" onSubmit={(event) => void savePassword(event)}>
-          <label htmlFor={passwordId}>{t('Password')}</label>
-          <div>
-            <input
-              id={passwordId}
-              type="password"
-              autoComplete="new-password"
-              value={password}
-              placeholder={t('New password ({{min}}+ characters)', { min: minPasswordLength })}
-              aria-describedby={`${passwordId}-help`}
-              aria-invalid={passwordStatus === 'short' || passwordStatus === 'weak'}
-              disabled={savingPassword}
-              onChange={(event) => {
-                setPassword(event.currentTarget.value);
-                setPasswordStatus(null);
-              }}
-            />
-            <button className="secondary" type="submit" disabled={savingPassword || !password}>
-              {t(savingPassword ? 'Saving…' : 'Save')}
-            </button>
-          </div>
-          <p id={`${passwordId}-help`}>
-            {t('Set a password to sign in with your email without a link.')}
-          </p>
-          {passwordStatus && (
-            <p role={passwordStatus === 'saved' ? 'status' : 'alert'}>
-              {t(passwordMessages[passwordStatus], { min: minPasswordLength })}
+        {emailLogin && (
+          <form className="account-filename" onSubmit={(event) => void savePassword(event)}>
+            <label htmlFor={passwordId}>{t('Password')}</label>
+            <div>
+              <input
+                id={passwordId}
+                type="password"
+                autoComplete="new-password"
+                value={password}
+                placeholder={t('New password ({{min}}+ characters)', { min: minPasswordLength })}
+                aria-describedby={`${passwordId}-help`}
+                aria-invalid={passwordStatus === 'short' || passwordStatus === 'weak'}
+                disabled={savingPassword}
+                onChange={(event) => {
+                  setPassword(event.currentTarget.value);
+                  setPasswordStatus(null);
+                }}
+              />
+              <button className="secondary" type="submit" disabled={savingPassword || !password}>
+                {t(savingPassword ? 'Saving…' : 'Save')}
+              </button>
+            </div>
+            <p id={`${passwordId}-help`}>
+              {t('Set a password to sign in with your email without a link.')}
             </p>
-          )}
-        </form>
+            {passwordStatus && (
+              <p role={passwordStatus === 'saved' ? 'status' : 'alert'}>
+                {t(passwordMessages[passwordStatus], { min: minPasswordLength })}
+              </p>
+            )}
+          </form>
+        )}
         <section className="account-usage" aria-labelledby={`${prefixId}-usage`}>
           <header className="account-usage-heading">
             <h3 id={`${prefixId}-usage`}>

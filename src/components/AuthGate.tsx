@@ -327,6 +327,9 @@ export default function AuthGate() {
           uploadPrefix={filenamePrefix(session?.user.user_metadata.filename_prefix)}
           avatarUrl={session ? googleAvatar(session.user) : undefined}
           paid={session?.user.app_metadata.plan === 'paid'}
+          emailLogin={Boolean(
+            session?.user.identities?.some((identity) => identity.provider === 'email'),
+          )}
           initialAction={loginAction}
           signIn={showLogin}
           onInitialActionHandled={() => showLogin(null)}
@@ -382,19 +385,22 @@ export default function AuthGate() {
             <>
               {mode !== 'reset' && (
                 <>
-                  <div className="auth-tabs" role="tablist">
-                    {(['signin', 'signup'] as const).map((tab) => (
-                      <button
-                        key={tab}
-                        type="button"
-                        role="tab"
-                        aria-selected={mode === tab}
-                        onClick={() => switchMode(tab)}
-                      >
-                        {t(tab === 'signin' ? 'Sign in' : 'Sign up')}
-                      </button>
-                    ))}
-                  </div>
+                  {/* An invite link is for joining, so it shows sign-up alone. */}
+                  {!invitePrompt && (
+                    <div className="auth-tabs" role="tablist">
+                      {(['signin', 'signup'] as const).map((tab) => (
+                        <button
+                          key={tab}
+                          type="button"
+                          role="tab"
+                          aria-selected={mode === tab}
+                          onClick={() => switchMode(tab)}
+                        >
+                          {t(tab === 'signin' ? 'Sign in' : 'Sign up')}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                   <button
                     className="secondary auth-google"
                     disabled={Boolean(pending)}
@@ -473,6 +479,19 @@ export default function AuthGate() {
               {mode === 'signin' && (
                 <button className="auth-link" type="button" onClick={() => switchMode('reset')}>
                   {t('Forgot your password?')}
+                </button>
+              )}
+              {invitePrompt && mode !== 'reset' && (
+                <button
+                  className="auth-link"
+                  type="button"
+                  onClick={() => switchMode(mode === 'signup' ? 'signin' : 'signup')}
+                >
+                  {t(
+                    mode === 'signup'
+                      ? 'Already have an account? Sign in'
+                      : 'New here? Create an account',
+                  )}
                 </button>
               )}
               {mode === 'reset' && (

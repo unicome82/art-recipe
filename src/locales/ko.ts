@@ -411,6 +411,8 @@ const translation: Record<string, string> = {
   'Set a new password.': '새 비밀번호를 설정하세요.',
   'Save password': '비밀번호 저장',
   'Or sign up with email': '또는 이메일로 가입',
+  'Already have an account? Sign in': '이미 계정이 있나요? 로그인',
+  'New here? Create an account': '처음이신가요? 가입하기',
   'Change plan': '요금제 변경하기',
   'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.':
     '영문, 숫자, 하이픈, 밑줄을 사용해 {{min}}~{{max}}자로 입력해 주세요. 첫 글자는 영문 또는 숫자여야 합니다.',

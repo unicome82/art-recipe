@@ -73,6 +73,7 @@ export default function App({
   uploadPrefix,
   avatarUrl,
   paid,
+  emailLogin,
   signIn,
   initialAction,
   onInitialActionHandled,
@@ -82,6 +83,8 @@ export default function App({
   uploadPrefix: string;
   avatarUrl?: string;
   paid: boolean;
+  // Email-and-password accounts can change their password; Google accounts have none.
+  emailLogin: boolean;
   signIn: (action: SignInAction) => void;
   initialAction: SignInAction | null;
   onInitialActionHandled: () => void;
@@ -486,6 +489,7 @@ export default function App({
                 uploadPrefix,
                 automaticPrefix,
                 avatarUrl,
+                emailLogin,
                 imageUsage: images.state === 'ready' ? storageUsed(images.tiles) : images.state,
                 promptUsage:
                   presets.loadState === 'ready' ? presets.allPresets.length : presets.loadState,
