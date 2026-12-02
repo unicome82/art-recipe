@@ -418,6 +418,8 @@ const translation: Record<string, string> = {
   'Change the password you use to sign in.': 'Change the password you use to sign in.',
   'Password changed.': 'Password changed.',
   'Change password': 'Change password',
+  'A member who left': 'A member who left',
+  '{{count}} members who left': '{{count}} members who left',
   'Change plan': 'Change plan',
   'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.':
     'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.',

@@ -190,3 +190,16 @@ test('members delete their own account only after their image files are gone', (
   assert.ok(sql.includes("message = 'account_files_remaining'"));
   assert.equal((sql.match(/message = 'admin_cannot_leave'/g) ?? []).length, 2);
 });
+
+test('used codes whose members all left can be deleted, codes with members cannot', () => {
+  const sql = readFileSync(
+    new URL('../supabase/migrations/202612020010_delete_left_invite_code.sql', import.meta.url),
+    'utf8',
+  );
+  assert.ok(sql.includes('perform public.require_studio_admin();'));
+  assert.ok(sql.includes('(c.stopped_at is not null or c.used_count > 0)'));
+  assert.match(
+    sql,
+    /not exists \(select 1 from public\.studio_members m where m\.invite_code = c\.code\)/,
+  );
+});

@@ -2138,6 +2138,13 @@ textarea,
       gap: 4px;
     }
   }
+  // Sits where the joined account would be, in the same box.
+  .invite-left {
+    margin-top: 8px;
+    padding: 10px 12px;
+    border-radius: 4px;
+    background: $gray-50;
+  }
   .invite-code-item .invite-members {
     margin-top: 8px;
     padding: 0 12px;

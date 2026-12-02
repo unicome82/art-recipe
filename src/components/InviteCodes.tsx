@@ -336,6 +336,8 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
               // A code someone joined with counts as used, even an older multi-person one.
               const status = inviteStatus(invite);
               const state = status === 'active' && joined.length > 0 ? 'used-up' : status;
+              // Members who deleted their account leave the code used with nobody linked.
+              const left = Math.max(0, invite.used_count - joined.length);
               return (
                 <li key={invite.code} className="invite-code-item" data-status={state}>
                   <div className="invite-row">
@@ -345,7 +347,7 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
                         <span className="invite-status">{t(statusLabels[state])}</span>
                       )}
                     </span>
-                    {state === 'stopped' && joined.length === 0 && (
+                    {(state === 'stopped' || left > 0) && joined.length === 0 && (
                       <span className="invite-actions">
                         <button
                           className="secondary"
@@ -385,6 +387,13 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
                     </p>
                   )}
                   {joined.length > 0 && <ul className="invite-members">{joined.map(memberRow)}</ul>}
+                  {left > 0 && (
+                    <p className="invite-meta invite-left">
+                      {t(left === 1 ? 'A member who left' : '{{count}} members who left', {
+                        count: left,
+                      })}
+                    </p>
+                  )}
                 </li>
               );
             })}
