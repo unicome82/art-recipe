@@ -416,7 +416,6 @@ const translation: Record<string, string> = {
     '영문·숫자·-·_로 {{min}}~{{max}}자 입력하세요.',
   'Filename prefix saved.': '파일명 앞머리를 저장했습니다.',
   'Could not save the filename prefix.': '파일명 앞머리를 저장하지 못했습니다.',
-  'Saved images': '저장한 이미지',
   'Limit reached': '한도에 도달했습니다',
   'Loading usage…': '사용량을 불러오는 중…',
   'Usage unavailable': '사용량을 불러오지 못했습니다',
@@ -707,5 +706,11 @@ const translation: Record<string, string> = {
   'Save and organize': '저장하고 관리하기',
   'Keep your prompts and images together.': '프롬프트와 이미지를 저장해 관리하세요.',
   '-filename.webp': '-파일명.webp',
+  Available: '사용 가능',
+  Left: '탈퇴',
+  'Prompts {{count}}/{{limit}}': '프롬프트 {{count}}/{{limit}}',
+  'Delete this account? Your images and prompts are deleted and cannot be restored.':
+    '탈퇴할까요? 이미지와 프롬프트가 모두 삭제되며 복구할 수 없습니다.',
+  'Leave the service': '탈퇴하기',
 };
 export default translation;

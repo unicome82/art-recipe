@@ -1,5 +1,6 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { closeSheet } from '../../utils/sheetDialogs';
 import Icon from '../Icon';
 import OptionChoices from './OptionChoices';
 import SelectedOptions from './SelectedOptions';
@@ -103,6 +104,7 @@ export default function Builder(p: Props) {
   const viewportRef = useRef<HTMLDivElement>(null);
   const headingRef = useRef<HTMLDivElement>(null);
   const warningRef = useRef<HTMLDialogElement>(null);
+  const dismissWarning = () => closeSheet(warningRef.current, () => setConfirming(false));
   useLayoutEffect(() => {
     const dialog = warningRef.current;
     if (!confirming || !dialog) return;
@@ -395,16 +397,17 @@ export default function Builder(p: Props) {
           ref={warningRef}
           className="modal builder-warning"
           aria-labelledby={`${tabsId}-warning`}
+          data-own-cancel=""
           onKeyDown={(event) => {
             if (event.key !== 'Escape') return;
             event.preventDefault();
             event.stopPropagation();
-            setConfirming(false);
+            dismissWarning();
           }}
           onCancel={(event) => {
             event.preventDefault();
             event.stopPropagation();
-            setConfirming(false);
+            dismissWarning();
           }}
         >
           <div className="builder-warning-heading">
@@ -416,7 +419,7 @@ export default function Builder(p: Props) {
               aria-label={t('Close dialog')}
               autoFocus
               disabled={saving}
-              onClick={() => setConfirming(false)}
+              onClick={dismissWarning}
             >
               <Icon name="close" size="24" className="w200" />
             </button>

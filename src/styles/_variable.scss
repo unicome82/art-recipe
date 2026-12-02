@@ -72,6 +72,13 @@ $heading-muted: $gray-600;
 $selected-summary: #e67700;
 $option-tag-bg: rgba($selected-summary, 0.1);
 $option-tag-border: rgba($selected-summary, 0.2);
+// Status tag colors: text in the color, a 10% fill and a 20% border (see color-tag).
+$tag-orange: $selected-summary;
+$tag-green: #2b8a3e;
+$tag-blue: #1971c2;
+$tag-purple: #7048e8;
+$tag-red: $error;
+$tag-gray: $black;
 $tag-border: rgba($black, 0.4);
 $selected-border: $field-focus-border;
 $option-border: $gray-200;

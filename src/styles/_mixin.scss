@@ -12,6 +12,14 @@
   background: $option-tag-bg;
 }
 
+// The orange summary tag's look in any color; gray keeps the muted text.
+@mixin color-tag($color, $text: $color) {
+  border: 1px solid rgba($color, 0.2);
+  border-radius: 4px;
+  background: rgba($color, 0.1);
+  color: $text;
+}
+
 // Generated images arrive as an inline background-image over the placeholder color.
 @mixin image-fill {
   background-position: center;

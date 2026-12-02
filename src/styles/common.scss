@@ -32,6 +32,30 @@
     }
   }
 }
+// A state shown as a small colored tag; data-status picks the color.
+.status-tag {
+  @include color-tag($tag-gray, $muted);
+  flex-shrink: 0;
+  padding: 2px 6px;
+  font-size: var(--text-small, 12px);
+  line-height: 1.4;
+  white-space: nowrap;
+  &[data-status='active'] {
+    @include color-tag($tag-green);
+  }
+  &[data-status='used-up'] {
+    @include color-tag($tag-orange);
+  }
+  &[data-status='stopped'] {
+    @include color-tag($tag-red);
+  }
+  &[data-status='admin'] {
+    @include color-tag($tag-blue);
+  }
+  &[data-status='left'] {
+    @include color-tag($tag-purple);
+  }
+}
 // An input whose label rests inside it like a placeholder, then moves up onto the
 // top-left border line once the field is focused or filled.
 .field {
@@ -55,7 +79,7 @@
   }
   &:not(:focus-within):has(input:placeholder-shown) label {
     top: 50%;
-    font-size: var(--field-font-size);
+    font-size: 14px;
   }
   // A hint placeholder shows only while typing, so it never overlaps the resting label.
   input:not(:focus)::placeholder {
@@ -2182,6 +2206,10 @@ textarea,
 }
 .invite-dialog {
   width: min(640px, calc(100vw - 28px));
+  // A fixed sheet height, so the list loading in mid-slide does not jolt the sheet.
+  @media (max-width: $mobile) {
+    height: 90dvh;
+  }
   > .panel-heading {
     min-height: 56px;
     margin-bottom: 0;
@@ -2256,13 +2284,14 @@ textarea,
   .invite-toggle {
     margin-right: -8px;
   }
-  .invite-status {
-    padding: 2px 8px;
-    border: 1px solid $option-border;
-    border-radius: 999px;
-    [data-status='active'] & {
-      border-color: $selected-border;
-      color: $ink;
+  // Usage beside each account: storage percent | prompts; on phones it takes its own line.
+  .invite-usage {
+    color: $muted;
+    font-size: var(--text-small, 12px);
+    font-variant-numeric: tabular-nums;
+    @media (max-width: $mobile) {
+      order: 1;
+      flex-basis: 100%;
     }
   }
   .invite-actions {
@@ -2275,6 +2304,7 @@ textarea,
   }
   // Sits where the joined account would be, in the same box.
   .invite-left {
+    @include flex-row($gap: 8px);
     margin-top: 8px;
     padding: 10px 12px;
     border-radius: 4px;
@@ -2306,13 +2336,22 @@ textarea,
     white-space: nowrap;
     text-overflow: ellipsis;
   }
+  // Expanded account: the code and its validity in small type, dates, then stop.
   .invite-details {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 2px 16px;
-    > div {
+    display: grid;
+    gap: 8px;
+    justify-items: start;
+    > .invite-meta {
+      font-size: $option-heading-font-size;
+    }
+    dl {
       display: flex;
-      gap: 4px;
+      flex-wrap: wrap;
+      gap: 2px 16px;
+      > div {
+        display: flex;
+        gap: 4px;
+      }
     }
     dd {
       font-variant-numeric: tabular-nums;

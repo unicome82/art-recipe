@@ -4,7 +4,7 @@ import Icon from './Icon';
 import Toast from './Toast';
 import { supabase } from '../utils/supabase';
 import { adminHideImage, adminRemoveImage } from '../utils/imageGallery';
-import { formatBytes } from '../utils/plans';
+import { freePlan } from '../utils/plans';
 import {
   defaultInviteDays,
   defaultInviteUses,
@@ -33,12 +33,20 @@ interface HiddenImage {
   hidden_reason: 'admin' | 'suspended';
 }
 
-// An unused code shows no status; the rest say why the code no longer works.
-const statusLabels: Record<Exclude<InviteStatus, 'active'>, string> = {
+// Every code shows its state as a colored tag (see .status-tag).
+const statusLabels: Record<InviteStatus, string> = {
+  active: 'Available',
   stopped: 'Stopped',
   expired: 'Expired',
   'used-up': 'Used',
 };
+
+// The code an account joined with, shown small inside the account's details.
+interface JoinedCode {
+  code: string;
+  state: InviteStatus;
+  validity: string;
+}
 
 function defaultExpiry() {
   const date = new Date();
@@ -224,26 +232,42 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
     void load();
   }
 
-  function memberRow(member: StudioMember) {
+  function memberRow(member: StudioMember, joinedCode?: JoinedCode) {
     const open = expanded.has(member.user_id);
     const detailsId = `${id}-${member.user_id}`;
+    const percent = Math.min(100, Math.round((member.image_bytes / freePlan.storageBytes) * 100));
     return (
       <li
         key={member.user_id}
         className="invite-member"
         data-suspended={member.suspended_at ? '' : undefined}
       >
+        {/* The account takes the code's place; usage sits beside it. */}
         <div className="invite-row">
           <span className="invite-email">{member.email}</span>
-          {!member.is_admin && (
-            <button
-              className="secondary"
-              type="button"
-              onClick={() => void setSuspended(member, !member.suspended_at)}
-            >
-              {t(member.suspended_at ? 'Resume' : 'Stop')}
-            </button>
+          {joinedCode && (
+            <span className="status-tag" data-status={joinedCode.state}>
+              {t(statusLabels[joinedCode.state])}
+            </span>
           )}
+          {member.is_admin && (
+            <span className="status-tag" data-status="admin">
+              {t('Admin')}
+            </span>
+          )}
+          {member.suspended_at && (
+            <span className="status-tag" data-status="stopped">
+              {t('Stopped')}
+            </span>
+          )}
+          <span className="invite-usage">
+            {t('{{percent}}% in use', { percent })}
+            <span aria-hidden="true"> | </span>
+            {t('Prompts {{count}}/{{limit}}', {
+              count: member.prompt_count,
+              limit: freePlan.prompts,
+            })}
+          </span>
           <button
             className="icon-button invite-toggle"
             type="button"
@@ -256,32 +280,32 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
           </button>
         </div>
         {open && (
-          <dl id={detailsId} className="invite-details">
-            <div>
-              <dt>{t('Joined')}</dt>
-              <dd>{format(member.joined_at)}</dd>
-            </div>
-            <div>
-              <dt>{t('Last sign-in')}</dt>
-              <dd>{format(member.last_sign_in_at)}</dd>
-            </div>
-            <div>
-              <dt>{t('Saved images')}</dt>
-              <dd>
-                {member.image_count} · {formatBytes(member.image_bytes, i18n.resolvedLanguage)}
-              </dd>
-            </div>
-            <div>
-              <dt>{t('Saved prompts')}</dt>
-              <dd>{member.prompt_count}</dd>
-            </div>
-            {member.suspended_at && (
-              <div>
-                <dt>{t('Stopped')}</dt>
-                <dd>{format(member.suspended_at)}</dd>
-              </div>
+          <div id={detailsId} className="invite-details">
+            {joinedCode && (
+              <p className="invite-meta">
+                {joinedCode.code} · {joinedCode.validity}
+              </p>
             )}
-          </dl>
+            <dl>
+              <div>
+                <dt>{t('Joined')}</dt>
+                <dd>{format(member.joined_at)}</dd>
+              </div>
+              <div>
+                <dt>{t('Last sign-in')}</dt>
+                <dd>{format(member.last_sign_in_at)}</dd>
+              </div>
+            </dl>
+            {!member.is_admin && (
+              <button
+                className="secondary"
+                type="button"
+                onClick={() => void setSuspended(member, !member.suspended_at)}
+              >
+                {t(member.suspended_at ? 'Resume' : 'Stop')}
+              </button>
+            )}
+          </div>
         )}
       </li>
     );
@@ -339,16 +363,31 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
               const state = status === 'active' && joined.length > 0 ? 'used-up' : status;
               // Members who deleted their account leave the code used with nobody linked.
               const left = Math.max(0, invite.used_count - joined.length);
+              const validity = t('Valid {{start}} – {{end}}', {
+                start: longDate.format(new Date(invite.created_at)),
+                end: invite.expires_at ? longDate.format(new Date(invite.expires_at)) : '—',
+              });
+              // A used code is shown as the account that joined with it.
+              if (joined.length > 0)
+                return (
+                  <li key={invite.code} className="invite-code-item" data-status={state}>
+                    <ul className="invite-members">
+                      {joined.map((member) =>
+                        memberRow(member, { code: invite.code, state, validity }),
+                      )}
+                    </ul>
+                  </li>
+                );
               return (
                 <li key={invite.code} className="invite-code-item" data-status={state}>
                   <div className="invite-row">
                     <span className="invite-name">
                       <strong>{invite.code}</strong>
-                      {state !== 'active' && (
-                        <span className="invite-status">{t(statusLabels[state])}</span>
-                      )}
+                      <span className="status-tag" data-status={state}>
+                        {t(statusLabels[state])}
+                      </span>
                     </span>
-                    {(state === 'stopped' || left > 0) && joined.length === 0 && (
+                    {(state === 'stopped' || left > 0) && (
                       <span className="invite-actions">
                         <button
                           className="secondary"
@@ -359,7 +398,7 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
                         </button>
                       </span>
                     )}
-                    {state === 'active' && joined.length === 0 && (
+                    {state === 'active' && (
                       <span className="invite-actions">
                         <button
                           className="secondary"
@@ -379,17 +418,15 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
                       </span>
                     )}
                   </div>
-                  {state !== 'stopped' && (
-                    <p className="invite-meta">
-                      {t('Valid {{start}} – {{end}}', {
-                        start: longDate.format(new Date(invite.created_at)),
-                        end: invite.expires_at ? longDate.format(new Date(invite.expires_at)) : '—',
-                      })}
-                    </p>
+                  {/* Validity matters only while the code can still be used or has run out. */}
+                  {(state === 'active' || state === 'expired') && (
+                    <p className="invite-meta">{validity}</p>
                   )}
-                  {joined.length > 0 && <ul className="invite-members">{joined.map(memberRow)}</ul>}
                   {left > 0 && (
                     <p className="invite-meta invite-left">
+                      <span className="status-tag" data-status="left">
+                        {t('Left')}
+                      </span>
                       {t(left === 1 ? 'A member who left' : '{{count}} members who left', {
                         count: left,
                       })}
@@ -441,13 +478,13 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
       {admins.length > 0 && (
         <section className="invite-codeless" aria-labelledby={`${id}-admins`}>
           <h3 id={`${id}-admins`}>{t('Admin')}</h3>
-          <ul className="invite-members">{admins.map(memberRow)}</ul>
+          <ul className="invite-members">{admins.map((member) => memberRow(member))}</ul>
         </section>
       )}
       {others.length > 0 && (
         <section className="invite-codeless" aria-labelledby={`${id}-others`}>
           <h3 id={`${id}-others`}>{t('Joined without a code')}</h3>
-          <ul className="invite-members">{others.map(memberRow)}</ul>
+          <ul className="invite-members">{others.map((member) => memberRow(member))}</ul>
         </section>
       )}
       {toast && <Toast key={toast.version} message={t(toast.message)} />}

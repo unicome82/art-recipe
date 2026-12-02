@@ -416,7 +416,6 @@ const translation: Record<string, string> = {
     'Use {{min}}–{{max}} letters, numbers, - or _.',
   'Filename prefix saved.': 'Filename prefix saved.',
   'Could not save the filename prefix.': 'Could not save the filename prefix.',
-  'Saved images': 'Saved images',
   'Limit reached': 'Limit reached',
   'Loading usage…': 'Loading usage…',
   'Usage unavailable': 'Usage unavailable',
@@ -739,5 +738,11 @@ const translation: Record<string, string> = {
   'Save and organize': 'Save and organize',
   'Keep your prompts and images together.': 'Keep your prompts and images together.',
   '-filename.webp': '-filename.webp',
+  Available: 'Available',
+  Left: 'Left',
+  'Prompts {{count}}/{{limit}}': 'Prompts {{count}}/{{limit}}',
+  'Delete this account? Your images and prompts are deleted and cannot be restored.':
+    'Delete this account? Your images and prompts are deleted and cannot be restored.',
+  'Leave the service': 'Delete my account',
 };
 export default translation;

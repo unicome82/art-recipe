@@ -1,6 +1,7 @@
 import type { ImageVisibility } from '../types';
 import { useEffect, useLayoutEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { closeSheet } from '../utils/sheetDialogs';
 import Icon from './Icon';
 import ImagePromptField from './ImagePromptField';
 import { freePlan } from '../utils/plans';
@@ -132,6 +133,8 @@ export default function UploadImage({
     element?.showModal();
     return () => element?.close();
   }, []);
+  // The sheet slides down before the parent removes it.
+  const dismiss = () => closeSheet(dialog.current, close);
 
   async function pasteFromClipboard() {
     setError('');
@@ -232,7 +235,7 @@ export default function UploadImage({
       }
     }
     setProgress(null);
-    if (batch.length === queue.length) saved();
+    if (batch.length === queue.length) closeSheet(dialog.current, saved);
   }
 
   return (
@@ -257,10 +260,11 @@ export default function UploadImage({
         event.preventDefault();
         addFiles(Array.from(event.dataTransfer.files));
       }}
+      data-own-cancel=""
       onCancel={(event) => {
         if (event.target !== event.currentTarget) return;
         event.preventDefault();
-        if (!uploading) close();
+        if (!uploading) dismiss();
       }}
     >
       <header className="panel-heading">
@@ -268,7 +272,7 @@ export default function UploadImage({
         <button
           className="icon-button close-button"
           aria-label={t('Close')}
-          onClick={close}
+          onClick={dismiss}
           disabled={uploading}
         >
           <Icon name="close" size="24" className="w200" />
@@ -419,7 +423,7 @@ export default function UploadImage({
           <button
             className="secondary action-button"
             type="button"
-            onClick={close}
+            onClick={dismiss}
             disabled={uploading}
           >
             {t('Cancel')}

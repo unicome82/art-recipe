@@ -8,6 +8,7 @@ import {
   type ReactNode,
 } from 'react';
 import { useTranslation } from 'react-i18next';
+import { closeSheet } from '../../utils/sheetDialogs';
 import Toast from '../Toast';
 import catalog from 'virtual:prompt-catalog';
 import { optionKey, visibleBuilderOptions, type BuilderOptions } from '../../utils/builderOptions';
@@ -44,6 +45,8 @@ export default function BuilderSettings({ options, paid, type, tabs, save, cance
   useEffect(() => () => window.clearTimeout(paywallTimer.current), []);
   const titleId = useId();
   const dialogRef = useRef<HTMLDialogElement>(null);
+  // The sheet slides down before the builder removes it.
+  const dismiss = () => closeSheet(dialogRef.current, cancel);
   useLayoutEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog) return;
@@ -159,16 +162,17 @@ export default function BuilderSettings({ options, paid, type, tabs, save, cance
       ref={dialogRef}
       className="modal builder-settings-dialog"
       aria-labelledby={titleId}
+      data-own-cancel=""
       onKeyDown={(event) => {
         if (event.key !== 'Escape') return;
         event.preventDefault();
         event.stopPropagation();
-        cancel();
+        dismiss();
       }}
       onCancel={(event) => {
         event.preventDefault();
         event.stopPropagation();
-        cancel();
+        dismiss();
       }}
     >
       <div className="builder-settings-heading">
@@ -176,7 +180,7 @@ export default function BuilderSettings({ options, paid, type, tabs, save, cance
         <button
           className="icon-button close-button"
           aria-label={t('Close dialog')}
-          onClick={cancel}
+          onClick={dismiss}
         >
           <Icon name="close" size="24" className="w200" />
         </button>
@@ -266,7 +270,7 @@ export default function BuilderSettings({ options, paid, type, tabs, save, cance
       <div className="builder-settings-output">
         {error && <p role="alert">{t('Could not save builder settings.')}</p>}
         <div className="prompt-actions builder-actions">
-          <button className="secondary action-button" onClick={cancel}>
+          <button className="secondary action-button" onClick={dismiss}>
             {t('Cancel')}
           </button>
           <button className="primary action-button" onClick={() => setError(!save(settings))}>

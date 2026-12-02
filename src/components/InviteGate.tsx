@@ -11,6 +11,7 @@ import {
 } from '../utils/invite';
 import AuthScreen from './AuthScreen';
 import { adminEmail } from '../utils/contact';
+import { deleteMyAccount } from '../utils/account';
 
 const messages = {
   invalid: 'This invite code is not valid or has been used up.',
@@ -49,6 +50,8 @@ export default function InviteGate({
   const [pending, setPending] = useState(false);
   const [error, setError] = useState<keyof typeof messages | null>(null);
   const [signingOut, setSigningOut] = useState(false);
+  const [leaving, setLeaving] = useState(false);
+  const [leaveFailed, setLeaveFailed] = useState(false);
   const [stopped, setStopped] = useState(suspended);
   const entered = normalizeInviteCode(code);
   // A code from an invite link joins automatically once, right after sign-in.
@@ -109,6 +112,25 @@ export default function InviteGate({
     if (error) setSigningOut(false);
   }
 
+  async function leave() {
+    if (
+      leaving ||
+      !window.confirm(
+        t('Delete this account? Your images and prompts are deleted and cannot be restored.'),
+      )
+    )
+      return;
+    setLeaving(true);
+    setLeaveFailed(false);
+    try {
+      await deleteMyAccount();
+      window.alert(t('Your account has been deleted.'));
+    } catch {
+      setLeaveFailed(true);
+      setLeaving(false);
+    }
+  }
+
   if (stopped)
     return (
       <AuthScreen
@@ -117,9 +139,21 @@ export default function InviteGate({
         title={t('This account has been stopped')}
         description={email}
       >
-        <a className="primary" href={`mailto:${adminEmail}`}>
-          {t('Contact the admin')}
-        </a>
+        <div className="auth-actions">
+          <a className="primary" href={`mailto:${adminEmail}`}>
+            {t('Contact the admin')}
+          </a>
+          {/* A stopped account can still leave; everything it saved is deleted with it. */}
+          <button
+            className="secondary"
+            type="button"
+            disabled={leaving || signingOut}
+            onClick={() => void leave()}
+          >
+            {t(leaving ? 'Deleting account…' : 'Leave the service')}
+          </button>
+          {leaveFailed && <p role="alert">{t('Could not delete the account. Try again.')}</p>}
+        </div>
       </AuthScreen>
     );
 
