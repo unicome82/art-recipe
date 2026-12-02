@@ -1738,7 +1738,7 @@ textarea,
   }
   // The gallery header's brand mark; the title under it says what the screen is for.
   .auth-brand {
-    margin-bottom: 12px;
+    margin-block: 16px 32px;
   }
   // Result screens lead with an icon; errors and blocks use the error color.
   .auth-status {
@@ -1825,13 +1825,6 @@ textarea,
     .primary {
       margin-top: 8px;
     }
-    // Left-aligned, just above the sign-in button.
-    .auth-forgot {
-      align-self: flex-start;
-      min-height: 36px;
-      margin-top: 4px;
-      padding: 0;
-    }
     [role='alert'] {
       font-size: 13px;
       text-align: center;
@@ -1857,7 +1850,7 @@ textarea,
     border-radius: 8px;
   }
   @media (max-width: $mobile) {
-    margin-top: 24px;
+    margin-top: 40px;
     .auth-divider {
       margin-block: 24px;
     }

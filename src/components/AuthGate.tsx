@@ -669,15 +669,6 @@ export default function AuthGate() {
         {turnstileSiteKey && captchaStarted && (
           <Turnstile onToken={setCaptchaToken} resetKey={captchaReset} />
         )}
-        {mode === 'signin' && (
-          <button
-            className="auth-link auth-forgot"
-            type="button"
-            onClick={() => switchMode('reset')}
-          >
-            {t('Forgot your password?')}
-          </button>
-        )}
         <button
           className="primary auth-main"
           disabled={!email.trim() || Boolean(pending) || Boolean(turnstileSiteKey && !captchaToken)}
@@ -688,6 +679,11 @@ export default function AuthGate() {
         {/* Errors sit right under the button that caused them. */}
         {alert}
       </form>
+      {mode === 'signin' && (
+        <button className="auth-link" type="button" onClick={() => switchMode('reset')}>
+          {t('Forgot your password?')}
+        </button>
+      )}
       {invitePrompt && mode !== 'reset' && (
         <button
           className="auth-link"
