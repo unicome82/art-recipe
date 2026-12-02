@@ -392,7 +392,7 @@ const translation: Record<string, string> = {
   'Delete account': '회원 탈퇴',
   'Your saved images and prompts will be deleted for good and cannot be restored. To come back, you will need a new invite.':
     '이미지와 프롬프트가 모두 삭제되며 복구할 수 없습니다.',
-  'Type your email to confirm': '확인을 위해 이메일을 입력하세요',
+  'Type your email to confirm': '탈퇴를 원하시면 이메일을 입력하세요.',
   'Could not delete the account. Try again.': '탈퇴하지 못했습니다. 다시 시도해 주세요.',
   'Deleting account…': '탈퇴 처리 중…',
   'Your account has been deleted.': '탈퇴가 완료되었습니다. 그동안 감사했습니다.',
@@ -712,5 +712,7 @@ const translation: Record<string, string> = {
   'Delete this account? Your images and prompts are deleted and cannot be restored.':
     '탈퇴할까요? 이미지와 프롬프트가 모두 삭제되며 복구할 수 없습니다.',
   'Leave the service': '탈퇴하기',
+  'Do you really want to delete your account?': '정말 탈퇴하시겠습니까?',
+  OK: '확인',
 };
 export default translation;

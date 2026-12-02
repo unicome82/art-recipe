@@ -392,7 +392,7 @@ const translation: Record<string, string> = {
   'Delete account': 'Delete account',
   'Your saved images and prompts will be deleted for good and cannot be restored. To come back, you will need a new invite.':
     'All images and prompts will be deleted and cannot be restored.',
-  'Type your email to confirm': 'Type your email to confirm',
+  'Type your email to confirm': 'Type your email if you want to delete it.',
   'Could not delete the account. Try again.': 'Could not delete the account. Try again.',
   'Deleting account…': 'Deleting account…',
   'Your account has been deleted.': 'Your account has been deleted.',
@@ -744,5 +744,7 @@ const translation: Record<string, string> = {
   'Delete this account? Your images and prompts are deleted and cannot be restored.':
     'Delete this account? Your images and prompts are deleted and cannot be restored.',
   'Leave the service': 'Delete my account',
+  'Do you really want to delete your account?': 'Do you really want to delete your account?',
+  OK: 'OK',
 };
 export default translation;

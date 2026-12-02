@@ -91,6 +91,13 @@
   &:has([aria-invalid='true']) label {
     color: $error;
   }
+  input {
+    min-height: 44px;
+    border-radius: 8px;
+  }
+  & + & {
+    margin-top: 12px;
+  }
 }
 .icon-button {
   @include flex-row($justify: center, $display: inline-flex);
@@ -1869,9 +1876,6 @@ textarea,
   :is(form, .auth-actions) {
     @include flex-column;
     gap: 8px;
-    .field + .field {
-      margin-top: 12px;
-    }
     .primary {
       margin-top: 8px;
     }
@@ -1892,10 +1896,6 @@ textarea,
   // The two main ways in (Google and the form's submit) stand taller and round.
   .auth-main {
     min-height: 52px;
-  }
-  input {
-    min-height: 44px;
-    border-radius: 8px;
   }
   @media (max-width: $mobile) {
     margin-top: 40px;
@@ -1922,7 +1922,7 @@ textarea,
     flex-shrink: 0;
   }
   // Sections follow usage, each set off by a line.
-  > :is(.account-password, .account-filename, .account-leave) {
+  > :is(.account-password, .account-filename) {
     margin-top: 20px;
     padding-top: 20px;
     border-top: 1px solid $line;
@@ -2016,24 +2016,41 @@ textarea,
     text-transform: none;
   }
   // Leaving needs the account email typed in before the delete button turns on.
+  // Leaving takes over the popup: the question, what goes, then the email to confirm.
   .account-leave {
     display: grid;
-    gap: 8px;
+    gap: 12px;
+    margin-top: 20px;
     font-size: var(--text-small, 12px);
     h3 {
-      font-size: 14px;
+      font-size: 16px;
       font-weight: 700;
     }
     p:where(:not([role='alert'])) {
       color: $muted;
     }
-    input {
-      height: var(--action-height, 36px);
+    &-usage {
+      display: grid;
+      gap: 8px;
+      padding: 12px 16px;
+      border-radius: 8px;
+      background: $gray-50;
+      > div {
+        display: flex;
+        justify-content: space-between;
+        gap: 12px;
+      }
+      dd {
+        font-weight: 600;
+        font-variant-numeric: tabular-nums;
+      }
     }
-    > div {
+    .field {
+      margin-top: 4px;
+    }
+    &-actions {
       display: flex;
       gap: 8px;
-      margin-top: 4px;
       button {
         flex: 1;
       }
@@ -2080,17 +2097,10 @@ textarea,
   width: min(400px, calc(100vw - 28px));
   > form {
     gap: 8px;
-    label {
-      font-size: 13px;
-    }
-    input {
-      height: var(--action-height, 36px);
-    }
-    input + label {
-      margin-top: 8px;
-    }
+    padding-top: 8px;
     [role='alert'] {
       font-size: var(--text-small, 12px);
+      text-align: center;
     }
   }
   > [role='status'] {
@@ -2221,8 +2231,19 @@ textarea,
     flex-shrink: 0;
     font-size: var(--text-small, 12px);
   }
+  // The issue button stays in view under the title while the list scrolls.
   .invite-issue {
+    position: sticky;
+    top: 56px;
+    z-index: 2;
+    @include sticky-surface;
+    margin-inline: -24px;
+    padding: 0 24px 12px;
     gap: 8px;
+    @media (max-width: $mobile) {
+      margin-inline: -20px;
+      padding-inline: 20px;
+    }
     > button {
       min-height: 48px;
       font-size: 14px;

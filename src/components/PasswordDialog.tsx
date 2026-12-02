@@ -92,42 +92,53 @@ const PasswordDialog = forwardRef<PasswordDialogHandle, { email: string }>(funct
           <p role="status">{t('Password changed.')}</p>
           <div className="save-style-actions">
             <button className="primary" type="button" onClick={() => dialog.current?.close()}>
-              {t('Close')}
+              {t('OK')}
             </button>
           </div>
         </>
       ) : (
         <form onSubmit={(event) => void save(event)}>
-          <label htmlFor={`${id}-current`}>{t('Current password')}</label>
-          <input
-            id={`${id}-current`}
-            type="password"
-            autoComplete="current-password"
-            required
-            value={current}
-            onChange={(event) => setCurrent(event.currentTarget.value)}
-          />
-          <label htmlFor={`${id}-new`}>{t('New password')}</label>
-          <input
-            id={`${id}-new`}
-            type="password"
-            autoComplete="new-password"
-            placeholder={t('{{min}}+ characters', { min: minPasswordLength })}
-            required
-            value={next}
-            onChange={(event) => setNext(event.currentTarget.value)}
-          />
-          <label htmlFor={`${id}-confirm`}>{t('Confirm new password')}</label>
-          <input
-            id={`${id}-confirm`}
-            type="password"
-            autoComplete="new-password"
-            required
-            value={confirm}
-            onChange={(event) => setConfirm(event.currentTarget.value)}
-          />
+          {/* The same floating-label fields as the sign-in screens. */}
+          <div className="field">
+            <label htmlFor={`${id}-current`}>{t('Current password')}</label>
+            <input
+              id={`${id}-current`}
+              type="password"
+              autoComplete="current-password"
+              placeholder=" "
+              required
+              value={current}
+              aria-invalid={error === 'wrong'}
+              onChange={(event) => setCurrent(event.currentTarget.value)}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor={`${id}-new`}>{t('New password')}</label>
+            <input
+              id={`${id}-new`}
+              type="password"
+              autoComplete="new-password"
+              placeholder={t('{{min}}+ characters', { min: minPasswordLength })}
+              required
+              value={next}
+              aria-invalid={error === 'short' || error === 'weak' || error === 'unchanged'}
+              onChange={(event) => setNext(event.currentTarget.value)}
+            />
+          </div>
+          <div className="field">
+            <label htmlFor={`${id}-confirm`}>{t('Confirm new password')}</label>
+            <input
+              id={`${id}-confirm`}
+              type="password"
+              autoComplete="new-password"
+              placeholder=" "
+              required
+              value={confirm}
+              aria-invalid={error === 'mismatch'}
+              onChange={(event) => setConfirm(event.currentTarget.value)}
+            />
+          </div>
           {turnstileSiteKey && <Turnstile onToken={setCaptchaToken} resetKey={captchaReset} />}
-          {error && <p role="alert">{t(messages[error], { min: minPasswordLength })}</p>}
           <div className="save-style-actions">
             <button
               className="primary"
@@ -137,6 +148,7 @@ const PasswordDialog = forwardRef<PasswordDialogHandle, { email: string }>(funct
               {t(pending ? 'Saving…' : 'Change password')}
             </button>
           </div>
+          {error && <p role="alert">{t(messages[error], { min: minPasswordLength })}</p>}
         </form>
       )}
     </dialog>

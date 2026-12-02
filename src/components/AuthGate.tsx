@@ -502,7 +502,7 @@ export default function AuthGate() {
             key={session?.user.id ?? 'public'}
             userId={session?.user.id}
             email={session?.user.email ?? ''}
-            uploadPrefix={filenamePrefix(session?.user.user_metadata.filename_prefix)}
+            uploadPrefix={filenamePrefix(session?.user.user_metadata?.filename_prefix)}
             avatarUrl={session ? googleAvatar(session.user) : undefined}
             paid={session?.user.app_metadata.plan === 'paid'}
             emailLogin={Boolean(

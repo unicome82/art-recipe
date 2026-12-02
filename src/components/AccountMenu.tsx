@@ -119,6 +119,18 @@ export default function AccountMenu({
     }
   }
 
+  // What leaving would delete, in the same terms as the usage bars.
+  const imageSummary =
+    typeof imageUsage === 'number'
+      ? t('{{percent}}% in use', {
+          percent: Math.min(100, Math.round((imageUsage / freePlan.storageBytes) * 100)),
+        })
+      : '—';
+  const promptSummary =
+    typeof promptUsage === 'number'
+      ? `${format.format(promptUsage)} / ${format.format(freePlan.prompts)}`
+      : '—';
+
   async function signOut() {
     if (!supabase || pending) return;
     setPending(true);
@@ -164,185 +176,202 @@ export default function AccountMenu({
             <Icon name="close" size="24" className="w200" />
           </button>
         </header>
-        <section className="account-usage" aria-labelledby={`${prefixId}-usage`}>
-          <header className="account-usage-heading">
-            {/* The plan name heads the usage section. */}
-            <h3 id={`${prefixId}-usage`}>Free</h3>
-
-            <button
-              className="secondary"
-              type="button"
-              aria-haspopup="dialog"
-              onClick={() => planDialog.current?.showModal()}
-            >
-              {t('Change plan')}
-            </button>
-          </header>
-          {(
-            [
-              ['Image storage', imageUsage, freePlan.storageBytes, 'bytes'],
-              ['Saved prompts', promptUsage, freePlan.prompts, 'count'],
-            ] as const
-          ).map(([label, count, limit, unit]) => (
-            <div className="account-usage-row" key={label}>
-              <div>
-                <span>{t(label)}</span>
-                {typeof count === 'number' && (
-                  <span className="account-count">
-                    {unit === 'bytes'
-                      ? t('{{percent}}% in use', {
-                          percent: Math.min(100, Math.round((count / limit) * 100)),
-                        })
-                      : `${format.format(count)} / ${format.format(limit)}`}
-                  </span>
-                )}
-              </div>
-              {typeof count === 'number' ? (
-                <>
-                  <progress aria-label={t(label)} value={count} max={limit} />
-                  {count >= limit && <p>{t('Limit reached')}</p>}
-                </>
-              ) : (
-                <p role="status">
-                  {t(count === 'loading' ? 'Loading usage…' : 'Usage unavailable')}
-                </p>
-              )}
-            </div>
-          ))}
-          {(imageUsage === 'error' || promptUsage === 'error') && (
-            <button type="button" className="secondary" onClick={retryUsage}>
-              {t('Try again')}
-            </button>
-          )}
-        </section>
-        {emailLogin && (
-          <div className="account-password">
-            <span>{t('Password')}</span>
-            <button
-              className="secondary"
-              type="button"
-              aria-haspopup="dialog"
-              onClick={() => passwordDialog.current?.open()}
-            >
-              {t('Change password')}
-            </button>
-          </div>
-        )}
-        <form className="account-filename" onSubmit={(event) => void savePrefix(event)}>
-          <label htmlFor={prefixId}>{t('Filename prefix')}</label>
-          <div>
-            <input
-              id={prefixId}
-              value={prefixInput}
-              placeholder={t('e.g. {{prefix}}', { prefix: automaticPrefix })}
-              maxLength={maxFilenamePrefixLength}
-              aria-describedby={`${prefixId}-help`}
-              aria-invalid={prefixStatus === 'invalid'}
-              autoComplete="off"
-              spellCheck={false}
-              disabled={savingPrefix}
-              onChange={(event) => {
-                setPrefixInput(event.currentTarget.value);
-                setPrefixStatus(null);
-              }}
-            />
-            {/* What an uploaded file is then called. */}
-            <span className="account-filename-suffix" aria-hidden="true">
-              {t('-filename.webp')}
-            </span>
-            {/* Save appears once the prefix differs from the saved one. */}
-            {prefixInput.trim() !== uploadPrefix && (
-              <button className="primary" type="submit" disabled={savingPrefix}>
-                {t(savingPrefix ? 'Saving…' : 'Save')}
-              </button>
-            )}
-          </div>
-          <p id={`${prefixId}-help`}>
-            {t('Set a filename prefix ({{min}}–{{max}} English characters).', {
-              min: minFilenamePrefixLength,
-              max: maxFilenamePrefixLength,
-            })}{' '}
-            {t('Leave blank to use the automatic prefix.')}
-          </p>
-          {prefixStatus === 'saved' && <p role="status">{t('Filename prefix saved.')}</p>}
-          {prefixStatus === 'invalid' && (
-            <p role="alert">
+        {leaving ? (
+          // Leaving replaces the whole popup: what goes, then the email to confirm.
+          <section className="account-leave" aria-labelledby={`${prefixId}-leave`}>
+            <h3 id={`${prefixId}-leave`}>{t('Do you really want to delete your account?')}</h3>
+            <p>
               {t(
-                'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.',
-                { min: minFilenamePrefixLength, max: maxFilenamePrefixLength },
+                'Your saved images and prompts will be deleted for good and cannot be restored. To come back, you will need a new invite.',
               )}
             </p>
-          )}
-          {prefixStatus === 'error' && (
-            <p role="alert">{t('Could not save the filename prefix.')}</p>
-          )}
-        </form>
-        <div className="save-style-actions">
-          {admin && (
-            <button
-              className="secondary"
-              type="button"
-              aria-haspopup="dialog"
-              onClick={() => inviteCodes.current?.open()}
-            >
-              {t('Manage invites')}
-            </button>
-          )}
-          <button className="secondary" disabled={pending} onClick={() => void signOut()}>
-            {t(pending ? 'Signing out…' : 'Sign out')}
-          </button>
-          {failed && <p role="alert">{t('Could not sign out. Try again.')}</p>}
-        </div>
-        {!admin &&
-          (leaving ? (
-            <section className="account-leave" aria-labelledby={`${prefixId}-leave`}>
-              <h3 id={`${prefixId}-leave`}>{t('Delete account')}</h3>
-              <p>
-                {t(
-                  'Your saved images and prompts will be deleted for good and cannot be restored. To come back, you will need a new invite.',
-                )}
-              </p>
-              <label htmlFor={`${prefixId}-leave-email`}>{t('Type your email to confirm')}</label>
+            <dl className="account-leave-usage">
+              <div>
+                <dt>{t('Image storage')}</dt>
+                <dd>{imageSummary}</dd>
+              </div>
+              <div>
+                <dt>{t('Saved prompts')}</dt>
+                <dd>{promptSummary}</dd>
+              </div>
+            </dl>
+            <p>{t('Type your email to confirm')}</p>
+            <div className="field">
+              <label htmlFor={`${prefixId}-leave-email`}>{t('Email address')}</label>
               <input
                 id={`${prefixId}-leave-email`}
                 type="email"
                 autoComplete="off"
+                placeholder=" "
                 value={leaveEmail}
-                placeholder={email}
                 disabled={deletingAccount}
                 onChange={(event) => setLeaveEmail(event.currentTarget.value)}
               />
-              <div>
+            </div>
+            <div className="account-leave-actions">
+              <button
+                className="secondary"
+                type="button"
+                disabled={deletingAccount}
+                onClick={() => {
+                  setLeaving(false);
+                  setLeaveEmail('');
+                  setLeaveFailed(false);
+                }}
+              >
+                {t('Cancel')}
+              </button>
+              <button
+                className="primary danger"
+                type="button"
+                disabled={
+                  deletingAccount || leaveEmail.trim().toLowerCase() !== email.toLowerCase()
+                }
+                onClick={() => void leave()}
+              >
+                {t(deletingAccount ? 'Deleting account…' : 'Delete account')}
+              </button>
+            </div>
+            {leaveFailed && <p role="alert">{t('Could not delete the account. Try again.')}</p>}
+          </section>
+        ) : (
+          <>
+            <section className="account-usage" aria-labelledby={`${prefixId}-usage`}>
+              <header className="account-usage-heading">
+                {/* The plan name heads the usage section. */}
+                <h3 id={`${prefixId}-usage`}>Free</h3>
+
+                <button
+                  className="primary"
+                  type="button"
+                  aria-haspopup="dialog"
+                  onClick={() => planDialog.current?.showModal()}
+                >
+                  {t('Change plan')}
+                </button>
+              </header>
+              {(
+                [
+                  ['Image storage', imageUsage, freePlan.storageBytes, 'bytes'],
+                  ['Saved prompts', promptUsage, freePlan.prompts, 'count'],
+                ] as const
+              ).map(([label, count, limit, unit]) => (
+                <div className="account-usage-row" key={label}>
+                  <div>
+                    <span>{t(label)}</span>
+                    {typeof count === 'number' && (
+                      <span className="account-count">
+                        {unit === 'bytes'
+                          ? t('{{percent}}% in use', {
+                              percent: Math.min(100, Math.round((count / limit) * 100)),
+                            })
+                          : `${format.format(count)} / ${format.format(limit)}`}
+                      </span>
+                    )}
+                  </div>
+                  {typeof count === 'number' ? (
+                    <>
+                      <progress aria-label={t(label)} value={count} max={limit} />
+                      {count >= limit && <p>{t('Limit reached')}</p>}
+                    </>
+                  ) : (
+                    <p role="status">
+                      {t(count === 'loading' ? 'Loading usage…' : 'Usage unavailable')}
+                    </p>
+                  )}
+                </div>
+              ))}
+              {(imageUsage === 'error' || promptUsage === 'error') && (
+                <button type="button" className="secondary" onClick={retryUsage}>
+                  {t('Try again')}
+                </button>
+              )}
+            </section>
+            {emailLogin && (
+              <div className="account-password">
+                <span>{t('Password')}</span>
                 <button
                   className="secondary"
                   type="button"
-                  disabled={deletingAccount}
-                  onClick={() => {
-                    setLeaving(false);
-                    setLeaveEmail('');
-                    setLeaveFailed(false);
-                  }}
+                  aria-haspopup="dialog"
+                  onClick={() => passwordDialog.current?.open()}
                 >
-                  {t('Cancel')}
-                </button>
-                <button
-                  className="primary danger"
-                  type="button"
-                  disabled={
-                    deletingAccount || leaveEmail.trim().toLowerCase() !== email.toLowerCase()
-                  }
-                  onClick={() => void leave()}
-                >
-                  {t(deletingAccount ? 'Deleting account…' : 'Delete account')}
+                  {t('Change password')}
                 </button>
               </div>
-              {leaveFailed && <p role="alert">{t('Could not delete the account. Try again.')}</p>}
-            </section>
-          ) : (
-            <button className="account-leave-link" type="button" onClick={() => setLeaving(true)}>
-              {t('Delete account')}
-            </button>
-          ))}
+            )}
+            <form className="account-filename" onSubmit={(event) => void savePrefix(event)}>
+              <label htmlFor={prefixId}>{t('Filename prefix')}</label>
+              <div>
+                <input
+                  id={prefixId}
+                  value={prefixInput}
+                  placeholder={t('e.g. {{prefix}}', { prefix: automaticPrefix })}
+                  maxLength={maxFilenamePrefixLength}
+                  aria-describedby={`${prefixId}-help`}
+                  aria-invalid={prefixStatus === 'invalid'}
+                  autoComplete="off"
+                  spellCheck={false}
+                  disabled={savingPrefix}
+                  onChange={(event) => {
+                    setPrefixInput(event.currentTarget.value);
+                    setPrefixStatus(null);
+                  }}
+                />
+                {/* What an uploaded file is then called. */}
+                <span className="account-filename-suffix" aria-hidden="true">
+                  {t('-filename.webp')}
+                </span>
+                {/* Save appears once the prefix differs from the saved one. */}
+                {prefixInput.trim() !== uploadPrefix && (
+                  <button className="primary" type="submit" disabled={savingPrefix}>
+                    {t(savingPrefix ? 'Saving…' : 'Save')}
+                  </button>
+                )}
+              </div>
+              <p id={`${prefixId}-help`}>
+                {t('Set a filename prefix ({{min}}–{{max}} English characters).', {
+                  min: minFilenamePrefixLength,
+                  max: maxFilenamePrefixLength,
+                })}{' '}
+                {t('Leave blank to use the automatic prefix.')}
+              </p>
+              {prefixStatus === 'saved' && <p role="status">{t('Filename prefix saved.')}</p>}
+              {prefixStatus === 'invalid' && (
+                <p role="alert">
+                  {t(
+                    'Use {{min}}–{{max}} English letters, numbers, hyphens, or underscores. Start with a letter or number.',
+                    { min: minFilenamePrefixLength, max: maxFilenamePrefixLength },
+                  )}
+                </p>
+              )}
+              {prefixStatus === 'error' && (
+                <p role="alert">{t('Could not save the filename prefix.')}</p>
+              )}
+            </form>
+            <div className="save-style-actions">
+              {admin && (
+                <button
+                  className="secondary"
+                  type="button"
+                  aria-haspopup="dialog"
+                  onClick={() => inviteCodes.current?.open()}
+                >
+                  {t('Manage invites')}
+                </button>
+              )}
+              <button className="secondary" disabled={pending} onClick={() => void signOut()}>
+                {t(pending ? 'Signing out…' : 'Sign out')}
+              </button>
+              {failed && <p role="alert">{t('Could not sign out. Try again.')}</p>}
+            </div>
+            {!admin && (
+              <button className="account-leave-link" type="button" onClick={() => setLeaving(true)}>
+                {t('Delete account')}
+              </button>
+            )}
+          </>
+        )}
       </dialog>
       <PlanDialog ref={planDialog} current="free" />
       {emailLogin && <PasswordDialog ref={passwordDialog} email={email} />}
