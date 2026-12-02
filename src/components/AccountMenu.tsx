@@ -195,7 +195,7 @@ export default function AccountMenu({
                 <dd>{promptSummary}</dd>
               </div>
             </dl>
-            <p>{t('Type your email to confirm')}</p>
+            <p className="account-leave-prompt">{t('Type your email to confirm')}</p>
             <div className="field">
               <label htmlFor={`${prefixId}-leave-email`}>{t('Email address')}</label>
               <input
@@ -222,7 +222,7 @@ export default function AccountMenu({
                 {t('Cancel')}
               </button>
               <button
-                className="primary danger"
+                className="primary"
                 type="button"
                 disabled={
                   deletingAccount || leaveEmail.trim().toLowerCase() !== email.toLowerCase()

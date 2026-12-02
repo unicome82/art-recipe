@@ -147,6 +147,7 @@
 // Phones open a popup as a sheet that slides up from the bottom edge. Closing plays the
 // reverse while `data-closing` is set (see src/utils/sheetDialogs.ts).
 @mixin mobile-sheet {
+  overscroll-behavior: none;
   @media (max-width: $mobile) {
     &[open] {
       width: 100%;

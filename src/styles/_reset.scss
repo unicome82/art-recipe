@@ -98,13 +98,14 @@ table {
     --transition-duration: 0s;
   }
 }
-// Mobile main screen keeps the browser's pull-to-refresh while no dialog is open.
+// Mobile main screen keeps the browser's pull-to-refresh while no dialog is open;
+// sign-in screens and popups never bounce.
 html {
   overscroll-behavior: none;
   touch-action: manipulation;
   scroll-behavior: smooth;
   @media (max-width: $mobile) {
-    &:not(:has(dialog[open])) {
+    &:not(:has(dialog[open], .auth-page)) {
       overscroll-behavior-y: auto;
     }
     container-type: inline-size;
@@ -119,7 +120,7 @@ html {
 body {
   overscroll-behavior: none;
   @media (max-width: $mobile) {
-    :root:not(:has(dialog[open])) & {
+    :root:not(:has(dialog[open], .auth-page)) & {
       overscroll-behavior-y: auto;
     }
   }
