@@ -248,7 +248,7 @@ export default function AccountMenu({
             />
             {/* What an uploaded file is then called. */}
             <span className="account-filename-suffix" aria-hidden="true">
-              -image.webp
+              {t('-filename.webp')}
             </span>
             {/* Save appears once the prefix differs from the saved one. */}
             {prefixInput.trim() !== uploadPrefix && (

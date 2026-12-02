@@ -738,5 +738,6 @@ const translation: Record<string, string> = {
   'Pick options to build a style prompt.': 'Pick options to build a style prompt.',
   'Save and organize': 'Save and organize',
   'Keep your prompts and images together.': 'Keep your prompts and images together.',
+  '-filename.webp': '-filename.webp',
 };
 export default translation;

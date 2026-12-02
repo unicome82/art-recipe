@@ -706,5 +706,6 @@ const translation: Record<string, string> = {
   'Pick options to build a style prompt.': '옵션을 골라 스타일 프롬프트를 만드세요.',
   'Save and organize': '저장하고 관리하기',
   'Keep your prompts and images together.': '프롬프트와 이미지를 저장해 관리하세요.',
+  '-filename.webp': '-파일명.webp',
 };
 export default translation;
