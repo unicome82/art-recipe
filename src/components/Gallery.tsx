@@ -13,7 +13,8 @@ interface Props {
   selectedId?: string;
   emptyMessage: string;
   select: (tile: GalleryTile) => void;
-  toggleBookmark: (id: string) => void;
+  // Signed out: no heart on thumbnails.
+  toggleBookmark?: (id: string) => void;
 }
 // Private thumbnails are downloaded with the session, so wait until a tile nears the view.
 function Thumbnail({ id }: { id: string }) {
@@ -185,17 +186,21 @@ export default function Gallery(p: Props) {
                     <Icon name="lock" size="20" className="fill" />
                   </span>
                 )}
-                <FavoriteButton
-                  className={'tile-bookmark ' + (p.bookmarks.includes(tile.id) ? 'bookmarked' : '')}
-                  active={p.bookmarks.includes(tile.id)}
-                  label={t(
-                    p.bookmarks.includes(tile.id)
-                      ? 'Remove {{name}} from favorites'
-                      : 'Add {{name}} to favorites',
-                    { name: imageName(tile) },
-                  )}
-                  toggle={() => p.toggleBookmark(tile.id)}
-                />
+                {p.toggleBookmark && (
+                  <FavoriteButton
+                    className={
+                      'tile-bookmark ' + (p.bookmarks.includes(tile.id) ? 'bookmarked' : '')
+                    }
+                    active={p.bookmarks.includes(tile.id)}
+                    label={t(
+                      p.bookmarks.includes(tile.id)
+                        ? 'Remove {{name}} from favorites'
+                        : 'Add {{name}} to favorites',
+                      { name: imageName(tile) },
+                    )}
+                    toggle={() => p.toggleBookmark?.(tile.id)}
+                  />
+                )}
               </article>
             )}
           />

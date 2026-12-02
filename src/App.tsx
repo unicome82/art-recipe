@@ -686,7 +686,7 @@ export default function App({
                       if (compact) setBuilder(false);
                       setSelectedId(tile.id);
                     }}
-                    toggleBookmark={toggleBookmark}
+                    toggleBookmark={userId ? toggleBookmark : undefined}
                   />
                 );
               }}
@@ -721,7 +721,7 @@ export default function App({
                 if (compact) setBuilder(false);
                 setSelectedId(tile.id);
               }}
-              toggleBookmark={toggleBookmark}
+              toggleBookmark={userId ? toggleBookmark : undefined}
             />
           )}
           {!presetOpen &&
