@@ -15,6 +15,8 @@ interface Props {
   copyImage: () => void;
   promptOptions: Omit<SelectedOptionsProps, 'remove'> | null;
   restore?: () => void;
+  // Signed out: only the image, its name and tags; no copying or prompt.
+  guest?: boolean;
   remove?: () => Promise<boolean>;
   // Admin-only tools for another member's image.
   moderate?: {
@@ -140,7 +142,7 @@ export default function ImageDetail(p: Props) {
             onClick={p.preview}
             disabled={!image.src}
           />
-          {image.src && (
+          {image.src && !p.guest && (
             <button
               type="button"
               className="icon-button detail-copy-image"
@@ -189,13 +191,15 @@ export default function ImageDetail(p: Props) {
           <h2 className="detail-title">
             {imageName(image)}
             <span className="name-actions">
-              <button
-                className="icon-button"
-                aria-label={t('Copy image name')}
-                onClick={() => p.copy(imageName(image))}
-              >
-                <Icon name="content_copy" size="16" />
-              </button>
+              {!p.guest && (
+                <button
+                  className="icon-button"
+                  aria-label={t('Copy image name')}
+                  onClick={() => p.copy(imageName(image))}
+                >
+                  <Icon name="content_copy" size="16" />
+                </button>
+              )}
               {p.update && (
                 <button
                   type="button"
@@ -280,7 +284,9 @@ export default function ImageDetail(p: Props) {
             </div>
           </form>
         )}
-        {p.promptOptions ? (
+        {p.promptOptions && p.guest ? (
+          <SelectedOptions {...p.promptOptions} english />
+        ) : p.promptOptions ? (
           <>
             <h3 className="detail-prompt-heading">Prompt</h3>
             <div className="prompt-box">

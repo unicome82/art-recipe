@@ -212,9 +212,10 @@ export default function App({
     };
   }, [userId]);
   const detail = owned ?? selected;
-  // Other members' public images load their settings so the detail shows prompt and tags too.
-  const publicSettings = usePublicImageSettings(selected && !owned ? selected.id : null);
-  const settings = owned ?? publicSettings;
+  // Signed-in visitors load another member's settings for the prompt and restore button;
+  // signed-out visitors see only the image's filter tags.
+  const publicSettings = usePublicImageSettings(userId && selected && !owned ? selected.id : null);
+  const settings = owned ?? (userId ? publicSettings : selected);
   const fullImage = useGalleryImage(detail && !detail.deleting ? detail.id : null, 'full', !owned);
   const detailThumbnail = useGalleryImage(
     owned && !owned.deleting && !selected?.thumb ? owned.id : null,
@@ -794,8 +795,9 @@ export default function App({
               stylePrompt={detailPrompt}
               copyImage={copyImage}
               promptOptions={snapshot ? { catalog: detailCatalog, ...snapshot } : null}
+              guest={!userId}
               restore={
-                snapshot
+                snapshot && userId
                   ? () => {
                       setSelectedId(null);
                       draft.restore(snapshot);
