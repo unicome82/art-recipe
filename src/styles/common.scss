@@ -32,13 +32,14 @@
     }
   }
 }
-// An input whose small label sits on its top-left border line.
+// An input whose label rests inside it like a placeholder, then moves up onto the
+// top-left border line once the field is focused or filled.
 .field {
   position: relative;
   label {
     position: absolute;
     top: 0;
-    left: 12px;
+    left: 8px;
     z-index: 1;
     padding: 0 4px;
     background: $page;
@@ -46,6 +47,19 @@
     font-size: 12px;
     line-height: 1;
     transform: translateY(-50%);
+    pointer-events: none;
+    transition:
+      top var(--transition-duration),
+      font-size var(--transition-duration),
+      color var(--transition-duration);
+  }
+  &:not(:focus-within):has(input:placeholder-shown) label {
+    top: 50%;
+    font-size: var(--field-font-size);
+  }
+  // A hint placeholder shows only while typing, so it never overlaps the resting label.
+  input:not(:focus)::placeholder {
+    color: transparent;
   }
   &:focus-within label {
     color: $ink;
@@ -211,6 +225,7 @@ button.option-switch {
   }
 }
 .modal {
+  @include mobile-sheet;
   width: min(652px, 92vw);
   max-height: 85dvh;
   padding: 0 24px 24px;
@@ -258,6 +273,16 @@ button.option-switch {
   .toast-message {
     min-width: 0;
     overflow-wrap: anywhere;
+  }
+}
+@keyframes sheet-up {
+  from {
+    transform: translateY(100%);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
   }
 }
 @keyframes toast-in {
@@ -1656,18 +1681,10 @@ textarea,
       font-weight: 700;
     }
   }
-  // Phones open popups as a sheet from the bottom edge, within thumb reach.
+  @include mobile-sheet;
   @media (max-width: $mobile) {
     padding-inline: 20px;
     padding-bottom: calc(24px + env(safe-area-inset-bottom));
-    &[open] {
-      width: 100%;
-      max-width: 100%;
-      max-height: 90dvh;
-      margin: auto 0 0;
-      border-width: 1px 0 0;
-      border-radius: 8px 8px 0 0;
-    }
     .panel-heading {
       margin-inline: -20px;
       padding-inline: 20px;
@@ -1726,7 +1743,7 @@ textarea,
     margin-bottom: 28px;
     text-align: center;
     h1 {
-      font-size: 24px;
+      font-size: 20px;
       line-height: 1.25;
       font-weight: 800;
     }

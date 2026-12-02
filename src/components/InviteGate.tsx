@@ -143,6 +143,7 @@ export default function InviteGate({
             <input
               id="invite-code"
               value={code}
+              placeholder=" "
               maxLength={inviteCodeMaxLength}
               autoComplete="off"
               autoCapitalize="characters"

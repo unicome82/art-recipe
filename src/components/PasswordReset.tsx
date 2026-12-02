@@ -66,6 +66,7 @@ export default function PasswordReset({ finish }: { finish: (changed: boolean) =
             id="reset-password-confirm"
             type="password"
             autoComplete="new-password"
+            placeholder=" "
             required
             value={confirm}
             aria-invalid={error === 'The passwords do not match.'}

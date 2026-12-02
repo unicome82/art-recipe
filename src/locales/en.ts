@@ -369,7 +369,7 @@ const translation: Record<string, string> = {
   'Confirm password': 'Confirm password',
   'Creating account…': 'Creating account…',
   'Create account': 'Create account',
-  'Send reset link': 'Send reset link',
+  'Send reset link': 'Reset password',
   'Forgot your password?': 'Forgot your password?',
   'Enter your email. We will send a link to set a new password.': 'We will email you a reset link.',
   'We sent a confirmation email to {{email}}. Open the link to finish joining. If it opens in another browser, sign in there with your email and password.':

@@ -13,6 +13,7 @@ import WelcomeDialog from './WelcomeDialog';
 import '../utils/revealAlerts';
 import { clearSavedInviteCode, savedInviteCode, takeInviteFromAddress } from '../utils/invite';
 import { minPasswordLength } from '../utils/password';
+import { looksLikeEmail } from '../utils/email';
 import { loadFreshChunk } from '../utils/reloadOnStaleChunk';
 import type { SignInAction } from '../App';
 
@@ -619,6 +620,7 @@ export default function AuthGate() {
             id="auth-email"
             type="email"
             autoComplete="email"
+            placeholder=" "
             required
             value={email}
             aria-invalid={invalid('email')}
@@ -638,9 +640,7 @@ export default function AuthGate() {
                 type="password"
                 autoComplete={mode === 'signup' ? 'new-password' : 'current-password'}
                 placeholder={
-                  mode === 'signup'
-                    ? t('{{min}}+ characters', { min: minPasswordLength })
-                    : undefined
+                  mode === 'signup' ? t('{{min}}+ characters', { min: minPasswordLength }) : ' '
                 }
                 required
                 value={password}
@@ -658,6 +658,7 @@ export default function AuthGate() {
                 id="auth-password-confirm"
                 type="password"
                 autoComplete="new-password"
+                placeholder=" "
                 required
                 value={passwordConfirm}
                 aria-invalid={invalid('confirm')}
@@ -671,7 +672,9 @@ export default function AuthGate() {
         )}
         <button
           className="primary auth-main"
-          disabled={!email.trim() || Boolean(pending) || Boolean(turnstileSiteKey && !captchaToken)}
+          disabled={
+            !looksLikeEmail(email) || Boolean(pending) || Boolean(turnstileSiteKey && !captchaToken)
+          }
           type="submit"
         >
           {t(submitLabel)}

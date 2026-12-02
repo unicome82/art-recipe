@@ -367,7 +367,7 @@ const translation: Record<string, string> = {
   'Confirm password': '비밀번호 확인',
   'Creating account…': '계정 만드는 중…',
   'Create account': '가입하기',
-  'Send reset link': '재설정 링크 보내기',
+  'Send reset link': '비밀번호 재설정하기',
   'Forgot your password?': '비밀번호를 잊으셨나요?',
   'Enter your email. We will send a link to set a new password.':
     '가입한 이메일로 재설정 링크를 보내 드립니다.',
