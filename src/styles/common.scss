@@ -2459,20 +2459,12 @@ textarea,
       }
     }
     &-buttons {
-      @include flex-row($gap: 12px, $justify: center);
+      @include flex-row($gap: 8px, $justify: center);
+      flex-wrap: wrap;
     }
     &-file {
-      display: flex;
+      @include prompt-action-button;
       position: relative;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      width: 120px;
-      aspect-ratio: 3 / 4;
-      padding: 0 8px;
-      border-radius: 8px;
-      background: $page;
       cursor: pointer;
       &:focus-within {
         outline: 2px solid $field-focus-border;
