@@ -16,7 +16,7 @@
 - 무채색은 블랙에 블루 10%를 더한 #00001a 단일 기준색과 단계별 알파값으로 관리한다. 흰색 바탕·반전 글자는 흰색을 유지하고 기존 의미 토큰을 사용한다. 빌더 토글은 border 0, 선택 옵션은 공통 선택 테두리를 사용한다.
 - 고정 길이는 가능한 4px 단위, 폰트·심볼은 필요한 경우 2px 단위 정수를 사용한다. 버튼·입력·메뉴의 비례 패딩은 em을 사용하고 소수점 길이 대신 정수 비율 calc 또는 round를 사용한다.
 - 버튼·탭 글자는 medium(500), 옵션 제목·Selected·Prompt 탭·상세 섹션 제목은 11px·medium(500)·공통 회색을 공유하고, 선택 탭은 검정·미선택 탭은 opacity 0.5이다. 빌더 버튼은 원래 대소문자, 나머지 텍스트 버튼은 대문자와 자간 calc(1em / 20)을 사용한다.
-- 버튼(`primary`·`secondary`·`icon-button`·동작 버튼)은 모두 `$button-radius`(완전히 둥근 모양)이고, 빌더 옵션 칩·입력·textarea는 4px, 일반 팝업·메뉴는 8px이며, 모바일 팝업(`save-style-dialog`·`modal`)은 공통 `mobile-sheet` 믹스인으로 위 모서리만 8px인 하단 시트가 슬라이드업으로 열리고 닫힐 때 슬라이드다운되며(`@starting-style`·`allow-discrete` transition) 제목은 모두 16px·700이다.
+- 버튼(`primary`·`secondary`·`icon-button`·동작 버튼)은 모두 `$button-radius`(완전히 둥근 모양)이고, 빌더 옵션 칩·입력·textarea는 4px, 일반 팝업·메뉴는 8px이며, 모바일 팝업(`save-style-dialog`·`modal`)은 공통 `mobile-sheet` 믹스인으로 위 모서리만 8px인 하단 시트가 슬라이드업으로 열리고 닫힐 때 슬라이드다운되며(`src/utils/sheetDialogs.ts`가 `close()`·Escape를 받아 `data-closing` 애니메이션 뒤에 닫아 Safari에서도 동작) 제목은 모두 16px·700이다.
 - 토스트는 공통 `Toast`로 마지막으로 누른 컨트롤 옆(위, 공간이 없으면 아래)에 띄우고, 누른 지 5초가 지난 알림은 화면 상단 가운데에 띄운다. 오류 문구(`role="alert"`)는 `$error` 빨간색으로 원인이 된 버튼 바로 아래에 두고, 새로 나타나면 `revealAlerts`가 보이도록 스크롤한다. 오류 대상 입력은 `aria-invalid`로 빨간 테두리를 쓰며, 되돌릴 수 없는 확인 버튼은 `primary danger`를 쓴다.
 - 일반 입력·textarea는 흰색이고 resize는 비활성화한다. 생성 프롬프트는 공통 `prompt-textarea` 배경·테두리·회색 글자를 사용한다. 입력 포커스 테두리는 공통 진한 회색을 사용한다. 버튼 기본 테두리는 transparent로 초기화한다.
 - 데스크톱 입력 높이는 28px, 헤더 검색 높이는 32px, 헤더 버튼은 공통 `$compact-control-size` 28px이다. 전체 글자는 최소 12px이며 옵션 제목·하단 탭·상세 섹션 제목·프롬프트 textarea는 공통 11px 예외를 사용한다. PC 검색·본문은 14px, 빌더 옵션·일반 입력은 `--text-input` 13px, 보조 제목은 12px, 옵션 버튼 높이는 28px이다. .section-heading h2는 모든 화면에서 20px·900이다.

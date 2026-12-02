@@ -136,43 +136,26 @@
   line-height: 1.4;
 }
 
-// Phones open a popup as a sheet that slides up from the bottom edge and back down on close.
-// The doubled selector outranks popup width rules while closing, when [open] is already gone.
+// Phones open a popup as a sheet that slides up from the bottom edge. Closing plays the
+// reverse while `data-closing` is set (see src/utils/sheetDialogs.ts).
 @mixin mobile-sheet {
   @media (max-width: $mobile) {
-    &#{&} {
-      // Pinned like a modal even while closing, when :modal no longer applies.
-      position: fixed;
-      inset: 0;
+    &[open] {
       width: 100%;
       max-width: 100%;
       max-height: 90dvh;
       margin: auto 0 0;
       border-width: 1px 0 0;
       border-radius: 8px 8px 0 0;
-      transform: translateY(100%);
-      transition:
-        transform var(--transition-duration) ease-out,
-        overlay var(--transition-duration) allow-discrete,
-        display var(--transition-duration) allow-discrete;
-    }
-    &[open] {
-      transform: none;
-      @starting-style {
-        transform: translateY(100%);
+      animation: sheet-up var(--transition-duration) ease-out;
+      &::backdrop {
+        animation: fade-in var(--transition-duration) ease-out;
       }
     }
-    &::backdrop {
-      opacity: 0;
-      transition:
-        opacity var(--transition-duration),
-        overlay var(--transition-duration) allow-discrete,
-        display var(--transition-duration) allow-discrete;
-    }
-    &[open]::backdrop {
-      opacity: 1;
-      @starting-style {
-        opacity: 0;
+    &[data-closing] {
+      animation: sheet-down var(--transition-duration) ease-in forwards;
+      &::backdrop {
+        animation: fade-out var(--transition-duration) ease-in forwards;
       }
     }
   }

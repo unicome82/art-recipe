@@ -11,6 +11,7 @@ import InviteGate from './InviteGate';
 import PasswordReset from './PasswordReset';
 import WelcomeDialog from './WelcomeDialog';
 import '../utils/revealAlerts';
+import '../utils/sheetDialogs';
 import { clearSavedInviteCode, savedInviteCode, takeInviteFromAddress } from '../utils/invite';
 import { minPasswordLength } from '../utils/password';
 import { looksLikeEmail } from '../utils/email';
