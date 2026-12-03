@@ -2,6 +2,7 @@ import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } fro
 import { useTranslation } from 'react-i18next';
 import FavoriteButton from './FavoriteButton';
 import Icon from './Icon';
+import { usePublicThumbnail } from '../utils/publicThumbnails';
 import { useSignedThumbnail } from '../utils/signedThumbnails';
 import { imageName } from '../utils/imageName';
 import type { GallerySection, GalleryTile } from '../types';
@@ -20,6 +21,15 @@ function Thumbnail({ id, storageKey }: { id: string; storageKey?: string }) {
   const { url, retry } = useSignedThumbnail(id, storageKey);
   return url ? (
     <img className="tile-image" src={url} alt="" loading="lazy" decoding="async" onError={retry} />
+  ) : (
+    <span className="tile-image" aria-hidden="true" />
+  );
+}
+// Public thumbnails arrive in bundles of the tiles that mount together.
+function PublicThumbnail({ id }: { id: string }) {
+  const url = usePublicThumbnail(id);
+  return url ? (
+    <img className="tile-image" src={url} alt="" loading="lazy" decoding="async" />
   ) : (
     <span className="tile-image" aria-hidden="true" />
   );
@@ -150,13 +160,7 @@ export default function Gallery(p: Props) {
               >
                 {!tile.deleting &&
                   (tile.thumb ? (
-                    <img
-                      className="tile-image"
-                      src={tile.thumb}
-                      alt=""
-                      loading="lazy"
-                      decoding="async"
-                    />
+                    <PublicThumbnail id={tile.id} />
                   ) : (
                     <Thumbnail id={tile.id} storageKey={tile.thumbKey} />
                   ))}

@@ -241,9 +241,11 @@ export function useImageGallery(userId?: string) {
 
 type Rendition = 'full' | 'thumbnail';
 
-export function publicImageUrl(id: string, rendition: Rendition) {
+/** An address of the public-image Edge Function; `ids` asks for a bundle of thumbnails. */
+export function publicImageUrl(id: string, rendition: Rendition, ids?: string[]) {
   const base = import.meta.env.VITE_SUPABASE_URL?.trim().replace(/\/$/, '');
-  return base ? `${base}/functions/v1/public-image?${new URLSearchParams({ id, rendition })}` : '';
+  const query: Record<string, string> = ids ? { ids: ids.join(','), rendition } : { id, rendition };
+  return base ? `${base}/functions/v1/public-image?${new URLSearchParams(query)}` : '';
 }
 
 const pageSize = 48;

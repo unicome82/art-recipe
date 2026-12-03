@@ -55,7 +55,7 @@
 - [ ] SQL Editor에서 순서대로 실행
   1. [프롬프트 크기 제한](supabase/migrations/202612010001_limit_prompt_sizes.sql)
   2. [공개 갤러리 서버 정렬·필터](supabase/migrations/202612010002_public_gallery_paging.sql) — **Pages 재배포 전에 실행**
-- [ ] Edge Functions의 `public-image` 코드 갱신 후 Deploy
+- [ ] Edge Functions의 `public-image` 코드 갱신 후 Deploy (2026-12-03 썸네일 묶음 응답 추가 — [대시보드](https://supabase.com/dashboard/project/khnnhoyukvftflhwylqu/functions/public-image/code)에서 `supabase/functions/public-image/index.ts` 전체를 붙여 넣고 Deploy)
 - [ ] Cloudflare Turnstile 위젯 생성 → Site Key를 Pages 환경 변수 `VITE_TURNSTILE_SITE_KEY`에, Secret Key를 Supabase Auth의 Bot and Abuse Protection(CAPTCHA, Turnstile)에 입력
 - [ ] Supabase Auth의 Rate Limits 확인(이메일 발송·로그인 요청)
 - [x] SMTP 연결 (베타: Gmail, 정식 운영 시 Resend로 교체)

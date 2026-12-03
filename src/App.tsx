@@ -45,6 +45,7 @@ import { optionLabelKey } from './utils/optionChoices';
 import { usePresets } from './utils/usePresets';
 import { supabase } from './utils/supabase';
 import { useNearViewport } from './utils/useNearViewport';
+import { cachedPublicThumbnail } from './utils/publicThumbnails';
 import { useSignedThumbnail } from './utils/signedThumbnails';
 import { useFavorites } from './utils/useFavorites';
 import { readViewState, writeViewState } from './utils/urlState';
@@ -794,7 +795,9 @@ export default function App({
               key={selected.id}
               image={{
                 ...(detail ?? selected),
-                thumb: selected.thumb || detailThumbnail.url,
+                thumb:
+                  (selected.thumb && (cachedPublicThumbnail(selected.id) ?? selected.thumb)) ||
+                  detailThumbnail.url,
                 src: fullImage.url,
               }}
               prompts={promptChoices}
