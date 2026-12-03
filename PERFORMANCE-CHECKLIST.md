@@ -40,7 +40,12 @@
 - [ ] ⑤ Supabase realtime 제외 — 보류 권장
 - [ ] ⑧ 회원 확인 중 공개 목록 미리 요청
 - [ ] ⑨ 본 필터 조합 결과 메모리 보관
-- [ ] ⑩·⑪ 썸네일 서명 주소 묶음 발급 (5단계 개선안, 효과가 가장 큼)
+- [ ] ⑩ 공개 썸네일 서명 주소 — 보류: 서명 주소에 `{userId}/…` 경로가 들어가 공개 이미지에 업로더 ID가 노출됨(AGENTS 보안 규칙 위반). 대안 결정 필요
+
+## 적용한 개선 (⑪)
+
+- [x] ⑪ 내 이미지·관리자 썸네일: 장마다 인증 다운로드 → `createSignedUrls` 묶음 발급(100개 단위, 유효 1시간, 메모리 재사용) + `<img loading="lazy">`, 실패 시 1회 재발급 (`src/utils/signedThumbnails.ts`)
+- 모의 로그인 검증(60장): 서명 요청 **1회**, 인증 다운로드 0회, 장당 preflight 없음, PC 60장·모바일 56장만 로드(나머지 지연), 상세 열 때 재요청 없음
 
 ## 3단계: 서버 요청 흐름 ✅
 
@@ -63,11 +68,20 @@
 | Edge Function          | Edge Functions › public-image › Invocations / Logs              | 실행 시간(ms) 분포, 콜드 스타트 비율, 오류 수                                           |
 | 사용량                 | Settings › Usage (Organization › Usage)                         | Egress·Storage·Edge Function 호출 수·DB 크기의 Free 한도 대비 %                         |
 
-- [ ] Advisors → Performance
-- [ ] Advisors → Security
-- [ ] 함수 응답 시간 (list_public_images 등)
-- [ ] public-image Edge Function 실행 시간 (외부 측정은 5단계 참고)
-- [ ] Free 플랜 한도 대비 사용량 (Edge Function 호출 = 썸네일 장수라 한도 확인 필요)
+### 순서대로 할 일
+
+1. **Performance Advisor**: 왼쪽 메뉴 Advisors → Performance Advisor → 목록의 경고 이름·대상(테이블·함수)을 복사
+2. **Security Advisor**: 같은 메뉴의 Security Advisor → ERROR·WARN 항목 이름·대상을 복사
+3. **쿼리 시간**: Reports → Query Performance → 검색창에 `list_public_images`, `list_studio_images`, `studio_membership`을 차례로 입력 → 각각 Mean time·Max time·Calls 기록
+4. **Edge Function**: Edge Functions → `public-image` → Invocations(또는 Logs) 탭 → 최근 요청의 Execution time 대략 범위(예: 300–1500ms)와 오류 수 기록
+5. **사용량**: 조직 Settings → Usage → Egress·Storage size·Edge Function Invocations·Database size의 사용량/한도 기록
+6. 위 결과를 에이전트에게 붙여 넣기 → 해석·수정·체크리스트 반영
+
+- [ ] 1. Performance Advisor
+- [ ] 2. Security Advisor
+- [ ] 3. 쿼리 시간
+- [ ] 4. public-image Edge Function (외부 측정은 5단계 참고)
+- [ ] 5. Free 플랜 한도 대비 사용량
 
 ## 5단계: 갤러리 이미지 ✅
 

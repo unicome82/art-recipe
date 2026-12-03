@@ -48,6 +48,7 @@ import { optionLabelKey } from './utils/optionChoices';
 import { usePresets } from './utils/usePresets';
 import { supabase } from './utils/supabase';
 import { useNearViewport } from './utils/useNearViewport';
+import { useSignedThumbnail } from './utils/signedThumbnails';
 import { useFavorites } from './utils/useFavorites';
 import { readViewState, writeViewState } from './utils/urlState';
 // Image storage counted toward the plan: every saved image with its thumbnail.
@@ -215,9 +216,8 @@ export default function App({
     !owned,
     owned ? undefined : selected?.fileKey,
   );
-  const detailThumbnail = useGalleryImage(
+  const detailThumbnail = useSignedThumbnail(
     owned && !owned.deleting && !selected?.thumb ? owned.id : null,
-    'thumbnail',
   );
   // Compact screens show the filter and the detail as overlays, so only one stays open.
   const compact = useMediaQuery(compactQuery);

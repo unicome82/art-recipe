@@ -2,8 +2,7 @@ import { useLayoutEffect, useRef, useState, type ReactNode, type RefObject } fro
 import { useTranslation } from 'react-i18next';
 import FavoriteButton from './FavoriteButton';
 import Icon from './Icon';
-import { useGalleryImage } from '../utils/imageGallery';
-import { useNearViewport } from '../utils/useNearViewport';
+import { useSignedThumbnail } from '../utils/signedThumbnails';
 import { imageName } from '../utils/imageName';
 import type { GallerySection, GalleryTile } from '../types';
 interface Props {
@@ -16,17 +15,13 @@ interface Props {
   // Signed out: no heart on thumbnails.
   toggleBookmark?: (id: string) => void;
 }
-// Private thumbnails are downloaded with the session, so wait until a tile nears the view.
+// Private thumbnails are signed together, then load lazily like the public ones.
 function Thumbnail({ id, storageKey }: { id: string; storageKey?: string }) {
-  const [placeholder, setPlaceholder] = useState<HTMLSpanElement | null>(null);
-  const near = useNearViewport(placeholder);
-  const [requested, setRequested] = useState(false);
-  if (near && !requested) setRequested(true);
-  const { url } = useGalleryImage(requested ? id : null, 'thumbnail', false, storageKey);
+  const { url, retry } = useSignedThumbnail(id, storageKey);
   return url ? (
-    <img className="tile-image" src={url} alt="" decoding="async" />
+    <img className="tile-image" src={url} alt="" loading="lazy" decoding="async" onError={retry} />
   ) : (
-    <span className="tile-image" ref={setPlaceholder} aria-hidden="true" />
+    <span className="tile-image" aria-hidden="true" />
   );
 }
 // Keep each tile under the same React parent when the available columns change.
