@@ -1819,7 +1819,7 @@ textarea,
   background: $page;
   &::before {
     content: '';
-    background: #c54c1c url('../assets/login-art.webp') center / cover no-repeat;
+    background: #a4a597 url('../assets/login-art.webp') center / cover no-repeat;
   }
   // Phones show the form alone, full screen.
   @media (max-width: $mobile) {
