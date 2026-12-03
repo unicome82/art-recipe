@@ -23,6 +23,7 @@ export function LoadingMark({ label, screen = false }: { label: string; screen?:
     <span className={screen ? 'loading-mark screen' : 'loading-mark'} role="status">
       <svg
         viewBox="672 425 196 188"
+        preserveAspectRatio="none"
         role="img"
         aria-label={label}
         focusable="false"

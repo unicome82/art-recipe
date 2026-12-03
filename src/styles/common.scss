@@ -889,9 +889,10 @@ textarea,
     align-items: center;
     pointer-events: none;
   }
+  // A little taller than the logo's sparkle; the viewBox stretches to fit.
   svg {
     width: 32px;
-    height: 32px;
+    height: 36px;
     animation: sparkle-spin 1.2s cubic-bezier(0.6, 0, 0.4, 1) infinite;
     @media (prefers-reduced-motion: reduce) {
       animation: sparkle-pulse 2s ease-in-out infinite;
