@@ -574,6 +574,8 @@ export default function AuthGate() {
 
   return (
     <AuthScreen
+      key={mode === 'signin' ? 'signin' : undefined}
+      randomArt={mode === 'signin'}
       back={
         mode === 'reset'
           ? { label: t('Sign in'), arrow: true, onClick: () => switchMode('signin') }

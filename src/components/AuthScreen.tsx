@@ -1,9 +1,18 @@
-import type { ReactNode } from 'react';
+import { useState, type CSSProperties, type ReactNode } from 'react';
 import Icon, { type IconName } from './Icon';
 import LanguageMenu from './LanguageMenu';
 import Logo from './Logo';
 
+const loginArt = Object.values(
+  import.meta.glob<string>('../assets/login-art*.webp', {
+    eager: true,
+    import: 'default',
+    query: '?url&no-inline',
+  }),
+);
+
 interface Props {
+  randomArt?: boolean;
   // `icon` shows only the back arrow, with the label read out instead.
   back?: {
     label: string;
@@ -21,9 +30,20 @@ interface Props {
 }
 
 // The frame shared by every sign-in, sign-up, reset and invite screen.
-export default function AuthScreen({ back, title, description, status, children }: Props) {
+export default function AuthScreen({
+  randomArt,
+  back,
+  title,
+  description,
+  status,
+  children,
+}: Props) {
+  const [art] = useState(() =>
+    randomArt ? loginArt[Math.floor(Math.random() * loginArt.length)] : undefined,
+  );
+  const style = art ? ({ '--auth-art': `url("${art}")` } as CSSProperties) : undefined;
   return (
-    <main className="auth-page">
+    <main className="auth-page" style={style}>
       <div className="auth-panel">
         <div className="auth-toolbar">
           {back ? (
