@@ -168,7 +168,8 @@ export function useBuilderDraft(visibleCatalog: Option[]) {
     setPendingChoices({});
     setPendingSelection({});
   }
-  function startEdit(preset: StylePreset) {
+  // Keep the floating-button draft so a restored or edited preset never replaces it.
+  function keepDraft() {
     backup.current ??= () => {
       setBuilderType(builderType);
       setIllustrationSelection(illustrationSelection);
@@ -179,6 +180,13 @@ export function useBuilderDraft(visibleCatalog: Option[]) {
       setPendingSelection(pendingSelection);
       setRestoredOptions(restoredOptions);
     };
+  }
+  function restoreCopy(preset: PresetSettings) {
+    keepDraft();
+    restore(preset);
+  }
+  function startEdit(preset: StylePreset) {
+    keepDraft();
     restore(preset);
     setEditingId(preset.id);
   }
@@ -211,7 +219,7 @@ export function useBuilderDraft(visibleCatalog: Option[]) {
     applyPending,
     toggle,
     removeOption,
-    restore,
+    restoreCopy,
     editingId,
     startEdit,
     endEdit,

@@ -813,7 +813,7 @@ export default function App({
                 snapshot && userId
                   ? () => {
                       setSelectedId(null);
-                      draft.restore(snapshot);
+                      draft.restoreCopy(snapshot);
                       if (compact) setBuilder(false);
                       setComposerOpen(true);
                     }
