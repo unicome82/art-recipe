@@ -48,6 +48,7 @@ export default function ImageDetail(p: Props) {
   const [deleteError, setDeleteError] = useState(false);
   const [moderating, setModerating] = useState(false);
   const [moderateError, setModerateError] = useState('');
+  const [promptOpen, setPromptOpen] = useState(true);
 
   const moderation = {
     hide: {
@@ -296,26 +297,40 @@ export default function ImageDetail(p: Props) {
           <SelectedOptions {...p.promptOptions} english />
         ) : p.promptOptions ? (
           <>
-            <h3 className="detail-prompt-heading">Prompt</h3>
-            <div className="prompt-box">
-              <div
-                className="detail-prompt"
-                aria-label={t('Selected style prompt')}
-                role="region"
-                tabIndex={0}
-              >
-                {p.stylePrompt}
-              </div>
-              <button
-                className="icon-button"
-                aria-label={t('Copy style prompt')}
-                title={t('Copy prompt')}
-                onClick={() => p.copy(p.stylePrompt)}
-              >
-                <Icon name="content_copy" size="16" />
-              </button>
-            </div>
             <SelectedOptions {...p.promptOptions} english />
+            {/* The prompt follows the tags and can fold away; it starts open. */}
+            <h3 className="detail-prompt-heading">
+              Prompt
+              <button
+                type="button"
+                className="icon-button"
+                aria-expanded={promptOpen}
+                aria-label={t(promptOpen ? 'Collapse prompt' : 'Expand prompt')}
+                onClick={() => setPromptOpen((open) => !open)}
+              >
+                <Icon name={promptOpen ? 'expand_less' : 'expand_more'} size="20" />
+              </button>
+            </h3>
+            {promptOpen && (
+              <div className="prompt-box">
+                <div
+                  className="detail-prompt"
+                  aria-label={t('Selected style prompt')}
+                  role="region"
+                  tabIndex={0}
+                >
+                  {p.stylePrompt}
+                </div>
+                <button
+                  className="icon-button"
+                  aria-label={t('Copy style prompt')}
+                  title={t('Copy prompt')}
+                  onClick={() => p.copy(p.stylePrompt)}
+                >
+                  <Icon name="content_copy" size="16" />
+                </button>
+              </div>
+            )}
           </>
         ) : p.remove ? (
           <p className="detail-status">{t('No prompt linked')}</p>

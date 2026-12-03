@@ -1065,6 +1065,11 @@ textarea,
   &-prompt-heading {
     @include builder-option-heading;
     margin-top: 24px;
+    // The fold toggle sits at the right without making the heading taller.
+    .icon-button {
+      margin-block: -8px;
+      margin-right: -8px;
+    }
   }
   .prompt-box > .icon-button {
     opacity: 1;
