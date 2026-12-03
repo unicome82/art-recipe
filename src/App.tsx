@@ -300,6 +300,8 @@ export default function App({
     }
     setBuilderOptions(options);
     draft.reset(builderCatalog(options));
+    // Toasts go inside the top open popup; wait for the settings popup to close first.
+    window.setTimeout(() => showToast('Settings saved.'));
     return true;
   }
   const presets = usePresets({ userId, filterType, query, effectiveFilters, showToast });

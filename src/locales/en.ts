@@ -747,5 +747,6 @@ const translation: Record<string, string> = {
   'Leave the service': 'Delete my account',
   'Do you really want to delete your account?': 'Do you really want to delete your account?',
   OK: 'OK',
+  'Settings saved.': 'Settings saved.',
 };
 export default translation;

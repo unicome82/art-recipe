@@ -715,5 +715,6 @@ const translation: Record<string, string> = {
   'Leave the service': '탈퇴하기',
   'Do you really want to delete your account?': '정말 탈퇴하시겠습니까?',
   OK: '확인',
+  'Settings saved.': '저장되었습니다.',
 };
 export default translation;

@@ -2916,6 +2916,11 @@ textarea,
       height: $option-control-height;
       padding: 0 calc(8em / 11) 0 calc(4em / 11);
     }
+    // Add buttons wear the option chips' line color and corners.
+    :is(.add-option, .add-category) {
+      border-color: $option-border;
+      border-radius: 4px;
+    }
     .add-option {
       flex-shrink: 0;
       width: $option-control-height;
@@ -2923,7 +2928,9 @@ textarea,
       aspect-ratio: 1;
       padding: 0;
     }
+    // Room around each chip for its corner badge.
     .option-list {
+      gap: 8px;
       padding: 0;
     }
     .visibility {
@@ -2935,13 +2942,29 @@ textarea,
         min-height: $option-control-height;
         white-space: pre-wrap;
         overflow-wrap: anywhere;
+        position: relative;
         &[aria-pressed='false'] {
           border-color: $gray-100;
           background: $gray-50;
           color: $gray-400;
         }
-        .material-symbol {
-          flex-shrink: 0;
+        // Shown options keep a lighter line; the corner badge marks them.
+        &[aria-pressed='true'] {
+          border-color: $gray-400;
+        }
+        .option-check {
+          position: absolute;
+          top: -5px;
+          right: -5px;
+          display: flex;
+          border-radius: 50%;
+          background: $page;
+          color: $ink;
+          line-height: 1;
+          // A badge, not a control: it stays 14px on phones too.
+          .material-symbol {
+            font-size: 14px;
+          }
         }
         &[aria-disabled='true'] {
           cursor: not-allowed;
