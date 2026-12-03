@@ -85,7 +85,8 @@
   - 권한 회수: `rls_auto_enable()`, 예전 6인자 `begin_image_upload` → `202612030002_revoke_unused_function_access.sql` 👤 SQL Editor 실행 대기
   - 유출 비밀번호 보호 꺼짐 → 👤 Authentication 설정 (Pro 플랜 전용이면 보류)
 - [x] 3. 쿼리 시간 — **DB는 빠름**: `list_public_images` 평균 8–11ms·최대 222ms, 캐시 적중 99.94%
-  - 브라우저에서 잰 목록 응답 1.0–1.7s 중 DB는 약 1%. 나머지는 서버까지 거리·연결·API 처리 → 프로젝트 지역(Settings › General › Region) 확인 필요
+  - 브라우저에서 잰 목록 응답 1.0–1.7s 중 DB는 약 1%. 나머지는 서버까지 거리·연결·API 처리
+  - 프로젝트 지역 **도쿄(ap-northeast-1)** — 한국에서 가까워 이전 불필요. 에이전트 측정은 해외 클라우드 컨테이너→도쿄라 지연이 부풀려짐 → 한국 실측은 8단계(실제 기기)에서 확인
 - [ ] 4. public-image Edge Function (외부 측정은 5단계 참고)
 - [ ] 5. Free 플랜 한도 대비 사용량
 
