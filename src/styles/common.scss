@@ -412,8 +412,13 @@ textarea,
 
 .prompt-box {
   position: relative;
-  > .prompt-textarea {
-    padding-right: calc(var(--icon-button-size, 32px) + 4px);
+  // The text fills the full width and only flows around the copy button's corner:
+  // a float the size of the button sits at the top right of the text.
+  > :first-child::before {
+    content: '';
+    float: right;
+    width: calc(var(--icon-button-size, 32px) + 8px - 0.8em);
+    height: calc(var(--icon-button-size, 32px) + 4px - 0.6em);
   }
   > .icon-button {
     position: absolute;
@@ -1097,7 +1102,6 @@ textarea,
   }
   &-prompt {
     @include prompt-surface;
-    padding-right: calc(var(--icon-button-size, 32px) + 8px);
     color: $prompt-text;
     font-size: 11px;
     line-height: 1.3;
