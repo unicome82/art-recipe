@@ -12,6 +12,8 @@ const batchSize = 100;
 
 const cache = new Map<string, { url: string; expires: number }>();
 const waiting = new Map<string, ((url: string) => void)[]>();
+// Addresses being signed ahead of time, which tiles wait for instead of asking again.
+const presigning = new Map<string, Promise<string>>();
 let flushTimer: ReturnType<typeof setTimeout> | null = null;
 
 async function sign(paths: string[]) {
@@ -42,9 +44,27 @@ async function flush() {
   );
 }
 
+/** Signs thumbnails ahead of the gallery code, so tiles that mount later find them ready. */
+export function presignThumbnails(userId: string, ids: string[]) {
+  const paths = ids.slice(0, batchSize).map((id) => imagePath(userId, id, 'thumbnail'));
+  if (!paths.length) return;
+  const request = sign(paths).catch(() => new Map<string, string>());
+  for (const path of paths)
+    presigning.set(
+      path,
+      request.then((urls) => {
+        presigning.delete(path);
+        return urls.get(path) ?? '';
+      }),
+    );
+}
+
 function signedUrl(path: string) {
   const cached = cache.get(path);
   if (cached && cached.expires - Date.now() > reuseMargin) return Promise.resolve(cached.url);
+  const early = presigning.get(path);
+  if (early)
+    return early.then((url): Promise<string> => (url ? Promise.resolve(url) : signedUrl(path)));
   return new Promise<string>((resolve) => {
     waiting.set(path, [...(waiting.get(path) ?? []), resolve]);
     flushTimer ??= setTimeout(() => void flush(), 0);

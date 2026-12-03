@@ -6,7 +6,12 @@ import { builderCategories, imageType, type ImageType, type Selection } from './
 import { parsePresets } from './presets';
 import { supabase } from './supabase';
 import { imageBucket, imagePath } from './uploadImage';
-import { clearPublicRequests, publicFilterOptions, publicPage } from './publicRequests';
+import {
+  clearPublicRequests,
+  ownImageRows,
+  publicFilterOptions,
+  publicPage,
+} from './publicRequests';
 
 interface ImageRow {
   id: string;
@@ -146,21 +151,11 @@ export function useImageGallery(userId?: string) {
     const controller = new AbortController();
     async function load() {
       try {
-        const result = await supabase
-          ?.from('images')
-          .select(
-            'id,file_name,width,height,bytes,created_at,deleting,prompt_snapshot,storage_state,visibility,prompt_id',
-          )
-          .not('storage_state', 'is', null)
-          .eq('user_id', userId)
-          .order('created_at', { ascending: false })
-          .order('id')
-          .abortSignal(controller.signal)
-          .returns<ImageRow[]>();
+        if (!supabase || !userId) throw new Error('Storage unavailable');
+        const rows = await ownImageRows<ImageRow>(userId, controller.signal);
         if (controller.signal.aborted) return;
-        if (!result || result.error) throw new Error('Could not load images');
         setTiles((current) => {
-          const incoming = new Map(result.data.map(asTile).map((tile) => [tile.id, tile]));
+          const incoming = new Map(rows.map(asTile).map((tile) => [tile.id, tile]));
           const retained = current.flatMap((tile) => {
             const match = incoming.get(tile.id);
             incoming.delete(tile.id);
@@ -173,7 +168,7 @@ export function useImageGallery(userId?: string) {
         });
         setState('ready');
         // Finish interrupted deletions and release abandoned uploads once per visit.
-        const stale = result.data.filter(
+        const stale = rows.filter(
           (row) =>
             !cleaned.current.has(row.id) &&
             (row.storage_state === 'deleting' ||

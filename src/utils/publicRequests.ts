@@ -3,6 +3,7 @@
 import type { GallerySort } from './collectionSort';
 import type { Selection } from './promptBuilder';
 import { requestCache } from './requestCache';
+import { presignThumbnails } from './signedThumbnails';
 import { readViewState } from './urlState';
 import { supabase } from './supabase';
 
@@ -47,9 +48,49 @@ export function publicFilterOptions(userId: string | undefined) {
   });
 }
 
+// The signed-in visitor's own images, asked for once alongside the membership check. RLS
+// limits the rows to the visitor's own, so starting before membership is known exposes nothing.
+let ownImages: { userId: string; request: Promise<unknown> } | null = null;
+
+async function loadOwnImages(userId: string, signal?: AbortSignal) {
+  let query = supabase!
+    .from('images')
+    .select(
+      'id,file_name,width,height,bytes,created_at,deleting,prompt_snapshot,storage_state,visibility,prompt_id',
+    )
+    .not('storage_state', 'is', null)
+    .eq('user_id', userId)
+    .order('created_at', { ascending: false })
+    .order('id');
+  if (signal) query = query.abortSignal(signal);
+  const result = await query;
+  if (result.error) throw new Error('Could not load images');
+  return result.data;
+}
+
+/** The visitor's own image rows: the early request the first time, a new one after that. */
+export function ownImageRows<Row>(userId: string, signal: AbortSignal) {
+  const early = ownImages?.userId === userId ? ownImages.request : null;
+  ownImages = null;
+  return (early ?? loadOwnImages(userId, signal)) as Promise<Row[]>;
+}
+
 /** Starts the gallery's first requests while the gallery code and membership check load. */
 export function prefetchPublicGallery(userId: string | undefined) {
   if (!supabase) return;
+  if (userId) {
+    const request = loadOwnImages(userId);
+    // Their thumbnail addresses are signed as soon as the list arrives.
+    request.then(
+      (rows) =>
+        presignThumbnails(
+          userId,
+          rows.filter((row) => row.storage_state === 'ready').map((row) => row.id),
+        ),
+      () => undefined,
+    );
+    ownImages = { userId, request };
+  }
   // The first request has no filters; filters from the address apply once options arrive.
   publicPage(userId, readViewState(window.location.search).sort, {}, null).catch(() => undefined);
   publicFilterOptions(userId).catch(() => undefined);
