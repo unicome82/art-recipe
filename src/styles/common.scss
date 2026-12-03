@@ -1003,8 +1003,10 @@ textarea,
     padding: 8px;
     pointer-events: none;
   }
+  // Size and copy share the bottom line.
   &-photo-bottom {
     @include flex-row($gap: 4px, $justify: space-between);
+    align-items: flex-end;
   }
   &-copy-image {
     margin-left: auto;
