@@ -245,7 +245,7 @@
 > 비밀번호를 공유하지 않고 본인 브라우저에서 잰다. 결과 표만 에이전트에게 붙여 넣는다.
 
 1. PC Chrome에서 https://artrecipe.pages.dev 에 로그인하고 메인 화면을 연다
-2. F12 → Console 탭. 처음 붙여 넣을 때 경고가 뜨면 을 입력하고 Enter
+2. F12 → Console 탭. 처음 붙여 넣을 때 경고가 뜨면 `allow pasting`을 입력하고 Enter
 3. Ctrl+R로 새로고침 → 썸네일이 다 뜰 때까지 약 5초 기다린 뒤 아래 코드를 붙여 넣고 Enter → 표를 복사
 4. 3번을 3회 반복(재방문). 이어서 Network 탭의 Disable cache를 켜고 3회 더(첫 방문)
 
