@@ -146,28 +146,10 @@ export default function ImageDetail(p: Props) {
             onClick={p.preview}
             disabled={!image.src}
           />
-          {image.src && !p.guest && (
-            <button
-              type="button"
-              className="icon-button detail-copy-image"
-              aria-label={t('Copy image')}
-              title={t('Copy image')}
-              onClick={p.copyImage}
-            >
-              <Icon name="content_copy" size="20" />
-            </button>
-          )}
+          {/* One layer over the image: lock and heart on top, size and copy at the bottom.
+              Clicks pass through it to the image except on its buttons. */}
           {!p.guest && (
-            <>
-              <p className="detail-photo-info">
-                {t('Image dimensions and size', {
-                  width: image.width,
-                  height: image.height,
-                  size: new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(
-                    image.bytes / 1024,
-                  ),
-                })}
-              </p>
+            <div className="detail-overlay">
               <div className="detail-photo-actions">
                 {image.visibility === 'private' && (
                   <span
@@ -187,7 +169,29 @@ export default function ImageDetail(p: Props) {
                   toggle={p.toggleBookmark}
                 />
               </div>
-            </>
+              <div className="detail-photo-bottom">
+                <p className="detail-photo-info">
+                  {t('Image dimensions and size', {
+                    width: image.width,
+                    height: image.height,
+                    size: new Intl.NumberFormat(undefined, { maximumFractionDigits: 1 }).format(
+                      image.bytes / 1024,
+                    ),
+                  })}
+                </p>
+                {image.src && (
+                  <button
+                    type="button"
+                    className="icon-button detail-copy-image"
+                    aria-label={t('Copy image')}
+                    title={t('Copy image')}
+                    onClick={p.copyImage}
+                  >
+                    <Icon name="content_copy" size="20" />
+                  </button>
+                )}
+              </div>
+            </div>
           )}
         </div>
         {p.imageError && !image.deleting && (

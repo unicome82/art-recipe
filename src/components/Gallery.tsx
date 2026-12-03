@@ -170,8 +170,51 @@ export default function Gallery(p: Props) {
                   aria-label={t('View {{name}}', { name: imageName(tile) })}
                   aria-pressed={p.selectedId === tile.id}
                   onClick={() => p.select(tile)}
-                >
-                  <span className="tile-caption" aria-hidden="true">
+                />
+                {/* One layer over the image: marks and heart on top, caption at the bottom.
+                    Clicks pass through it to the tile except on the heart. */}
+                <div className="tile-overlay">
+                  <div className="tile-top">
+                    {/* The lock, then the admin's hidden mark. */}
+                    {(tile.visibility === 'private' || tile.hidden) && (
+                      <span className="tile-marks">
+                        {tile.visibility === 'private' && !tile.hidden && (
+                          <span
+                            role="img"
+                            aria-label={t(tile.thumbKey ? 'Private' : 'Private (only me)')}
+                          >
+                            <Icon name="lock" size="20" className="fill" />
+                          </span>
+                        )}
+                        {tile.hidden && (
+                          <span
+                            role="img"
+                            aria-label={t(
+                              tile.hidden === 'admin' ? 'Hidden by admin' : 'Hidden while stopped',
+                            )}
+                          >
+                            <Icon name="visibility_off" size="20" />
+                          </span>
+                        )}
+                      </span>
+                    )}
+                    {p.toggleBookmark && (
+                      <FavoriteButton
+                        className={
+                          'tile-bookmark ' + (p.bookmarks.includes(tile.id) ? 'bookmarked' : '')
+                        }
+                        active={p.bookmarks.includes(tile.id)}
+                        label={t(
+                          p.bookmarks.includes(tile.id)
+                            ? 'Remove {{name}} from favorites'
+                            : 'Add {{name}} to favorites',
+                          { name: imageName(tile) },
+                        )}
+                        toggle={() => p.toggleBookmark?.(tile.id)}
+                      />
+                    )}
+                  </div>
+                  <div className="tile-caption" aria-hidden="true">
                     <span className="tile-title">{imageName(tile)}</span>
                     {tile.group && (
                       <span className="tags">
@@ -179,46 +222,8 @@ export default function Gallery(p: Props) {
                       </span>
                     )}
                     {tile.deleting && <span>{t('Deletion incomplete')}</span>}
-                  </span>
-                </button>
-                {/* Top left: the lock, then the admin's hidden mark. */}
-                {(tile.visibility === 'private' || tile.hidden) && (
-                  <span className="tile-marks">
-                    {tile.visibility === 'private' && !tile.hidden && (
-                      <span
-                        role="img"
-                        aria-label={t(tile.thumbKey ? 'Private' : 'Private (only me)')}
-                      >
-                        <Icon name="lock" size="20" className="fill" />
-                      </span>
-                    )}
-                    {tile.hidden && (
-                      <span
-                        role="img"
-                        aria-label={t(
-                          tile.hidden === 'admin' ? 'Hidden by admin' : 'Hidden while stopped',
-                        )}
-                      >
-                        <Icon name="visibility_off" size="20" />
-                      </span>
-                    )}
-                  </span>
-                )}
-                {p.toggleBookmark && (
-                  <FavoriteButton
-                    className={
-                      'tile-bookmark ' + (p.bookmarks.includes(tile.id) ? 'bookmarked' : '')
-                    }
-                    active={p.bookmarks.includes(tile.id)}
-                    label={t(
-                      p.bookmarks.includes(tile.id)
-                        ? 'Remove {{name}} from favorites'
-                        : 'Add {{name}} to favorites',
-                      { name: imageName(tile) },
-                    )}
-                    toggle={() => p.toggleBookmark?.(tile.id)}
-                  />
-                )}
+                  </div>
+                </div>
               </article>
             )}
           />

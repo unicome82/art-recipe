@@ -535,8 +535,6 @@ textarea,
     // The box hugs the heart so its ink sits 8px from the top and right corner;
     // the margins cancel the glyph's own side bearing (2/24) and top bearing (about 1/9).
     &.tile-bookmark {
-      top: 0;
-      right: 0;
       width: auto;
       height: auto;
       padding: 8px;
@@ -783,20 +781,35 @@ textarea,
       transition: opacity var(--transition-duration) ease;
     }
   }
-  &-caption {
+  // The one layer over the image: a top row (marks, heart) and a bottom row (caption),
+  // each spread across with space-between and centered on its line.
+  &-overlay {
     position: absolute;
     inset: 0;
     @include flex-column;
-    justify-content: flex-end;
+    justify-content: space-between;
+    padding: 8px;
+    pointer-events: none;
+    @media (max-width: $mobile) {
+      padding: 0;
+    }
+  }
+  &-top,
+  &-caption {
+    @include flex-row($justify: space-between);
+  }
+  &-caption {
+    flex-direction: column;
+    align-items: flex-start;
     gap: 8px;
-    padding: 16px;
+    padding: 8px;
     color: $white;
     text-align: left;
-    text-transform: none;
-    letter-spacing: normal;
     opacity: 0;
     transition: opacity var(--transition-duration) ease;
-    pointer-events: none;
+    @media (max-width: $mobile) {
+      padding: 16px;
+    }
   }
   &-title {
     font-size: var(--text-body, 14px);
@@ -818,19 +831,14 @@ textarea,
       opacity: 1;
     }
   }
-  // Marks at the top left: the lock, then the admin's hidden mark.
+  // The lock, then the admin's hidden mark, at the top row's left.
   &-marks {
-    position: absolute;
-    top: 8px;
-    left: 8px;
     @include flex-row($gap: 4px);
-    // Wide screens: as tall as the heart's button so both sit on one centered line.
-    @media (width > $mobile) {
-      height: var(--icon-button-size, 32px);
-    }
     color: $favorite;
     text-shadow: $favorite-shadow;
-    pointer-events: none;
+    @media (max-width: $mobile) {
+      margin-left: 8px;
+    }
     > span {
       @include grid-center;
     }
@@ -839,7 +847,11 @@ textarea,
       overflow: visible;
     }
   }
+  // The heart takes the top row's right end and is the layer's only clickable part.
   &-bookmark {
+    position: static;
+    margin-left: auto;
+    pointer-events: auto;
     opacity: 0;
     &.bookmarked {
       opacity: 1;
@@ -975,11 +987,23 @@ textarea,
       border-radius: inherit;
     }
   }
-  &-copy-image {
+  // The one layer over the image: a top row (lock, heart) and a bottom row (size, copy),
+  // each spread across with space-between and centered on its line.
+  &-overlay {
     position: absolute;
-    right: 8px;
-    bottom: 8px;
+    inset: 0;
     z-index: 2;
+    @include flex-column;
+    justify-content: space-between;
+    padding: 8px;
+    pointer-events: none;
+  }
+  &-photo-bottom {
+    @include flex-row($gap: 4px, $justify: space-between);
+  }
+  &-copy-image {
+    margin-left: auto;
+    pointer-events: auto;
     border-radius: 4px; // Matches the size label at the bottom left.
     color: $white;
     @include sticky-surface($image-overlay);
@@ -997,16 +1021,9 @@ textarea,
     }
   }
   // Lock at the top-left as on thumbnails, heart at the top-right, centered on one line.
-  // The strip lets clicks through to the image except on the heart.
   &-photo-actions {
-    position: absolute;
-    top: 8px;
-    right: 8px;
-    left: 8px;
-    z-index: 2;
     @include flex-row($gap: 4px, $justify: space-between);
     color: $favorite;
-    pointer-events: none;
     > span {
       @include grid-center;
       text-shadow: $favorite-shadow;
@@ -1029,11 +1046,8 @@ textarea,
     }
   }
   &-photo-info {
-    position: absolute;
-    bottom: 8px;
-    left: 8px;
-    z-index: 2;
     padding: 2px 4px;
+    white-space: nowrap;
     border-radius: 4px;
     background: $image-overlay;
     color: $white;
