@@ -6,6 +6,7 @@ import { builderCategories, imageType, type ImageType, type Selection } from './
 import { parsePresets } from './presets';
 import { supabase } from './supabase';
 import { imageBucket, imagePath } from './uploadImage';
+import { clearPublicRequests, publicFilterOptions, publicPage } from './publicRequests';
 
 interface ImageRow {
   id: string;
@@ -317,16 +318,16 @@ export function usePublicFavorites(ids: string[] | null) {
   return { tiles, state, retry: () => setVersion((previous) => previous + 1) };
 }
 
-// One random order per visit; the server pages through it with this seed.
-const visitSeed =
-  typeof crypto.randomUUID === 'function' ? crypto.randomUUID() : String(Math.random()).slice(2);
-
 interface PublicRow extends ImageRow {
   sort_key: string;
 }
 
 /** Public images in the chosen order with the filters applied on the server, page by page. */
-export function usePublicGallery(sort: GallerySort, filters: Selection) {
+export function usePublicGallery(
+  userId: string | undefined,
+  sort: GallerySort,
+  filters: Selection,
+) {
   const query = JSON.stringify({ sort, filters });
   const [tiles, setTiles] = useState<GalleryTile[]>([]);
   const [options, setOptions] = useState<Selection>({});
@@ -343,23 +344,12 @@ export function usePublicGallery(sort: GallerySort, filters: Selection) {
     setState('loading');
   }
   useEffect(() => {
-    const controller = new AbortController();
-    async function load() {
-      try {
-        const { sort, filters } = JSON.parse(query) as { sort: GallerySort; filters: Selection };
-        const result = await supabase
-          ?.rpc('list_public_images', {
-            sort,
-            seed: visitSeed,
-            filters,
-            after_key: cursor?.key ?? null,
-            after_id: cursor?.id ?? null,
-          })
-          .abortSignal(controller.signal);
-        if (controller.signal.aborted) return;
-        if (!result || result.error || !Array.isArray(result.data))
-          throw new Error('Could not load public images');
-        const rows: PublicRow[] = result.data;
+    // Requests are shared through the cache, so a stale answer is ignored rather than aborted.
+    let active = true;
+    const { sort, filters } = JSON.parse(query) as { sort: GallerySort; filters: Selection };
+    publicPage<PublicRow>(userId, sort, filters, cursor).then(
+      (rows) => {
+        if (!active) return;
         setHasMore(rows.length > pageSize);
         const page = rows.slice(0, pageSize).map(asPublicTile);
         setTiles((previous) =>
@@ -370,25 +360,28 @@ export function usePublicGallery(sort: GallerySort, filters: Selection) {
         const last = rows[pageSize - 1];
         setNextCursor(last ? { id: last.id, key: last.sort_key } : null);
         setState('ready');
-      } catch {
-        if (!controller.signal.aborted) setState('error');
-      }
-    }
-    void load();
-    return () => controller.abort();
-  }, [cursor, version, query]);
+      },
+      () => {
+        if (active) setState('error');
+      },
+    );
+    return () => {
+      active = false;
+    };
+  }, [userId, cursor, version, query]);
   // The filter panel lists every option found among public images, not only loaded pages.
   useEffect(() => {
-    const controller = new AbortController();
-    void supabase
-      ?.rpc('list_public_image_filters')
-      .abortSignal(controller.signal)
-      .then((result) => {
-        if (!result.error && result.data && typeof result.data === 'object')
-          setOptions(result.data as Selection);
-      });
-    return () => controller.abort();
-  }, [version]);
+    let active = true;
+    publicFilterOptions(userId).then(
+      (found) => {
+        if (active) setOptions(found);
+      },
+      () => undefined,
+    );
+    return () => {
+      active = false;
+    };
+  }, [userId, version]);
   return {
     tiles,
     options,
@@ -400,10 +393,12 @@ export function usePublicGallery(sort: GallerySort, filters: Selection) {
       setCursor(nextCursor);
     },
     retry: () => {
+      clearPublicRequests();
       setState('loading');
       setVersion((previous) => previous + 1);
     },
     refresh: () => {
+      clearPublicRequests();
       setCursor(null);
       setVersion((previous) => previous + 1);
     },

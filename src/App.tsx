@@ -2,7 +2,7 @@ import { createPortal } from 'react-dom';
 import Toast from './components/Toast';
 import { useTranslation } from 'react-i18next';
 import Icon from './components/Icon';
-import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
+import { Suspense, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import catalog from 'virtual:prompt-catalog';
 import Header from './components/Header';
 import { LoadingMark } from './components/Logo';
@@ -15,9 +15,6 @@ import Filter, { SelectedFilters } from './components/Filter';
 import SelectionSummary from './components/SelectionSummary';
 import ImageDetail from './components/ImageDetail';
 import ImagePreview from './components/ImagePreview';
-import UploadImage from './components/UploadImage';
-import Presets from './components/promptbuilder/Presets';
-import Builder from './components/promptbuilder/Builder';
 import {
   builderCategories,
   isCustomOption,
@@ -51,6 +48,12 @@ import { useNearViewport } from './utils/useNearViewport';
 import { useSignedThumbnail } from './utils/signedThumbnails';
 import { useFavorites } from './utils/useFavorites';
 import { readViewState, writeViewState } from './utils/urlState';
+import { lazyChunk } from './utils/reloadOnStaleChunk';
+
+// Screens opened on demand load separately, so the gallery's own code arrives first.
+const Builder = lazyChunk(() => import('./components/promptbuilder/Builder'));
+const UploadImage = lazyChunk(() => import('./components/UploadImage'));
+const Presets = lazyChunk(() => import('./components/promptbuilder/Presets'));
 // Image storage counted toward the plan: every saved image with its thumbnail.
 function storageUsed(tiles: { bytes: number }[]) {
   return tiles.reduce((total, tile) => total + tile.bytes, 0);
@@ -160,7 +163,7 @@ export default function App({
   const images = useImageGallery(userId);
   // Mirrors the panel's filters for the server query; set after the filters are computed below.
   const [publicFilters, setPublicFilters] = useState<Selection>({});
-  const publicGallery = usePublicGallery(gallerySort, publicFilters);
+  const publicGallery = usePublicGallery(userId, gallerySort, publicFilters);
   const [loadMoreArea, setLoadMoreArea] = useState<HTMLDivElement | null>(null);
   const nearLoadMore = useNearViewport(loadMoreArea, 800);
   const { hasMore: publicHasMore, state: publicState, more: loadMorePublic } = publicGallery;
@@ -168,6 +171,17 @@ export default function App({
   useEffect(() => {
     if (nearLoadMore && publicHasMore && publicState === 'ready') loadMorePublic();
   }, [nearLoadMore, publicHasMore, publicState]);
+  // Fetch the on-demand screens once the first gallery page is in, ahead of their first use.
+  useEffect(() => {
+    // Signed out, these buttons open sign-in instead.
+    if (publicState !== 'ready' || !userId) return;
+    const timer = window.setTimeout(() => {
+      void Builder.preload();
+      void UploadImage.preload();
+      void Presets.preload();
+    }, 1000);
+    return () => window.clearTimeout(timer);
+  }, [publicState === 'ready', userId]);
   const favorites = usePublicFavorites(onlySaved && favoriteIds.ready ? bookmarks : null);
   const ownedById = new Map(images.tiles.map((tile) => [tile.id, tile]));
   const publicIds = new Set(publicGallery.tiles.map((tile) => tile.id));
@@ -640,53 +654,55 @@ export default function App({
             </div>
           )}
           {promptView ? (
-            <Presets
-              presets={presets.visiblePresets}
-              loadState={presets.loadState}
-              retry={presets.retry}
-              localCount={presets.localCount}
-              importing={presets.importing}
-              importLocal={presets.importLocal}
-              catalog={catalog}
-              upload={(promptId) => setUpload({ promptId })}
-              edit={(preset) => {
-                draft.startEdit(preset);
-                setComposerOpen(true);
-              }}
-              remove={async (id) => {
-                const removed = await presets.remove(id);
-                if (removed && selected?.promptId === id) setSelectedId(null);
-                return removed;
-              }}
-              copy={copy}
-              gallery={(promptId) => {
-                const belongs = promptId
-                  ? (tile: GalleryTile) => tile.promptId === promptId
-                  : unassigned;
-                const tiles = promptTiles.filter(belongs);
-                if (!tiles.length) return null;
-                return (
-                  <Gallery
-                    largeThumbnails={largeThumbnails}
-                    groups={[
-                      {
-                        id: 'all',
-                        label: '',
-                        tiles,
-                      },
-                    ]}
-                    bookmarks={bookmarks}
-                    selectedId={selected && belongs(selected) ? selected.id : undefined}
-                    emptyMessage="No images"
-                    select={(tile) => {
-                      if (compact) setBuilder(false);
-                      setSelectedId(tile.id);
-                    }}
-                    toggleBookmark={userId ? toggleBookmark : undefined}
-                  />
-                );
-              }}
-            />
+            <Suspense fallback={<LoadingMark label={t('Loading gallery…')} screen />}>
+              <Presets
+                presets={presets.visiblePresets}
+                loadState={presets.loadState}
+                retry={presets.retry}
+                localCount={presets.localCount}
+                importing={presets.importing}
+                importLocal={presets.importLocal}
+                catalog={catalog}
+                upload={(promptId) => setUpload({ promptId })}
+                edit={(preset) => {
+                  draft.startEdit(preset);
+                  setComposerOpen(true);
+                }}
+                remove={async (id) => {
+                  const removed = await presets.remove(id);
+                  if (removed && selected?.promptId === id) setSelectedId(null);
+                  return removed;
+                }}
+                copy={copy}
+                gallery={(promptId) => {
+                  const belongs = promptId
+                    ? (tile: GalleryTile) => tile.promptId === promptId
+                    : unassigned;
+                  const tiles = promptTiles.filter(belongs);
+                  if (!tiles.length) return null;
+                  return (
+                    <Gallery
+                      largeThumbnails={largeThumbnails}
+                      groups={[
+                        {
+                          id: 'all',
+                          label: '',
+                          tiles,
+                        },
+                      ]}
+                      bookmarks={bookmarks}
+                      selectedId={selected && belongs(selected) ? selected.id : undefined}
+                      emptyMessage="No images"
+                      select={(tile) => {
+                        if (compact) setBuilder(false);
+                        setSelectedId(tile.id);
+                      }}
+                      toggleBookmark={userId ? toggleBookmark : undefined}
+                    />
+                  );
+                }}
+              />
+            </Suspense>
           ) : galleryState !== 'ready' && galleryTiles.length === 0 ? (
             <div className="empty-state">
               {galleryState === 'loading' ? (
@@ -887,55 +903,59 @@ export default function App({
         )}
       </div>
       {upload && (
-        <UploadImage
-          initialPromptId={upload.promptId}
-          uploadPrefix={uploadPrefix || automaticPrefix}
-          existingFileNames={images.tiles.map((tile) => tile.fileName)}
-          close={() => {
-            setUpload(null);
-            images.refresh();
-            publicGallery.refresh();
-          }}
-          saved={() => {
-            setUpload(null);
-            images.refresh();
-            publicGallery.refresh();
-            showToast('Upload complete.');
-          }}
-          usedBytes={images.state === 'ready' ? storageUsed(images.tiles) : undefined}
-          promptState={presets.loadState}
-          retryPrompts={presets.retry}
-          prompts={promptChoices}
-        />
+        <Suspense fallback={null}>
+          <UploadImage
+            initialPromptId={upload.promptId}
+            uploadPrefix={uploadPrefix || automaticPrefix}
+            existingFileNames={images.tiles.map((tile) => tile.fileName)}
+            close={() => {
+              setUpload(null);
+              images.refresh();
+              publicGallery.refresh();
+            }}
+            saved={() => {
+              setUpload(null);
+              images.refresh();
+              publicGallery.refresh();
+              showToast('Upload complete.');
+            }}
+            usedBytes={images.state === 'ready' ? storageUsed(images.tiles) : undefined}
+            promptState={presets.loadState}
+            retryPrompts={presets.retry}
+            prompts={promptChoices}
+          />
+        </Suspense>
       )}
       {composerOpen && (
-        <Builder
-          catalog={draft.catalog}
-          visibleCatalog={visibleCatalog}
-          settings={builderOptions}
-          paid={paid}
-          saveSettings={saveBuilderOptions}
-          hasDraft={draft.hasDraft}
-          resetDraft={() => draft.reset()}
-          filterCatalog={filterCatalog}
-          pending={draft.pendingChoices}
-          pendingSelection={draft.pendingSelection}
-          choosePending={draft.choosePending}
-          applyPending={draft.applyPending}
-          selection={draft.selection}
-          toggle={draft.toggle}
-          removeOption={draft.removeOption}
-          fields={draft.fields}
-          setFields={draft.setFields}
-          photo={draft.photo}
-          type={draft.type}
-          setType={draft.setType}
-          close={closeComposer}
-          mockupPrompt={draft.mockupPrompt}
-          copy={copy}
-          save={saveDraft}
-          editing={Boolean(draft.editingId)}
-        />
+        <Suspense fallback={null}>
+          <Builder
+            catalog={draft.catalog}
+            visibleCatalog={visibleCatalog}
+            settings={builderOptions}
+            paid={paid}
+            saveSettings={saveBuilderOptions}
+            hasDraft={draft.hasDraft}
+            resetDraft={() => draft.reset()}
+            filterCatalog={filterCatalog}
+            pending={draft.pendingChoices}
+            pendingSelection={draft.pendingSelection}
+            choosePending={draft.choosePending}
+            applyPending={draft.applyPending}
+            selection={draft.selection}
+            toggle={draft.toggle}
+            removeOption={draft.removeOption}
+            fields={draft.fields}
+            setFields={draft.setFields}
+            photo={draft.photo}
+            type={draft.type}
+            setType={draft.setType}
+            close={closeComposer}
+            mockupPrompt={draft.mockupPrompt}
+            copy={copy}
+            save={saveDraft}
+            editing={Boolean(draft.editingId)}
+          />
+        </Suspense>
       )}
       <dialog
         ref={modalRef}

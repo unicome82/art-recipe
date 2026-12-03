@@ -1,3 +1,5 @@
+import { lazy, type ComponentType } from 'react';
+
 const reloadKey = 'my-studio-chunk-reload';
 
 // After a deploy, a page opened earlier asks for code files that no longer exist,
@@ -25,4 +27,12 @@ export function loadFreshChunk<T>(load: () => Promise<T>): Promise<T> {
       return new Promise<T>(() => {});
     },
   );
+}
+
+/** A component loaded on first use, with `preload` to fetch it ahead of that. */
+// Any props, as React.lazy accepts.
+export function lazyChunk<T extends ComponentType<any>>(load: () => Promise<{ default: T }>) {
+  let pending: Promise<{ default: T }> | undefined;
+  const preload = () => (pending ??= loadFreshChunk(load));
+  return Object.assign(lazy(preload), { preload });
 }

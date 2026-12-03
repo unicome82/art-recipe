@@ -1,11 +1,15 @@
-import { useEffect, useId, useRef, useState, type FormEvent } from 'react';
+import { Suspense, useEffect, useId, useRef, useState, type FormEvent } from 'react';
 import { useTranslation } from 'react-i18next';
 import Icon from './Icon';
-import PlanDialog from './PlanDialog';
-import InviteCodes, { type InviteCodesHandle } from './InviteCodes';
+import type { InviteCodesHandle } from './InviteCodes';
 import { supabase } from '../utils/supabase';
 import { freePlan } from '../utils/plans';
+import PlanDialog from './PlanDialog';
 import PasswordDialog, { type PasswordDialogHandle } from './PasswordDialog';
+import { lazyChunk } from '../utils/reloadOnStaleChunk';
+
+// Invite management is for the admin only, so others never download it.
+const InviteCodes = lazyChunk(() => import('./InviteCodes'));
 import { deleteMyAccount } from '../utils/account';
 import {
   filenamePrefix,
@@ -375,7 +379,11 @@ export default function AccountMenu({
       </dialog>
       <PlanDialog ref={planDialog} current="free" />
       {emailLogin && <PasswordDialog ref={passwordDialog} email={email} />}
-      {admin && <InviteCodes ref={inviteCodes} />}
+      {admin && (
+        <Suspense fallback={null}>
+          <InviteCodes ref={inviteCodes} />
+        </Suspense>
+      )}
     </>
   );
 }

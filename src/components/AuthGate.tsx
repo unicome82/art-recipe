@@ -17,6 +17,7 @@ import { clearSavedInviteCode, savedInviteCode, takeInviteFromAddress } from '..
 import { minPasswordLength } from '../utils/password';
 import { looksLikeEmail } from '../utils/email';
 import { loadFreshChunk } from '../utils/reloadOnStaleChunk';
+import { prefetchPublicGallery } from '../utils/publicRequests';
 import type { SignInAction } from '../App';
 
 // Start loading the gallery code now, alongside the session and membership checks.
@@ -290,6 +291,10 @@ export default function AuthGate() {
       }
       if (event === 'INITIAL_SESSION') {
         setLoading(false);
+        // The gallery list does not wait for the membership check or the gallery code.
+        // Deferred: Supabase calls inside this callback can wait on the auth lock.
+        if (!recoveringFlag() && !resetPending)
+          window.setTimeout(() => prefetchPublicGallery(next?.user.id));
         if (!next && (callbackError || callbackCode)) {
           setLinkFailed(true);
           setMode('signin');

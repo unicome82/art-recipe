@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import Icon from './Icon';
+import { changeLanguage } from '../i18n';
 
 export default function LanguageMenu() {
   const { t, i18n } = useTranslation();
@@ -114,7 +115,7 @@ export default function LanguageMenu() {
               lang={code}
               tabIndex={-1}
               onClick={() => {
-                void i18n.changeLanguage(code);
+                void changeLanguage(code);
                 setOpen(false);
                 trigger.current?.focus();
               }}
