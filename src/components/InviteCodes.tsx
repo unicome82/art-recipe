@@ -250,7 +250,7 @@ const InviteCodes = forwardRef<InviteCodesHandle>(function InviteCodes(_, ref) {
             wrapping as needed, and the toggle stays at the right end. */}
         <div className="invite-row invite-member-row">
           <div className="invite-member-main">
-            <Icon name="person" size="20" className="invite-avatar" />
+            <Icon name="person" size="20" className="fill invite-avatar" />
             {/* Stopped is the account's state, not the code's: a plain tag before it. */}
             {member.suspended_at && <span className="invite-account-tag">{t('Stopped')}</span>}
             <strong className="invite-email">{member.email}</strong>
