@@ -9,7 +9,8 @@
 | Supabase Storage             | 비공개 `my-studio-images` 버킷에 WebP 저장본과 썸네일 보관                                          | 마이그레이션 실행 확인. 실제 환경 업로드 검증 필요                                |
 | Google Cloud OAuth           | Art Recipe Google 로그인                                                                            | OAuth 클라이언트와 Supabase 연동, 로그인 확인                                     |
 | Gmail SMTP / Resend          | Supabase Auth의 가입 확인·비밀번호 재설정 메일 발송                                                 | 베타는 서비스용 Gmail 앱 비밀번호로 연결. 정식 운영 시 도메인과 Resend로 교체     |
-| jsDelivr                     | Pretendard 글꼴과 Material Symbols 아이콘 제공                                                      | 프런트엔드에서 사용 중                                                            |
+| jsDelivr                     | Pretendard 글꼴 제공 (dynamic subset)                                                               | 프런트엔드에서 사용 중                                                            |
+| Google Fonts                 | Material Symbols 아이콘 제공 (쓰는 아이콘만 `icon_names`로 요청)                                    | 프런트엔드에서 사용 중                                                            |
 | npm Registry                 | 개발·배포 빌드의 npm 의존성 배포                                                                    | 빌드 시 사용                                                                      |
 
 ## 이미지 변환과 비용
@@ -33,7 +34,8 @@ Cloudflare R2·Workers·Images 설정은 이전 업로드 구현에 해당합니
 | Google OAuth 클라이언트 이름                                          | `My Studio Web`                                                                                 |
 | Supabase 비공개 이미지 버킷                                           | `my-studio-images`                                                                              |
 | Resend 대시보드 / SMTP                                                | [resend.com](https://resend.com/) · `smtp.resend.com:587`                                       |
-| 글꼴·아이콘 CDN                                                       | [cdn.jsdelivr.net](https://cdn.jsdelivr.net/)                                                   |
+| 글꼴 CDN                                                              | [cdn.jsdelivr.net](https://cdn.jsdelivr.net/)                                                   |
+| 아이콘 CDN                                                            | [fonts.googleapis.com](https://fonts.googleapis.com/) · fonts.gstatic.com                       |
 | 패키지 레지스트리                                                     | [registry.npmjs.org](https://registry.npmjs.org/)                                               |
 
 프로젝트 주소와 콜백 URL은 공유 가능한 식별자입니다. 비공개 이미지의 서명 URL, DB 연결 문자열·비밀번호, `service_role` 키, OAuth Client Secret, Resend API 키는 문서에 기록하지 않습니다. Supabase Publishable Key는 공개용이며 여기에는 Cloudflare Pages 변수 이름만 적습니다.

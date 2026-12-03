@@ -7,8 +7,8 @@
 - `src/main.tsx`는 `src/styles/style.scss` 하나만 import한다. 프로젝트 `@use` 대상은 variable·mixin·reset로 한정하고, style은 common·layout을 `@forward`로 조합한다. 부모·자식·상태·의사 요소는 SCSS 중첩과 `&`로 작성하되 기존 선택자의 범위·우선순위를 유지한다.
 - 기존 담당 규칙을 수정하고 파일 끝에 덮어쓰기 규칙을 누적하지 않는다. 반응형 규칙은 담당 선택자 내부의 @media로 모은다. 미사용 코드·선택자·토큰·믹스인, 과도한 중첩과 `!important`를 피한다.
 - 공통 버튼은 `primary`, `secondary`, `icon-button`, 메뉴는 `dropdown-menu`, `dropdown-option` 클래스를 재사용한다. 컴포넌트별 스타일 파일은 두지 않고 common의 공통 클래스와 구역별 중첩 규칙을 재사용한다. 반응형 판별은 `useMediaQuery`를 공유한다.
-- 아이콘은 `Icon.tsx`와 버전 고정 jsDelivr Material Symbols Outlined를 사용한다. 로컬 아이콘이나 별도 라이브러리를 추가하지 않는다. 심볼 크기는 size="20" 형식의 속성, 굵기는 w200·w300 클래스, 채움은 fill 클래스로 관리한다. 아이콘의 inline width·height는 사용하지 않는다. 모바일 심볼은 최소 20px, 아이콘 버튼은 36×36px이다.
-- Pretendard는 버전 고정 CDN을 사용한다. UI 문구는 i18next와 `src/locales/en.ts`, `ko.ts`에서 관리한다. 언어 변경으로 영문 프롬프트·경로·ID·사용자 입력·파일명을 바꾸지 않는다.
+- 아이콘은 `Icon.tsx`와 Google Fonts Material Symbols Outlined를 `icon_names`로 쓰는 아이콘만 받아 사용한다(축 opsz 20..48·wght 200..400·FILL 0..1, display=block). 아이콘을 추가·삭제하면 `IconName`과 `index.html`의 `icon_names`(알파벳순)를 함께 고치고 `scripts/icons.test.ts`로 확인하며, 다른 굵기가 필요하면 wght 범위를 넓힌다. 로컬 아이콘이나 별도 라이브러리를 추가하지 않는다. 심볼 크기는 size="20" 형식의 속성, 굵기는 w200·w300 클래스, 채움은 fill 클래스로 관리한다. 아이콘의 inline width·height는 사용하지 않는다. 모바일 심볼은 최소 20px, 아이콘 버튼은 36×36px이다.
+- Pretendard는 버전 고정 jsDelivr의 `pretendard-dynamic-subset.css`(필요한 글자 묶음만 받음)를 사용한다. UI 문구는 i18next와 `src/locales/en.ts`, `ko.ts`에서 관리한다. 언어 변경으로 영문 프롬프트·경로·ID·사용자 입력·파일명을 바꾸지 않는다.
 - `reference/**/prompt.md`가 옵션 ID·카테고리·표시명과 상세 설명의 단일 원본이다. UI 작업 중 원문·레퍼런스 이미지를 변경하거나 복제하지 않는다. 각 원본 MD는 Style ID 아래에 `Cue` 한 줄(대표 스타일은 35단어·그 외 20단어 이내 긍정문, 해당 카테고리 범위의 결정적 규칙·수치)을 두고, 생성 프롬프트에는 Cue만 쓰고(형식은 `PROMPT-BUILDER.md` 4장) 나머지 본문은 보관만 하며, 파일 읽기 지시·경로를 출력하지 않는다. 옵션 셋팅 상태는 `PROMPT-BUILDER.md` 상단의 “옵션 셋팅 상태”에 적는다. “진행 중”이면 사용자 승인 범위에서 원본 MD를 수정하고, “완료”로 바뀐 뒤에는 원본 MD를 변경하지 않는다. 저장 설정에는 본문을 복제하지 않는다. 이미지 생성은 별도 사용자 요청이 있을 때만 진행한다.
 
 ## 공통 디자인
