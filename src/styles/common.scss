@@ -2526,7 +2526,7 @@ textarea,
     justify-items: center;
     min-height: 120px;
     gap: 16px;
-    padding: 20px 12px;
+    padding: 20px;
     border: 1px dashed $input-border;
     border-radius: 8px;
     background: $gray-50;
@@ -2542,6 +2542,11 @@ textarea,
     &-buttons {
       @include flex-row($gap: 8px);
       justify-self: stretch;
+      // On PC the pair spans half the box, centered.
+      @media (width > $mobile) {
+        justify-self: center;
+        width: 50%;
+      }
       > * {
         flex: 1;
         min-width: 0;
