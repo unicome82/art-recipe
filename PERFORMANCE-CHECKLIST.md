@@ -10,7 +10,7 @@
 - [x] 첫 방문·재방문 (모바일 첫 이미지 2.6s → 1.7s, PC 3.5s → 1.6s)
 - [x] 네트워크: 요청 28–32개, 첫 방문 5.1–5.7MB (Material Symbols 3.9MB)
 - [x] 느린 4G + CPU 4배: 모바일 첫 이미지 6.0s, 네트워크 종료 27s
-- [ ] 로그인 상태 측정 — 👤 계정 필요
+- [ ] 로그인 상태 측정 — 👤 계정 필요 (방법: 아래 "로그인 상태 측정 방법")
 
 ## 2단계: 첫 화면 코드 크기 ✅
 
@@ -239,3 +239,49 @@
 
 - [x] 1단계와 같은 조건 재측정·전후 비교표
 - [x] 검증(format·test·build) 후 main 배포
+
+## 로그인 상태 측정 방법 (👤 PC Chrome)
+
+> 비밀번호를 공유하지 않고 본인 브라우저에서 잰다. 결과 표만 에이전트에게 붙여 넣는다.
+
+1. PC Chrome에서 https://artrecipe.pages.dev 에 로그인하고 메인 화면을 연다
+2. F12 → Console 탭. 처음 붙여 넣을 때 경고가 뜨면 을 입력하고 Enter
+3. Ctrl+R로 새로고침 → 썸네일이 다 뜰 때까지 약 5초 기다린 뒤 아래 코드를 붙여 넣고 Enter → 표를 복사
+4. 3번을 3회 반복(재방문). 이어서 Network 탭의 Disable cache를 켜고 3회 더(첫 방문)
+
+```js
+(() => {
+  const all = performance.getEntriesByType('resource');
+  const find = (text) => all.filter((e) => e.name.includes(text));
+  const sec = (ms) => (ms / 1000).toFixed(1) + 's';
+  const signs = find('/object/sign/').filter((e) => e.initiatorType !== 'img');
+  const mine = find('/object/sign/').filter((e) => e.initiatorType === 'img');
+  const bundles = find('public-image?ids=');
+  const singles = find('public-image?id=');
+  const app = all.find((e) => /\/App-[^/]+\.js/.test(e.name));
+  const member = find('rpc/studio_membership')[0];
+  const list = find('/rest/v1/images')[0] ?? find('rpc/list_public_images')[0];
+  const ends = (list) => list.map((e) => e.responseEnd);
+  const done = [...ends(mine), ...ends(bundles)];
+  console.table({
+    '1 내 썸네일 서명 요청(1이면 정상)': signs.length,
+    '2 인증 다운로드(0이면 정상)': find('/object/authenticated/').length,
+    '3 공개 썸네일 묶음 / 단건 요청': `${bundles.length} / ${singles.length}`,
+    '4 받은 내 썸네일 수': mine.length,
+    '5 첫 썸네일 도착': done.length ? sec(Math.min(...done)) : '-',
+    '6 화면 썸네일 모두 도착': done.length ? sec(Math.max(...done)) : '-',
+    '7 회원 확인 시작': member ? sec(member.startTime) : '-',
+    '8 App.js 시작 / 도착': app ? `${sec(app.startTime)} / ${sec(app.responseEnd)}` : '-',
+    '9 내 이미지 목록 요청 시작': list ? sec(list.startTime) : '-',
+  });
+})();
+```
+
+| 줄                        | 정상 기준                                   | 확인 대상 |
+| ------------------------- | ------------------------------------------- | --------- |
+| 1 서명 요청               | 1 (내 이미지 100장마다 1)                   | ⑪         |
+| 2 인증 다운로드           | 0                                           | ⑪         |
+| 3 묶음 / 단건             | 묶음 1개 이상, 단건 0                       | ⑩         |
+| 5·6 썸네일 도착           | 작을수록 좋음(묶음은 묶음 전체가 끝난 시각) | ⑥⑧⑩⑪      |
+| 7·8 회원 확인·App.js 시작 | 두 시작 시각이 0.1–0.2s 안                  | ⑥         |
+| 9 목록 요청 시작          | 8의 App.js 도착보다 이르거나 비슷           | ⑧         |
