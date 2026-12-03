@@ -80,7 +80,10 @@
 - [x] 1. Performance Advisor — Errors 0 · Warnings 0 · Info 3, **조치 불필요**
   - Unindexed foreign keys `studio_members.invite_code`: 초대코드 삭제 때만 쓰이고 회원 수가 적어 영향 없음
   - Unused Index `images`·`favorites`: 프롬프트 삭제(`images_prompt_id`)·이미지 삭제(`favorites_image_id`)처럼 드문 작업용이라 "미사용"으로 보임 → 데이터가 늘면 필요하므로 유지
-- [ ] 2. Security Advisor
+- [ ] 2. Security Advisor — WARN 40개 분류
+  - 의도된 것(유지): 공개 목록·초대코드 확인(`anon`), 로그인 사용자 기능·관리자 함수(모두 `require_studio_admin` 확인), RLS 정책 보조 함수(`can_access_studio_image` 등)
+  - 권한 회수: `rls_auto_enable()`, 예전 6인자 `begin_image_upload` → `202612030002_revoke_unused_function_access.sql` 👤 SQL Editor 실행 대기
+  - 유출 비밀번호 보호 꺼짐 → 👤 Authentication 설정 (Pro 플랜 전용이면 보류)
 - [ ] 3. 쿼리 시간
 - [ ] 4. public-image Edge Function (외부 측정은 5단계 참고)
 - [ ] 5. Free 플랜 한도 대비 사용량
