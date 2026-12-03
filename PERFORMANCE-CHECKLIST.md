@@ -56,7 +56,7 @@
 - [x] Supabase 첫 연결 미리 열기(preconnect) 없음, 요청 주소마다 preflight 1회(1시간 캐시)
 - [x] 로그인 시 내 이미지는 이미지마다 인증 다운로드 + preflight → 5단계에서 확인
 
-## 4단계: Supabase DB·서버 ✅ (👤 SQL 실행·비밀번호 보호 설정 남음)
+## 4단계: Supabase DB·서버 ✅ (👤 비밀번호 보호 설정 남음)
 
 > 확인 위치: [Supabase 대시보드](https://supabase.com/dashboard/project/khnnhoyukvftflhwylqu) 왼쪽 메뉴 기준. 결과(경고 이름·숫자)만 알려 주면 해석·수정은 에이전트가 한다.
 
@@ -82,7 +82,7 @@
   - Unused Index `images`·`favorites`: 프롬프트 삭제(`images_prompt_id`)·이미지 삭제(`favorites_image_id`)처럼 드문 작업용이라 "미사용"으로 보임 → 데이터가 늘면 필요하므로 유지
 - [ ] 2. Security Advisor — WARN 40개 분류
   - 의도된 것(유지): 공개 목록·초대코드 확인(`anon`), 로그인 사용자 기능·관리자 함수(모두 `require_studio_admin` 확인), RLS 정책 보조 함수(`can_access_studio_image` 등)
-  - 권한 회수: `rls_auto_enable()`, 예전 6인자 `begin_image_upload` → `202612030002_revoke_unused_function_access.sql` 👤 SQL Editor 실행 대기
+  - 권한 회수: `rls_auto_enable()`, 예전 6인자 `begin_image_upload` → `202612030002_revoke_unused_function_access.sql` ✅ 실행 완료(2026-12-03)
   - 유출 비밀번호 보호 꺼짐 → 👤 Authentication 설정 (Pro 플랜 전용이면 보류)
 - [x] 3. 쿼리 시간 — **DB는 빠름**: `list_public_images` 평균 8–11ms·최대 222ms, 캐시 적중 99.94%
   - 브라우저에서 잰 목록 응답 1.0–1.7s 중 DB는 약 1%. 나머지는 서버까지 거리·연결·API 처리
