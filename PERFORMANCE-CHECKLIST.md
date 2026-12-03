@@ -70,11 +70,11 @@
 
 ### 순서대로 할 일
 
-1. **Performance Advisor**: 왼쪽 메뉴 Advisors → Performance Advisor → 목록의 경고 이름·대상(테이블·함수)을 복사
-2. **Security Advisor**: 같은 메뉴의 Security Advisor → ERROR·WARN 항목 이름·대상을 복사
-3. **쿼리 시간**: Reports → Query Performance → 검색창에 `list_public_images`, `list_studio_images`, `studio_membership`을 차례로 입력 → 각각 Mean time·Max time·Calls 기록
-4. **Edge Function**: Edge Functions → `public-image` → Invocations(또는 Logs) 탭 → 최근 요청의 Execution time 대략 범위(예: 300–1500ms)와 오류 수 기록
-5. **사용량**: 조직 Settings → Usage → Egress·Storage size·Edge Function Invocations·Database size의 사용량/한도 기록
+1. **Performance Advisor** (https://supabase.com/dashboard/project/khnnhoyukvftflhwylqu/advisors/performance): 왼쪽 메뉴 Advisors → Performance Advisor → 목록의 경고 이름·대상(테이블·함수)을 복사
+2. **Security Advisor** (https://supabase.com/dashboard/project/khnnhoyukvftflhwylqu/advisors/security): 같은 메뉴의 Security Advisor → ERROR·WARN 항목 이름·대상을 복사
+3. **쿼리 시간** (https://supabase.com/dashboard/project/khnnhoyukvftflhwylqu/advisors/query-performance): Reports → Query Performance → 검색창에 `list_public_images`, `list_studio_images`, `studio_membership`을 차례로 입력 → 각각 Mean time·Max time·Calls 기록
+4. **Edge Function** (https://supabase.com/dashboard/project/khnnhoyukvftflhwylqu/functions/public-image/invocations): Edge Functions → `public-image` → Invocations(또는 Logs) 탭 → 최근 요청의 Execution time 대략 범위(예: 300–1500ms)와 오류 수 기록
+5. **사용량** (https://supabase.com/dashboard/org/_/usage): 조직 Settings → Usage → Egress·Storage size·Edge Function Invocations·Database size의 사용량/한도 기록
 6. 위 결과를 에이전트에게 붙여 넣기 → 해석·수정·체크리스트 반영
 
 - [ ] 1. Performance Advisor
