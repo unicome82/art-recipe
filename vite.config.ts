@@ -24,6 +24,8 @@ function catalog(dir = 'reference'): { category?: string; id?: string; cue?: str
 }
 export default defineConfig({
   base: './',
+  // The WebP worker loads its encoder in separate chunks.
+  worker: { format: 'es' },
   plugins: [
     react(),
     {

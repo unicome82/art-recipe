@@ -6,7 +6,7 @@ import Icon from './Icon';
 import ImagePromptField from './ImagePromptField';
 import { freePlan } from '../utils/plans';
 import { imageFormats, maxUploadBytes } from '../utils/uploadLimits';
-import { uploadImage } from '../utils/uploadImage';
+import { previewUrl, uploadImage } from '../utils/uploadImage';
 import { mobileQuery, useMediaQuery } from '../utils/useMediaQuery';
 
 interface Props {
@@ -74,9 +74,17 @@ const uploadErrors: Record<string, string> = {
 function UploadThumbnail({ file }: { file: File }) {
   const [src, setSrc] = useState('');
   useLayoutEffect(() => {
-    const url = URL.createObjectURL(file);
-    setSrc(url);
-    return () => URL.revokeObjectURL(url);
+    let active = true;
+    let url = '';
+    void previewUrl(file).then((preview) => {
+      url = preview;
+      if (active) setSrc(preview);
+      else URL.revokeObjectURL(preview);
+    });
+    return () => {
+      active = false;
+      if (url) URL.revokeObjectURL(url);
+    };
   }, [file]);
   return src ? <img src={src} alt="" /> : null;
 }
