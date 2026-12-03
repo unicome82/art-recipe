@@ -898,9 +898,14 @@ textarea,
     }
   }
 }
+// Turns about the vertical axis like a coin, so the mark stays upright as the logo's sparkle;
+// the sparkle is symmetric, so half a turn loops seamlessly.
 @keyframes sparkle-spin {
+  from {
+    transform: perspective(160px) rotateY(0);
+  }
   to {
-    transform: rotate(180deg);
+    transform: perspective(160px) rotateY(180deg);
   }
 }
 @keyframes sparkle-pulse {
