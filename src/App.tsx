@@ -48,15 +48,8 @@ import { optionLabelKey } from './utils/optionChoices';
 import { usePresets } from './utils/usePresets';
 import { supabase } from './utils/supabase';
 import { useNearViewport } from './utils/useNearViewport';
+import { useFavorites } from './utils/useFavorites';
 import { readViewState, writeViewState } from './utils/urlState';
-function storedBookmarks(key: string): string[] {
-  try {
-    const data = JSON.parse(localStorage.getItem(key) ?? '[]');
-    return Array.isArray(data) ? data.filter((x) => typeof x === 'string') : [];
-  } catch {
-    return [];
-  }
-}
 // Image storage counted toward the plan: every saved image with its thumbnail.
 function storageUsed(tiles: { bytes: number }[]) {
   return tiles.reduce((total, tile) => total + tile.bytes, 0);
@@ -96,7 +89,6 @@ export default function App({
     if (userId && initialAction) onInitialActionHandled();
   }, [userId, initialAction, onInitialActionHandled]);
   const automaticPrefix = userId ? automaticFilenamePrefix(userId) : '';
-  const bookmarkKey = `my-studio-bookmarks:${userId}`;
   const { t } = useTranslation();
   const [copyFallback, setCopyFallback] = useState('');
   const [builderWidth, setBuilderWidth] = useState(280);
@@ -159,12 +151,11 @@ export default function App({
   const [onlySaved, setOnlySaved] = useState(
     initialAction === 'favorites' || restored.view === 'favorites',
   );
-  const [bookmarks, setBookmarks] = useState(() => {
-    const saved = storedBookmarks(bookmarkKey);
-    return initialAction && typeof initialAction === 'object'
-      ? [...new Set([...saved, initialAction.favoriteId])]
-      : saved;
-  });
+  const favoriteIds = useFavorites(
+    userId,
+    initialAction && typeof initialAction === 'object' ? initialAction.favoriteId : undefined,
+  );
+  const bookmarks = favoriteIds.ids;
   const images = useImageGallery(userId);
   // Mirrors the panel's filters for the server query; set after the filters are computed below.
   const [publicFilters, setPublicFilters] = useState<Selection>({});
@@ -176,7 +167,7 @@ export default function App({
   useEffect(() => {
     if (nearLoadMore && publicHasMore && publicState === 'ready') loadMorePublic();
   }, [nearLoadMore, publicHasMore, publicState]);
-  const favorites = usePublicFavorites(onlySaved ? bookmarks : null);
+  const favorites = usePublicFavorites(onlySaved && favoriteIds.ready ? bookmarks : null);
   const ownedById = new Map(images.tiles.map((tile) => [tile.id, tile]));
   const publicIds = new Set(publicGallery.tiles.map((tile) => tile.id));
   const galleryTiles = presetOpen
@@ -356,16 +347,10 @@ export default function App({
   }
   function toggleBookmark(id: string) {
     if (!userId) return signIn({ favoriteId: id });
-    setBookmarks((prev) => (prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id]));
+    void favoriteIds.toggle(id).then((saved) => {
+      if (!saved) showToast('Could not update favorites. Try again.');
+    });
   }
-  useEffect(() => {
-    if (!userId) return;
-    try {
-      localStorage.setItem(bookmarkKey, JSON.stringify(bookmarks));
-    } catch {
-      /* Storage may be disabled. */
-    }
-  }, [bookmarks, bookmarkKey, userId]);
   useEffect(() => {
     if (!toast) return;
     const timer = setTimeout(() => setToast(''), 2800);
@@ -740,21 +725,18 @@ export default function App({
             galleryTiles.length > 0 &&
             (publicGallery.hasMore || publicGallery.state === 'error') && (
               <div className="gallery-more" ref={setLoadMoreArea}>
-                <button
-                  className="secondary"
-                  disabled={publicGallery.state === 'loading'}
-                  onClick={
-                    publicGallery.state === 'error' ? publicGallery.retry : publicGallery.more
-                  }
-                >
-                  {t(
-                    publicGallery.state === 'error'
-                      ? 'Try again'
-                      : publicGallery.state === 'loading'
-                        ? 'Loading gallery…'
-                        : 'Load more images',
-                  )}
-                </button>
+                {publicGallery.state === 'loading' ? (
+                  <LoadingMark label={t('Loading gallery…')} />
+                ) : (
+                  <button
+                    className="secondary"
+                    onClick={
+                      publicGallery.state === 'error' ? publicGallery.retry : publicGallery.more
+                    }
+                  >
+                    {t(publicGallery.state === 'error' ? 'Try again' : 'Load more images')}
+                  </button>
+                )}
               </div>
             )}
           <footer className="site-footer">
@@ -830,7 +812,7 @@ export default function App({
                       try {
                         await images.remove(selected.id);
                         publicGallery.refresh();
-                        setBookmarks((current) => current.filter((id) => id !== selected.id));
+                        favoriteIds.forget(selected.id);
                         setSelectedId((current) => (current === selected.id ? null : current));
                         showToast('Image deleted.');
                         return true;
@@ -888,7 +870,7 @@ export default function App({
                           return false;
                         }
                         publicGallery.refresh();
-                        setBookmarks((current) => current.filter((id) => id !== selected.id));
+                        favoriteIds.forget(selected.id);
                         setSelectedId((current) => (current === selected.id ? null : current));
                         showToast('Image deleted.');
                         return true;

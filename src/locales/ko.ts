@@ -106,6 +106,7 @@ const translation: Record<string, string> = {
   'Collapse prompt': '프롬프트 접기',
   'Copy image': '이미지 복사',
   'Could not copy the image.': '이미지를 복사하지 못했습니다.',
+  'Could not update favorites. Try again.': '즐겨찾기를 저장하지 못했습니다. 다시 시도해 주세요.',
   'Copy image name': '이미지명 복사',
   'Remove {{name}} from favorites': '{{name}} 즐겨찾기 제거',
   'Add {{name}} to favorites': '{{name}} 즐겨찾기 추가',

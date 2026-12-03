@@ -714,6 +714,9 @@ textarea,
 .gallery-more {
   display: flex;
   justify-content: center;
+  align-items: center;
+  // Keeps the row the button's height while the loading mark replaces it.
+  min-height: calc(var(--action-height, 36px) + 32px);
   padding: 16px;
   button {
     @include prompt-action-button;

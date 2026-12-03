@@ -106,6 +106,7 @@ const translation: Record<string, string> = {
   'Collapse prompt': 'Collapse prompt',
   'Copy image': 'Copy image',
   'Could not copy the image.': 'Could not copy the image.',
+  'Could not update favorites. Try again.': 'Could not update favorites. Try again.',
   'Copy image name': 'Copy image name',
   'Remove {{name}} from favorites': 'Remove {{name}} from favorites',
   'Add {{name}} to favorites': 'Add {{name}} to favorites',
