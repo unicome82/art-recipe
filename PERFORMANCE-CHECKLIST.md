@@ -40,6 +40,7 @@
 - [ ] ⑤ Supabase realtime 제외 — 보류 권장
 - [ ] ⑧ 회원 확인 중 공개 목록 미리 요청
 - [ ] ⑨ 본 필터 조합 결과 메모리 보관
+- [ ] ⑩·⑪ 썸네일 서명 주소 묶음 발급 (5단계 개선안, 효과가 가장 큼)
 
 ## 3단계: 서버 요청 흐름 ✅
 
@@ -50,21 +51,45 @@
 - [x] Supabase 첫 연결 미리 열기(preconnect) 없음, 요청 주소마다 preflight 1회(1시간 캐시)
 - [x] 로그인 시 내 이미지는 이미지마다 인증 다운로드 + preflight → 5단계에서 확인
 
-## 4단계: Supabase DB·서버 👤
+## 4단계: Supabase DB·서버 🔄👤
+
+> 확인 위치: [Supabase 대시보드](https://supabase.com/dashboard/project/khnnhoyukvftflhwylqu) 왼쪽 메뉴 기준. 결과(경고 이름·숫자)만 알려 주면 해석·수정은 에이전트가 한다.
+
+| 항목                   | 위치                                                            | 볼 것                                                                                   |
+| ---------------------- | --------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Advisors → Performance | Advisors › Performance Advisor                                  | 경고 이름(예: unindexed foreign keys, auth RLS initplan)과 대상 테이블                  |
+| Advisors → Security    | Advisors › Security Advisor                                     | ERROR·WARN 항목 이름과 대상                                                             |
+| 함수 응답 시간         | Reports › Query Performance (또는 Database › Query Performance) | `list_public_images`·`list_studio_images`·`studio_membership`의 평균·최대 시간, 호출 수 |
+| Edge Function          | Edge Functions › public-image › Invocations / Logs              | 실행 시간(ms) 분포, 콜드 스타트 비율, 오류 수                                           |
+| 사용량                 | Settings › Usage (Organization › Usage)                         | Egress·Storage·Edge Function 호출 수·DB 크기의 Free 한도 대비 %                         |
 
 - [ ] Advisors → Performance
 - [ ] Advisors → Security
 - [ ] 함수 응답 시간 (list_public_images 등)
-- [ ] public-image Edge Function 응답 시간·캐시 헤더
-- [ ] Free 플랜 한도 대비 사용량
+- [ ] public-image Edge Function 실행 시간 (외부 측정은 5단계 참고)
+- [ ] Free 플랜 한도 대비 사용량 (Edge Function 호출 = 썸네일 장수라 한도 확인 필요)
 
-## 5단계: 갤러리 이미지 ⬜
+## 5단계: 갤러리 이미지 ✅
 
-- [ ] 썸네일 표시 크기 vs 파일 크기
-- [ ] Gallery.tsx:27 loading="lazy" 누락 이유
-- [ ] 이미지 주소가 매번 바뀌어 캐시 불가인지
-- [ ] 수백 장 스크롤 시 메모리·끊김
-- [ ] 무한 스크롤 시점(800px 전) 적절성
+측정: 운영 사이트 비로그인, `sort=newest`, 공개 이미지 17장. 로그인 상태는 계정이 없어 코드 분석만 했다.
+
+- [x] **원인 1 — 공개 썸네일이 장마다 Edge Function을 거침**: 썸네일 1장 = 함수 실행 → DB 조회 → Storage 다운로드 → 응답. curl 단건 TTFB **0.8–2.3s**(같은 곳 Storage 직접 응답 약 0.4s, 함수 자체 응답 약 0.3s)
+- [x] **원인 2 — 동시에 보내도 차례로 끝남**: 17장을 같은 시각에 요청했지만 완료가 **0.7s → 4.4s(모바일)·3.3s(PC)**로 약 0.2s씩 늘어남 → 첫 화면 마지막 썸네일이 접속 후 모바일 약 7s
+- [x] **원인 3 — CDN 캐시 안 됨**: 응답 `cf-cache-status: DYNAMIC`. `max-age=300`이라 같은 브라우저에서 5분만 재사용, 다른 사람·5분 뒤에는 다시 함수 실행. Edge Function 호출 수도 썸네일 장수만큼 늘어남
+- [x] **로그인 시 내 이미지**: `useGalleryImage`가 장마다 `getSession` → 인증 `download`(Authorization 헤더) → blob URL. 주소가 장마다 달라 **장마다 preflight(약 0.2s) + 다운로드(약 0.4s)** 왕복 2번, 결과는 메모리 blob으로만 보관
+- [x] 썸네일 표시 크기 vs 파일 크기: 480×480·23–35KB, 표시 PC 152px(2배 화면 304px)·모바일 2열 약 180px → **적절** ✅
+- [x] Gallery.tsx:27 `loading="lazy"` 누락: 화면 600px 안에 들어올 때만 `<img>`를 만들므로 **불필요(의도된 것)** ✅
+- [x] 이미지 주소: 공개는 `id+rendition`으로 고정(브라우저 5분 캐시), 비공개는 매번 새 blob URL(브라우저 HTTP 캐시는 Storage 기본 1시간 적용 가능)
+- [x] 무한 스크롤: 하단 800px 전에 48장씩 요청 — 목록 응답 약 1.0–1.7s라 **적절** ✅
+- [ ] 수백 장 스크롤 시 메모리·끊김 — 공개 이미지 17장뿐이라 실측 불가, 6단계에서 대량 목록으로 확인
+
+### 5단계 개선안 (승인 후 적용)
+
+| 안                                  | 내용                                                                                                                 | 기대 효과                                                                | 비고                                                              |
+| ----------------------------------- | -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ | ----------------------------------------------------------------- |
+| ⑩ 서명 주소 묶음 발급               | 목록 48장마다 Edge Function 1번으로 썸네일 서명 주소(유효 1시간)를 한꺼번에 받고 `<img src>`로 Storage에서 직접 받음 | 썸네일당 함수 0.8–2.3s → Storage 약 0.4s, 차례 대기 해소, 함수 호출 1/48 | 버킷은 비공개 유지. 비공개 전환 시 최대 1시간 노출 남음(현재 5분) |
+| ⑪ 내 이미지도 서명 주소 묶음        | `createSignedUrls`로 한 번에 받아 `<img loading="lazy">` 사용                                                        | 장당 preflight·인증 다운로드 제거, 브라우저 캐시·지연 로딩 사용          | 본인 RLS로 발급, 서버 코드 추가 없음                              |
+| ⑫ (대안) 공개 썸네일 전용 공개 버킷 | 공개 전환 시 썸네일 복사, 비공개 전환 시 삭제                                                                        | CDN 캐시까지 가장 빠름                                                   | 복사·삭제 관리 필요, CDN에 잠시 남음 — 권장 안 함                 |
 
 ## 6단계: 화면 반응 속도 ⬜
 
