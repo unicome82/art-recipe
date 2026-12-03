@@ -235,6 +235,7 @@ export default function App({
   const [headerHidden, setHeaderHidden] = useState(false);
   const [toast, setToast] = useState('');
   const [toastVersion, setToastVersion] = useState(0);
+  const [toastCentered, setToastCentered] = useState(false);
   const [modal, setModal] = useState<'prompt' | 'image' | null>(restored.zoom ? 'image' : null);
   const modalRef = useRef<HTMLDialogElement>(null);
   const galleryRef = useRef<HTMLElement>(null);
@@ -244,7 +245,9 @@ export default function App({
     setHeaderHidden(false);
   }
   // Bump the version so a repeated message restarts its timer.
-  function showToast(message: string) {
+  // A centered toast stands on its own, apart from the control that was pressed.
+  function showToast(message: string, centered = false) {
+    setToastCentered(centered);
     setToast(message);
     setToastVersion((version) => version + 1);
   }
@@ -301,7 +304,7 @@ export default function App({
     setBuilderOptions(options);
     draft.reset(builderCatalog(options));
     // Toasts go inside the top open popup; wait for the settings popup to close first.
-    window.setTimeout(() => showToast('Settings saved.'));
+    window.setTimeout(() => showToast('Settings saved.', true));
     return true;
   }
   const presets = usePresets({ userId, filterType, query, effectiveFilters, showToast });
@@ -983,8 +986,9 @@ export default function App({
       )}
       {toast &&
         createPortal(
-          <Toast key={toastVersion} message={t(toast)} />,
-          Array.from(document.querySelectorAll('dialog[open]')).at(-1) ?? document.body,
+          <Toast key={toastVersion} message={t(toast)} centered={toastCentered} />,
+          Array.from(document.querySelectorAll('dialog[open]:not([data-closing])')).at(-1) ??
+            document.body,
         )}
     </>
   );

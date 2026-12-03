@@ -18,9 +18,14 @@ if (typeof document !== 'undefined') {
   document.addEventListener('keydown', remember, true);
 }
 
-export function toastPlacement(width: number, height: number) {
+export function toastPlacement(width: number, height: number, centered = false) {
   const viewWidth = window.innerWidth;
   const viewHeight = window.innerHeight;
+  if (centered)
+    return {
+      top: Math.round((viewHeight - height) / 2),
+      left: Math.round((viewWidth - width) / 2),
+    };
   const anchor = last && Date.now() - last.time < anchorLifetime ? last.rect : null;
   const clampLeft = (left: number) =>
     Math.round(Math.min(Math.max(left, margin), viewWidth - width - margin));

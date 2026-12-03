@@ -6,16 +6,19 @@ import { toastPlacement } from '../utils/toastAnchor';
 export default function Toast({
   message,
   icon = 'check',
+  centered = false,
 }: {
   message: string;
   icon?: IconName | null;
+  // In the middle of the screen instead of beside the pressed control.
+  centered?: boolean;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [style, setStyle] = useState<CSSProperties>({ visibility: 'hidden' });
   useLayoutEffect(() => {
     const box = ref.current?.getBoundingClientRect();
-    if (box) setStyle(toastPlacement(box.width, box.height));
-  }, [message]);
+    if (box) setStyle(toastPlacement(box.width, box.height, centered));
+  }, [message, centered]);
   return (
     <div ref={ref} className="toast" role="status" style={style}>
       {icon && <Icon name={icon} size="16" />}

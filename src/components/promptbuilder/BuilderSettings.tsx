@@ -217,12 +217,6 @@ export default function BuilderSettings({ options, paid, type, tabs, save, cance
                           }}
                         >
                           <span>{label(option)}</span>
-                          {/* A small filled check badge on the chip's top-right corner. */}
-                          {checked && (
-                            <span className="option-check" aria-hidden="true">
-                              <Icon name="check_circle" size="14" className="fill" />
-                            </span>
-                          )}
                         </button>
                         {isCustomOption(option) && (
                           <button
