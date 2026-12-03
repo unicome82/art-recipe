@@ -111,6 +111,8 @@ export const typographyWeights = ['thin', 'bold'];
 // Spatial depth runs from a flat plane through layered planes to deep perspective.
 export const depthOrder = ['flat', 'layered', 'perspective'];
 // Categories whose options follow a curated order instead of folder names.
+// How simply or richly each mockup image depicts its subject; every mockup states one level.
+export const depictionLevels = ['verysimple', 'simple', 'balanced', 'complex', 'verycomplex'];
 export const optionOrder: Record<string, string[]> = {
   'Photo Style': photoStyleOrder,
   'Photo Technique': photoTechniqueOrder,
@@ -121,6 +123,7 @@ export const optionOrder: Record<string, string[]> = {
   Typography: typographyOrder,
   'Typography Weight': typographyWeights,
   Depth: depthOrder,
+  Depiction: depictionLevels,
 };
 export const aspectRatios = ['1:1', '4:5', '3:4', '2:3', '9:16', '4:3', '3:2', '16:9'];
 // Every Builder category takes one decisive choice; choosing it again clears it,
@@ -139,8 +142,6 @@ export const defaultLeadOptions: Selection = {
   'Design Format': ['poster'],
   'Design Style': ['minimalist'],
 };
-// How simply or richly each mockup image depicts its subject; every mockup states one level.
-export const depictionLevels = ['verysimple', 'simple', 'balanced', 'complex', 'verycomplex'];
 export const defaultDepiction = 'simple';
 export function optionLimit(): number {
   return 1;

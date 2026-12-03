@@ -16,7 +16,6 @@ import {
   builderCategories,
   defaultDepiction,
   isCustomOption,
-  depictionLevels,
   isTypographyEnabled,
   optionLimit,
 } from '../../utils/promptBuilder';
@@ -271,13 +270,7 @@ export default function Builder(p: Props) {
                 <section className="option-section">
                   <OptionChoices
                     title="Depiction"
-                    options={p.visibleCatalog
-                      .filter((o) => o.category === 'Depiction')
-                      .sort(
-                        (a, b) =>
-                          Number(isCustomOption(a)) - Number(isCustomOption(b)) ||
-                          depictionLevels.indexOf(a.id) - depictionLevels.indexOf(b.id),
-                      )}
+                    options={p.visibleCatalog.filter((o) => o.category === 'Depiction')}
                     selected={p.selection.Depiction ?? [defaultDepiction]}
                     choose={(id) => p.toggle('Depiction', id)}
                     helpCategory="Depiction"

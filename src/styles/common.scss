@@ -874,6 +874,29 @@ textarea,
     }
   }
 }
+// The logo sparkle spins in place while the gallery loads; reduced motion pulses it instead.
+.loading-mark {
+  display: flex;
+  color: $ink;
+  svg {
+    width: 32px;
+    height: 32px;
+    animation: sparkle-spin 1.2s cubic-bezier(0.6, 0, 0.4, 1) infinite;
+    @media (prefers-reduced-motion: reduce) {
+      animation: sparkle-pulse 2s ease-in-out infinite;
+    }
+  }
+}
+@keyframes sparkle-spin {
+  to {
+    transform: rotate(180deg);
+  }
+}
+@keyframes sparkle-pulse {
+  50% {
+    opacity: 0.3;
+  }
+}
 .empty-state {
   grid-column: 1 / -1;
   @include flex-column;

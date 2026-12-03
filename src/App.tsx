@@ -5,6 +5,7 @@ import Icon from './components/Icon';
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
 import catalog from 'virtual:prompt-catalog';
 import Header from './components/Header';
+import { LoadingMark } from './components/Logo';
 import Gallery from './components/Gallery';
 import CollectionSort from './components/CollectionSort';
 import type { GalleryTile } from './types';
@@ -704,7 +705,7 @@ export default function App({
           ) : galleryState !== 'ready' && galleryTiles.length === 0 ? (
             <div className="empty-state">
               {galleryState === 'loading' ? (
-                <p role="status">{t('Loading gallery…')}</p>
+                <LoadingMark label={t('Loading gallery…')} />
               ) : (
                 <>
                   <p role="alert">{t('Could not load the gallery.')}</p>
