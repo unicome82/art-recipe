@@ -881,6 +881,14 @@ textarea,
 .loading-mark {
   display: flex;
   color: $ink;
+  // The first gallery load sits where the sign-in check's mark was: the viewport center.
+  &.screen {
+    position: fixed;
+    inset: 0;
+    justify-content: center;
+    align-items: center;
+    pointer-events: none;
+  }
   svg {
     width: 32px;
     height: 32px;
@@ -1797,10 +1805,6 @@ textarea,
       padding-inline: 20px;
     }
   }
-}
-.auth-loading {
-  @include grid-center;
-  min-height: 100dvh;
 }
 .auth-page {
   display: grid;

@@ -690,7 +690,7 @@ export default function App({
           ) : galleryState !== 'ready' && galleryTiles.length === 0 ? (
             <div className="empty-state">
               {galleryState === 'loading' ? (
-                <LoadingMark label={t('Loading gallery…')} />
+                <LoadingMark label={t('Loading gallery…')} screen />
               ) : (
                 <>
                   <p role="alert">{t('Could not load the gallery.')}</p>

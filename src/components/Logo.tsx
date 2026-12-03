@@ -13,10 +13,21 @@ export default function Logo() {
   );
 }
 
-export function LoadingMark({ label }: { label: string }) {
+// Every mark starts at the same point of the page-wide cycle (a multiple of the spin and the
+// reduced-motion pulse), so a mark that replaces another keeps turning without a jump.
+const cycle = 6000;
+
+/** The loading mark; `screen` centers it in the viewport for the waits before the gallery shows. */
+export function LoadingMark({ label, screen = false }: { label: string; screen?: boolean }) {
   return (
-    <span className="loading-mark" role="status">
-      <svg viewBox="672 425 196 188" role="img" aria-label={label} focusable="false">
+    <span className={screen ? 'loading-mark screen' : 'loading-mark'} role="status">
+      <svg
+        viewBox="672 425 196 188"
+        role="img"
+        aria-label={label}
+        focusable="false"
+        style={{ animationDelay: `-${Math.round(performance.now() % cycle)}ms` }}
+      >
         <path
           fill="currentColor"
           stroke="currentColor"

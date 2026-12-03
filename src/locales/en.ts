@@ -217,7 +217,6 @@ const translation: Record<string, string> = {
   'Sending link…': 'Sending link…',
   'Continue with Google': 'Continue with Google',
   'Opening Google…': 'Opening Google…',
-  'Opening your gallery…': 'Opening your gallery…',
   'Sign-in setup is required.': 'Sign-in setup is required.',
   'Could not start Google sign-in.': 'Could not start Google sign-in.',
   Account: 'Account',

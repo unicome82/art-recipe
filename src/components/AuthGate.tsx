@@ -6,6 +6,7 @@ import { useTranslation } from 'react-i18next';
 import { authRedirect, supabase } from '../utils/supabase';
 import Turnstile, { turnstileSiteKey } from './Turnstile';
 import AuthScreen from './AuthScreen';
+import { LoadingMark } from './Logo';
 import Toast from './Toast';
 import InviteGate from './InviteGate';
 import PasswordReset from './PasswordReset';
@@ -429,11 +430,8 @@ export default function AuthGate() {
     setPending(null);
   }
 
-  const opening = (
-    <p className="auth-loading" role="status">
-      {t('Opening your gallery…')}
-    </p>
-  );
+  // The same spinning mark as the gallery's first load, so the two waits read as one.
+  const opening = <LoadingMark label={t('Loading gallery…')} screen />;
   // Wait for the stored session so the gallery restores signed-in screens from the address.
   if (loading || (!session && !inviteChecked)) return opening;
   // The reset ends signed out either way: a new password means signing in with it.

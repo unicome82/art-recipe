@@ -217,7 +217,6 @@ const translation: Record<string, string> = {
   'Sending link…': '링크 전송 중…',
   'Continue with Google': 'Google로 계속하기',
   'Opening Google…': 'Google 로그인으로 이동 중…',
-  'Opening your gallery…': '갤러리 여는 중…',
   'Sign-in setup is required.': '로그인 설정이 필요합니다.',
   'Could not start Google sign-in.': 'Google 로그인을 시작하지 못했습니다.',
   Account: '계정',
