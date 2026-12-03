@@ -341,10 +341,12 @@ const translation: Record<string, string> = {
   'Delete this image for good? This cannot be undone.':
     'Delete this image for good? This cannot be undone.',
   'Could not hide the image.': 'Could not hide the image.',
+  'Image shown again.': 'Image shown again.',
+  'Show this image in the public gallery again?': 'Show this image in the public gallery again?',
+  'Could not show the image again.': 'Could not show the image again.',
   'Image hidden.': 'Image hidden.',
   'Hidden images': 'Hidden images',
   'Show again': 'Show again',
-  'Could not show the image again.': 'Could not show the image again.',
   'Delete {{name}} for good? This cannot be undone.':
     'Delete {{name}} for good? This cannot be undone.',
   'Hidden by admin': 'Hidden by admin',

@@ -818,14 +818,19 @@ textarea,
       opacity: 1;
     }
   }
-  &-private {
+  // Marks at the top left: the lock, then the admin's hidden mark.
+  &-marks {
     position: absolute;
     top: 8px;
     left: 8px;
-    @include grid-center;
+    @include flex-row($gap: 4px);
     color: $favorite;
     text-shadow: $favorite-shadow;
     pointer-events: none;
+    > span {
+      @include grid-center;
+    }
+    // Keep the soft shadow round instead of clipped to the glyph box.
     .material-symbol {
       overflow: visible;
     }
@@ -897,7 +902,10 @@ textarea,
     padding: 12px;
     border: 1px solid $line;
     border-radius: 8px;
-    --field-font-size: var(--text-input);
+    // Phones keep inputs at 16px so focusing one does not zoom the page.
+    @media (width > $mobile) {
+      --field-font-size: var(--text-input);
+    }
     .prompt-actions > button {
       @include prompt-action-button;
       flex: 1;
@@ -907,32 +915,26 @@ textarea,
     flex-shrink: 0;
     padding: 0 20px 24px;
   }
-  // Admin-only tools on another member's image, tinted so they read as admin controls.
+  // Admin-only icon tools on another member's image, in a tinted pill at the heading's left.
   .admin-toolbar {
-    @include flex-row($gap: 8px);
-    flex-wrap: wrap;
-    margin: 0 -20px 12px;
-    padding: 8px 20px;
-    border-block: 1px solid $option-tag-border;
-    background: $option-tag-bg;
-    font-size: var(--text-small, 12px);
-    > span {
-      margin-inline-end: auto;
-      color: $selected-summary;
-      font-weight: 700;
+    @include flex-row($gap: 4px);
+    margin-right: auto;
+    padding: 2px 8px;
+    border-radius: $button-radius;
+    background: $admin-toolbar-background;
+    backdrop-filter: blur(8px);
+    -webkit-backdrop-filter: blur(8px);
+    .icon-button {
+      width: 28px;
+      height: 28px;
+      color: $ink;
+      &:disabled {
+        opacity: 0.5;
+      }
     }
-    button {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      min-height: 28px;
-      padding: 0 10px;
-      background: $page;
-      font-size: var(--text-small, 12px);
-    }
-    [role='alert'] {
-      flex-basis: 100%;
-    }
+  }
+  .admin-error {
+    margin-bottom: 12px;
   }
   &-preview {
     position: relative;
@@ -974,6 +976,7 @@ textarea,
     right: 8px;
     bottom: 8px;
     z-index: 2;
+    border-radius: 4px; // Matches the size label at the bottom left.
     color: $white;
     @include sticky-surface($image-overlay);
     @media (width > $mobile) {
@@ -2358,6 +2361,11 @@ textarea,
     font-size: var(--text-small, 12px);
     font-variant-numeric: tabular-nums;
   }
+  // A profile mark leads each account.
+  .invite-avatar {
+    flex-shrink: 0;
+    color: $muted;
+  }
   // An account's own state (stopped), as a plain tag before the account.
   .invite-account-tag {
     @include tag-pill;
@@ -2450,7 +2458,10 @@ textarea,
 }
 .upload-dialog {
   --upload-thumbnail-size: 80px;
-  --field-font-size: var(--text-input);
+  // Phones keep inputs at 16px so focusing one does not zoom the page.
+  @media (width > $mobile) {
+    --field-font-size: var(--text-input);
+  }
   width: min(960px, calc(100vw - 28px));
   > .panel-heading {
     min-height: 56px;
@@ -2476,15 +2487,25 @@ textarea,
     .upload-instructions {
       display: grid;
       gap: 4px;
-      p + p {
+      p:last-child {
         color: $muted;
         font-size: 12px;
+      }
+    }
+    &-buttons {
+      @include flex-row($gap: 8px);
+      justify-self: stretch;
+      > * {
+        flex: 1;
+        min-width: 0;
       }
     }
     &-file {
       @include prompt-action-button;
       position: relative;
+      border-radius: 8px;
       background: $page;
+      white-space: nowrap;
       cursor: pointer;
       &:focus-within {
         outline: 2px solid $field-focus-border;
@@ -2510,6 +2531,9 @@ textarea,
     gap: 8px 16px;
     padding: 0;
     list-style: none;
+    @media (max-width: $mobile) {
+      grid-template-columns: minmax(0, 1fr);
+    }
     > li {
       display: grid;
       position: relative;
@@ -2520,10 +2544,6 @@ textarea,
       padding: 12px 48px 12px 12px;
       border: 1px solid $line;
       border-radius: 8px;
-      @media (max-width: $mobile) {
-        grid-template-columns: minmax(0, 1fr);
-        padding: 8px;
-      }
     }
   }
   .upload-preview {
@@ -2533,9 +2553,6 @@ textarea,
     overflow: hidden;
     background: $gray-50;
     width: var(--upload-thumbnail-size);
-    @media (max-width: $mobile) {
-      max-width: calc(100% - 40px);
-    }
     img {
       position: absolute;
       inset: 0;
@@ -2640,15 +2657,8 @@ textarea,
   border-radius: 8px;
   &-heading {
     @include flex-row($gap: 4px);
+    align-items: flex-start;
     min-height: 32px;
-    // Phones put upload, edit and delete on their own line under the title.
-    @media (max-width: $mobile) {
-      flex-wrap: wrap;
-      > .preset-item-actions {
-        flex-basis: 100%;
-        margin-left: 0;
-      }
-    }
   }
   &-actions {
     @include flex-row($gap: 4px);

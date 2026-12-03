@@ -10,6 +10,10 @@ export interface GalleryTile {
   thumb: string;
   id: string;
   visibility?: ImageVisibility;
+  // Shown to the admin only: why the image is hidden, and where a non-public image's files are.
+  hidden?: 'admin' | 'suspended' | null;
+  fileKey?: string;
+  thumbKey?: string;
   promptId?: string | null;
   type: 'illustration' | 'photo' | 'design' | null;
   bytes: number;

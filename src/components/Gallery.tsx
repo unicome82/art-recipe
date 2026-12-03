@@ -17,12 +17,12 @@ interface Props {
   toggleBookmark?: (id: string) => void;
 }
 // Private thumbnails are downloaded with the session, so wait until a tile nears the view.
-function Thumbnail({ id }: { id: string }) {
+function Thumbnail({ id, storageKey }: { id: string; storageKey?: string }) {
   const [placeholder, setPlaceholder] = useState<HTMLSpanElement | null>(null);
   const near = useNearViewport(placeholder);
   const [requested, setRequested] = useState(false);
   if (near && !requested) setRequested(true);
-  const { url } = useGalleryImage(requested ? id : null, 'thumbnail');
+  const { url } = useGalleryImage(requested ? id : null, 'thumbnail', false, storageKey);
   return url ? (
     <img className="tile-image" src={url} alt="" decoding="async" />
   ) : (
@@ -163,7 +163,7 @@ export default function Gallery(p: Props) {
                       decoding="async"
                     />
                   ) : (
-                    <Thumbnail id={tile.id} />
+                    <Thumbnail id={tile.id} storageKey={tile.thumbKey} />
                   ))}
                 <button
                   className="tile-main"
@@ -181,9 +181,27 @@ export default function Gallery(p: Props) {
                     {tile.deleting && <span>{t('Deletion incomplete')}</span>}
                   </span>
                 </button>
-                {tile.visibility === 'private' && (
-                  <span className="tile-private" role="img" aria-label={t('Private (only me)')}>
-                    <Icon name="lock" size="20" className="fill" />
+                {/* Top left: the lock, then the admin's hidden mark. */}
+                {(tile.visibility === 'private' || tile.hidden) && (
+                  <span className="tile-marks">
+                    {tile.visibility === 'private' && !tile.hidden && (
+                      <span
+                        role="img"
+                        aria-label={t(tile.thumbKey ? 'Private' : 'Private (only me)')}
+                      >
+                        <Icon name="lock" size="20" className="fill" />
+                      </span>
+                    )}
+                    {tile.hidden && (
+                      <span
+                        role="img"
+                        aria-label={t(
+                          tile.hidden === 'admin' ? 'Hidden by admin' : 'Hidden while stopped',
+                        )}
+                      >
+                        <Icon name="visibility_off" size="20" />
+                      </span>
+                    )}
                   </span>
                 )}
                 {p.toggleBookmark && (

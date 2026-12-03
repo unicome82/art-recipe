@@ -36,6 +36,7 @@ export type IconName =
   | 'block'
   | 'check_circle'
   | 'content_paste'
+  | 'visibility'
   | 'visibility_off'
   | 'mail'
   | 'error'

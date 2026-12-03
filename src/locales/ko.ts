@@ -339,10 +339,12 @@ const translation: Record<string, string> = {
   'Delete this image for good? This cannot be undone.':
     '이 이미지를 완전히 삭제할까요? 되돌릴 수 없습니다.',
   'Could not hide the image.': '이미지를 숨기지 못했습니다.',
+  'Image shown again.': '이미지를 다시 공개했습니다.',
+  'Show this image in the public gallery again?': '이 이미지를 공개 갤러리에 다시 보일까요?',
+  'Could not show the image again.': '이미지를 다시 공개하지 못했습니다.',
   'Image hidden.': '이미지를 숨겼습니다.',
   'Hidden images': '숨긴 이미지',
   'Show again': '숨김 해제',
-  'Could not show the image again.': '숨김을 해제하지 못했습니다.',
   'Delete {{name}} for good? This cannot be undone.':
     '{{name}}을(를) 완전히 삭제할까요? 되돌릴 수 없습니다.',
   'Hidden by admin': '관리자가 숨김',

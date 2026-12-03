@@ -20,7 +20,8 @@ interface Props {
   remove?: () => Promise<boolean>;
   // Admin-only tools for another member's image.
   moderate?: {
-    hide: () => Promise<boolean>;
+    hide?: () => Promise<boolean>;
+    unhide?: () => Promise<boolean>;
     remove: () => Promise<boolean>;
     suspend: () => Promise<boolean>;
   };
@@ -55,6 +56,10 @@ export default function ImageDetail(p: Props) {
       question: 'Hide this image from the public gallery?',
       failure: 'Could not hide the image.',
     },
+    unhide: {
+      question: 'Show this image in the public gallery again?',
+      failure: 'Could not show the image again.',
+    },
     remove: {
       question: 'Delete this image for good? This cannot be undone.',
       failure: 'Could not delete the image. Try again.',
@@ -71,11 +76,10 @@ export default function ImageDetail(p: Props) {
     if (!window.confirm(t(moderation[action].question))) return;
     setModerating(true);
     setModerateError('');
-    const done = await p.moderate[action]();
-    if (!done) {
-      setModerateError(moderation[action].failure);
-      setModerating(false);
-    }
+    const run = p.moderate[action];
+    const done = run ? await run() : false;
+    if (!done) setModerateError(moderation[action].failure);
+    setModerating(false);
   }
   async function remove() {
     if (deleting || !p.remove) return;
@@ -88,6 +92,33 @@ export default function ImageDetail(p: Props) {
   return (
     <Panel className="detail" label={t('Image detail')} close={p.close}>
       <div className="panel-heading sticky-heading">
+        {p.moderate && (
+          <div className="admin-toolbar" role="toolbar" aria-label={t('Admin tools')}>
+            {(
+              [
+                ['hide', 'visibility_off', 'Unpublish'],
+                ['unhide', 'visibility', 'Show again'],
+                ['suspend', 'block', 'Suspend uploader'],
+                ['remove', 'delete', 'Delete permanently'],
+              ] as const
+            ).map(
+              ([action, icon, label]) =>
+                p.moderate?.[action] && (
+                  <button
+                    key={action}
+                    className="icon-button"
+                    type="button"
+                    aria-label={t(label)}
+                    title={t(label)}
+                    disabled={moderating}
+                    onClick={() => void moderate(action)}
+                  >
+                    <Icon name={icon} size="20" />
+                  </button>
+                ),
+            )}
+          </div>
+        )}
         <button
           className="icon-button close-button"
           aria-label={t('Close image detail')}
@@ -97,38 +128,10 @@ export default function ImageDetail(p: Props) {
         </button>
       </div>
       <div className="detail-scroll">
-        {p.moderate && (
-          <div className="admin-toolbar" role="toolbar" aria-label={t('Admin tools')}>
-            <span>{t('Admin')}</span>
-            <button
-              className="secondary"
-              type="button"
-              disabled={moderating}
-              onClick={() => void moderate('hide')}
-            >
-              <Icon name="visibility_off" size="16" />
-              {t('Unpublish')}
-            </button>
-            <button
-              className="secondary"
-              type="button"
-              disabled={moderating}
-              onClick={() => void moderate('suspend')}
-            >
-              <Icon name="block" size="16" />
-              {t('Suspend uploader')}
-            </button>
-            <button
-              className="secondary"
-              type="button"
-              disabled={moderating}
-              onClick={() => void moderate('remove')}
-            >
-              <Icon name="delete" size="16" />
-              {t('Delete permanently')}
-            </button>
-            {moderateError && <p role="alert">{t(moderateError)}</p>}
-          </div>
+        {moderateError && (
+          <p className="admin-error" role="alert">
+            {t(moderateError)}
+          </p>
         )}
         <div
           className="detail-preview"
@@ -172,7 +175,7 @@ export default function ImageDetail(p: Props) {
                     aria-label={t('Private (only me)')}
                     title={t('Private (only me)')}
                   >
-                    <Icon name="lock" size="20" />
+                    <Icon name="lock" size="20" className="fill" />
                   </span>
                 )}
                 <FavoriteButton
