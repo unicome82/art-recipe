@@ -4,7 +4,7 @@ import LanguageMenu from './LanguageMenu';
 import Logo from './Logo';
 
 const loginArt = Object.values(
-  import.meta.glob<string>('../assets/login-art*.webp', {
+  import.meta.glob<string>('../assets/login-art-*.webp', {
     eager: true,
     import: 'default',
     query: '?url&no-inline',
