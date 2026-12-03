@@ -34,18 +34,35 @@ function PublicThumbnail({ id }: { id: string }) {
     <span className="tile-image" aria-hidden="true" />
   );
 }
+// Only cells within this distance of the screen are kept in the page, so a gallery of thousands
+// of images stays as light to scroll as a short one. The band moves in steps to limit renders.
+const overscan = 1200;
+const bandStep = 400;
+
+function visibleBand(grid: HTMLElement) {
+  const top = -grid.getBoundingClientRect().top;
+  return {
+    top: Math.floor((top - overscan) / bandStep) * bandStep,
+    bottom: Math.ceil((top + window.innerHeight + overscan) / bandStep) * bandStep,
+  };
+}
+
 // Keep each tile under the same React parent when the available columns change.
 function MasonryGrid({
   tiles,
   large,
+  keep,
   render,
 }: {
   tiles: GalleryTile[];
   large: boolean;
+  // A tile that stays in the page wherever it is (the selected one).
+  keep?: string;
   render: (tile: GalleryTile) => ReactNode;
 }) {
   const ref = useRef<HTMLDivElement>(null);
   const [layout, setLayout] = useState({ count: 1, width: 0, gap: 0 });
+  const [band, setBand] = useState(() => ({ top: -overscan, bottom: 2 * overscan }));
   useLayoutEffect(() => {
     const grid = ref.current;
     if (!grid) return;
@@ -69,11 +86,39 @@ function MasonryGrid({
   }, [large]);
 
   const { count, width, gap } = layout;
+  // Scrolling the page or the desktop gallery panel, and layout changes above the grid,
+  // move the band; capture catches the scroll of whichever element scrolls.
+  useLayoutEffect(() => {
+    const grid = ref.current;
+    if (!grid) return;
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const next = visibleBand(grid);
+      setBand((previous) =>
+        previous.top === next.top && previous.bottom === next.bottom ? previous : next,
+      );
+    };
+    const update = () => {
+      frame ||= requestAnimationFrame(measure);
+    };
+    measure();
+    document.addEventListener('scroll', update, { capture: true, passive: true });
+    window.addEventListener('resize', update);
+    return () => {
+      cancelAnimationFrame(frame);
+      document.removeEventListener('scroll', update, { capture: true });
+      window.removeEventListener('resize', update);
+    };
+  }, [tiles, count, width]);
   const heights = new Array<number>(count).fill(0);
   const cells = tiles.map((tile) => {
     const column = heights.indexOf(Math.min(...heights));
     const top = heights[column];
-    heights[column] += width * (tile.height / tile.width) + gap;
+    const height = width * (tile.height / tile.width);
+    heights[column] += height + gap;
+    // Before the first measurement every cell would sit at the top, so none are drawn yet.
+    if (!width || ((top > band.bottom || top + height < band.top) && tile.id !== keep)) return null;
     return (
       <div
         className="image-cell"
@@ -148,6 +193,7 @@ export default function Gallery(p: Props) {
           <MasonryGrid
             tiles={group.tiles}
             large={p.largeThumbnails}
+            keep={p.selectedId}
             render={(tile) => (
               <article
                 className={'tile ' + (p.selectedId === tile.id ? 'selected' : '')}
