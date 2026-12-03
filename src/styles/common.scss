@@ -824,6 +824,10 @@ textarea,
     top: 8px;
     left: 8px;
     @include flex-row($gap: 4px);
+    // Wide screens: as tall as the heart's button so both sit on one centered line.
+    @media (width > $mobile) {
+      height: var(--icon-button-size, 32px);
+    }
     color: $favorite;
     text-shadow: $favorite-shadow;
     pointer-events: none;
