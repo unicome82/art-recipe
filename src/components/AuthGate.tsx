@@ -19,7 +19,9 @@ import { looksLikeEmail } from '../utils/email';
 import { loadFreshChunk } from '../utils/reloadOnStaleChunk';
 import type { SignInAction } from '../App';
 
-const App = lazy(() => loadFreshChunk(() => import('../App')));
+// Start loading the gallery code now, alongside the session and membership checks.
+const appModule = loadFreshChunk(() => import('../App'));
+const App = lazy(() => appModule);
 
 // Read before the session restores so the gallery address never keeps the code.
 const invitedByLink = takeInviteFromAddress();
