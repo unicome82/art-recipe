@@ -9,6 +9,7 @@ import BuilderSettings from './BuilderSettings';
 import type { BuilderOptions } from '../../utils/builderOptions';
 import SelectionSummary from '../SelectionSummary';
 import { mobileQuery, useMediaQuery } from '../../utils/useMediaQuery';
+import { useAfterFirstPaint } from '../../utils/useAfterFirstPaint';
 
 /** Number of 'Mockup subject example N' strings in each locale. */
 const subjectExampleCount = 8;
@@ -126,6 +127,8 @@ export default function Builder(p: Props) {
     return () => observer.disconnect();
   }, []);
   const mobile = useMediaQuery(mobileQuery);
+  // The option lists after the type tabs follow a frame after the builder opens.
+  const ready = useAfterFirstPaint();
   const [promptCollapsed, setPromptCollapsed] = useState(mobile);
   const prompt = p.mockupPrompt;
   const types = [
@@ -266,51 +269,55 @@ export default function Builder(p: Props) {
                   />
                 </section>
                 {typeTabs(p.type, p.setType)}
-                {lead.map((category) => choices(category))}
-                <section className="option-section">
-                  <OptionChoices
-                    title="Depiction"
-                    options={p.visibleCatalog.filter((o) => o.category === 'Depiction')}
-                    selected={p.selection.Depiction ?? [defaultDepiction]}
-                    choose={(id) => p.toggle('Depiction', id)}
-                    helpCategory="Depiction"
-                    summaryInHeading
-                  />
-                </section>
-                {rest.map((category) => choices(category))}
-                {/* Typography only adds an optional text; each image picks its own typeface. */}
-                <section className="option-section">
-                  <h3 className="option-heading">
-                    {t('Typography')}
-                    <span className="option-heading-actions">
-                      <button
-                        className="option-switch"
-                        role="switch"
-                        aria-label={t('Typography')}
-                        aria-checked={typography}
-                        onClick={() =>
-                          p.setFields({
-                            ...p.fields,
-                            'Typography Enabled': typography ? 'false' : 'true',
-                          })
-                        }
-                      >
-                        <span />
-                      </button>
-                    </span>
-                  </h3>
-                  {typography && (
-                    <input
-                      className="typography-input"
-                      aria-label={t('Typography text')}
-                      placeholder={t('Text (random if empty)')}
-                      maxLength={200}
-                      value={p.fields.Text ?? ''}
-                      onChange={(e) => p.setFields({ ...p.fields, Text: e.target.value })}
-                    />
-                  )}
-                </section>
-                {[...customGroups].map(([category, label]) => choices(category, label))}
+                {ready && lead.map((category) => choices(category))}
+                {ready && (
+                  <>
+                    <section className="option-section">
+                      <OptionChoices
+                        title="Depiction"
+                        options={p.visibleCatalog.filter((o) => o.category === 'Depiction')}
+                        selected={p.selection.Depiction ?? [defaultDepiction]}
+                        choose={(id) => p.toggle('Depiction', id)}
+                        helpCategory="Depiction"
+                        summaryInHeading
+                      />
+                    </section>
+                    {rest.map((category) => choices(category))}
+                    {/* Typography only adds an optional text; each image picks its own typeface. */}
+                    <section className="option-section">
+                      <h3 className="option-heading">
+                        {t('Typography')}
+                        <span className="option-heading-actions">
+                          <button
+                            className="option-switch"
+                            role="switch"
+                            aria-label={t('Typography')}
+                            aria-checked={typography}
+                            onClick={() =>
+                              p.setFields({
+                                ...p.fields,
+                                'Typography Enabled': typography ? 'false' : 'true',
+                              })
+                            }
+                          >
+                            <span />
+                          </button>
+                        </span>
+                      </h3>
+                      {typography && (
+                        <input
+                          className="typography-input"
+                          aria-label={t('Typography text')}
+                          placeholder={t('Text (random if empty)')}
+                          maxLength={200}
+                          value={p.fields.Text ?? ''}
+                          onChange={(e) => p.setFields({ ...p.fields, Text: e.target.value })}
+                        />
+                      )}
+                    </section>
+                    {[...customGroups].map(([category, label]) => choices(category, label))}
+                  </>
+                )}
               </>
             )}
           </div>

@@ -7,6 +7,7 @@ import { imageName } from '../utils/imageName';
 import { imageStyle } from '../utils/imageStyle';
 import Panel from './Panel';
 import SelectedOptions, { type SelectedOptionsProps } from './promptbuilder/SelectedOptions';
+import { useAfterFirstPaint } from '../utils/useAfterFirstPaint';
 import type { GalleryTile, ImageVisibility } from '../types';
 interface Props {
   image: GalleryTile;
@@ -89,6 +90,7 @@ export default function ImageDetail(p: Props) {
       setDeleting(false);
     }
   }
+  const ready = useAfterFirstPaint();
   return (
     <Panel className="detail" label={t('Image detail')} close={p.close}>
       <div className="panel-heading sticky-heading">
@@ -300,7 +302,7 @@ export default function ImageDetail(p: Props) {
             </div>
           </form>
         )}
-        {p.promptOptions && p.guest ? (
+        {!ready ? null : p.promptOptions && p.guest ? (
           <SelectedOptions {...p.promptOptions} english />
         ) : p.promptOptions ? (
           <>
