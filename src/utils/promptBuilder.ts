@@ -109,8 +109,7 @@ export const typographyOrder = [
 // Letter weights that typography picks from at random.
 export const typographyWeights = ['thin', 'bold'];
 // Spatial depth runs from a flat plane through layered planes to deep perspective.
-// Isometric belongs to the NEW Builder only.
-export const depthOrder = ['flat', 'layered', 'perspective', 'isometric'];
+export const depthOrder = ['flat', 'layered', 'perspective'];
 // Categories whose options follow a curated order instead of folder names.
 // How simply or richly each mockup image depicts its subject; every mockup states one level.
 export const depictionLevels = ['verysimple', 'simple', 'balanced', 'complex', 'verycomplex'];
@@ -144,6 +143,7 @@ export const newOptionOrder: Record<string, string[]> = {
     'risograph',
     'pixel',
     '3drender',
+    'isometric',
   ],
   'New Photo Format': [
     'portrait',

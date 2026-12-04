@@ -804,6 +804,7 @@ const translation: Record<string, string> = {
   'New Risograph': 'Risograph',
   'New Pixel': 'Pixel',
   'New 3D Render': '3D Render',
+  'New Isometric': 'Isometric',
   'New Portrait': 'Portrait',
   'New Fashion': 'Fashion',
   'New Still Life': 'Still Life',
@@ -961,6 +962,7 @@ const translation: Record<string, string> = {
   'Help New Design Technique collage': 'Cut-out photos and paper pieces assembled together.',
   'Help New Design Technique generative': 'Patterns repeated and varied by an algorithm.',
   'Help New Design Technique typeonly': 'A layout built from letters alone.',
-  'Help Depth isometric': 'A 30° view from above with no perspective, like a 3D diagram.',
+  'Help New Illustration Technique isometric':
+    'A 30° view from above with no perspective, like a 3D diagram.',
 };
 export default translation;

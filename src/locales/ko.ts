@@ -772,6 +772,7 @@ const translation: Record<string, string> = {
   'New Risograph': '리소그래프',
   'New Pixel': '픽셀',
   'New 3D Render': '3D 렌더',
+  'New Isometric': '아이소메트릭',
   'New Portrait': '인물',
   'New Fashion': '패션',
   'New Still Life': '정물',
@@ -918,6 +919,6 @@ const translation: Record<string, string> = {
   'Help New Design Technique collage': '오려 낸 사진과 종이 조각을 붙여 구성.',
   'Help New Design Technique generative': '알고리즘으로 반복·변주한 패턴.',
   'Help New Design Technique typeonly': '글자만으로 화면을 구성.',
-  'Help Depth isometric': '원근 없이 30° 각도로 내려다본 입체 도면 같은 공간.',
+  'Help New Illustration Technique isometric': '원근 없이 30° 각도로 내려다본 입체 도면 같은 그림.',
 };
 export default translation;

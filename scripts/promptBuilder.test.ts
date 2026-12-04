@@ -461,11 +461,13 @@ test('the NEW Builder splits each type into format, style and technique', async 
     'Color',
     'Tone',
   ]);
-  // OLD styles stay out, Tone Faded became a photo technique and Depth gains Isometric.
+  // OLD styles stay out, Tone Faded became a photo technique and Isometric an illustration technique.
   assert.ok(!newCatalog.some((o) => o.category === 'Illustration Style'));
   assert.ok(!newCatalog.some((o) => o.category === 'Tone' && o.id === 'faded'));
-  assert.ok(newCatalog.some((o) => o.category === 'Depth' && o.id === 'isometric'));
-  assert.ok(!oldCatalog.some((o) => o.category === 'Depth' && o.id === 'isometric'));
+  assert.ok(
+    newCatalog.some((o) => o.category === 'New Illustration Technique' && o.id === 'isometric'),
+  );
+  assert.ok(!newCatalog.some((o) => o.category === 'Depth' && o.id === 'isometric'));
   const defaults = builderDefaults('illustration', newCatalog, 'new');
   assert.deepEqual(defaults, {
     'New Illustration Style': ['contemporary'],
