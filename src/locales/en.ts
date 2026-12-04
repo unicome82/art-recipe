@@ -786,7 +786,6 @@ const translation: Record<string, string> = {
   'New Minimal': 'Minimal',
   'New Boho Abstract': 'Boho Abstract',
   'New Anime': 'Anime',
-  'New Kawaii': 'Kawaii',
   'New Celestial': 'Celestial',
   'New Vintage Botanical': 'Vintage Botanical',
   'New Mid-century': 'Mid-century',
@@ -886,7 +885,6 @@ const translation: Record<string, string> = {
     'Boho abstract art with earthy colors and arch and blob shapes.',
   'Help New Illustration Style anime':
     'Japanese anime look with large-eyed characters and glowing skies.',
-  'Help New Illustration Style kawaii': 'Cute, sweet art with chubby, rounded characters.',
   'Help New Illustration Style celestial':
     'Mystic art of moons, stars and tarot symbols in navy and gold.',
   'Help New Illustration Style botanical':

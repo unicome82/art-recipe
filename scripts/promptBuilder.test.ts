@@ -647,7 +647,7 @@ test('the NEW Builder splits each type into format, style and technique', async 
     'New Design Style': ['bauhaus'],
     Background: ['balanced'],
   });
-  // Removed NEW options open as the options that absorbed them; an empty style stays empty.
+  // Removed NEW options open as the options that absorbed them.
   const [moved, emptyStyle] = parsePresets(
     JSON.stringify([
       {
@@ -660,7 +660,10 @@ test('the NEW Builder splits each type into format, style and technique', async 
       {
         id: 'b',
         photo: false,
-        selection: { 'New Illustration Style': [], 'New Illustration Technique': ['crayon'] },
+        selection: {
+          'New Illustration Style': ['kawaii'],
+          'New Illustration Technique': ['crayon'],
+        },
         fields: {},
       },
     ]),
@@ -668,6 +671,6 @@ test('the NEW Builder splits each type into format, style and technique', async 
   );
   assert.deepEqual(moved.selection['New Design Format'], ['magazine']);
   assert.deepEqual(moved.selection['New Design Style'], ['y2k']);
-  assert.deepEqual(emptyStyle.selection['New Illustration Style'], []);
+  assert.deepEqual(emptyStyle.selection['New Illustration Style'], ['cozy']);
   assert.deepEqual(emptyStyle.selection['New Illustration Technique'], ['oilpastel']);
 });

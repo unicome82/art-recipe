@@ -145,7 +145,6 @@ export const newOptionOrder: Record<string, string[]> = {
     'minimal',
     'boho',
     'anime',
-    'kawaii',
     'celestial',
     'botanical',
     'midcentury',

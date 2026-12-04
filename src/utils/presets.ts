@@ -30,6 +30,7 @@ const legacyOptions: Record<string, [string, string][]> = {
   'New Illustration Technique:pencil': [['New Illustration Technique', 'coloredpencil']],
   'New Illustration Technique:crayon': [['New Illustration Technique', 'oilpastel']],
   'New Illustration Style:popart': [['New Illustration Style', 'retro70s']],
+  'New Illustration Style:kawaii': [['New Illustration Style', 'cozy']],
   'New Photo Style:abstract': [['New Photo Style', 'minimal']],
   'New Photo Technique:lofi': [['New Photo Technique', 'disposable']],
   'New Design Style:avantgarde': [['New Design Style', 'brutalism']],
