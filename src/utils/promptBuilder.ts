@@ -115,6 +115,9 @@ export const distanceOrder = ['extremecloseup', 'closeup', 'medium', 'wide', 'ex
 export const backgroundDepthOrder = ['veryshallow', 'shallow', 'moderate', 'deep', 'verydeep'];
 // Both are optional and placed above the subject and background notes they qualify.
 export const spaceCategories = ['Distance', 'Background Depth'];
+// How much text each image carries, from a small caption to many text blocks; shown with Typography.
+export const textHierarchy = 'Text Hierarchy';
+export const textHierarchyOrder = ['small', 'headline', 'headlinesub', 'headlinemulti'];
 // Categories whose options follow a curated order instead of folder names.
 // How simply or richly each mockup image depicts its subject; every mockup states one level.
 export const depictionLevels = ['verysimple', 'simple', 'balanced', 'complex', 'verycomplex'];
@@ -240,6 +243,7 @@ export const optionOrder: Record<string, string[]> = {
   Depth: depthOrder,
   Distance: distanceOrder,
   'Background Depth': backgroundDepthOrder,
+  [textHierarchy]: textHierarchyOrder,
   Depiction: depictionLevels,
   Background: depictionLevels,
 };
@@ -343,6 +347,7 @@ export function builderCategories(
       ...spaceCategories,
       'Color',
       'Tone',
+      textHierarchy,
     ];
   }
   return design
@@ -440,8 +445,14 @@ const noted = (note: string | undefined, cue: string | undefined) =>
 // The subject follows a colon so any input, with or without an article, reads naturally.
 // Typography is mentioned only when on; naming it when off can itself invite lettering.
 // No style is chosen: the image picks its typeface and weight at random from the catalog's pool.
-function typographyLines(catalog: Option[], fields: Record<string, string>, mockup: boolean) {
+function typographyLines(
+  catalog: Option[],
+  selection: Selection,
+  fields: Record<string, string>,
+  mockup: boolean,
+) {
   if (!isTypographyEnabled(fields)) return [];
+  const hierarchy = chosenOptions([textHierarchy], catalog, selection)[0];
   const labels = (category: string, order: string[]) =>
     catalog
       .filter((o) => o.category === category)
@@ -454,6 +465,7 @@ function typographyLines(catalog: Option[], fields: Record<string, string>, mock
   const target = mockup ? 'each image' : 'the image';
   return [
     `Typography: ${mockup ? 'a different typeface and lettering style for each image' : 'one typeface and lettering style'}, picked at random from ${faces}, in a ${weights} weight`,
+    ...(hierarchy?.cue ? [`Text Hierarchy: ${hierarchy.cue}`] : []),
     fields.Text?.trim()
       ? `Text: ${fields.Text}`
       : `Text: Not specified. Choose suitable wording freely to complement ${target}.`,
@@ -522,6 +534,7 @@ export function makeMockupPrompt(
         'Design Style',
         'Depth',
         ...spaceCategories,
+        textHierarchy,
       ].includes(o.category),
   );
   // Depth follows the detail level and spells out its cue, like the detail line.
@@ -557,6 +570,7 @@ export function makeMockupPrompt(
     depth?.label,
     distance?.label,
     spaceDepth?.label,
+    isTypographyEnabled(fields) && chosenOptions([textHierarchy], catalog, selection)[0]?.label,
     ...custom.filter((o) => o.groupLabel).map((o) => o.label),
   ]
     .filter(Boolean)
@@ -589,7 +603,7 @@ export function makeMockupPrompt(
     // The mockup site already has a white background, so the line names the images' background.
     ...(!backgroundOn ? [noBackgroundLine] : background ? [`Image Background: ${background}`] : []),
     ...(spaceDepth?.cue ? [`Background Depth: ${spaceDepth.cue}`] : []),
-    ...typographyLines(catalog, fields, true),
+    ...typographyLines(catalog, selection, fields, true),
     subjectLine(fields.Subject?.trim(), subjectOn ? subjectVariation : abstractVariation),
   ].join('\n');
 }
@@ -611,7 +625,8 @@ export function makeImagePrompt(
       .filter(
         (option) =>
           (option.category !== 'Distance' || hasSubject(fields)) &&
-          (option.category !== 'Background Depth' || hasBackground(fields)),
+          (option.category !== 'Background Depth' || hasBackground(fields)) &&
+          option.category !== textHierarchy,
       )
       .map((option) => (isCustomOption(option) ? customLine(option) : optionLine(option))),
     ...(hasSubject(fields) ? [] : [noSubjectLine]),
@@ -619,7 +634,7 @@ export function makeImagePrompt(
     ...selectedCustomOptions(catalog, selection)
       .filter((option) => option.groupLabel || option.category === 'Depiction')
       .map(customLine),
-    ...typographyLines(catalog, fields, false),
+    ...typographyLines(catalog, selection, fields, false),
     `Aspect Ratio: ${fields['Aspect Ratio']?.trim() || '1:1'}`,
   ].join('\n');
 }

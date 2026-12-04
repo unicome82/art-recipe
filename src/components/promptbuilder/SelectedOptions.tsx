@@ -8,6 +8,7 @@ import {
   hasSubject,
   isRequired,
   spaceCategories,
+  textHierarchy,
   selectionVersion,
   type Option,
   type Selection,
@@ -42,7 +43,8 @@ export default function SelectedOptions({
   const options = selectedBuilderOptions(catalog, selection, photo, design, !mockup).filter(
     (option) =>
       (subjectOn || !['Depiction', 'Distance'].includes(option.category)) &&
-      (backgroundOn || !['Background', 'Background Depth'].includes(option.category)),
+      (backgroundOn || !['Background', 'Background Depth'].includes(option.category)) &&
+      (isTypographyEnabled(fields) || option.category !== textHierarchy),
   );
   const depiction = catalog.find(
     (option) =>

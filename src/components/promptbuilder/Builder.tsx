@@ -17,6 +17,7 @@ import {
   builderCategories,
   defaultDepiction,
   spaceCategories,
+  textHierarchy,
   isCustomOption,
   isTypographyEnabled,
   hasBackground,
@@ -162,7 +163,10 @@ export default function Builder(p: Props) {
   const lead = categories.filter((category) => leadCategories.includes(category));
   // Distance and Background Depth sit above the subject and background notes they qualify.
   const rest = categories.filter(
-    (category) => !leadCategories.includes(category) && !spaceCategories.includes(category),
+    (category) =>
+      !leadCategories.includes(category) &&
+      !spaceCategories.includes(category) &&
+      category !== textHierarchy,
   );
   // They have no title of their own: their buttons and definitions join the level above.
   const space = (category: string) =>
@@ -189,6 +193,9 @@ export default function Builder(p: Props) {
     >
       <span />
     </button>
+  );
+  const typographySwitch = toggleSwitch('Typography', typography, () =>
+    p.setFields({ ...p.fields, 'Typography Enabled': typography ? 'false' : 'true' }),
   );
   // Subject and background store only the off state; they start on.
   const flipField = (field: string, on: boolean) =>
@@ -388,18 +395,25 @@ export default function Builder(p: Props) {
                     {p.version === 'new' && lead.map((category) => choices(category))}
                     {rest.map((category) => choices(category))}
                     {/* Typography only adds an optional text; each image picks its own typeface. */}
+                    {/* The NEW Builder adds an optional text hierarchy row above the text. */}
                     <section className="option-section">
-                      <h3 className="option-heading">
-                        {t('Typography')}
-                        <span className="option-heading-actions">
-                          {toggleSwitch('Typography', typography, () =>
-                            p.setFields({
-                              ...p.fields,
-                              'Typography Enabled': typography ? 'false' : 'true',
-                            }),
-                          )}
-                        </span>
-                      </h3>
+                      {categories.includes(textHierarchy) ? (
+                        <OptionChoices
+                          title="Typography"
+                          options={p.visibleCatalog.filter((o) => o.category === textHierarchy)}
+                          selected={p.selection[textHierarchy] ?? []}
+                          choose={(id) => p.toggle(textHierarchy, id)}
+                          helpCategory={textHierarchy}
+                          summaryInHeading
+                          showOptions={typography}
+                          headerControl={typographySwitch}
+                        />
+                      ) : (
+                        <h3 className="option-heading">
+                          {t('Typography')}
+                          <span className="option-heading-actions">{typographySwitch}</span>
+                        </h3>
+                      )}
                       {typography && note('Text', 'Typography text', 'Text (random if empty)')}
                     </section>
                     {[...customGroups].map(([category, label]) => choices(category, label))}

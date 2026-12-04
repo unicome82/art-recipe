@@ -461,6 +461,7 @@ test('the NEW Builder splits each type into format, style and technique', async 
     'Background Depth',
     'Color',
     'Tone',
+    'Text Hierarchy',
   ]);
   // OLD styles stay out, Tone Faded became a photo technique and Isometric an illustration technique.
   assert.ok(!newCatalog.some((o) => o.category === 'Illustration Style'));
@@ -517,6 +518,17 @@ test('the NEW Builder splits each type into format, style and technique', async 
   assert.match(bare, /^Image Background: plain solid-color background, no setting$/m);
   assert.match(bare, /No Subject · Plain Background$/m);
   assert.ok(!/Distance:|Background Depth:|Subject Detail:|a cat/.test(bare));
+  // Text Hierarchy joins the typography lines only while the switch is on.
+  const typed = (on: string) =>
+    makeMockupPrompt(
+      newCatalog,
+      { 'New Photo Style': ['cinematic'], 'Text Hierarchy': ['headline'] },
+      { 'Typography Enabled': on },
+      'photo',
+    );
+  assert.match(typed('true'), /^Typography: .+\nText Hierarchy: One large headline .+\nText: /m);
+  assert.match(typed('true'), / · Headline Only$/m);
+  assert.ok(!typed('').includes('Headline'));
   assert.match(text, /^All photographs share one style: Cinematic — Movie still/m);
   assert.match(text, /^Format: Portrait — A person as the focal subject/m);
   assert.match(text, /^Technique: Toy Camera — Toy camera photo/m);
