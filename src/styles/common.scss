@@ -3462,9 +3462,14 @@ textarea,
 }
 .option-note {
   display: block;
-  margin-bottom: 8px;
+  margin-bottom: 4px;
   // Subject and background notes sit under their level buttons.
   .option-choices + & {
     margin-top: 8px;
   }
+}
+.option-note-hint {
+  margin: 0 0 8px;
+  color: $muted;
+  font-size: 12px;
 }
