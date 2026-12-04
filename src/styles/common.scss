@@ -1826,8 +1826,8 @@ textarea,
       min-height: 96px;
     }
     .auth-panel {
-      flex: none;
-      padding: 16px 16px 12px;
+      flex: 1 0 auto;
+      padding: 16px;
     }
     .auth-toolbar {
       position: absolute;
@@ -1849,7 +1849,6 @@ textarea,
     }
     .auth-panel > .auth-card {
       width: min(100%, 360px);
-      margin-top: 0;
       .auth-heading {
         gap: 4px;
         margin-bottom: 0;
@@ -1977,14 +1976,11 @@ textarea,
     text-transform: none;
     letter-spacing: normal;
   }
-  @media (max-width: $mobile) {
-    padding: 12px 40px 40px;
-  }
 }
 .auth-card {
   @include flex-column;
   width: min(100%, 400px);
-  margin-top: clamp(24px, 10dvh, 96px);
+  margin-block: auto;
   .auth-heading {
     display: grid;
     justify-items: center;
@@ -2105,12 +2101,6 @@ textarea,
   // The two main ways in (Google and the form's submit) stand taller and round.
   .auth-main {
     min-height: 52px;
-  }
-  @media (max-width: $mobile) {
-    margin-top: 40px;
-    .auth-divider {
-      margin-block: 24px;
-    }
   }
 }
 .account-photo {
