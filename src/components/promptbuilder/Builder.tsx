@@ -302,7 +302,8 @@ export default function Builder(p: Props) {
                   />
                 </section>
                 {typeTabs(p.type, p.setType)}
-                {ready && lead.map((category) => choices(category))}
+                {/* The NEW Builder sets the subject and background first, then the look. */}
+                {ready && p.version === 'old' && lead.map((category) => choices(category))}
                 {ready && (
                   <>
                     <section className="option-section">
@@ -316,7 +317,7 @@ export default function Builder(p: Props) {
                       />
                       {note('Subject Note', 'Subject description', 'Subject note placeholder')}
                     </section>
-                    {/* The background level is optional and shares the subject's five levels. */}
+                    {/* The background level shares the subject's five levels; the NEW Builder requires one. */}
                     <section className="option-section">
                       <OptionChoices
                         title="Background"
@@ -332,6 +333,7 @@ export default function Builder(p: Props) {
                         'Background note placeholder',
                       )}
                     </section>
+                    {p.version === 'new' && lead.map((category) => choices(category))}
                     {rest.map((category) => choices(category))}
                     {/* Typography only adds an optional text; each image picks its own typeface. */}
                     <section className="option-section">

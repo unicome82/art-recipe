@@ -1,9 +1,10 @@
 import {
   builderCategories,
+  defaultBackground,
   defaultDepiction,
+  isRequired,
   detailCategories,
   defaultLeadOptions,
-  requiredCategories,
 } from './promptBuilder.ts';
 import type { BuilderVersion, ImageType, Option, Selection } from './promptBuilder.ts';
 
@@ -78,13 +79,18 @@ export function builderDefaults(
   const categories = [
     ...builderCategories(type === 'photo', type === 'design', version),
     'Depiction',
+    'Background',
   ];
   return Object.fromEntries(
     categories
-      .filter((category) => requiredCategories.includes(category))
+      .filter((category) => isRequired(category, version))
       .flatMap((category) => {
         const preferred =
-          category === 'Depiction' ? defaultDepiction : defaultLeadOptions[category]?.[0];
+          category === 'Depiction'
+            ? defaultDepiction
+            : category === 'Background'
+              ? defaultBackground
+              : defaultLeadOptions[category]?.[0];
         const options = catalog.filter((option) => option.category === category);
         const id = options.find((option) => option.id === preferred)?.id ?? options[0]?.id;
         return id ? [[category, [id]]] : [];

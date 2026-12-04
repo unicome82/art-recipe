@@ -10,7 +10,7 @@ import {
   imageType,
   makeMockupPrompt,
   optionLimit,
-  requiredCategories,
+  isRequired,
   toggleOption,
   type BuilderVersion,
   type ImageType,
@@ -149,7 +149,7 @@ export function useBuilderDraft(
     setSelection(toggleOption(selection, category, id));
   }
   function removeOption(category: string, id: string) {
-    if (requiredCategories.includes(category)) return;
+    if (isRequired(category, version)) return;
     setSelection((previous) => ({
       ...previous,
       [category]: (previous[category] ?? []).filter((value) => value !== id),

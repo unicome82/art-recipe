@@ -260,6 +260,11 @@ export const defaultLeadOptions: Selection = {
   'New Design Style': ['contemporary'],
 };
 export const defaultDepiction = 'simple';
+// The NEW Builder always sets a background level, starting from the middle one.
+export const defaultBackground = 'balanced';
+export function isRequired(category: string, version: BuilderVersion = 'old') {
+  return requiredCategories.includes(category) || (version === 'new' && category === 'Background');
+}
 export function optionLimit(): number {
   return 1;
 }
@@ -318,7 +323,7 @@ export function builderCategories(
 ): string[] {
   if (version === 'new') {
     const type = `${newPrefix}${typeLabel(photo, design)}`;
-    return [`${type} Format`, `${type} Style`, `${type} Technique`, 'Depth', 'Color', 'Tone'];
+    return [`${type} Style`, `${type} Format`, `${type} Technique`, 'Depth', 'Color', 'Tone'];
   }
   return design
     ? ['Design Format', 'Design Style', 'Design Graphic', 'Depth', 'Color', 'Tone']
@@ -344,7 +349,8 @@ export function toggleOption(selection: Selection, category: string, id: string)
   const current = selection[category] ?? [];
   return {
     ...selection,
-    [category]: !requiredCategories.includes(category) && current.includes(id) ? [] : [id],
+    [category]:
+      !isRequired(category, selectionVersion(selection)) && current.includes(id) ? [] : [id],
   };
 }
 // The prompt drops the type from technique categories.
@@ -475,7 +481,7 @@ export function makeMockupPrompt(
           : 'Illustration Style';
   const styleCue = chosenOptions([styleCategory], catalog, selection)[0]?.cue;
   // A NEW format and technique follow the style line, each with its cue.
-  const [format, , technique] = builderCategories(photo, design, version);
+  const [, format, technique] = builderCategories(photo, design, version);
   const axis = version === 'new' ? chosenOptions([format, technique], catalog, selection) : [];
   // Naming the medium keeps an illustration style such as Minimalism from turning into photos.
   const media = `${words[type].one}s`;

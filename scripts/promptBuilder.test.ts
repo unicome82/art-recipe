@@ -454,8 +454,8 @@ test('the NEW Builder splits each type into format, style and technique', async 
     catalog.filter((o) => o.path.startsWith(join('reference', 'v2'))),
   );
   assert.deepEqual(builderCategories(true, false, 'new'), [
-    'New Photo Format',
     'New Photo Style',
+    'New Photo Format',
     'New Photo Technique',
     'Depth',
     'Color',
@@ -470,7 +470,14 @@ test('the NEW Builder splits each type into format, style and technique', async 
   assert.deepEqual(defaults, {
     'New Illustration Style': ['contemporary'],
     Depiction: ['simple'],
+    Background: ['balanced'],
   });
+  // The NEW Builder keeps one background level; the OLD one still clears it.
+  assert.deepEqual(toggleOption(defaults, 'Background', 'balanced').Background, ['balanced']);
+  assert.deepEqual(
+    toggleOption({ Background: ['balanced'] }, 'Background', 'balanced').Background,
+    [],
+  );
   assert.equal(selectionVersion(defaults), 'new');
   assert.equal(selectionVersion({ 'Illustration Style': ['popart'] }), 'old');
   assert.equal(leadCategory(false, true, 'new'), 'New Design Style');
@@ -520,6 +527,7 @@ test('the NEW Builder splits each type into format, style and technique', async 
   assert.deepEqual(opened.selection, {
     'New Illustration Style': ['contemporary'],
     Depiction: ['complex'],
+    Background: ['balanced'],
     Color: ['pastel'],
   });
   assert.equal(opened.customOptions, undefined);
@@ -539,5 +547,6 @@ test('the NEW Builder splits each type into format, style and technique', async 
   assert.deepEqual(saved.selection, {
     'New Design Format': ['bookcover'],
     'New Design Style': ['bauhaus'],
+    Background: ['balanced'],
   });
 });

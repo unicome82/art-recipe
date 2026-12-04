@@ -4,7 +4,8 @@ import {
   defaultDepiction,
   isCustomOption,
   isTypographyEnabled,
-  requiredCategories,
+  isRequired,
+  selectionVersion,
   type Option,
   type Selection,
 } from '../../utils/promptBuilder';
@@ -97,7 +98,7 @@ export default function SelectedOptions({
       ))}
       {options.map((option) => {
         const label = chipLabel(option);
-        const required = requiredCategories.includes(option.category);
+        const required = isRequired(option.category, selectionVersion(selection));
         return (
           <span
             className={'selected-option' + (required ? ' fixed-option' : '')}

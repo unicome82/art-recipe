@@ -3,6 +3,7 @@ import {
   builderCategories,
   detailCategories,
   compactFields,
+  defaultBackground,
   defaultLeadOptions,
   optionLimit,
   selectionVersion,
@@ -134,6 +135,9 @@ export function parsePresets(raw: string | null, catalog: Option[]): StylePreset
       for (const [category, ids] of Object.entries(defaultLeadOptions))
         if (categories.includes(category) && !selection[category]?.length)
           selection = { ...selection, [category]: ids };
+      // NEW saves made before the background level became required take its default.
+      if (version === 'new' && !selection.Background?.length)
+        selection = { ...selection, Background: [defaultBackground] };
       const fields = compactFields({
         ...noteFields,
         ...Object.fromEntries(

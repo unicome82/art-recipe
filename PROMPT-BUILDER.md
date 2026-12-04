@@ -39,7 +39,7 @@
 - **원본:** `reference/v2/{유형}/{format|style|technique}/{ID}/prompt.md`. 카테고리 이름은 `New {Illustration|Photo|Design} {Format|Style|Technique}`로 OLD 카테고리와 섞이지 않고, 화면·프롬프트에는 Format·Style·Technique로 표시한다. 표시명 번역 키는 `New {표시명}`이다.
 - **축:** 형식은 무엇을 만드는지, 스타일은 형태·구성·시대, 표현기법은 재료·표면·촬영 방식만 다룬다. 스타일은 필수(기본 일러스트·디자인 Contemporary, 사진 Editorial), 형식·표현기법은 선택이다.
 - **공유 카테고리:** Depiction·Background·Depth·Color·Tone·Texture·Typography를 OLD와 함께 쓴다. Depth에는 NEW 전용 [Isometric](reference/v2/depth/isometric/prompt.md)을 더하고, Tone Faded는 사진 표현기법 Faded로 옮겨 NEW에서 뺀다.
-- **빌더 순서:** 대상 → 유형 탭 → 형식 → 스타일 → 표현기법 → Depiction → Background → Depth → Color → Tone → Typography.
+- **빌더 순서:** 대상 → 유형 탭 → Depiction → Background → 스타일 → 형식 → 표현기법 → Depth → Color → Tone → Typography. NEW에서는 Background도 필수(기본 Balanced·밸런스)이며, 이전 NEW 저장본에 배경 단계가 없으면 기본값으로 읽는다.
 - **저장:** 버전을 따로 저장하지 않는다. 선택에 NEW 카테고리가 있으면 NEW 설정으로 읽는다. OLD로 저장한 프롬프트는 그대로 두고, 수정하면 "빌더가 업데이트되었습니다. 오래된 옵션은 사라집니다. 수정하시겠습니까?" 확인 뒤 NEW 빌더에서 공유 카테고리 선택만 남기고 NEW 기본값으로 연다. 이미지 상세의 설정 복원은 그 이미지를 만든 버전의 빌더로 연다.
 - **필터:** 갤러리 필터·검색은 당분간 OLD 카테고리만 쓴다.
 
