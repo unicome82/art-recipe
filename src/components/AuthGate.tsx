@@ -579,13 +579,13 @@ export default function AuthGate() {
 
   return (
     <AuthScreen
-      entryForm={mode !== 'signup'}
+      entryForm
       back={
         mode === 'reset'
           ? { label: t('Sign in'), arrow: true, onClick: () => switchMode('signin') }
-          : toGallery
+          : { ...toGallery, label: mode === 'signup' ? t('Browse the gallery') : toGallery.label }
       }
-      title={mode === 'signin' ? undefined : t(mode === 'signup' ? 'Sign up' : 'Find password')}
+      title={mode === 'reset' ? t('Find password') : undefined}
       description={
         mode === 'signup'
           ? t('You are invited to Art Recipe. Create an account to join.')

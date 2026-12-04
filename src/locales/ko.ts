@@ -366,7 +366,6 @@ const translation: Record<string, string> = {
   'Use at least {{min}} characters.': '{{min}}자 이상 입력하세요.',
   'Choose a stronger password.': '더 복잡한 비밀번호를 사용하세요.',
   'Could not save the password.': '비밀번호를 저장하지 못했습니다.',
-  'Sign up': '가입',
   'You are invited to Art Recipe. Create an account to join.':
     '초대를 받으셨습니다. 계정을 만드세요.',
   'Confirm password': '비밀번호 확인',

@@ -368,7 +368,6 @@ const translation: Record<string, string> = {
   'Use at least {{min}} characters.': 'Use at least {{min}} characters.',
   'Choose a stronger password.': 'Use a stronger password.',
   'Could not save the password.': 'Could not save the password.',
-  'Sign up': 'Sign up',
   'You are invited to Art Recipe. Create an account to join.':
     'You are invited. Create your account.',
   'Confirm password': 'Confirm password',
