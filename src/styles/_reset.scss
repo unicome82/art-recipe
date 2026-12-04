@@ -211,7 +211,8 @@ textarea::placeholder {
   display: block;
   width: 100%;
   overflow: auto;
-  overscroll-behavior: none;
+  // The wheel passes on to the page once the prompt has nowhere left to scroll.
+  overscroll-behavior: auto;
   white-space: pre-wrap;
   overflow-wrap: anywhere;
   user-select: text;
