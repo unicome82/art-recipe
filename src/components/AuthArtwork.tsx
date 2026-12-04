@@ -17,19 +17,17 @@ export default function AuthArtwork() {
   const { t } = useTranslation();
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   const [index, setIndex] = useState(() => Math.floor(Math.random() * loginArt.length));
-  const [playing, setPlaying] = useState<boolean>();
-  const rotating = playing ?? !reducedMotion;
   const drag = useRef<{ id: number; x: number; y: number } | null>(null);
 
   useEffect(() => {
-    if (!rotating) return;
+    if (reducedMotion) return;
     const timer = window.setInterval(() => {
       if (!document.hidden && !drag.current) {
         setIndex((current) => (current + 1) % loginArt.length);
       }
     }, rotationDelay);
     return () => window.clearInterval(timer);
-  }, [index, rotating]);
+  }, [index, reducedMotion]);
 
   function move(offset: number) {
     setIndex((current) => (current + offset + loginArt.length) % loginArt.length);
@@ -70,15 +68,7 @@ export default function AuthArtwork() {
           aria-label={t('Previous background')}
           onClick={() => move(-1)}
         >
-          <Icon name="arrow_back" />
-        </button>
-        <button
-          className="icon-button"
-          type="button"
-          aria-label={t(rotating ? 'Pause background rotation' : 'Play background rotation')}
-          onClick={() => setPlaying(!rotating)}
-        >
-          <Icon name={rotating ? 'pause' : 'play_arrow'} />
+          <Icon name="arrow_back" size="18" />
         </button>
         <button
           className="icon-button"
@@ -86,7 +76,7 @@ export default function AuthArtwork() {
           aria-label={t('Next background')}
           onClick={() => move(1)}
         >
-          <Icon name="arrow_forward" />
+          <Icon name="arrow_forward" size="18" />
         </button>
       </div>
     </div>

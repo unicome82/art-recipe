@@ -180,8 +180,6 @@ const translation: Record<string, string> = {
   'Login backgrounds': 'Login backgrounds',
   'Previous background': 'Previous background',
   'Next background': 'Next background',
-  'Pause background rotation': 'Pause background rotation',
-  'Play background rotation': 'Play background rotation',
   'Back to gallery': 'Back to gallery',
   'Edit image details': 'Edit image details',
   'Could not update the image. Try again.': 'Could not update the image. Try again.',

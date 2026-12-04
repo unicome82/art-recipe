@@ -1854,13 +1854,16 @@ textarea,
   .controls {
     @include flex-row($gap: 8px);
     position: absolute;
-    right: 16px;
+    inset-inline: 0;
     bottom: 16px;
+    width: fit-content;
+    margin-inline: auto;
   }
   .icon-button {
-    --icon-button-size: 36px;
+    --icon-button-size: 32px;
     color: $ink;
-    background: $white;
+    background: rgba($white, 0.2);
+    backdrop-filter: blur(12px);
   }
 }
 @keyframes auth-art-in {
