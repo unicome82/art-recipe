@@ -110,6 +110,11 @@ export const typographyOrder = [
 export const typographyWeights = ['thin', 'bold'];
 // Spatial depth runs from a flat plane through layered planes to deep perspective.
 export const depthOrder = ['flat', 'layered', 'perspective'];
+// The NEW Builder splits depth into how close the subject sits and how deep the setting runs.
+export const distanceOrder = ['extremecloseup', 'closeup', 'medium', 'wide', 'extremewide'];
+export const backgroundDepthOrder = ['veryshallow', 'shallow', 'moderate', 'deep', 'verydeep'];
+// Both are optional and placed above the subject and background notes they qualify.
+export const spaceCategories = ['Distance', 'Background Depth'];
 // Categories whose options follow a curated order instead of folder names.
 // How simply or richly each mockup image depicts its subject; every mockup states one level.
 export const depictionLevels = ['verysimple', 'simple', 'balanced', 'complex', 'verycomplex'];
@@ -233,6 +238,8 @@ export const optionOrder: Record<string, string[]> = {
   Typography: typographyOrder,
   'Typography Weight': typographyWeights,
   Depth: depthOrder,
+  Distance: distanceOrder,
+  'Background Depth': backgroundDepthOrder,
   Depiction: depictionLevels,
   Background: depictionLevels,
 };
@@ -290,7 +297,6 @@ export const selectionVersion = (selection: Selection): BuilderVersion =>
 const sharedCategories = [
   'Depiction',
   'Background',
-  'Depth',
   'Color',
   'Tone',
   'Texture',
@@ -323,7 +329,14 @@ export function builderCategories(
 ): string[] {
   if (version === 'new') {
     const type = `${newPrefix}${typeLabel(photo, design)}`;
-    return [`${type} Style`, `${type} Format`, `${type} Technique`, 'Depth', 'Color', 'Tone'];
+    return [
+      `${type} Style`,
+      `${type} Format`,
+      `${type} Technique`,
+      ...spaceCategories,
+      'Color',
+      'Tone',
+    ];
   }
   return design
     ? ['Design Format', 'Design Style', 'Design Graphic', 'Depth', 'Color', 'Tone']
@@ -493,12 +506,20 @@ export function makeMockupPrompt(
   ).filter(
     (o) =>
       !o.category.startsWith(newPrefix) &&
-      !['Illustration Style', 'Photo Style', 'Design Format', 'Design Style', 'Depth'].includes(
-        o.category,
-      ),
+      ![
+        'Illustration Style',
+        'Photo Style',
+        'Design Format',
+        'Design Style',
+        'Depth',
+        ...spaceCategories,
+      ].includes(o.category),
   );
   // Depth follows the detail level and spells out its cue, like the detail line.
   const depth = chosenOptions(['Depth'], catalog, selection)[0];
+  const [distance, spaceDepth] = spaceCategories.map(
+    (category) => chosenOptions([category], catalog, selection)[0],
+  );
   // The header spells out the chosen look so each mockup labels its own settings.
   const depictionId = selection.Depiction?.[0] ?? defaultDepiction;
   const depiction = catalog.find((o) => o.category === 'Depiction' && o.id === depictionId);
@@ -519,6 +540,8 @@ export function makeMockupPrompt(
     depiction && `${depiction.label} Detail`,
     backdrop && `${backdrop.label} Background`,
     depth?.label,
+    distance?.label,
+    spaceDepth?.label,
     ...custom.filter((o) => o.groupLabel).map((o) => o.label),
   ]
     .filter(Boolean)
@@ -546,9 +569,11 @@ export function makeMockupPrompt(
     // Subject and background detail are set apart so each reaches its own part of the image.
     ...(detail ? [`Subject Detail: ${detail}`] : []),
     ...(depth?.cue ? [`Depth: ${depth.cue}`] : []),
+    ...(distance?.cue ? [`Distance: ${distance.cue}`] : []),
     ...custom.filter((o) => o.category !== 'Background').map(customLine),
     // The mockup site already has a white background, so the line names the images' background.
     ...(background ? [`Image Background: ${background}`] : []),
+    ...(spaceDepth?.cue ? [`Background Depth: ${spaceDepth.cue}`] : []),
     ...typographyLines(catalog, fields, true),
     subjectLine(fields.Subject?.trim()),
   ].join('\n');

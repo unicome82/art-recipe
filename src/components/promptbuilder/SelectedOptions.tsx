@@ -5,6 +5,7 @@ import {
   isCustomOption,
   isTypographyEnabled,
   isRequired,
+  spaceCategories,
   selectionVersion,
   type Option,
   type Selection,
@@ -46,7 +47,9 @@ export default function SelectedOptions({
   const chipLabel = (option: Option) =>
     option.category === 'Background'
       ? t('Background level {{label}}', { label: optionLabel(option) })
-      : optionLabel(option);
+      : spaceCategories.includes(option.category)
+        ? `${t(option.category)} ${optionLabel(option)}`
+        : optionLabel(option);
   const fixedOptions = [
     {
       key: 'type',

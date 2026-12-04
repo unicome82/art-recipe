@@ -964,5 +964,28 @@ const translation: Record<string, string> = {
   'Help New Design Technique typeonly': 'A layout built from letters alone.',
   'Help New Illustration Technique isometric':
     'A 30° view from above with no perspective, like a 3D diagram.',
+  // NEW Builder distance and background depth levels.
+  Distance: 'Distance',
+  'Background Depth': 'Depth',
+  'Extreme Close-up': 'Extreme Close-up',
+  'Help Distance extremecloseup': 'One part of the subject fills the frame.',
+  'Close-up': 'Close-up',
+  'Help Distance closeup': 'The subject fills most of the frame.',
+  'Medium Shot': 'Medium Shot',
+  'Help Distance medium': 'The whole subject with a little space around it.',
+  'Wide Shot': 'Wide Shot',
+  'Help Distance wide': 'The subject shown within its surroundings.',
+  'Extreme Wide Shot': 'Extreme Wide Shot',
+  'Help Distance extremewide': 'A small subject within a vast setting.',
+  'Very Shallow Space': 'Very Shallow Space',
+  'Help Background Depth veryshallow': 'The background sits flat right behind the subject.',
+  'Shallow Space': 'Shallow Space',
+  'Help Background Depth shallow': 'A few overlapping planes close behind the subject.',
+  'Moderate Space': 'Moderate Space',
+  'Help Background Depth moderate': 'Clear front, middle and back planes.',
+  'Deep Space': 'Deep Space',
+  'Help Background Depth deep': 'Deep space with a visible vanishing point.',
+  'Very Deep Space': 'Very Deep Space',
+  'Help Background Depth verydeep': 'Space stretching to a distant horizon.',
 };
 export default translation;

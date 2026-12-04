@@ -16,6 +16,7 @@ const subjectExampleCount = 8;
 import {
   builderCategories,
   defaultDepiction,
+  spaceCategories,
   isCustomOption,
   isTypographyEnabled,
   optionLimit,
@@ -157,7 +158,21 @@ export default function Builder(p: Props) {
     'Design Graphic',
   ];
   const lead = categories.filter((category) => leadCategories.includes(category));
-  const rest = categories.filter((category) => !leadCategories.includes(category));
+  // Distance and Background Depth sit above the subject and background notes they qualify.
+  const rest = categories.filter(
+    (category) => !leadCategories.includes(category) && !spaceCategories.includes(category),
+  );
+  const space = (category: string) =>
+    categories.includes(category) && (
+      <OptionChoices
+        title={category}
+        options={p.visibleCatalog.filter((o) => o.category === category)}
+        selected={p.selection[category] ?? []}
+        choose={(id) => p.toggle(category, id)}
+        helpCategory={category}
+        summaryInHeading
+      />
+    );
   const typography = isTypographyEnabled(p.fields);
   const customGroups = new Map(
     p.visibleCatalog.flatMap((option) =>
@@ -315,6 +330,7 @@ export default function Builder(p: Props) {
                         helpCategory="Depiction"
                         summaryInHeading
                       />
+                      {space('Distance')}
                       {note('Subject Note', 'Subject description', 'Subject note placeholder')}
                     </section>
                     {/* The background level shares the subject's five levels; the NEW Builder requires one. */}
@@ -327,6 +343,7 @@ export default function Builder(p: Props) {
                         helpCategory="Background"
                         summaryInHeading
                       />
+                      {space('Background Depth')}
                       {note(
                         'Background Note',
                         'Background description',

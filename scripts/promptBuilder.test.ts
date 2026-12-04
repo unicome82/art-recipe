@@ -457,7 +457,8 @@ test('the NEW Builder splits each type into format, style and technique', async 
     'New Photo Style',
     'New Photo Format',
     'New Photo Technique',
-    'Depth',
+    'Distance',
+    'Background Depth',
     'Color',
     'Tone',
   ]);
@@ -467,7 +468,8 @@ test('the NEW Builder splits each type into format, style and technique', async 
   assert.ok(
     newCatalog.some((o) => o.category === 'New Illustration Technique' && o.id === 'isometric'),
   );
-  assert.ok(!newCatalog.some((o) => o.category === 'Depth' && o.id === 'isometric'));
+  assert.ok(!newCatalog.some((o) => o.category === 'Depth'));
+  // Distance and Background Depth replace Depth and stay optional.
   const defaults = builderDefaults('illustration', newCatalog, 'new');
   assert.deepEqual(defaults, {
     'New Illustration Style': ['contemporary'],
@@ -491,14 +493,19 @@ test('the NEW Builder splits each type into format, style and technique', async 
       'New Photo Technique': ['toycamera'],
       Tone: ['moody'],
       Depiction: ['simple'],
+      Background: ['verysimple'],
+      Distance: ['closeup'],
+      'Background Depth': ['deep'],
     },
     { Subject: 'rainy city' },
     'photo',
   );
   assert.match(
     text,
-    /^The header shows the style and options as text: Cinematic · Portrait · Toy Camera · Moody · Simple Detail$/m,
+    /^The header shows the style and options as text: Cinematic · Portrait · Toy Camera · Moody · Simple Detail · Minimal Background · Close-up · Deep Space$/m,
   );
+  assert.match(text, /^Subject Detail: .+\nDistance: .+$/m);
+  assert.match(text, /^Image Background: .+\nBackground Depth: .+$/m);
   assert.match(text, /^All photographs share one style: Cinematic — Movie still/m);
   assert.match(text, /^Format: Portrait — A person as the focal subject/m);
   assert.match(text, /^Technique: Toy Camera — Toy camera photo/m);

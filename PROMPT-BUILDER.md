@@ -38,9 +38,10 @@
 
 - **원본:** `reference/v2/{유형}/{format|style|technique}/{ID}/prompt.md`. 카테고리 이름은 `New {Illustration|Photo|Design} {Format|Style|Technique}`로 OLD 카테고리와 섞이지 않고, 화면·프롬프트에는 Format·Style·Technique로 표시한다. 표시명 번역 키는 `New {표시명}`이다.
 - **축:** 형식은 무엇을 만드는지, 스타일은 형태·구성·시대, 표현기법은 재료·표면·촬영 방식만 다룬다. 스타일은 필수(기본 일러스트·디자인 Contemporary, 사진 Editorial), 형식·표현기법은 선택이다.
-- **공유 카테고리:** Depiction·Background·Depth·Color·Tone·Texture·Typography를 OLD와 함께 쓴다. Tone Faded는 사진 표현기법 Faded로 옮겨 NEW에서 뺀다.
+- **공유 카테고리:** Depiction·Background·Color·Tone·Texture·Typography를 OLD와 함께 쓴다. Depth는 NEW에서 쓰지 않는다. Tone Faded는 사진 표현기법 Faded로 옮겨 NEW에서 뺀다.
 - **아이소메트릭:** 일러스트 표현기법 [Isometric](reference/v2/illustration/technique/isometric/prompt.md)이다.
-- **빌더 순서:** 대상 → 유형 탭 → Depiction → Background → 스타일 → 형식 → 표현기법 → Depth → Color → Tone → Typography. NEW에서는 Background도 필수(기본 Balanced·밸런스)이며, 이전 NEW 저장본에 배경 단계가 없으면 기본값으로 읽는다.
+- **거리·원근감 (각 5, 선택·기본 미선택, NEW 전용):** Distance(거리) [Extreme Close-up](reference/v2/distance/extremecloseup/prompt.md)(`extremecloseup`, 아주 가까이)·Close-up(`closeup`, 가까이)·Medium Shot(`medium`, 보통)·Wide Shot(`wide`, 멀리)·Extreme Wide Shot(`extremewide`, 아주 멀리)는 피사체 묘사 입력 위에, Background Depth(원근감) [Very Shallow Space](reference/v2/backgrounddepth/veryshallow/prompt.md)(`veryshallow`, 아주 얕게)·Shallow Space(`shallow`, 얕게)·Moderate Space(`moderate`, 보통)·Deep Space(`deep`, 깊게)·Very Deep Space(`verydeep`, 아주 깊게)는 배경 묘사 입력 위에 둔다. 시안에서 Distance Cue는 `Subject Detail:` 다음 `Distance:` 줄, Background Depth Cue는 `Image Background:` 다음 `Background Depth:` 줄로 들어가고 헤더에는 표시명을 Background 다음에 붙인다. 선택 칩은 `거리 …`·`원근감 …`으로 표시한다.
+- **빌더 순서:** 대상 → 유형 탭 → Depiction(·거리·피사체 묘사) → Background(·원근감·배경 묘사) → 스타일 → 형식 → 표현기법 → Color → Tone → Typography. NEW에서는 Background도 필수(기본 Balanced·밸런스)이며, 이전 NEW 저장본에 배경 단계가 없으면 기본값으로 읽는다.
 - **저장:** 버전을 따로 저장하지 않는다. 선택에 NEW 카테고리가 있으면 NEW 설정으로 읽는다. OLD로 저장한 프롬프트는 그대로 두고, 수정하면 "빌더가 업데이트되었습니다. 오래된 옵션은 사라집니다. 수정하시겠습니까?" 확인 뒤 NEW 빌더에서 공유 카테고리 선택만 남기고 NEW 기본값으로 연다. 이미지 상세의 설정 복원은 그 이미지를 만든 버전의 빌더로 연다.
 - **필터:** 갤러리 필터·검색은 당분간 OLD 카테고리만 쓴다.
 
