@@ -66,6 +66,7 @@ test('each type keeps its lead style, technique, depth, color and tone; images a
     ...imageCategories(true),
     ...imageCategories(false, true),
     'Depiction',
+    'Background',
     // Typography options stay in the catalog as the random typeface and weight pool.
     'Typography',
     'Typography Weight',
@@ -73,16 +74,24 @@ test('each type keeps its lead style, technique, depth, color and tone; images a
   for (const option of catalog) assert.ok(offered.has(option.category), option.path);
   const levels = catalog.filter((o) => o.category === 'Depiction');
   assert.deepEqual(levels.map((o) => o.id).sort(), [...depictionLevels].sort());
-  // The Detail line uses each level's Cue; Balanced adds no line.
+  // The Subject Detail line uses each level's Cue, Balanced included.
   assert.deepEqual(
     depictionLevels.map((id) => depictionPhrase(catalog, { Depiction: [id] })),
     [
-      'minimal composition, very few elements',
-      'simple composition, limited details',
-      '',
-      'detailed composition, rich visual elements',
-      'intricate composition, elaborate fine details',
+      'minimal subject detail, simplified forms, smooth surfaces',
+      'simple subject detail, clean forms, light texture',
+      'balanced subject detail, moderate texture',
+      'detailed subject, rich surface texture and fine variations',
+      'intricate subject detail, fine texture rendered across every surface',
     ],
+  );
+  // Background shares the five levels.
+  assert.deepEqual(
+    catalog
+      .filter((o) => o.category === 'Background')
+      .map((o) => o.id)
+      .sort(),
+    [...depictionLevels].sort(),
   );
   assert.ok(
     makeMockupPrompt(catalog, { Depiction: ['balanced'] }, { Subject: 'A cat' }, 'photo').endsWith(
@@ -111,12 +120,12 @@ test('mockup prompt names one style, the depiction level and the subject without
     text,
     [
       'Generate a new image from scratch, with no reference image: a mockup of a minimal gallery website with a white background, only a simple header and a masonry gallery of 9 to 12 illustrations in mixed aspect ratios.',
-      'The header shows the style and options as text: Geometric Illustration · Minimal',
+      'The header shows the style and options as text: Geometric Illustration · Minimal Detail',
       '',
       'All illustrations share one style: Geometric Illustration — Subjects constructed from circles, arcs, polygons and intersecting planes, precise tangencies, calculated proportions, repeated geometric relationships, clean structural boundaries, deliberate overlaps, mathematically balanced compositions, clearly defined spatial divisions',
       'Mood: editorial, refined magazine feel',
       'Color: different colors for each image',
-      'Detail: minimal composition, very few elements',
+      'Subject Detail: minimal subject detail, simplified forms, smooth surfaces',
       'All images explore the same theme: A tall building. Each image shows a different person, scene or object from that theme, and all share one consistent style and mood.',
     ].join('\n'),
   );
@@ -127,10 +136,10 @@ test('mockup prompt names one style, the depiction level and the subject without
     {},
     'photo',
   );
-  assert.ok(deep.includes('text: Street · Detailed · Perspective\n'));
+  assert.ok(deep.includes('text: Street · Detailed Detail · Perspective\n'));
   assert.ok(
     deep.includes(
-      '\nDetail: detailed composition, rich visual elements\nDepth: deep perspective space, converging lines, strong scale change from near foreground to distant background\n',
+      '\nSubject Detail: detailed subject, rich surface texture and fine variations\nDepth: deep perspective space, converging lines, strong scale change from near foreground to distant background\n',
     ),
   );
   const rich = makeMockupPrompt(
@@ -147,11 +156,13 @@ test('mockup prompt names one style, the depiction level and the subject without
     'illustration',
   );
   assert.ok(
-    rich.includes('\nColor: Pastel, with different colors for each image\nTone: Hazy\nDetail: '),
+    rich.includes(
+      '\nColor: Pastel, with different colors for each image\nTone: Hazy\nSubject Detail: ',
+    ),
   );
   assert.ok(
     rich.includes(
-      'The header shows the style and options as text: Risograph · Pastel · Hazy · Intricate\n',
+      'The header shows the style and options as text: Risograph · Pastel · Hazy · Intricate Detail\n',
     ),
   );
   assert.ok(!rich.includes('Texture'));
@@ -164,13 +175,13 @@ test('mockup prompt names one style, the depiction level and the subject without
   assert.equal(tone('monochrome'), 'Color: Monochrome, with a different hue for each image');
   assert.ok(
     rich.endsWith(
-      '\nDetail: intricate composition, elaborate fine details\nAll images explore one shared theme of your choice. Each image shows a different person, scene or object from that theme, and all share one consistent style and mood.',
+      '\nSubject Detail: intricate subject detail, fine texture rendered across every surface\nAll images explore one shared theme of your choice. Each image shows a different person, scene or object from that theme, and all share one consistent style and mood.',
     ),
   );
   assert.ok(!rich.includes('Street') && !rich.includes('Aspect Ratio'));
   assert.ok(
     makeMockupPrompt(catalog, {}, {}, 'illustration').includes(
-      '\nDetail: simple composition, limited details\nAll images explore one shared theme of your choice. Each image shows a different person, scene or object from that theme, and all share one consistent style and mood.',
+      '\nSubject Detail: simple subject detail, clean forms, light texture\nAll images explore one shared theme of your choice. Each image shows a different person, scene or object from that theme, and all share one consistent style and mood.',
     ),
   );
   assert.ok(
@@ -187,10 +198,10 @@ test('mockup prompt names one style, the depiction level and the subject without
     {},
     'photo',
   );
-  assert.ok(technique.includes('as text: Editorial · Film · Soft · Simple\n'));
+  assert.ok(technique.includes('as text: Editorial · Film · Soft · Simple Detail\n'));
   assert.ok(
     technique.includes(
-      '\nTone: Soft\nTechnique: Film — 35mm film look, organic grain, gentle halation, softly lifted blacks\nDetail: simple composition',
+      '\nTone: Soft\nTechnique: Film — 35mm film look, organic grain, gentle halation, softly lifted blacks\nSubject Detail: simple subject detail',
     ),
   );
   assert.ok(
@@ -204,6 +215,28 @@ test('mockup prompt names one style, the depiction level and the subject without
     ),
   );
   assert.ok(makeMockupPrompt(catalog, {}, {}, 'photo').includes('photography portfolio website'));
+});
+
+test('subject and background detail take their own lines, notes and header labels', () => {
+  const text = makeMockupPrompt(
+    catalog,
+    { 'Photo Style': ['editorial'], Depiction: ['verycomplex'], Background: ['verysimple'] },
+    { Subject: 'kitchen', 'Subject Note': 'copper pot', 'Background Note': 'a plain wall' },
+    'photo',
+  );
+  assert.ok(text.includes('as text: Editorial · Intricate Detail · Minimal Background\n'));
+  assert.ok(
+    text.includes(
+      '\nSubject Detail: copper pot — intricate subject detail, fine texture rendered across every surface\nImage Background: a plain wall — minimal background\nAll images explore the same theme: kitchen.',
+    ),
+  );
+  // Without a level the background note stands alone; without either, no line is added.
+  const noteOnly = makeMockupPrompt(catalog, {}, { 'Background Note': 'a rainy street' }, 'photo');
+  assert.ok(noteOnly.includes('\nImage Background: a rainy street\n'));
+  assert.ok(!noteOnly.includes(' Background\n'));
+  assert.ok(!makeMockupPrompt(catalog, {}, {}, 'photo').includes('Background:'));
+  // Background is optional, so choosing it again clears it.
+  assert.deepEqual(toggleOption({ Background: ['simple'] }, 'Background', 'simple').Background, []);
 });
 
 test('gallery image prompts list texture and the image ratio', () => {
@@ -230,6 +263,10 @@ test('single choice per category; required categories stay selected', () => {
     compactFields({ Subject: 'A', Text: 'B', 'Typography Enabled': 'true', Extra: 'C' }),
     { Subject: 'A', 'Typography Enabled': 'true', Text: 'B' },
   );
+  assert.deepEqual(
+    compactFields({ Subject: 'A', 'Subject Note': 'a cup', 'Background Note': 'a table' }),
+    { Subject: 'A', 'Subject Note': 'a cup', 'Background Note': 'a table' },
+  );
 });
 
 test('saved mockups keep only offered categories and migrate removed styles', () => {
@@ -243,10 +280,16 @@ test('saved mockups keep only offered categories and migrate removed styles', ()
         Color: ['muted'],
         Outline: ['outlineonly'],
         Depiction: ['complex'],
+        Background: ['simple'],
       },
-      fields: { Subject: 'A tree', Text: 'TREE', 'Aspect Ratio': '3:4' },
+      fields: { Subject: 'A tree', Text: 'TREE', 'Aspect Ratio': '3:4', 'Subject Note': 'an oak' },
     },
-    { id: '2', photo: true, selection: { 'Photo Style': ['film'] }, fields: {} },
+    {
+      id: '2',
+      photo: true,
+      selection: { 'Photo Style': ['film'], __notes: { background: 'a quiet street' } },
+      fields: {},
+    },
     { id: '3', photo: false, selection: { Technique: ['risograph'] }, fields: {} },
     { id: '4', photo: true, selection: { Color: ['highkey'] }, fields: {} },
     { id: '5', photo: false, selection: { 'Illustration Style': ['lowpoly'] }, fields: {} },
@@ -268,8 +311,15 @@ test('saved mockups keep only offered categories and migrate removed styles', ()
     'Illustration Style': ['contemporaryflat'],
     Color: ['muted'],
     Depiction: ['complex'],
+    Background: ['simple'],
   });
-  assert.deepEqual(illustration.fields, { Subject: 'A tree', Text: 'TREE' });
+  assert.deepEqual(illustration.fields, {
+    Subject: 'A tree',
+    'Subject Note': 'an oak',
+    Text: 'TREE',
+  });
+  // Notes saved in the options come back as fields.
+  assert.deepEqual(photo.fields, { Subject: '', 'Background Note': 'a quiet street' });
   // Film moved from photo styles to techniques; the empty style takes the default.
   assert.deepEqual(photo.selection, {
     'Photo Style': ['editorial'],

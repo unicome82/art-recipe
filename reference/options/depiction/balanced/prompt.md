@@ -2,7 +2,8 @@
 
 - **Category:** Depiction
 - **Style ID:** `balanced`
-- **Cue:** balanced composition, a moderate amount of detail
+- **Cue:** balanced subject detail, moderate texture
 
 ### Apply
-- Show the subject with a moderate amount of supporting detail and setting while keeping one clear focus.
+- Render the subject with a moderate, natural amount of form and surface texture.
+- Describe only the subject itself; the background and layout are set elsewhere.

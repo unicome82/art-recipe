@@ -2,7 +2,8 @@
 
 - **Category:** Depiction
 - **Style ID:** `verycomplex`
-- **Cue:** intricate composition, elaborate fine details
+- **Cue:** intricate subject detail, fine texture rendered across every surface
 
 ### Apply
-- Depict an abundant, well-organized scene with many supporting elements, clean readable shapes, and a clear focal hierarchy.
+- Render every surface of the subject with fine, closely observed texture.
+- Describe only the subject itself; the background and layout are set elsewhere.

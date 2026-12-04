@@ -1,6 +1,7 @@
 import {
   builderCategories,
   defaultDepiction,
+  detailCategories,
   defaultLeadOptions,
   requiredCategories,
 } from './promptBuilder.ts';
@@ -16,7 +17,7 @@ export const builderGroups = [
     ...builderCategories(false),
     ...builderCategories(true),
     ...builderCategories(false, true),
-    'Depiction',
+    ...detailCategories,
   ]),
 ];
 

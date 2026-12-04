@@ -41,6 +41,11 @@ export default function SelectedOptions({
   const optionLabel = (option: Option) =>
     isCustomOption(option) ? option.label : t(optionLabelKey(option));
   const categoryLabel = (option: Option) => option.groupLabel ?? t(option.category);
+  // Subject and background share level names, so their chips name what they describe.
+  const chipLabel = (option: Option) =>
+    option.category === 'Background'
+      ? t('Background level {{label}}', { label: optionLabel(option) })
+      : optionLabel(option);
   const fixedOptions = [
     {
       key: 'type',
@@ -55,7 +60,13 @@ export default function SelectedOptions({
       ? [{ key: 'typography', title: t('Typography'), label: t('Typography') }]
       : []),
     ...(mockup && depiction
-      ? [{ key: 'depiction', title: t('Depiction'), label: optionLabel(depiction) }]
+      ? [
+          {
+            key: 'depiction',
+            title: t('Depiction'),
+            label: t('Subject level {{label}}', { label: optionLabel(depiction) }),
+          },
+        ]
       : []),
   ];
   if (!remove) {
@@ -64,7 +75,7 @@ export default function SelectedOptions({
       ...options.map((option) => ({
         key: `${option.category}:${option.id}`,
         title: `${categoryLabel(option)}: ${optionLabel(option)}`,
-        label: optionLabel(option),
+        label: chipLabel(option),
       })),
     ];
     return (
@@ -85,13 +96,13 @@ export default function SelectedOptions({
         </span>
       ))}
       {options.map((option) => {
-        const label = optionLabel(option);
+        const label = chipLabel(option);
         const required = requiredCategories.includes(option.category);
         return (
           <span
             className={'selected-option' + (required ? ' fixed-option' : '')}
             key={`${option.category}:${option.id}`}
-            title={`${categoryLabel(option)}: ${label}`}
+            title={`${categoryLabel(option)}: ${optionLabel(option)}`}
           >
             <span className="selected-option-label">{label}</span>
             {/* Required styles always keep a choice, so their chips cannot be removed. */}

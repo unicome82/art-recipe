@@ -44,11 +44,17 @@ function readPresets(rows: PromptRow[]) {
 
 function promptValues(settings: PresetSettings) {
   const fields = compactFields(settings.fields);
+  // Prompts have no note columns, so the subject and background notes ride in the options.
+  const notes = {
+    ...(fields['Subject Note'] ? { subject: fields['Subject Note'] } : {}),
+    ...(fields['Background Note'] ? { background: fields['Background Note'] } : {}),
+  };
   return {
     type: imageType(settings.photo, settings.design),
     options: {
       ...settings.selection,
       ...(settings.customOptions?.length ? { __customOptions: settings.customOptions } : {}),
+      ...(Object.keys(notes).length ? { __notes: notes } : {}),
     },
     subject: fields.Subject,
     typography: { enabled: isTypographyEnabled(fields), text: fields.Text ?? '' },

@@ -27,7 +27,7 @@ test('Every catalog option and its shortened UI label has an English and Korean 
         assert.ok(label, path);
         // Detail levels use their own keys; every other option also keeps its full label key.
         const keys =
-          category === 'Depiction'
+          category === 'Depiction' || category === 'Background'
             ? [`Detail ${label}`]
             : [label, label.replace(' Modern', '').replace(/\s+illustration\b/gi, '')];
         for (const value of keys) {
@@ -51,6 +51,7 @@ test('Every Builder option has an English and Korean definition for its help pop
   const { builderCategories } = await import('../src/utils/promptBuilder.ts');
   const categories = new Set([
     'Depiction',
+    'Background',
     ...builderCategories(false),
     ...builderCategories(true),
     ...builderCategories(false, true),

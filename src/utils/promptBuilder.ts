@@ -113,6 +113,9 @@ export const depthOrder = ['flat', 'layered', 'perspective'];
 // Categories whose options follow a curated order instead of folder names.
 // How simply or richly each mockup image depicts its subject; every mockup states one level.
 export const depictionLevels = ['verysimple', 'simple', 'balanced', 'complex', 'verycomplex'];
+// Depiction sets how finely the subject is rendered; Background sets how much the setting holds.
+// Both share the five levels and leave the layout to the style.
+export const detailCategories = ['Depiction', 'Background'];
 export const optionOrder: Record<string, string[]> = {
   'Photo Style': photoStyleOrder,
   'Photo Technique': photoTechniqueOrder,
@@ -124,6 +127,7 @@ export const optionOrder: Record<string, string[]> = {
   'Typography Weight': typographyWeights,
   Depth: depthOrder,
   Depiction: depictionLevels,
+  Background: depictionLevels,
 };
 export const aspectRatios = ['1:1', '4:5', '3:4', '2:3', '9:16', '4:3', '3:2', '16:9'];
 // Every Builder category takes one decisive choice; choosing it again clears it,
@@ -146,10 +150,12 @@ export const defaultDepiction = 'simple';
 export function optionLimit(): number {
   return 1;
 }
-// Saved mockups keep the subject and the typography switch and text.
+// Saved mockups keep the subject, the subject and background notes, and the typography switch and text.
 export function compactFields(fields: Record<string, string>): Record<string, string> {
   return {
     Subject: fields.Subject ?? '',
+    ...(fields['Subject Note'] ? { 'Subject Note': fields['Subject Note'] } : {}),
+    ...(fields['Background Note'] ? { 'Background Note': fields['Background Note'] } : {}),
     ...(isTypographyEnabled(fields) ? { 'Typography Enabled': 'true' } : {}),
     ...(fields.Text ? { Text: fields.Text } : {}),
   };
@@ -228,14 +234,14 @@ function styleName(catalog: Option[], selection: Selection, type: ImageType) {
     .filter(Boolean)
     .join(' ');
 }
-// The middle level leaves the detail to the style, so it adds no Detail line.
-const plainDepiction = 'balanced';
-/** The detail level's Cue such as "simple composition, limited details"; missing levels read as Simple, Balanced as none. */
+/** The subject detail level's Cue such as "simple subject detail, clean forms, light texture"; missing levels read as Simple. */
 export function depictionPhrase(catalog: Option[], selection: Selection) {
   const id = selection.Depiction?.[0] ?? defaultDepiction;
-  if (id === plainDepiction) return '';
   return catalog.find((o) => o.category === 'Depiction' && o.id === id)?.cue ?? '';
 }
+// A note names what to draw and the level's Cue how finely: "copper pot — intricate subject detail, …".
+const noted = (note: string | undefined, cue: string | undefined) =>
+  [note?.trim(), cue].filter(Boolean).join(' — ');
 // The subject follows a colon so any input, with or without an article, reads naturally.
 // Typography is mentioned only when on; naming it when off can itself invite lettering.
 // No style is chosen: the image picks its typeface and weight at random from the catalog's pool.
@@ -308,11 +314,21 @@ export function makeMockupPrompt(
   // The header spells out the chosen look so each mockup labels its own settings.
   const depictionId = selection.Depiction?.[0] ?? defaultDepiction;
   const depiction = catalog.find((o) => o.category === 'Depiction' && o.id === depictionId);
-  const detail = depictionPhrase(catalog, selection);
+  const detail = noted(fields['Subject Note'], depictionPhrase(catalog, selection));
+  // The background level is optional; a custom level prints its own prompt.
+  const backdrop = catalog.find(
+    (o) => o.category === 'Background' && o.id === selection.Background?.[0],
+  );
+  const background = noted(
+    fields['Background Note'],
+    backdrop && (isCustomOption(backdrop) ? backdrop.prompt : backdrop.cue),
+  );
+  // Levels name what they describe, so "Minimal Detail" never reads as a Minimal style.
   const headerText = [
     style,
     ...extras.map((o) => o.label),
-    depiction?.label,
+    depiction && `${depiction.label} Detail`,
+    backdrop && `${backdrop.label} Background`,
     depth?.label,
     ...custom.filter((o) => o.groupLabel).map((o) => o.label),
   ]
@@ -337,10 +353,12 @@ export function makeMockupPrompt(
         (o) =>
           `${promptCategory(o.category)}: ${o.label}${o.category === 'Photo Technique' && o.cue ? ` — ${o.cue}` : ''}`,
       ),
-    // The detail level explains how much each image holds; Balanced leaves it to the style.
-    ...(detail ? [`Detail: ${detail}`] : []),
+    // Subject and background detail are set apart so each reaches its own part of the image.
+    ...(detail ? [`Subject Detail: ${detail}`] : []),
     ...(depth?.cue ? [`Depth: ${depth.cue}`] : []),
-    ...custom.map(customLine),
+    ...custom.filter((o) => o.category !== 'Background').map(customLine),
+    // The mockup site already has a white background, so the line names the images' background.
+    ...(background ? [`Image Background: ${background}`] : []),
     ...typographyLines(catalog, fields, true),
     subjectLine(fields.Subject?.trim()),
   ].join('\n');

@@ -154,6 +154,17 @@ export default function Builder(p: Props) {
       option.groupLabel ? [[option.category, option.groupLabel]] : [],
     ),
   );
+  // Free text naming what the subject or background shows; the level sets how finely.
+  const note = (field: string, label: string, placeholder: string) => (
+    <input
+      className="option-note"
+      aria-label={t(label)}
+      placeholder={t(placeholder)}
+      maxLength={200}
+      value={p.fields[field] ?? ''}
+      onChange={(e) => p.setFields({ ...p.fields, [field]: e.target.value })}
+    />
+  );
   const choices = (category: string, groupLabel?: string) => (
     <section className="option-section" key={category}>
       <OptionChoices
@@ -281,6 +292,23 @@ export default function Builder(p: Props) {
                         helpCategory="Depiction"
                         summaryInHeading
                       />
+                      {note('Subject Note', 'Subject description', 'Subject note placeholder')}
+                    </section>
+                    {/* The background level is optional and shares the subject's five levels. */}
+                    <section className="option-section">
+                      <OptionChoices
+                        title="Background"
+                        options={p.visibleCatalog.filter((o) => o.category === 'Background')}
+                        selected={p.selection.Background ?? []}
+                        choose={(id) => p.toggle('Background', id)}
+                        helpCategory="Background"
+                        summaryInHeading
+                      />
+                      {note(
+                        'Background Note',
+                        'Background description',
+                        'Background note placeholder',
+                      )}
                     </section>
                     {rest.map((category) => choices(category))}
                     {/* Typography only adds an optional text; each image picks its own typeface. */}
@@ -306,7 +334,7 @@ export default function Builder(p: Props) {
                       </h3>
                       {typography && (
                         <input
-                          className="typography-input"
+                          className="option-note"
                           aria-label={t('Typography text')}
                           placeholder={t('Text (random if empty)')}
                           maxLength={200}

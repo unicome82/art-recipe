@@ -16,6 +16,7 @@ import { optionLabelKey } from '../../utils/optionChoices';
 import Icon from '../Icon';
 import {
   builderCategories,
+  detailCategories,
   isCustomOption,
   type ImageType,
   type Option,
@@ -72,7 +73,7 @@ export default function BuilderSettings({ options, paid, type, tabs, save, cance
     : new Map<string, string>();
   const categories = builderCategories(type === 'photo', type === 'design');
   const detailIndex = categories.indexOf('Depth');
-  categories.splice(detailIndex, 0, 'Depiction');
+  categories.splice(detailIndex, 0, ...detailCategories);
   const groups = new Map([
     ...categories.map(
       (category) =>

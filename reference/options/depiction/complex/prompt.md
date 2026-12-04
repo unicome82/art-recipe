@@ -2,7 +2,8 @@
 
 - **Category:** Depiction
 - **Style ID:** `complex`
-- **Cue:** detailed composition, rich visual elements
+- **Cue:** detailed subject, rich surface texture and fine variations
 
 ### Apply
-- Depict the subject in a fuller setting with well-organized supporting details arranged around one clear focus.
+- Render the subject with rich surface texture and fine variations in color and shading.
+- Describe only the subject itself; the background and layout are set elsewhere.

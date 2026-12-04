@@ -4,7 +4,7 @@ import {
   type Option,
   type Selection,
 } from './promptBuilder.ts';
-/** The summary mirrors active Builder categories (gallery images add texture); hidden choices stay out. */
+/** The summary mirrors active Builder categories (gallery images add texture, mockups the background level); hidden choices stay out. */
 export function selectedBuilderOptions(
   catalog: Option[],
   selection: Selection,
@@ -14,6 +14,7 @@ export function selectedBuilderOptions(
 ): Option[] {
   const categories = new Set([
     ...(image ? imageCategories : builderCategories)(photo, design),
+    ...(image ? [] : ['Background']),
     ...catalog.filter((option) => option.groupLabel).map((option) => option.category),
   ]);
   return [...categories].flatMap((category) =>

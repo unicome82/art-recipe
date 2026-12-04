@@ -1,6 +1,7 @@
 import { readCustomOptions } from './builderOptions.ts';
 import {
   builderCategories,
+  detailCategories,
   compactFields,
   defaultLeadOptions,
   optionLimit,
@@ -88,7 +89,16 @@ export function parsePresets(raw: string | null, catalog: Option[]): StylePreset
         Array.isArray(item.fields)
       )
         return [];
-      const { __customOptions, ...savedSelection } = item.selection;
+      const { __customOptions, __notes, ...savedSelection } = item.selection;
+      // Subject and background notes ride in the options as __notes, like custom options.
+      const notes: Record<string, string> =
+        __notes && typeof __notes === 'object' && !Array.isArray(__notes) ? __notes : {};
+      const noteFields = Object.fromEntries(
+        [
+          ['Subject Note', notes.subject],
+          ['Background Note', notes.background],
+        ].filter((entry): entry is [string, string] => typeof entry[1] === 'string'),
+      );
       const customOptions = readCustomOptions(__customOptions ?? item.customOptions);
       const available = [...catalog, ...customOptions];
       const exists = (category: string, id: string) =>
@@ -98,7 +108,7 @@ export function parsePresets(raw: string | null, catalog: Option[]): StylePreset
       // Only the categories the mockup Builder still offers are kept.
       const categories = [
         ...builderCategories(item.photo, item.design === true),
-        'Depiction',
+        ...detailCategories,
         ...customOptions.filter((option) => option.groupLabel).map((option) => option.category),
       ];
       for (const [saved, ids] of Object.entries(savedSelection)) {
@@ -122,13 +132,14 @@ export function parsePresets(raw: string | null, catalog: Option[]): StylePreset
       for (const [category, ids] of Object.entries(defaultLeadOptions))
         if (categories.includes(category) && !selection[category]?.length)
           selection = { ...selection, [category]: ids };
-      const fields = compactFields(
-        Object.fromEntries(
+      const fields = compactFields({
+        ...noteFields,
+        ...Object.fromEntries(
           Object.entries(item.fields).filter(
             (entry): entry is [string, string] => typeof entry[1] === 'string',
           ),
         ),
-      );
+      });
       seen.add(item.id);
       return [
         {
