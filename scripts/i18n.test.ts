@@ -28,11 +28,13 @@ test('Every catalog option and its shortened UI label has an English and Korean 
         // Detail levels use their own keys; every other option also keeps its full label key.
         // NEW options keep their own keys apart from OLD labels with other meanings.
         const keys =
-          category === 'Depiction' || category === 'Background'
+          category === 'Depiction'
             ? [`Detail ${label}`]
-            : category?.startsWith('New ')
-              ? [`New ${label}`]
-              : [label, label.replace(' Modern', '').replace(/\s+illustration\b/gi, '')];
+            : category === 'Background'
+              ? [`Background ${label}`]
+              : category?.startsWith('New ')
+                ? [`New ${label}`]
+                : [label, label.replace(' Modern', '').replace(/\s+illustration\b/gi, '')];
         for (const value of keys) {
           assert.ok(en[value] && ko[value], `${path}: ${value}`);
         }
