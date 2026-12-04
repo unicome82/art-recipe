@@ -3257,10 +3257,20 @@ textarea,
     @include uppercase-text;
     margin-top: 16px;
   }
+  // The type tabs stay in view while the options scroll: at the top of the option
+  // column on PC and under the sticky title on mobile.
   .type-tabs {
+    position: sticky;
+    // The option column's 20px padding would leave a gap above the stuck tabs.
+    top: -20px;
+    z-index: 2;
+    @include sticky-surface;
     @include flex-row($gap: 20px);
     margin-top: 12px;
     border-bottom: 1px solid $line;
+    @media (max-width: $mobile) {
+      top: var(--composer-heading-height);
+    }
     button {
       height: 40px;
       padding: 0;
