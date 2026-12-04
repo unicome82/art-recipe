@@ -1817,82 +1817,87 @@ textarea,
   grid-template-columns: minmax(0, 67fr) minmax(480px, 33fr);
   min-height: 100dvh;
   background: $page;
-  .art-brand {
-    display: none;
-  }
   @media (max-width: $mobile) {
+    position: relative;
     grid-template-columns: minmax(0, 1fr);
-    &.type-artwork {
-      position: relative;
-      grid-template-rows: auto 1fr;
-      :is(.auth-art, .auth-art-static, .art-brand) {
-        grid-area: 1 / 1;
+    grid-template-rows: auto 1fr;
+    .auth-art {
+      max-height: max(112px, calc(100dvh - 332px));
+    }
+    .auth-panel {
+      padding: 16px 16px 12px;
+    }
+    .auth-toolbar {
+      position: absolute;
+      z-index: 1;
+      inset: 8px 16px auto;
+      margin: 0;
+      .auth-back {
+        margin-inline-start: 0;
+        border: 0;
+        color: $white;
+        @include sticky-surface(rgba($black, 0.2));
+        -webkit-backdrop-filter: blur(8px);
       }
-      :is(.auth-art, .auth-art-static) {
-        display: block;
-        width: 100%;
-        aspect-ratio: 4 / 3;
-        max-height: max(96px, calc(100dvh - 332px));
-      }
-      .art-brand {
-        display: inline-flex;
-        place-self: center;
-        position: relative;
+      .language-menu > .icon-button {
+        background: transparent;
         color: $white;
         filter: drop-shadow(0 1px 4px rgba($black, 0.1));
-        pointer-events: none;
+      }
+    }
+    .auth-card {
+      width: min(100%, 360px);
+      margin: 0 auto;
+    }
+    .auth-heading {
+      gap: 4px;
+      margin-bottom: 0;
+      > :last-child {
+        margin-bottom: 12px;
+      }
+      .auth-brand {
+        display: none;
+      }
+    }
+    .auth-divider {
+      margin-block: 8px;
+    }
+    &.type-entry {
+      .auth-art {
+        max-height: max(112px, calc(100dvh - 384px));
       }
       .auth-panel {
-        grid-row: 2;
-        padding: 16px 16px 12px;
-      }
-      .auth-toolbar {
-        position: absolute;
-        z-index: 1;
-        inset: 8px 16px auto;
-        margin: 0;
-        .auth-back {
-          margin-inline-start: 0;
-          border: 0;
-          color: $white;
-          @include sticky-surface(rgba($black, 0.2));
-          -webkit-backdrop-filter: blur(8px);
-        }
-        .language-menu > .icon-button {
-          background: transparent;
-          color: $white;
-          filter: drop-shadow(0 1px 4px rgba($black, 0.1));
-        }
-      }
-      .auth-card {
-        width: min(100%, 360px);
-        margin: 0 auto;
+        padding: 40px;
       }
       .auth-heading {
-        margin-bottom: 0;
         h1 {
           margin-bottom: 12px;
         }
-        :is(.auth-brand, p) {
+        p {
           display: none;
         }
       }
-      .auth-divider {
-        margin-block: 8px;
-      }
     }
-  }
-}
-.auth-art-static {
-  background: #a4a597 url('../assets/login-art.webp') center / cover no-repeat;
-  @media (max-width: $mobile) {
-    display: none;
   }
 }
 .auth-art {
   position: relative;
   background: #a4a597;
+  .art-brand {
+    display: none;
+  }
   @media (max-width: $mobile) {
+    display: grid;
+    place-items: center;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    .art-brand {
+      display: inline-flex;
+      position: relative;
+      color: $white;
+      filter: drop-shadow(0 1px 4px rgba($black, 0.1));
+      pointer-events: none;
+    }
     .icon-button {
       display: none;
     }
@@ -2313,11 +2318,10 @@ textarea,
 // First visit after joining: artwork and three things to try.
 .welcome-dialog {
   width: min(400px, calc(100vw - 28px));
-  .welcome-art {
-    width: 100%;
-    height: 140px;
+  .auth-art {
+    aspect-ratio: 4 / 3;
+    overflow: hidden;
     border-radius: 8px;
-    object-fit: cover;
   }
   .welcome-features {
     display: grid;

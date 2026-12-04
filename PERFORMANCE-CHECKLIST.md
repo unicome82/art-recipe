@@ -18,7 +18,7 @@
 - [x] 로그인 화면 코드는 index에 포함(약 20KB), Turnstile 스크립트는 미리 받지 않음 ✅
 - [x] 한·영 문구 둘 다 받음 (gzip 11+14KB)
 - [x] CSS 69KB 중 첫 화면 사용 15–20% (gzip 12.5KB라 우선순위 낮음)
-- [x] login-art.webp: 모바일 안 받음 ✅, PC는 로그인 화면에서만
+- [x] 로그인 아트워크: 인증 화면과 첫 가입 환영 팝업에서 현재 슬라이드 이미지를 로드
 - [x] 글꼴: Material Symbols 3.9MB(block) ⚠️, Pretendard 전체 subset 굵기당 260KB(swap) ⚠️
 
 ## 적용한 개선 (main 배포 1041c39)

@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMediaQuery } from '../utils/useMediaQuery';
 import Icon from './Icon';
+import Logo from './Logo';
 
 const loginArt = Object.values(
   import.meta.glob<string>('../assets/login-art-*.webp', {
@@ -60,6 +61,9 @@ export default function AuthArtwork() {
           className="slide"
           style={{ backgroundImage: `url("${loginArt[index]}")` }}
         />
+      </div>
+      <div className="brand art-brand">
+        <Logo />
       </div>
       <button
         className="icon-button previous"

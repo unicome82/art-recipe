@@ -579,9 +579,7 @@ export default function AuthGate() {
 
   return (
     <AuthScreen
-      key={mode === 'signin' ? 'signin' : undefined}
-      carousel={mode === 'signin'}
-      mobileArtwork={mode !== 'signup'}
+      entryForm={mode !== 'signup'}
       back={
         mode === 'reset'
           ? { label: t('Sign in'), arrow: true, onClick: () => switchMode('signin') }

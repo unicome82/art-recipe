@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 import Icon, { type IconName } from './Icon';
-import welcomeArt from '../assets/login-art.webp';
+import AuthArtwork from './AuthArtwork';
 
 const features: { icon: IconName; title: string; text: string }[] = [
   {
@@ -47,7 +47,7 @@ export default function WelcomeDialog({ close }: { close: () => void }) {
           <Icon name="close" size="24" className="w200" />
         </button>
       </header>
-      <img className="welcome-art" src={welcomeArt} alt="" />
+      <AuthArtwork />
       <ul className="welcome-features">
         {features.map((feature) => (
           <li key={feature.icon}>
