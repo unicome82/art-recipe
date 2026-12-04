@@ -1849,7 +1849,7 @@ textarea,
     }
     .auth-panel > .auth-card {
       width: min(100%, 360px);
-      margin: 0 auto;
+      margin-top: 0;
       .auth-heading {
         gap: 4px;
         margin-bottom: 0;
@@ -1962,10 +1962,12 @@ textarea,
 }
 .auth-panel {
   @include flex-column;
+  align-items: center;
   min-width: 0;
   padding: 40px;
   .auth-toolbar {
     @include flex-row($justify: space-between);
+    align-self: stretch;
     margin-inline: -8px;
   }
   .auth-back {
@@ -1982,7 +1984,7 @@ textarea,
 .auth-card {
   @include flex-column;
   width: min(100%, 400px);
-  margin: clamp(24px, 10dvh, 96px) auto 0;
+  margin-top: clamp(24px, 10dvh, 96px);
   .auth-heading {
     display: grid;
     justify-items: center;

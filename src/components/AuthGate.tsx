@@ -696,7 +696,7 @@ export default function AuthGate() {
       )}
       {invitePrompt && mode === 'signup' && (
         <button className="auth-link" type="button" onClick={() => switchMode('signin')}>
-          {t('Back to sign in')}
+          {t('Already have an account?')}
         </button>
       )}
     </AuthScreen>
