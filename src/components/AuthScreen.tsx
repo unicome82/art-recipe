@@ -6,6 +6,7 @@ import Logo from './Logo';
 
 interface Props {
   carousel?: boolean;
+  mobileArtwork?: boolean;
   // `icon` shows only the back arrow, with the label read out instead.
   back?: {
     label: string;
@@ -25,15 +26,24 @@ interface Props {
 // The frame shared by every sign-in, sign-up, reset and invite screen.
 export default function AuthScreen({
   carousel,
+  mobileArtwork = carousel,
   back,
   title,
   description,
   status,
   children,
 }: Props) {
+  const brand = (
+    <>
+      <Logo />
+      ART RECIPE
+    </>
+  );
+
   return (
-    <main className={carousel ? 'auth-page type-signin' : 'auth-page'}>
+    <main className={mobileArtwork ? 'auth-page type-artwork' : 'auth-page'}>
       {carousel ? <AuthArtwork /> : <div className="auth-art-static" aria-hidden="true" />}
+      {mobileArtwork && <div className="brand art-brand">{brand}</div>}
       <div className="auth-panel">
         <div className="auth-toolbar">
           {back ? (
@@ -53,11 +63,7 @@ export default function AuthScreen({
         </div>
         <section className="auth-card" aria-label={title ?? 'Art Recipe'}>
           <header className="auth-heading">
-            {/* The same brand mark as the gallery header. */}
-            <div className="brand auth-brand">
-              <Logo />
-              ART RECIPE
-            </div>
+            <div className="brand auth-brand">{brand}</div>
             {status && (
               <span className={'auth-status' + (status.error ? ' error' : '')}>
                 <Icon name={status.icon} size="28" />
