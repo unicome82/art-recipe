@@ -1900,9 +1900,14 @@ textarea,
     .art-brand {
       display: inline-flex;
       position: relative;
-      color: $white;
-      filter: drop-shadow(0 1px 4px rgba($black, 0.1));
+      color: rgba($white, 0.6);
+      -webkit-backdrop-filter: blur(20px);
+      backdrop-filter: blur(20px);
       pointer-events: none;
+      .brand-logo {
+        font-size: 150%;
+        filter: drop-shadow(0 1px 4px rgba($black, 0.1));
+      }
     }
     .icon-button {
       display: none;
