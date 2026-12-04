@@ -41,7 +41,8 @@ export type IconName =
   | 'mail'
   | 'error'
   | 'arrow_back'
-  | 'arrow_forward'
+  | 'chevron_left'
+  | 'chevron_right'
   | 'explore';
 export type IconSize = `${12 | 14 | 16 | 18 | 20 | 22 | 24 | 28 | 32 | 36}`;
 interface Props {

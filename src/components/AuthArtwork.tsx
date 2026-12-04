@@ -61,24 +61,22 @@ export default function AuthArtwork() {
           style={{ backgroundImage: `url("${loginArt[index]}")` }}
         />
       </div>
-      <div className="controls">
-        <button
-          className="icon-button"
-          type="button"
-          aria-label={t('Previous background')}
-          onClick={() => move(-1)}
-        >
-          <Icon name="arrow_back" size="18" />
-        </button>
-        <button
-          className="icon-button"
-          type="button"
-          aria-label={t('Next background')}
-          onClick={() => move(1)}
-        >
-          <Icon name="arrow_forward" size="18" />
-        </button>
-      </div>
+      <button
+        className="icon-button previous"
+        type="button"
+        aria-label={t('Previous background')}
+        onClick={() => move(-1)}
+      >
+        <Icon name="chevron_left" size="18" />
+      </button>
+      <button
+        className="icon-button next"
+        type="button"
+        aria-label={t('Next background')}
+        onClick={() => move(1)}
+      >
+        <Icon name="chevron_right" size="18" />
+      </button>
     </div>
   );
 }

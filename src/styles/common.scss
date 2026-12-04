@@ -1851,16 +1851,17 @@ textarea,
       animation: auth-art-in 240ms ease-out;
     }
   }
-  .controls {
-    @include flex-row($gap: 8px);
-    position: absolute;
-    inset-inline: 0;
-    bottom: 16px;
-    width: fit-content;
-    margin-inline: auto;
-  }
   .icon-button {
     --icon-button-size: 32px;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    &.previous {
+      left: 16px;
+    }
+    &.next {
+      right: 16px;
+    }
     color: $ink;
     background: rgba($white, 0.2);
     backdrop-filter: blur(12px);
