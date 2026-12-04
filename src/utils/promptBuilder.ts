@@ -117,7 +117,7 @@ export const backgroundDepthOrder = ['veryshallow', 'shallow', 'moderate', 'deep
 export const spaceCategories = ['Distance', 'Background Depth'];
 // How much text each image carries, from a small caption to many text blocks; shown with Typography.
 export const textHierarchy = 'Text Hierarchy';
-export const textHierarchyOrder = ['small', 'headline', 'headlinesub', 'headlinemulti'];
+export const textHierarchyOrder = ['headline', 'sub', 'submulti'];
 // Categories whose options follow a curated order instead of folder names.
 // How simply or richly each mockup image depicts its subject; every mockup states one level.
 export const depictionLevels = ['verysimple', 'simple', 'balanced', 'complex', 'verycomplex'];
@@ -276,8 +276,10 @@ export const defaultBackground = 'balanced';
 export function isRequired(category: string, version: BuilderVersion = 'old') {
   return requiredCategories.includes(category) || (version === 'new' && category === 'Background');
 }
-export function optionLimit(): number {
-  return 1;
+// Text Hierarchy alone takes several choices, such as a headline with short subtext.
+export const multiCategories = ['Text Hierarchy'];
+export function optionLimit(category?: string): number {
+  return category && multiCategories.includes(category) ? 3 : 1;
 }
 // Saved mockups keep the subject, the subject and background notes, and the typography switch and text.
 export function compactFields(fields: Record<string, string>): Record<string, string> {
@@ -372,6 +374,11 @@ export function leadCategory(photo: boolean, design = false, version: BuilderVer
 }
 export function toggleOption(selection: Selection, category: string, id: string): Selection {
   const current = selection[category] ?? [];
+  if (multiCategories.includes(category))
+    return {
+      ...selection,
+      [category]: current.includes(id) ? current.filter((v) => v !== id) : [...current, id],
+    };
   return {
     ...selection,
     [category]:
@@ -445,6 +452,11 @@ const noted = (note: string | undefined, cue: string | undefined) =>
 // The subject follows a colon so any input, with or without an article, reads naturally.
 // Typography is mentioned only when on; naming it when off can itself invite lettering.
 // No style is chosen: the image picks its typeface and weight at random from the catalog's pool.
+// Chosen text levels read from headline to many subtexts, whatever order they were picked in.
+const textLevels = (catalog: Option[], selection: Selection) =>
+  chosenOptions([textHierarchy], catalog, selection).sort(
+    (a, b) => textHierarchyOrder.indexOf(a.id) - textHierarchyOrder.indexOf(b.id),
+  );
 function typographyLines(
   catalog: Option[],
   selection: Selection,
@@ -452,7 +464,9 @@ function typographyLines(
   mockup: boolean,
 ) {
   if (!isTypographyEnabled(fields)) return [];
-  const hierarchy = chosenOptions([textHierarchy], catalog, selection)[0];
+  const hierarchy = textLevels(catalog, selection)
+    .map((o) => o.cue)
+    .join('; ');
   const labels = (category: string, order: string[]) =>
     catalog
       .filter((o) => o.category === category)
@@ -465,7 +479,7 @@ function typographyLines(
   const target = mockup ? 'each image' : 'the image';
   return [
     `Typography: ${mockup ? 'a different typeface and lettering style for each image' : 'one typeface and lettering style'}, picked at random from ${faces}, in a ${weights} weight`,
-    ...(hierarchy?.cue ? [`Text Hierarchy: ${hierarchy.cue}`] : []),
+    ...(hierarchy ? [`Text Hierarchy: ${hierarchy}`] : []),
     fields.Text?.trim()
       ? `Text: ${fields.Text}`
       : `Text: Not specified. Choose suitable wording freely to complement ${target}.`,
@@ -570,7 +584,7 @@ export function makeMockupPrompt(
     depth?.label,
     distance?.label,
     spaceDepth?.label,
-    isTypographyEnabled(fields) && chosenOptions([textHierarchy], catalog, selection)[0]?.label,
+    ...(isTypographyEnabled(fields) ? textLevels(catalog, selection).map((o) => o.label) : []),
     ...custom.filter((o) => o.groupLabel).map((o) => o.label),
   ]
     .filter(Boolean)

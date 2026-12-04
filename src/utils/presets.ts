@@ -128,7 +128,7 @@ export function parsePresets(raw: string | null, catalog: Option[]): StylePreset
           ...new Set(
             ids.filter((id): id is string => typeof id === 'string' && exists(category, id)),
           ),
-        ].slice(0, optionLimit());
+        ].slice(0, optionLimit(category));
       }
       // Replacements only fill categories the kept choices left empty.
       for (const [category, id] of migrated)

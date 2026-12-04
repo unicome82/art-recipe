@@ -522,12 +522,23 @@ test('the NEW Builder splits each type into format, style and technique', async 
   const typed = (on: string) =>
     makeMockupPrompt(
       newCatalog,
-      { 'New Photo Style': ['cinematic'], 'Text Hierarchy': ['headline'] },
+      { 'New Photo Style': ['cinematic'], 'Text Hierarchy': ['sub', 'headline'] },
       { 'Typography Enabled': on },
       'photo',
     );
-  assert.match(typed('true'), /^Typography: .+\nText Hierarchy: One large headline .+\nText: /m);
-  assert.match(typed('true'), / · Headline Only$/m);
+  assert.match(
+    typed('true'),
+    /^Typography: .+\nText Hierarchy: One large headline; One or two short supporting text lines\nText: /m,
+  );
+  assert.match(typed('true'), / · Headline · Subtext 1–2$/m);
+  // Text Hierarchy takes several choices; choosing one again removes only it.
+  const multi = toggleOption(
+    toggleOption({}, 'Text Hierarchy', 'headline'),
+    'Text Hierarchy',
+    'sub',
+  );
+  assert.deepEqual(multi['Text Hierarchy'], ['headline', 'sub']);
+  assert.deepEqual(toggleOption(multi, 'Text Hierarchy', 'headline')['Text Hierarchy'], ['sub']);
   assert.ok(!typed('').includes('Headline'));
   assert.match(text, /^All photographs share one style: Cinematic — Movie still/m);
   assert.match(text, /^Format: Portrait — A person as the focal subject/m);
