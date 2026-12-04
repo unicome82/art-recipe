@@ -162,17 +162,16 @@ export default function Builder(p: Props) {
   const rest = categories.filter(
     (category) => !leadCategories.includes(category) && !spaceCategories.includes(category),
   );
+  // They have no title of their own: their buttons and definitions join the level above.
   const space = (category: string) =>
-    categories.includes(category) && (
-      <OptionChoices
-        title={category}
-        options={p.visibleCatalog.filter((o) => o.category === category)}
-        selected={p.selection[category] ?? []}
-        choose={(id) => p.toggle(category, id)}
-        helpCategory={category}
-        summaryInHeading
-      />
-    );
+    categories.includes(category)
+      ? {
+          category,
+          options: p.visibleCatalog.filter((o) => o.category === category),
+          selected: p.selection[category] ?? [],
+          choose: (id: string) => p.toggle(category, id),
+        }
+      : undefined;
   const typography = isTypographyEnabled(p.fields);
   const customGroups = new Map(
     p.visibleCatalog.flatMap((option) =>
@@ -329,8 +328,8 @@ export default function Builder(p: Props) {
                         choose={(id) => p.toggle('Depiction', id)}
                         helpCategory="Depiction"
                         summaryInHeading
+                        extra={space('Distance')}
                       />
-                      {space('Distance')}
                       {note('Subject Note', 'Subject description', 'Subject note placeholder')}
                     </section>
                     {/* The background level shares the subject's five levels; the NEW Builder requires one. */}
@@ -342,8 +341,8 @@ export default function Builder(p: Props) {
                         choose={(id) => p.toggle('Background', id)}
                         helpCategory="Background"
                         summaryInHeading
+                        extra={space('Background Depth')}
                       />
-                      {space('Background Depth')}
                       {note(
                         'Background Note',
                         'Background description',

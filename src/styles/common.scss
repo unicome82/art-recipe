@@ -1544,6 +1544,10 @@ textarea,
   flex-wrap: wrap;
   min-width: 0;
   padding-inline: $content-padding;
+  // An untitled second row, such as Distance, sits a little below the first.
+  & + & {
+    margin-top: 12px;
+  }
 }
 .option-heading {
   // A collapsed Builder category keeps only its heading row, which shows the chosen values.
@@ -3481,6 +3485,13 @@ textarea,
       th,
       td {
         border-bottom: 0;
+      }
+    }
+    // A second group, such as Distance under the subject levels, starts below a divider.
+    tbody + tbody tr:first-child {
+      th,
+      td {
+        border-top: 1px solid $tooltip-line;
       }
     }
     th {

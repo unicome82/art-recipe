@@ -26,6 +26,8 @@ interface Props {
   options: Choice[];
   selected: string[];
   choose: (id: string) => void;
+  /** A second, untitled row of buttons under the options; its definitions join the help table. */
+  extra?: { category: string; options: Choice[]; selected: string[]; choose: (id: string) => void };
 }
 export default function OptionChoices({
   title,
@@ -40,6 +42,7 @@ export default function OptionChoices({
   collapsible = true,
   summaryInHeading = false,
   allIsUnfiltered = false,
+  extra,
 }: Props) {
   const { t } = useTranslation();
   const rowId = useId();
@@ -49,7 +52,40 @@ export default function OptionChoices({
   const heading = customTitle ? title : t(title);
   const label = (option: Choice) =>
     isCustomOption(option) ? option.label : t(optionLabelKey(option));
-  const labels = options.filter((option) => selected.includes(option.id)).map(label);
+  const labels = [
+    ...options.filter((option) => selected.includes(option.id)),
+    ...(extra?.options.filter((option) => extra.selected.includes(option.id)) ?? []),
+  ].map(label);
+  const list = (
+    items: Choice[],
+    chosen: string[],
+    pick: (id: string) => void,
+    ariaLabel?: string,
+  ) => (
+    <div className="option-list" role={ariaLabel ? 'group' : undefined} aria-label={ariaLabel}>
+      {items.map((option) => (
+        <button
+          className="option-choice"
+          key={option.id}
+          aria-pressed={chosen.includes(option.id)}
+          onClick={() => pick(option.id)}
+        >
+          {label(option)}
+        </button>
+      ))}
+    </div>
+  );
+  const helpRows = (items: Choice[], category: string) =>
+    items.map((option) => (
+      <tr key={option.id}>
+        <th scope="row">{label(option)}</th>
+        <td>
+          {isCustomOption(option)
+            ? (option.description ?? option.prompt)
+            : t(`Help ${category} ${option.id}`)}
+        </td>
+      </tr>
+    ));
   const helpId = useId();
   const helpRef = useRef<HTMLSpanElement>(null);
   const [helpOpen, setHelpOpen] = useState(false);
@@ -132,18 +168,8 @@ export default function OptionChoices({
               >
                 <div className="option-help-scroll">
                   <table>
-                    <tbody>
-                      {options.map((option) => (
-                        <tr key={option.id}>
-                          <th scope="row">{label(option)}</th>
-                          <td>
-                            {isCustomOption(option)
-                              ? (option.description ?? option.prompt)
-                              : t(`Help ${helpCategory} ${option.id}`)}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
+                    <tbody>{helpRows(options, helpCategory)}</tbody>
+                    {extra && <tbody>{helpRows(extra.options, extra.category)}</tbody>}
                   </table>
                 </div>
               </div>
@@ -170,18 +196,10 @@ export default function OptionChoices({
       {showOptions && (isExpanded || !summaryInHeading) && (
         <div className="option-choices" id={rowId} role="group" aria-label={heading}>
           {isExpanded ? (
-            <div className="option-list">
-              {options.map((option) => (
-                <button
-                  className="option-choice"
-                  key={option.id}
-                  aria-pressed={selected.includes(option.id)}
-                  onClick={() => choose(option.id)}
-                >
-                  {label(option)}
-                </button>
-              ))}
-            </div>
+            <>
+              {list(options, selected, choose)}
+              {extra && list(extra.options, extra.selected, extra.choose, t(extra.category))}
+            </>
           ) : (
             summary
           )}
