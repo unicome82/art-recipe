@@ -155,22 +155,16 @@ export default function Builder(p: Props) {
     ),
   );
   // Free text naming what the subject or background shows; the level sets how finely.
-  // Each note is optional; the hint below it says an empty one is left to chance.
+  // Each note is optional; its placeholder says an empty one is left to chance.
   const note = (field: string, label: string, placeholder: string) => (
-    <>
-      <input
-        className="option-note"
-        aria-label={t(label)}
-        aria-describedby={`${tabsId}-${field.replace(' ', '-')}-hint`}
-        placeholder={t(placeholder)}
-        maxLength={200}
-        value={p.fields[field] ?? ''}
-        onChange={(e) => p.setFields({ ...p.fields, [field]: e.target.value })}
-      />
-      <p className="option-note-hint" id={`${tabsId}-${field.replace(' ', '-')}-hint`}>
-        {t('Random if left empty')}
-      </p>
-    </>
+    <input
+      className="option-note"
+      aria-label={t(label)}
+      placeholder={t(placeholder)}
+      maxLength={200}
+      value={p.fields[field] ?? ''}
+      onChange={(e) => p.setFields({ ...p.fields, [field]: e.target.value })}
+    />
   );
   const choices = (category: string, groupLabel?: string) => (
     <section className="option-section" key={category}>
@@ -339,7 +333,7 @@ export default function Builder(p: Props) {
                           </button>
                         </span>
                       </h3>
-                      {typography && note('Text', 'Typography text', 'Typography text placeholder')}
+                      {typography && note('Text', 'Typography text', 'Text (random if empty)')}
                     </section>
                     {[...customGroups].map(([category, label]) => choices(category, label))}
                   </>
