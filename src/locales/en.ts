@@ -554,7 +554,7 @@ const translation: Record<string, string> = {
   Generative: 'Generative',
   Gradient: 'Gradient',
   'Typography text': 'Typography text',
-  'Text (random if empty)': 'Random text if left empty',
+  'Text (random if empty)': 'Random if left empty',
   'Bubble Lettering': 'Bubble',
   Calligraphy: 'Calligraphy',
   'Childlike Handwriting': 'Childlike',
