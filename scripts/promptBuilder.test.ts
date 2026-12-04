@@ -126,7 +126,7 @@ test('mockup prompt names one style, the depiction level and the subject without
       'The header shows the style and options as text: Geometric Illustration · Minimal Detail',
       '',
       'All illustrations share one style: Geometric Illustration — Subjects constructed from circles, arcs, polygons and intersecting planes, precise tangencies, calculated proportions, repeated geometric relationships, clean structural boundaries, deliberate overlaps, mathematically balanced compositions, clearly defined spatial divisions',
-      'Mood: editorial, refined magazine feel',
+      'Mood: editorial and artistic, refined art-magazine feel',
       'Color: different colors for each image',
       'Subject Detail: minimal subject detail, simplified forms, smooth surfaces',
       'All images explore the same theme: A tall building. Each image shows a different scene from that theme, and all share one consistent style and mood.',
@@ -214,7 +214,7 @@ test('mockup prompt names one style, the depiction level and the subject without
       {},
       'design',
     ).includes(
-      'share one style: Retro Poster — Nostalgic period-inspired graphic forms, vintage display typography, decorative framing, analog print grain, subtle ink misregistration, aged paper textures, distinctive historical motifs, carefully balanced ornamental details, authentic reproduction imperfections\nMood: editorial, refined magazine feel\nColor: different colors for each image\nGraphic: Halftone\n',
+      'share one style: Retro Poster — Nostalgic period-inspired graphic forms, vintage display typography, decorative framing, analog print grain, subtle ink misregistration, aged paper textures, distinctive historical motifs, carefully balanced ornamental details, authentic reproduction imperfections\nMood: editorial and artistic, refined art-magazine feel\nColor: different colors for each image\nGraphic: Halftone\n',
     ),
   );
   assert.ok(makeMockupPrompt(catalog, {}, {}, 'photo').includes('photography portfolio website'));
@@ -607,7 +607,7 @@ test('the NEW Builder splits each type into style, technique and, for designs, f
   );
   assert.ok(!/^Format:/m.test(text));
   assert.match(text, /^Technique: Toy Camera — Toy camera photo/m);
-  assert.match(text, /^Mood: editorial, refined magazine feel$/m);
+  assert.match(text, /^Mood: editorial and artistic, refined art-magazine feel$/m);
   assert.match(text, /^Tone: Moody$/m);
   const image = makeImagePrompt(
     newCatalog,

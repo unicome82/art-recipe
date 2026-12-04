@@ -74,7 +74,7 @@
   The header shows the style and options as text: {대표 스타일} · {Technique | Graphic} · {Color} · {Tone} · {Depiction 표시명} Detail · {Background 표시명} Background · {Depth 표시명}
 
   All {illustrations | photographs | designs} share one style: {대표 스타일 | Design Style + Design Format} — {대표 스타일 Cue | Design Style Cue}
-  Mood: editorial, refined magazine feel
+  Mood: editorial and artistic, refined art-magazine feel
   Color: {표시명}, with different colors for each image
   (Grayscale) Color: Grayscale, with a different grayscale tone for each image
   (Monochrome) Color: Monochrome, with a different hue for each image

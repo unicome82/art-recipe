@@ -503,8 +503,8 @@ const subjectLine = (subject?: string, variation = subjectVariation) =>
   subject
     ? `All images explore the same theme: ${subject}. ${variation}`
     : `All images explore one shared theme of your choice. ${variation}`;
-// Every mockup keeps an editorial, refined magazine mood.
-const mockupMood = 'Mood: editorial, refined magazine feel';
+// Every mockup keeps an editorial, artistic art-magazine mood.
+const mockupMood = 'Mood: editorial and artistic, refined art-magazine feel';
 // Each image gets its own colors so the gallery does not settle on one color;
 // black and white varies its grayscale tone and monochrome varies its hue.
 const colorVariation: Record<string, string> = {
