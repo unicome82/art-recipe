@@ -2,6 +2,7 @@ import {
   builderCategories,
   defaultBackground,
   defaultDepiction,
+  defaultNewDepiction,
   isRequired,
   detailCategories,
   defaultLeadOptions,
@@ -112,7 +113,9 @@ export function builderDefaults(
       .flatMap((category) => {
         const preferred =
           category === 'Depiction'
-            ? defaultDepiction
+            ? version === 'new'
+              ? defaultNewDepiction
+              : defaultDepiction
             : category === 'Background'
               ? defaultBackground
               : defaultLeadOptions[category]?.[0];

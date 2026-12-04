@@ -264,6 +264,10 @@ export const defaultLeadOptions: Selection = {
   'Design Style': ['minimalist'],
 };
 export const defaultDepiction = 'simple';
+// The NEW Builder starts the subject at the middle level, like its background.
+export const defaultNewDepiction = 'balanced';
+export const depictionDefault = (selection: Selection) =>
+  selectionVersion(selection) === 'new' ? defaultNewDepiction : defaultDepiction;
 // The NEW Builder always sets a background level, starting from the middle one.
 export const defaultBackground = 'balanced';
 export function isRequired(category: string, version: BuilderVersion = 'old') {
@@ -447,7 +451,7 @@ function styleName(
 }
 /** The subject detail level's Cue such as "simple subject detail, clean forms, light texture"; missing levels read as Simple. */
 export function depictionPhrase(catalog: Option[], selection: Selection) {
-  const id = selection.Depiction?.[0] ?? defaultDepiction;
+  const id = selection.Depiction?.[0] ?? depictionDefault(selection);
   return catalog.find((o) => o.category === 'Depiction' && o.id === id)?.cue ?? '';
 }
 // A note names what to draw and the level's Cue how finely: "copper pot — intricate subject detail, …".
@@ -575,7 +579,7 @@ export function makeMockupPrompt(
       : undefined,
   );
   // The header spells out the chosen look so each mockup labels its own settings.
-  const depictionId = selection.Depiction?.[0] ?? defaultDepiction;
+  const depictionId = selection.Depiction?.[0] ?? depictionDefault(selection);
   const depiction = subjectOn
     ? catalog.find((o) => o.category === 'Depiction' && o.id === depictionId)
     : undefined;

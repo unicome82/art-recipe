@@ -479,11 +479,16 @@ test('the NEW Builder splits each type into style, technique and, for designs, f
   // Distance and Background Depth replace Depth and stay optional.
   const defaults = builderDefaults('illustration', newCatalog, 'new');
   // NEW styles are optional: the empty style keeps the draft marked as NEW.
+  // The subject and background both start at the middle level.
   assert.deepEqual(defaults, {
     'New Illustration Style': [],
-    Depiction: ['simple'],
+    Depiction: ['balanced'],
     Background: ['balanced'],
   });
+  assert.match(
+    makeMockupPrompt(newCatalog, { 'New Illustration Style': [] }, {}, 'illustration'),
+    /^Subject Detail: balanced subject detail/m,
+  );
   const styled = toggleOption(defaults, 'New Illustration Style', 'anime');
   assert.deepEqual(styled['New Illustration Style'], ['anime']);
   const unstyled = toggleOption(styled, 'New Illustration Style', 'anime');

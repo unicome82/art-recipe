@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import Icon from '../Icon';
 import {
-  defaultDepiction,
+  depictionDefault,
   isCustomOption,
   isTypographyEnabled,
   hasBackground,
@@ -49,7 +49,7 @@ export default function SelectedOptions({
   const depiction = catalog.find(
     (option) =>
       option.category === 'Depiction' &&
-      option.id === (selection.Depiction?.[0] ?? defaultDepiction),
+      option.id === (selection.Depiction?.[0] ?? depictionDefault(selection)),
   );
   const optionLabel = (option: Option) =>
     isCustomOption(option) ? option.label : t(optionLabelKey(option));

@@ -15,7 +15,7 @@ import { useAfterFirstPaint } from '../../utils/useAfterFirstPaint';
 const subjectExampleCount = 8;
 import {
   builderCategories,
-  defaultDepiction,
+  depictionDefault,
   spaceCategories,
   textHierarchy,
   isCustomOption,
@@ -351,7 +351,7 @@ export default function Builder(p: Props) {
                       <OptionChoices
                         title="Depiction"
                         options={p.visibleCatalog.filter((o) => o.category === 'Depiction')}
-                        selected={p.selection.Depiction ?? [defaultDepiction]}
+                        selected={p.selection.Depiction ?? [depictionDefault(p.selection)]}
                         choose={(id) => p.toggle('Depiction', id)}
                         helpCategory="Depiction"
                         summaryInHeading
