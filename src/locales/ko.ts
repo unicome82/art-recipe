@@ -391,8 +391,7 @@ const translation: Record<string, string> = {
     '링크가 만료되었습니다. 이메일과 비밀번호로 로그인하세요.',
   'Save password': '비밀번호 저장',
   'Or sign up with email': '또는 이메일로 가입',
-  'Already have an account? Sign in': '이미 계정이 있나요? 로그인',
-  'New here? Create an account': '처음이신가요? 가입하기',
+  'Back to sign in': '로그인으로 돌아가기',
   'Delete account': '회원 탈퇴',
   'Your saved images and prompts will be deleted for good and cannot be restored. To come back, you will need a new invite.':
     '이미지와 프롬프트가 모두 삭제되며 복구할 수 없습니다.',

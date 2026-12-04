@@ -34,7 +34,7 @@ export default function PasswordReset({ finish }: { finish: (changed: boolean) =
   return (
     <AuthScreen
       back={{
-        label: t('Cancel'),
+        label: t('Back to sign in'),
         disabled: pending,
         onClick: () => {
           setPending(true);

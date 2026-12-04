@@ -6,13 +6,10 @@ import Logo from './Logo';
 
 interface Props {
   entryForm?: boolean;
-  // `icon` shows only the back arrow, with the label read out instead.
   back?: {
     label: string;
     onClick: () => void;
     disabled?: boolean;
-    arrow?: boolean;
-    icon?: boolean;
   };
   // What this screen is for, under the brand; sign-in has none.
   title?: string;
@@ -43,7 +40,6 @@ export default function AuthScreen({
               disabled={back.disabled}
               onClick={back.onClick}
             >
-              {back.arrow && <Icon name="arrow_back" size="16" />}
               {back.label}
             </button>
           ) : (

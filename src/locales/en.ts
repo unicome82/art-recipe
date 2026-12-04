@@ -391,8 +391,7 @@ const translation: Record<string, string> = {
     'This link has expired. Sign in with your email and password.',
   'Save password': 'Save password',
   'Or sign up with email': 'Or sign up with email',
-  'Already have an account? Sign in': 'Already have an account? Sign in',
-  'New here? Create an account': 'New here? Create an account',
+  'Back to sign in': 'Back to sign in',
   'Delete account': 'Delete account',
   'Your saved images and prompts will be deleted for good and cannot be restored. To come back, you will need a new invite.':
     'All images and prompts will be deleted and cannot be restored.',

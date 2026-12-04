@@ -484,7 +484,7 @@ export default function AuthGate() {
         title={t('Your password has been changed')}
       >
         <button className="primary" type="button" onClick={() => setResetDone(false)}>
-          {t('Sign in')}
+          {t('Back to sign in')}
         </button>
       </AuthScreen>
     );
@@ -582,7 +582,7 @@ export default function AuthGate() {
       entryForm
       back={
         mode === 'reset'
-          ? { label: t('Sign in'), arrow: true, onClick: () => switchMode('signin') }
+          ? { label: t('Back to sign in'), onClick: () => switchMode('signin') }
           : { ...toGallery, label: mode === 'signup' ? t('Browse the gallery') : toGallery.label }
       }
       title={mode === 'reset' ? t('Find password') : undefined}
@@ -596,7 +596,7 @@ export default function AuthGate() {
               : t('Joining is by invitation only. Open the invite link you received to sign up.')
       }
     >
-      {inviteCode && mode !== 'reset' && (
+      {inviteCode && mode === 'signup' && (
         <div className="auth-invite">
           <span>{t('Invite code')}</span>
           <strong>{inviteCode}</strong>
@@ -694,15 +694,9 @@ export default function AuthGate() {
           {t('Forgot your password?')}
         </button>
       )}
-      {invitePrompt && mode !== 'reset' && (
-        <button
-          className="auth-link"
-          type="button"
-          onClick={() => switchMode(mode === 'signup' ? 'signin' : 'signup')}
-        >
-          {t(
-            mode === 'signup' ? 'Already have an account? Sign in' : 'New here? Create an account',
-          )}
+      {invitePrompt && mode === 'signup' && (
+        <button className="auth-link" type="button" onClick={() => switchMode('signin')}>
+          {t('Back to sign in')}
         </button>
       )}
     </AuthScreen>
