@@ -29,6 +29,8 @@ interface Props {
   catalog: Option[];
   visibleCatalog: Option[];
   settings: BuilderOptions;
+  /** Every option of this Builder, hidden ones included, for its settings. */
+  settingsCatalog: Option[];
   paid: boolean;
   hasDraft: boolean;
   resetDraft: () => void;
@@ -271,18 +273,16 @@ export default function Builder(p: Props) {
             </div>
           </div>
           <div className="builder-composer-close">
-            {/* Builder settings apply to the OLD Builder only for now. */}
-            {p.version === 'old' && (
-              <button
-                className="icon-button"
-                aria-label={t('Builder settings')}
-                onClick={openSettings}
-                aria-haspopup="dialog"
-                disabled={saving}
-              >
-                <Icon name="settings" size="20" className="fill" />
-              </button>
-            )}
+            {/* OLD and NEW each keep their own Builder settings. */}
+            <button
+              className="icon-button"
+              aria-label={t('Builder settings')}
+              onClick={openSettings}
+              aria-haspopup="dialog"
+              disabled={saving}
+            >
+              <Icon name="settings" size="20" className="fill" />
+            </button>
             <button
               className="icon-button close-button"
               aria-label={t('Close Builder')}
@@ -542,6 +542,8 @@ export default function Builder(p: Props) {
       )}
       {settingsType && (
         <BuilderSettings
+          catalog={p.settingsCatalog}
+          version={p.version}
           options={p.settings}
           paid={p.paid}
           type={settingsType}

@@ -18,9 +18,29 @@ export const builderGroups = [
     ...builderCategories(false),
     ...builderCategories(true),
     ...builderCategories(false, true),
+    ...builderCategories(false, false, 'new'),
+    ...builderCategories(true, false, 'new'),
+    ...builderCategories(false, true, 'new'),
     ...detailCategories,
   ]),
 ];
+/** The categories Builder settings lists, in the order the Builder shows them. */
+export function settingsCategories(type: ImageType, version: BuilderVersion = 'old'): string[] {
+  const categories = builderCategories(type === 'photo', type === 'design', version);
+  if (version === 'new')
+    return [
+      'Depiction',
+      'Distance',
+      'Background',
+      'Background Depth',
+      ...categories.filter((category) => category.startsWith('New ')),
+      'Color',
+      'Tone',
+      'Text Hierarchy',
+    ];
+  categories.splice(categories.indexOf('Depth'), 0, ...detailCategories);
+  return categories;
+}
 
 export const optionKey = (option: Option) => JSON.stringify([option.category, option.id]);
 

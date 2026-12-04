@@ -21,6 +21,7 @@ import {
   makeImagePrompt,
   selectionVersion,
   type BuilderVersion,
+  type Option as CatalogOption,
   type Selection,
 } from './utils/promptBuilder';
 import { allCatalog, newCatalog } from './utils/catalogs';
@@ -306,13 +307,19 @@ export default function App({
   useEffect(() => setPublicFilters(JSON.parse(publicFiltersKey)), [publicFiltersKey]);
   const settingsKey = `my-studio-builder-options:${userId}`;
   const [builderOptions, setBuilderOptions] = useState(() => readBuilderOptions(settingsKey));
-  function builderCatalog(options: BuilderOptions) {
+  // The NEW Builder keeps its own settings, apart from the OLD one's.
+  const newSettingsKey = `my-studio-builder-options-new:${userId}`;
+  const [newBuilderOptions, setNewBuilderOptions] = useState(() =>
+    readBuilderOptions(newSettingsKey),
+  );
+  function builderCatalog(options: BuilderOptions, base: CatalogOption[] = catalog) {
     return visibleBuilderOptions(
-      [...catalog, ...options.custom.filter((option) => paid || !option.groupLabel)],
+      [...base, ...options.custom.filter((option) => paid || !option.groupLabel)],
       options.hidden,
     );
   }
   const visibleCatalog = builderCatalog(builderOptions);
+  const newVisibleCatalog = builderCatalog(newBuilderOptions, newCatalog);
   // The OLD Builder stays available beside the NEW one for now; each keeps its own draft.
   const [builderVersion, setBuilderVersion] = useState<BuilderVersion>(() => {
     try {
@@ -330,7 +337,7 @@ export default function App({
     }
   }
   const oldDraft = useBuilderDraft(visibleCatalog);
-  const newDraft = useBuilderDraft(newCatalog, 'new', newCatalog);
+  const newDraft = useBuilderDraft(newVisibleCatalog, 'new', newCatalog);
   const draft = builderVersion === 'new' ? newDraft : oldDraft;
   function endEdits() {
     oldDraft.endEdit();
@@ -362,13 +369,19 @@ export default function App({
     return () => window.removeEventListener('popstate', restoreScreen);
   }, [userId, restored.defaultPanel, oldDraft.endEdit, newDraft.endEdit, gallery.restore]);
   function saveBuilderOptions(options: BuilderOptions) {
+    const isNew = builderVersion === 'new';
     try {
-      localStorage.setItem(settingsKey, JSON.stringify(options));
+      localStorage.setItem(isNew ? newSettingsKey : settingsKey, JSON.stringify(options));
     } catch {
       return false;
     }
-    setBuilderOptions(options);
-    oldDraft.reset(builderCatalog(options));
+    if (isNew) {
+      setNewBuilderOptions(options);
+      newDraft.reset(builderCatalog(options, newCatalog));
+    } else {
+      setBuilderOptions(options);
+      oldDraft.reset(builderCatalog(options));
+    }
     // Toasts go inside the top open popup; wait for the settings popup to close first.
     window.setTimeout(() => showToast('Settings saved.', true));
     return true;
@@ -1001,10 +1014,11 @@ export default function App({
         <Suspense fallback={null}>
           <Builder
             catalog={draft.catalog}
-            visibleCatalog={builderVersion === 'new' ? newCatalog : visibleCatalog}
+            visibleCatalog={builderVersion === 'new' ? newVisibleCatalog : visibleCatalog}
             version={builderVersion}
             setVersion={chooseBuilderVersion}
-            settings={builderOptions}
+            settings={builderVersion === 'new' ? newBuilderOptions : builderOptions}
+            settingsCatalog={builderVersion === 'new' ? newCatalog : catalog}
             paid={paid}
             saveSettings={saveBuilderOptions}
             hasDraft={draft.hasDraft}

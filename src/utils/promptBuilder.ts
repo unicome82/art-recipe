@@ -398,9 +398,19 @@ const mockupLineOrder = ['Tone', 'Photo Technique', 'Design Graphic'];
 // Each option prints its label plus the MD's one-line cue so the model gets the decisive rule.
 const customLine = (option: Option) =>
   `${option.groupLabel ?? promptCategory(option.category)}: ${option.prompt}`;
-const optionLine = (o: Option) =>
-  `${promptCategory(o.category)}: ${o.label}${o.cue ? ` — ${o.cue}` : ''}`;
 export const isCustomOption = (option: { id: string }) => option.id.startsWith('custom-');
+// A custom option's own prompt stands where a catalog option's cue goes.
+const cueOf = (o: Option) => (isCustomOption(o) ? o.prompt : o.cue);
+const optionLine = (o: Option) => {
+  const cue = cueOf(o);
+  return `${promptCategory(o.category)}: ${o.label}${cue ? ` — ${cue}` : ''}`;
+};
+// NEW categories print custom options in their own lines, not in the custom block.
+const inlineCustom = (category: string) =>
+  category.startsWith(newPrefix) ||
+  spaceCategories.includes(category) ||
+  category === textHierarchy ||
+  category === 'Background';
 
 function selectedCustomOptions(catalog: Option[], selection: Selection) {
   return catalog.filter(
@@ -454,9 +464,12 @@ const noted = (note: string | undefined, cue: string | undefined) =>
 // No style is chosen: the image picks its typeface and weight at random from the catalog's pool.
 // Chosen text levels read from headline to many subtexts, whatever order they were picked in.
 const textLevels = (catalog: Option[], selection: Selection) =>
-  chosenOptions([textHierarchy], catalog, selection).sort(
-    (a, b) => textHierarchyOrder.indexOf(a.id) - textHierarchyOrder.indexOf(b.id),
-  );
+  chosenOptions([textHierarchy], catalog, selection).sort((a, b) => rank(a) - rank(b));
+// Custom levels follow the catalog ones.
+const rank = (o: Option) => {
+  const index = textHierarchyOrder.indexOf(o.id);
+  return index < 0 ? textHierarchyOrder.length : index;
+};
 function typographyLines(
   catalog: Option[],
   selection: Selection,
@@ -464,9 +477,7 @@ function typographyLines(
   mockup: boolean,
 ) {
   if (!isTypographyEnabled(fields)) return [];
-  const hierarchy = textLevels(catalog, selection)
-    .map((o) => o.cue)
-    .join('; ');
+  const hierarchy = textLevels(catalog, selection).map(cueOf).join('; ');
   const labels = (category: string, order: string[]) =>
     catalog
       .filter((o) => o.category === category)
@@ -527,7 +538,8 @@ export function makeMockupPrompt(
         : photo
           ? 'Photo Style'
           : 'Illustration Style';
-  const styleCue = chosenOptions([styleCategory], catalog, selection)[0]?.cue;
+  const chosenStyle = chosenOptions([styleCategory], catalog, selection)[0];
+  const styleCue = version === 'new' && chosenStyle ? cueOf(chosenStyle) : chosenStyle?.cue;
   // A NEW format and technique follow the style line, each with its cue.
   const [, format, technique] = builderCategories(photo, design, version);
   const axis = version === 'new' ? chosenOptions([format, technique], catalog, selection) : [];
@@ -612,11 +624,11 @@ export function makeMockupPrompt(
     // Subject and background detail are set apart so each reaches its own part of the image.
     ...(!subjectOn ? [noSubjectLine] : detail ? [`Subject Detail: ${detail}`] : []),
     ...(depth?.cue ? [`Depth: ${depth.cue}`] : []),
-    ...(distance?.cue ? [`Distance: ${distance.cue}`] : []),
-    ...custom.filter((o) => o.category !== 'Background').map(customLine),
+    ...(distance && cueOf(distance) ? [`Distance: ${cueOf(distance)}`] : []),
+    ...custom.filter((o) => !inlineCustom(o.category)).map(customLine),
     // The mockup site already has a white background, so the line names the images' background.
     ...(!backgroundOn ? [noBackgroundLine] : background ? [`Image Background: ${background}`] : []),
-    ...(spaceDepth?.cue ? [`Background Depth: ${spaceDepth.cue}`] : []),
+    ...(spaceDepth && cueOf(spaceDepth) ? [`Background Depth: ${cueOf(spaceDepth)}`] : []),
     ...typographyLines(catalog, selection, fields, true),
     subjectLine(fields.Subject?.trim(), subjectOn ? subjectVariation : abstractVariation),
   ].join('\n');

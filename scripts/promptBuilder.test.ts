@@ -540,6 +540,48 @@ test('the NEW Builder splits each type into format, style and technique', async 
   assert.deepEqual(multi['Text Hierarchy'], ['headline', 'sub']);
   assert.deepEqual(toggleOption(multi, 'Text Hierarchy', 'headline')['Text Hierarchy'], ['sub']);
   assert.ok(!typed('').includes('Headline'));
+  // NEW Builder settings list its own categories, and custom options print their prompt inline.
+  const { settingsCategories, readCustomOptions } = await import('../src/utils/builderOptions.ts');
+  assert.deepEqual(settingsCategories('photo', 'new'), [
+    'Depiction',
+    'Distance',
+    'Background',
+    'Background Depth',
+    'New Photo Style',
+    'New Photo Format',
+    'New Photo Technique',
+    'Color',
+    'Tone',
+    'Text Hierarchy',
+  ]);
+  const customs = [
+    ['New Photo Format', 'Diptych', 'two side-by-side frames'],
+    ['Distance', 'Bird View', 'seen from high above'],
+    ['Text Hierarchy', 'Caption', 'a tiny caption'],
+  ].map(([category, label, prompt]) => ({
+    id: `custom-${label}`,
+    category,
+    label,
+    prompt,
+    description: label,
+    path: '',
+  }));
+  assert.equal(readCustomOptions(customs).length, 3);
+  const customText = makeMockupPrompt(
+    [...newCatalog, ...customs],
+    {
+      'New Photo Style': ['cinematic'],
+      'New Photo Format': ['custom-Diptych'],
+      Distance: ['custom-Bird View'],
+      'Text Hierarchy': ['custom-Caption', 'headline'],
+    },
+    { 'Typography Enabled': 'true' },
+    'photo',
+  );
+  assert.match(customText, /^Format: Diptych — two side-by-side frames$/m);
+  assert.match(customText, /^Distance: seen from high above$/m);
+  assert.match(customText, /^Text Hierarchy: One large headline; a tiny caption$/m);
+  assert.equal(customText.match(/seen from high above/g)?.length, 1);
   assert.match(text, /^All photographs share one style: Cinematic — Movie still/m);
   assert.match(text, /^Format: Portrait — A person as the focal subject/m);
   assert.match(text, /^Technique: Toy Camera — Toy camera photo/m);

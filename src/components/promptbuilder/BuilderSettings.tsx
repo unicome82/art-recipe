@@ -10,19 +10,25 @@ import {
 import { useTranslation } from 'react-i18next';
 import { closeSheet } from '../../utils/sheetDialogs';
 import Toast from '../Toast';
-import catalog from 'virtual:prompt-catalog';
-import { optionKey, visibleBuilderOptions, type BuilderOptions } from '../../utils/builderOptions';
+import {
+  optionKey,
+  settingsCategories,
+  visibleBuilderOptions,
+  type BuilderOptions,
+} from '../../utils/builderOptions';
 import { optionLabelKey } from '../../utils/optionChoices';
 import Icon from '../Icon';
 import {
-  builderCategories,
-  detailCategories,
   isCustomOption,
+  type BuilderVersion,
   type ImageType,
   type Option,
 } from '../../utils/promptBuilder';
 
 interface Props {
+  /** The catalog of the Builder being set up; OLD and NEW keep separate settings. */
+  catalog: Option[];
+  version: BuilderVersion;
   options: BuilderOptions;
   paid: boolean;
   type: ImageType;
@@ -31,7 +37,16 @@ interface Props {
   cancel: () => void;
 }
 
-export default function BuilderSettings({ options, paid, type, tabs, save, cancel }: Props) {
+export default function BuilderSettings({
+  catalog,
+  version,
+  options,
+  paid,
+  type,
+  tabs,
+  save,
+  cancel,
+}: Props) {
   const { t } = useTranslation();
   const [settings, setSettings] = useState(options);
   const [error, setError] = useState(false);
@@ -71,15 +86,19 @@ export default function BuilderSettings({ options, paid, type, tabs, save, cance
         ),
       )
     : new Map<string, string>();
-  const categories = builderCategories(type === 'photo', type === 'design');
-  const detailIndex = categories.indexOf('Depth');
-  categories.splice(detailIndex, 0, ...detailCategories);
+  const categories = settingsCategories(type, version);
   const groups = new Map([
     ...categories.map(
       (category) =>
         [
           category,
-          t(['Illustration Style', 'Photo Style'].includes(category) ? 'Style' : category),
+          t(
+            ['Illustration Style', 'Photo Style'].includes(category)
+              ? 'Style'
+              : category.startsWith('New ')
+                ? (category.split(' ').at(-1) ?? category)
+                : category,
+          ),
         ] as const,
     ),
     ...customGroups,
