@@ -283,8 +283,15 @@ export function compactFields(fields: Record<string, string>): Record<string, st
     ...(fields['Background Note'] ? { 'Background Note': fields['Background Note'] } : {}),
     ...(isTypographyEnabled(fields) ? { 'Typography Enabled': 'true' } : {}),
     ...(fields.Text ? { Text: fields.Text } : {}),
+    ...(!hasSubject(fields) ? { 'No Subject': 'true' } : {}),
+    ...(!hasBackground(fields) ? { 'No Background': 'true' } : {}),
   };
 }
+// The subject and background switches start on; turned off, the mockup states there is none.
+export const hasSubject = (fields: Record<string, string>) => fields['No Subject'] !== 'true';
+export const hasBackground = (fields: Record<string, string>) => fields['No Background'] !== 'true';
+const noSubjectLine = 'Subject: no distinct subject, an abstract or pattern composition';
+const noBackgroundLine = 'Image Background: plain solid-color background, no setting';
 /** Typography is optional for every type and applies only while its switch is on. */
 export function isTypographyEnabled(fields: Record<string, string>): boolean {
   return fields['Typography Enabled'] === 'true';
@@ -455,10 +462,12 @@ function typographyLines(catalog: Option[], fields: Record<string, string>, mock
 // One theme runs through the gallery; each image picks its own person, scene or object from it.
 const subjectVariation =
   'Each image shows a different person, scene or object from that theme, and all share one consistent style and mood.';
-const subjectLine = (subject?: string) =>
+const abstractVariation =
+  'Each image explores that theme in a different abstract way, and all share one consistent style and mood.';
+const subjectLine = (subject?: string, variation = subjectVariation) =>
   subject
-    ? `All images explore the same theme: ${subject}. ${subjectVariation}`
-    : `All images explore one shared theme of your choice. ${subjectVariation}`;
+    ? `All images explore the same theme: ${subject}. ${variation}`
+    : `All images explore one shared theme of your choice. ${variation}`;
 // Every mockup keeps an editorial, refined magazine mood.
 const mockupMood = 'Mood: editorial, refined magazine feel';
 // Each image gets its own colors so the gallery does not settle on one color;
@@ -517,17 +526,23 @@ export function makeMockupPrompt(
   );
   // Depth follows the detail level and spells out its cue, like the detail line.
   const depth = chosenOptions(['Depth'], catalog, selection)[0];
-  const [distance, spaceDepth] = spaceCategories.map(
-    (category) => chosenOptions([category], catalog, selection)[0],
+  const subjectOn = hasSubject(fields);
+  const backgroundOn = hasBackground(fields);
+  const [distance, spaceDepth] = spaceCategories.map((category, index) =>
+    (index ? backgroundOn : subjectOn)
+      ? chosenOptions([category], catalog, selection)[0]
+      : undefined,
   );
   // The header spells out the chosen look so each mockup labels its own settings.
   const depictionId = selection.Depiction?.[0] ?? defaultDepiction;
-  const depiction = catalog.find((o) => o.category === 'Depiction' && o.id === depictionId);
+  const depiction = subjectOn
+    ? catalog.find((o) => o.category === 'Depiction' && o.id === depictionId)
+    : undefined;
   const detail = noted(fields['Subject Note'], depictionPhrase(catalog, selection));
   // The background level is optional; a custom level prints its own prompt.
-  const backdrop = catalog.find(
-    (o) => o.category === 'Background' && o.id === selection.Background?.[0],
-  );
+  const backdrop = backgroundOn
+    ? catalog.find((o) => o.category === 'Background' && o.id === selection.Background?.[0])
+    : undefined;
   const background = noted(
     fields['Background Note'],
     backdrop && (isCustomOption(backdrop) ? backdrop.prompt : backdrop.cue),
@@ -537,8 +552,8 @@ export function makeMockupPrompt(
     style,
     ...axis.map((o) => o.label),
     ...extras.map((o) => o.label),
-    depiction && `${depiction.label} Detail`,
-    backdrop && `${backdrop.label} Background`,
+    depiction ? `${depiction.label} Detail` : !subjectOn && 'No Subject',
+    backdrop ? `${backdrop.label} Background` : !backgroundOn && 'Plain Background',
     depth?.label,
     distance?.label,
     spaceDepth?.label,
@@ -567,15 +582,15 @@ export function makeMockupPrompt(
           `${promptCategory(o.category)}: ${o.label}${o.category === 'Photo Technique' && o.cue ? ` — ${o.cue}` : ''}`,
       ),
     // Subject and background detail are set apart so each reaches its own part of the image.
-    ...(detail ? [`Subject Detail: ${detail}`] : []),
+    ...(!subjectOn ? [noSubjectLine] : detail ? [`Subject Detail: ${detail}`] : []),
     ...(depth?.cue ? [`Depth: ${depth.cue}`] : []),
     ...(distance?.cue ? [`Distance: ${distance.cue}`] : []),
     ...custom.filter((o) => o.category !== 'Background').map(customLine),
     // The mockup site already has a white background, so the line names the images' background.
-    ...(background ? [`Image Background: ${background}`] : []),
+    ...(!backgroundOn ? [noBackgroundLine] : background ? [`Image Background: ${background}`] : []),
     ...(spaceDepth?.cue ? [`Background Depth: ${spaceDepth.cue}`] : []),
     ...typographyLines(catalog, fields, true),
-    subjectLine(fields.Subject?.trim()),
+    subjectLine(fields.Subject?.trim(), subjectOn ? subjectVariation : abstractVariation),
   ].join('\n');
 }
 /** A standalone prompt for one gallery image, usable without the mockup chat. */
@@ -592,7 +607,15 @@ export function makeImagePrompt(
       imageCategories(type === 'photo', type === 'design', selectionVersion(selection)),
       catalog,
       selection,
-    ).map((option) => (isCustomOption(option) ? customLine(option) : optionLine(option))),
+    )
+      .filter(
+        (option) =>
+          (option.category !== 'Distance' || hasSubject(fields)) &&
+          (option.category !== 'Background Depth' || hasBackground(fields)),
+      )
+      .map((option) => (isCustomOption(option) ? customLine(option) : optionLine(option))),
+    ...(hasSubject(fields) ? [] : [noSubjectLine]),
+    ...(hasBackground(fields) ? [] : [noBackgroundLine]),
     ...selectedCustomOptions(catalog, selection)
       .filter((option) => option.groupLabel || option.category === 'Depiction')
       .map(customLine),

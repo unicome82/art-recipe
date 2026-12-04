@@ -506,6 +506,17 @@ test('the NEW Builder splits each type into format, style and technique', async 
   );
   assert.match(text, /^Subject Detail: .+\nDistance: .+$/m);
   assert.match(text, /^Image Background: .+\nBackground Depth: .+$/m);
+  // Switched off, the subject and background lines state there is none.
+  const bare = makeMockupPrompt(
+    newCatalog,
+    { 'New Photo Style': ['cinematic'], Distance: ['closeup'], 'Background Depth': ['deep'] },
+    { 'No Subject': 'true', 'No Background': 'true', 'Subject Note': 'a cat' },
+    'photo',
+  );
+  assert.match(bare, /^Subject: no distinct subject, an abstract or pattern composition$/m);
+  assert.match(bare, /^Image Background: plain solid-color background, no setting$/m);
+  assert.match(bare, /No Subject · Plain Background$/m);
+  assert.ok(!/Distance:|Background Depth:|Subject Detail:|a cat/.test(bare));
   assert.match(text, /^All photographs share one style: Cinematic — Movie still/m);
   assert.match(text, /^Format: Portrait — A person as the focal subject/m);
   assert.match(text, /^Technique: Toy Camera — Toy camera photo/m);

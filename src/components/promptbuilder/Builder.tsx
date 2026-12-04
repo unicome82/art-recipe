@@ -19,6 +19,8 @@ import {
   spaceCategories,
   isCustomOption,
   isTypographyEnabled,
+  hasBackground,
+  hasSubject,
   optionLimit,
 } from '../../utils/promptBuilder';
 import type { BuilderVersion, ImageType, Option, Selection } from '../../utils/promptBuilder';
@@ -173,6 +175,24 @@ export default function Builder(p: Props) {
         }
       : undefined;
   const typography = isTypographyEnabled(p.fields);
+  const subjectOn = hasSubject(p.fields);
+  const backgroundOn = hasBackground(p.fields);
+  const isNew = p.version === 'new';
+  // An on/off switch beside a title, shared by Subject Detail, Background and Typography.
+  const toggleSwitch = (label: string, on: boolean, flip: () => void) => (
+    <button
+      className="option-switch"
+      role="switch"
+      aria-label={t(label)}
+      aria-checked={on}
+      onClick={flip}
+    >
+      <span />
+    </button>
+  );
+  // Subject and background store only the off state; they start on.
+  const flipField = (field: string, on: boolean) =>
+    p.setFields({ ...p.fields, [field]: on ? 'true' : '' });
   const customGroups = new Map(
     p.visibleCatalog.flatMap((option) =>
       option.groupLabel ? [[option.category, option.groupLabel]] : [],
@@ -329,8 +349,16 @@ export default function Builder(p: Props) {
                         helpCategory="Depiction"
                         summaryInHeading
                         extra={space('Distance')}
+                        showOptions={!isNew || subjectOn}
+                        headerControl={
+                          isNew &&
+                          toggleSwitch('Depiction', subjectOn, () =>
+                            flipField('No Subject', subjectOn),
+                          )
+                        }
                       />
-                      {note('Subject Note', 'Subject description', 'Subject note placeholder')}
+                      {(!isNew || subjectOn) &&
+                        note('Subject Note', 'Subject description', 'Subject note placeholder')}
                     </section>
                     {/* The background level shares the subject's five levels; the NEW Builder requires one. */}
                     <section className="option-section">
@@ -342,12 +370,20 @@ export default function Builder(p: Props) {
                         helpCategory="Background"
                         summaryInHeading
                         extra={space('Background Depth')}
+                        showOptions={!isNew || backgroundOn}
+                        headerControl={
+                          isNew &&
+                          toggleSwitch('Background', backgroundOn, () =>
+                            flipField('No Background', backgroundOn),
+                          )
+                        }
                       />
-                      {note(
-                        'Background Note',
-                        'Background description',
-                        'Background note placeholder',
-                      )}
+                      {(!isNew || backgroundOn) &&
+                        note(
+                          'Background Note',
+                          'Background description',
+                          'Background note placeholder',
+                        )}
                     </section>
                     {p.version === 'new' && lead.map((category) => choices(category))}
                     {rest.map((category) => choices(category))}
@@ -356,20 +392,12 @@ export default function Builder(p: Props) {
                       <h3 className="option-heading">
                         {t('Typography')}
                         <span className="option-heading-actions">
-                          <button
-                            className="option-switch"
-                            role="switch"
-                            aria-label={t('Typography')}
-                            aria-checked={typography}
-                            onClick={() =>
-                              p.setFields({
-                                ...p.fields,
-                                'Typography Enabled': typography ? 'false' : 'true',
-                              })
-                            }
-                          >
-                            <span />
-                          </button>
+                          {toggleSwitch('Typography', typography, () =>
+                            p.setFields({
+                              ...p.fields,
+                              'Typography Enabled': typography ? 'false' : 'true',
+                            }),
+                          )}
                         </span>
                       </h3>
                       {typography && note('Text', 'Typography text', 'Text (random if empty)')}

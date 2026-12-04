@@ -99,6 +99,9 @@ export function parsePresets(raw: string | null, catalog: Option[]): StylePreset
         [
           ['Subject Note', notes.subject],
           ['Background Note', notes.background],
+          // A subject or background switched off is kept as a flag beside the notes.
+          ['No Subject', notes.noSubject],
+          ['No Background', notes.noBackground],
         ].filter((entry): entry is [string, string] => typeof entry[1] === 'string'),
       );
       const customOptions = readCustomOptions(__customOptions ?? item.customOptions);

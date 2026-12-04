@@ -48,6 +48,8 @@ function promptValues(settings: PresetSettings) {
   const notes = {
     ...(fields['Subject Note'] ? { subject: fields['Subject Note'] } : {}),
     ...(fields['Background Note'] ? { background: fields['Background Note'] } : {}),
+    ...(fields['No Subject'] ? { noSubject: 'true' } : {}),
+    ...(fields['No Background'] ? { noBackground: 'true' } : {}),
   };
   return {
     type: imageType(settings.photo, settings.design),

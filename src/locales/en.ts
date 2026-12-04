@@ -966,6 +966,8 @@ const translation: Record<string, string> = {
     'A 30° view from above with no perspective, like a 3D diagram.',
   // NEW Builder distance and background depth levels.
   Distance: 'Distance',
+  'No subject': 'No subject',
+  'No background': 'No background',
   'Background Depth': 'Depth',
   'Extreme Close-up': 'Extreme Close-up',
   'Help Distance extremecloseup': 'One part of the subject fills the frame.',

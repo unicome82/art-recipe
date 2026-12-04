@@ -4,6 +4,8 @@ import {
   defaultDepiction,
   isCustomOption,
   isTypographyEnabled,
+  hasBackground,
+  hasSubject,
   isRequired,
   spaceCategories,
   selectionVersion,
@@ -34,7 +36,14 @@ export default function SelectedOptions({
   mockup = false,
 }: SelectedOptionsProps) {
   const { t } = useTranslation(undefined, english ? { lng: 'en' } : undefined);
-  const options = selectedBuilderOptions(catalog, selection, photo, design, !mockup);
+  const subjectOn = hasSubject(fields);
+  const backgroundOn = hasBackground(fields);
+  // A subject or background switched off hides its choices and shows one fixed chip instead.
+  const options = selectedBuilderOptions(catalog, selection, photo, design, !mockup).filter(
+    (option) =>
+      (subjectOn || !['Depiction', 'Distance'].includes(option.category)) &&
+      (backgroundOn || !['Background', 'Background Depth'].includes(option.category)),
+  );
   const depiction = catalog.find(
     (option) =>
       option.category === 'Depiction' &&
@@ -63,7 +72,11 @@ export default function SelectedOptions({
     ...(isTypographyEnabled(fields)
       ? [{ key: 'typography', title: t('Typography'), label: t('Typography') }]
       : []),
-    ...(mockup && depiction
+    ...(subjectOn ? [] : [{ key: 'no-subject', title: t('Depiction'), label: t('No subject') }]),
+    ...(backgroundOn
+      ? []
+      : [{ key: 'no-background', title: t('Background'), label: t('No background') }]),
+    ...(mockup && depiction && subjectOn
       ? [
           {
             key: 'depiction',

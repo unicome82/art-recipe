@@ -3413,6 +3413,10 @@ textarea,
 }
 .option-help {
   margin-left: -4px;
+  // A switch after the help button, as on Subject Detail and Background, sits right beside it.
+  &:has(+ .option-heading-actions) {
+    margin-right: 0;
+  }
   @media (max-width: $mobile) {
     margin-left: -8px;
   }

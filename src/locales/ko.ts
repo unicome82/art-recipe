@@ -922,6 +922,8 @@ const translation: Record<string, string> = {
   'Help New Illustration Technique isometric': '원근 없이 30° 각도로 내려다본 입체 도면 같은 그림.',
   // NEW Builder distance and background depth levels.
   Distance: '거리',
+  'No subject': '피사체 없음',
+  'No background': '배경 없음',
   'Background Depth': '원근감',
   'Extreme Close-up': '아주 가까이',
   'Help Distance extremecloseup': '대상의 일부분만 화면에 꽉 차게.',
