@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react';
 import AuthArtwork from './AuthArtwork';
-import { mobileQuery, useMediaQuery } from '../utils/useMediaQuery';
 import Icon, { type IconName } from './Icon';
 import LanguageMenu from './LanguageMenu';
 import Logo from './Logo';
@@ -32,14 +31,9 @@ export default function AuthScreen({
   status,
   children,
 }: Props) {
-  const mobile = useMediaQuery(mobileQuery);
   return (
-    <main className="auth-page">
-      {carousel ? (
-        !mobile && <AuthArtwork />
-      ) : (
-        <div className="auth-art-static" aria-hidden="true" />
-      )}
+    <main className={carousel ? 'auth-page type-signin' : 'auth-page'}>
+      {carousel ? <AuthArtwork /> : <div className="auth-art-static" aria-hidden="true" />}
       <div className="auth-panel">
         <div className="auth-toolbar">
           {back ? (
