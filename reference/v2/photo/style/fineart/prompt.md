@@ -2,4 +2,4 @@
 
 - **Category:** New Photo Style
 - **Style ID:** `fineart`
-- **Cue:** Fine art photography aesthetic, painterly light, conceptual composition, museum-print quality, contemplative poetic mood
+- **Cue:** Fine art photography aesthetic, gallery art-photo look, painterly light, staged conceptual composition

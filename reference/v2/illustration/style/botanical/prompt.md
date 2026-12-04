@@ -2,4 +2,4 @@
 
 - **Category:** New Illustration Style
 - **Style ID:** `botanical`
-- **Cue:** Botanical aesthetic, naturalist specimen drawing, delicate leaves and blooms, soft cream paper tones, fresh greens and blush pinks, quiet scholarly elegance
+- **Cue:** Botanical illustration aesthetic, naturalist field-guide look, fresh greens and soft pinks

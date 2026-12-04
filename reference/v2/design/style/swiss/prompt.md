@@ -2,4 +2,4 @@
 
 - **Category:** New Design Style
 - **Style ID:** `swiss`
-- **Cue:** Swiss International Style aesthetic, strict modular grid, flush-left sans-serif, asymmetric balance, bold type as image, objective clarity
+- **Cue:** Swiss International Style aesthetic, strict grid, flush-left sans-serif type, asymmetric layout

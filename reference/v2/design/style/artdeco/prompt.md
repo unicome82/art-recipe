@@ -2,4 +2,4 @@
 
 - **Category:** New Design Style
 - **Style ID:** `artdeco`
-- **Cue:** Art Deco aesthetic, symmetrical geometric ornament, gold on black, sunburst fans, elegant tall serif type, roaring 1920s glamour
+- **Cue:** Art Deco aesthetic, 1920s symmetrical geometric ornament, gold and black, tall serif type

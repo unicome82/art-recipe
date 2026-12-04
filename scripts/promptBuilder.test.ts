@@ -444,8 +444,9 @@ test('custom names and multiline prompts survive saving and prompt generation', 
 });
 
 test('the NEW Builder splits each type into style, technique and, for designs, format', async () => {
-  const { composeNewCatalog, selectionVersion, leadCategory } =
-    await import('../src/utils/promptBuilder.ts');
+  const { composeNewCatalog, selectionVersion, leadCategory } = await import(
+    '../src/utils/promptBuilder.ts'
+  );
   const { builderDefaults, newBuilderSettings } = await import('../src/utils/builderOptions.ts');
   const oldCatalog = catalog.filter((o) => !o.path.startsWith(join('reference', 'v2')));
   const newCatalog = composeNewCatalog(
@@ -597,7 +598,7 @@ test('the NEW Builder splits each type into style, technique and, for designs, f
   assert.equal(customText.match(/seen from high above/g)?.length, 1);
   assert.match(
     text,
-    /^All photographs share one style: Cinematic — Cinematic aesthetic, movie still framing/m,
+    /^All photographs share one style: Cinematic — Cinematic aesthetic, movie still look/m,
   );
   assert.ok(!/^Format:/m.test(text));
   assert.match(text, /^Technique: Toy Camera — Toy camera photo/m);

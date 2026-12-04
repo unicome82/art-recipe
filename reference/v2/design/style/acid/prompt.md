@@ -2,4 +2,4 @@
 
 - **Category:** New Design Style
 - **Style ID:** `acid`
-- **Cue:** Acid graphic aesthetic, liquid chrome type, neon on black, distorted warped forms, rave flyer energy, experimental futuristic edge
+- **Cue:** Acid graphic aesthetic, neon on black, warped distorted type, rave-flyer look

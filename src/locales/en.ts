@@ -860,14 +860,13 @@ const translation: Record<string, string> = {
   'New Glass': 'Glass',
   'New Generative': 'Generative',
   'Help New Illustration Style contemporary':
-    "Today's editorial look with simple shapes and stretched proportions.",
-  'Help New Illustration Style cozy':
-    'Warm colors and rounded forms showing cozy everyday life, like a picture book.',
+    'A clean, uncluttered look that follows current trends.',
+  'Help New Illustration Style cozy': "Warm, soft colors like a children's picture book.",
   'Help New Illustration Style minimal': 'A few shapes and wide empty space, kept restrained.',
   'Help New Illustration Style boho':
     'Boho abstract art with earthy colors and arch and blob shapes.',
   'Help New Illustration Style anime':
-    'Japanese anime look with large-eyed characters and glowing skies.',
+    'Japanese anime character design in bright, saturated color.',
   'Help New Illustration Style celestial':
     'Mystic art of moons, stars and tarot symbols in navy and gold.',
   'Help New Illustration Style botanical':
@@ -875,8 +874,7 @@ const translation: Record<string, string> = {
   'Help New Illustration Style midcentury': 'Organic forms and playful layouts from the 1950s–60s.',
   'Help New Illustration Style retro70s': 'Warm retro look with waves and rainbow stripes.',
   'Help New Illustration Style surreal': 'Dreamlike scenes that could never happen in reality.',
-  'Help New Illustration Style naivefolk':
-    'Simple folk-craft art with repeating flowers and birds.',
+  'Help New Illustration Style naivefolk': 'Simple hand-made look with traditional folk ornament.',
   'Help New Illustration Style editorial':
     'An image that tells an idea through a metaphor, like an article illustration.',
   'Help New Illustration Technique flatvector':
