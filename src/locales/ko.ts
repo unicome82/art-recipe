@@ -927,7 +927,7 @@ const translation: Record<string, string> = {
   'Help Distance extremecloseup': '대상의 일부분만 화면에 꽉 차게.',
   'Close-up': '가까이',
   'Help Distance closeup': '대상이 화면 대부분을 차지하게.',
-  'Medium Shot': '보통',
+  'Medium Shot': '중간 거리',
   'Help Distance medium': '대상 전체와 약간의 주변이 보이게.',
   'Wide Shot': '멀리',
   'Help Distance wide': '주변 환경 속에 대상이 함께 보이게.',
