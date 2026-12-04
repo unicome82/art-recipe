@@ -490,9 +490,9 @@ function typographyLines(
       : `Text: Not specified. Choose suitable wording freely to complement ${target}.`,
   ];
 }
-// One theme runs through the gallery; each image picks its own person, scene or object from it.
+// One theme runs through the gallery; each image shows its own scene from it.
 const subjectVariation =
-  'Each image shows a different person, scene or object from that theme, and all share one consistent style and mood.';
+  'Each image shows a different scene from that theme, and all share one consistent style and mood.';
 const abstractVariation =
   'Each image explores that theme in a different abstract way, and all share one consistent style and mood.';
 const subjectLine = (subject?: string, variation = subjectVariation) =>

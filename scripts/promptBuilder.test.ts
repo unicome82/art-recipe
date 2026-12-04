@@ -98,7 +98,7 @@ test('each type keeps its lead style, technique, depth, color and tone; images a
   );
   assert.ok(
     makeMockupPrompt(catalog, { Depiction: ['balanced'] }, { Subject: 'A cat' }, 'photo').endsWith(
-      '\nAll images explore the same theme: A cat. Each image shows a different person, scene or object from that theme, and all share one consistent style and mood.',
+      '\nAll images explore the same theme: A cat. Each image shows a different scene from that theme, and all share one consistent style and mood.',
     ),
   );
 });
@@ -129,7 +129,7 @@ test('mockup prompt names one style, the depiction level and the subject without
       'Mood: editorial, refined magazine feel',
       'Color: different colors for each image',
       'Subject Detail: minimal subject detail, simplified forms, smooth surfaces',
-      'All images explore the same theme: A tall building. Each image shows a different person, scene or object from that theme, and all share one consistent style and mood.',
+      'All images explore the same theme: A tall building. Each image shows a different scene from that theme, and all share one consistent style and mood.',
     ].join('\n'),
   );
   // Depth follows the detail level in the header and adds its cue after the Detail line.
@@ -178,13 +178,13 @@ test('mockup prompt names one style, the depiction level and the subject without
   assert.equal(tone('monochrome'), 'Color: Monochrome, with a different hue for each image');
   assert.ok(
     rich.endsWith(
-      '\nSubject Detail: intricate subject detail, fine texture rendered across every surface\nAll images explore one shared theme of your choice. Each image shows a different person, scene or object from that theme, and all share one consistent style and mood.',
+      '\nSubject Detail: intricate subject detail, fine texture rendered across every surface\nAll images explore one shared theme of your choice. Each image shows a different scene from that theme, and all share one consistent style and mood.',
     ),
   );
   assert.ok(!rich.includes('Street') && !rich.includes('Aspect Ratio'));
   assert.ok(
     makeMockupPrompt(catalog, {}, {}, 'illustration').includes(
-      '\nSubject Detail: simple subject detail, clean forms, light texture\nAll images explore one shared theme of your choice. Each image shows a different person, scene or object from that theme, and all share one consistent style and mood.',
+      '\nSubject Detail: simple subject detail, clean forms, light texture\nAll images explore one shared theme of your choice. Each image shows a different scene from that theme, and all share one consistent style and mood.',
     ),
   );
   assert.ok(

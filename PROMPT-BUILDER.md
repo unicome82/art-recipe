@@ -88,8 +88,8 @@
   {Image Background: {배경 묘사 — 입력한 경우만}{Background Cue | 커스텀 Background 문구} — 단계나 묘사가 있는 경우만}
   {Typography: a different typeface and lettering style for each image, picked at random from {Typography 목록}, in a thin or bold weight — 스위치를 켠 경우만}
   {Text: 문구 | Not specified. Choose suitable wording freely to complement each image. — 스위치를 켠 경우만}
-  All images explore the same theme: {대상}. Each image shows a different person, scene or object from that theme, and all share one consistent style and mood.
-  (대상이 비면) All images explore one shared theme of your choice. Each image shows a different person, scene or object from that theme, and all share one consistent style and mood.
+  All images explore the same theme: {대상}. Each image shows a different scene from that theme, and all share one consistent style and mood.
+  (대상이 비면) All images explore one shared theme of your choice. Each image shows a different scene from that theme, and all share one consistent style and mood.
   ```
 
   헤더 텍스트는 선택한 값의 표시명만 `' · '`(앞뒤 공백 포함)로 잇고 미선택 항목은 뺀다. Texture는 넣지 않는다. 시안에는 비율 지시나 비율 목록 요청을 넣지 않는다. 대표 스타일이 없으면 `All {…} share one consistent style.`로 쓴다.
