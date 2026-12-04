@@ -2,4 +2,4 @@
 
 - **Category:** New Illustration Technique
 - **Style ID:** `lineart`
-- **Cue:** Drawn entirely with line, consistent stroke weight, open unfilled shapes
+- **Cue:** Fine line art, single-weight continuous lines, open white shapes with minimal fill

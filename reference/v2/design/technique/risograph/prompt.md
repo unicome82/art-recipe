@@ -2,4 +2,4 @@
 
 - **Category:** New Design Technique
 - **Style ID:** `risograph`
-- **Cue:** Two or three spot inks, slight misregistration, grainy overprint
+- **Cue:** Risograph print, two to three spot colors, grainy ink, slight misregistration

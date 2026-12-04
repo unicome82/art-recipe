@@ -2,4 +2,4 @@
 
 - **Category:** New Illustration Technique
 - **Style ID:** `flatvector`
-- **Cue:** Solid flat vector fills, crisp shape edges, even color areas
+- **Cue:** Flat vector art, crisp clean edges, solid color fills, smooth untextured surfaces

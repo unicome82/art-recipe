@@ -1,5 +1,5 @@
-## Logo
+## Brand Identity
 
 - **Category:** New Design Format
 - **Style ID:** `logo`
-- **Cue:** Single scalable mark, clean negative space, recognizable as a tiny silhouette
+- **Cue:** Brand identity board, logo, color swatches, type samples and applied mockups

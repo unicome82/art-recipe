@@ -1,5 +1,5 @@
-## Postmodern
+## Memphis
 
 - **Category:** New Design Style
 - **Style ID:** `postmodern`
-- **Cue:** Memphis-inspired postmodern design, squiggles, zigzags and dots, clashing patterns
+- **Cue:** Memphis postmodern aesthetic, squiggles, confetti and terrazzo patterns, clashing bright colors, playful 80s geometric chaos

@@ -105,7 +105,7 @@ test('each type keeps its lead style, technique, depth, color and tone; images a
 
 // Lead styles describe form, line and surface in detail; every other option stays brief.
 const cueLimit = (option: { category: string }) =>
-  ['Illustration Style', 'Photo Style', 'Design Style'].includes(option.category) ? 35 : 20;
+  /^(New )?(Illustration|Photo|Design) Style$/.test(option.category) ? 35 : 20;
 
 test('every source MD carries a short Cue', () => {
   for (const option of catalog)
@@ -472,11 +472,21 @@ test('the NEW Builder splits each type into format, style and technique', async 
   assert.ok(!newCatalog.some((o) => o.category === 'Depth'));
   // Distance and Background Depth replace Depth and stay optional.
   const defaults = builderDefaults('illustration', newCatalog, 'new');
+  // NEW styles are optional: the empty style keeps the draft marked as NEW.
   assert.deepEqual(defaults, {
-    'New Illustration Style': ['contemporary'],
+    'New Illustration Style': [],
     Depiction: ['simple'],
     Background: ['balanced'],
   });
+  const styled = toggleOption(defaults, 'New Illustration Style', 'anime');
+  assert.deepEqual(styled['New Illustration Style'], ['anime']);
+  const unstyled = toggleOption(styled, 'New Illustration Style', 'anime');
+  assert.deepEqual(unstyled['New Illustration Style'], []);
+  assert.equal(selectionVersion(unstyled), 'new');
+  assert.match(
+    makeMockupPrompt(newCatalog, unstyled, {}, 'illustration'),
+    /^All illustrations share one consistent style\.$/m,
+  );
   // The NEW Builder keeps one background level; the OLD one still clears it.
   assert.deepEqual(toggleOption(defaults, 'Background', 'balanced').Background, ['balanced']);
   assert.deepEqual(
@@ -582,8 +592,11 @@ test('the NEW Builder splits each type into format, style and technique', async 
   assert.match(customText, /^Distance: seen from high above$/m);
   assert.match(customText, /^Text Hierarchy: One large headline; a tiny caption$/m);
   assert.equal(customText.match(/seen from high above/g)?.length, 1);
-  assert.match(text, /^All photographs share one style: Cinematic — Movie still/m);
-  assert.match(text, /^Format: Portrait — A person as the focal subject/m);
+  assert.match(
+    text,
+    /^All photographs share one style: Cinematic — Cinematic aesthetic, movie still framing/m,
+  );
+  assert.match(text, /^Format: Portrait — Portrait photo, one person as the focal subject/m);
   assert.match(text, /^Technique: Toy Camera — Toy camera photo/m);
   assert.match(text, /^Mood: editorial, refined magazine feel$/m);
   assert.match(text, /^Tone: Moody$/m);
@@ -593,8 +606,8 @@ test('the NEW Builder splits each type into format, style and technique', async 
     {},
     'design',
   );
-  assert.match(image, /^Style: Swiss — Swiss International Style/m);
-  assert.match(image, /^Technique: Halftone — Halftone dot screens/m);
+  assert.match(image, /^Style: Swiss — Swiss International Style aesthetic/m);
+  assert.match(image, /^Technique: Halftone — Halftone dot screens, printed-comic texture/m);
   // OLD settings opened in the NEW Builder keep shared choices and take NEW defaults.
   const opened = newBuilderSettings(
     {
@@ -610,7 +623,7 @@ test('the NEW Builder splits each type into format, style and technique', async 
     newCatalog,
   );
   assert.deepEqual(opened.selection, {
-    'New Illustration Style': ['contemporary'],
+    'New Illustration Style': [],
     Depiction: ['complex'],
     Background: ['balanced'],
     Color: ['pastel'],
@@ -634,4 +647,27 @@ test('the NEW Builder splits each type into format, style and technique', async 
     'New Design Style': ['bauhaus'],
     Background: ['balanced'],
   });
+  // Removed NEW options open as the options that absorbed them; an empty style stays empty.
+  const [moved, emptyStyle] = parsePresets(
+    JSON.stringify([
+      {
+        id: 'm',
+        photo: false,
+        design: true,
+        selection: { 'New Design Format': ['infographic'], 'New Design Style': ['futurism'] },
+        fields: {},
+      },
+      {
+        id: 'b',
+        photo: false,
+        selection: { 'New Illustration Style': [], 'New Illustration Technique': ['crayon'] },
+        fields: {},
+      },
+    ]),
+    catalog,
+  );
+  assert.deepEqual(moved.selection['New Design Format'], ['magazine']);
+  assert.deepEqual(moved.selection['New Design Style'], ['y2k']);
+  assert.deepEqual(emptyStyle.selection['New Illustration Style'], []);
+  assert.deepEqual(emptyStyle.selection['New Illustration Technique'], ['oilpastel']);
 });

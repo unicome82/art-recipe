@@ -2,4 +2,4 @@
 
 - **Category:** New Design Format
 - **Style ID:** `packaging`
-- **Cue:** Flat front panel, one hero element, clear brand block, tidy margins
+- **Cue:** Packaging design, product box or label, brand name, front-facing mockup

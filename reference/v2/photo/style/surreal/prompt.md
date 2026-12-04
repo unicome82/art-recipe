@@ -2,4 +2,4 @@
 
 - **Category:** New Photo Style
 - **Style ID:** `surreal`
-- **Cue:** Surreal photograph, photoreal impossible scene, uncanny juxtapositions, distorted scale
+- **Cue:** Surreal photography aesthetic, impossible scenes made real, playful scale shifts, levitating objects, clean dreamlike staging

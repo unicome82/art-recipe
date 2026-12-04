@@ -2,4 +2,4 @@
 
 - **Category:** New Design Technique
 - **Style ID:** `chrome`
-- **Cue:** Liquid metallic chrome surfaces, mirror reflections, sharp specular highlights
+- **Cue:** Liquid chrome, mirror-polished metal, bright reflective highlights

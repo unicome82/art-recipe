@@ -1,5 +1,5 @@
-## Contemporary
+## Modern Minimal
 
 - **Category:** New Design Style
 - **Style ID:** `contemporary`
-- **Cue:** Contemporary studio design, bold modular layout, generous whitespace, one graphic accent, asymmetric balance
+- **Cue:** Modern minimal design aesthetic, clean grid, generous white space, refined sans-serif type, muted neutral palette, quiet premium confidence

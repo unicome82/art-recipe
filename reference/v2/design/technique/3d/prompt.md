@@ -2,4 +2,4 @@
 
 - **Category:** New Design Technique
 - **Style ID:** `3d`
-- **Cue:** Rendered 3D forms, tactile materials
+- **Cue:** Soft 3D objects, rounded glossy forms, gentle studio shadows

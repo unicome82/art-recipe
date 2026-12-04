@@ -1,5 +1,5 @@
-## Retro
+## Retro Groovy
 
 - **Category:** New Design Style
 - **Style ID:** `retro`
-- **Cue:** Retro 1960s–80s graphics, rounded vintage shapes, badges, stripes and decorative frames
+- **Cue:** Retro groovy aesthetic, 70s wavy and melting type, rainbow stripes, warm orange, brown and mustard, flower-power nostalgia

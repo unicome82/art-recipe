@@ -34,10 +34,16 @@
 
 ### 2-1. NEW 빌더 (OLD와 병행)
 
-빌더 제목 오른쪽 OLD·NEW 토글(기본 NEW, 브라우저에 기억)로 고른다. OLD는 위 카테고리를 그대로 쓰는 백업이며, OLD를 삭제하면 빌더 설정(옵션 숨기기·커스텀 옵션)을 NEW에 적용한다. 그 전까지 빌더 설정은 OLD에서만 연다.
+빌더 제목 오른쪽 OLD·NEW 토글(기본 NEW, 브라우저에 기억)로 고른다. OLD는 위 카테고리를 그대로 쓰는 백업이며, 빌더 설정은 OLD·NEW가 따로 저장한다.
 
 - **원본:** `reference/v2/{유형}/{format|style|technique}/{ID}/prompt.md`. 카테고리 이름은 `New {Illustration|Photo|Design} {Format|Style|Technique}`로 OLD 카테고리와 섞이지 않고, 화면·프롬프트에는 Format·Style·Technique로 표시한다. 표시명 번역 키는 `New {표시명}`이다.
-- **축:** 형식은 무엇을 만드는지, 스타일은 형태·구성·시대, 표현기법은 재료·표면·촬영 방식만 다룬다. 스타일은 필수(기본 일러스트·디자인 Contemporary, 사진 Editorial), 형식·표현기법은 선택이다.
+- **축 (핀터레스트 기준):** 스타일은 핀터레스트 보드 이름이 되는 미감 키워드(aesthetic), 형식은 일러스트·사진은 담는 내용·구도, 디자인은 결과물 매체, 표현기법은 재료·질감·촬영·후처리만 다룬다. 스타일·형식·표현기법은 모두 선택이며 기본 미선택이다. 스타일 Cue는 `{미감} aesthetic`과 색·빛·질감·분위기를 쉼표로 나열한다(35단어 이내). 스타일을 고르지 않으면 시안은 `All {media} share one consistent style.`로 쓴다. NEW 선택에는 고르지 않아도 빈 스타일 카테고리를 남겨 NEW 설정임을 표시한다.
+- **옵션 (빌더 순서):**
+  - 일러스트: Style 12(`contemporary`·`cozy`·`minimal`·`boho`·`anime`·`kawaii`·`celestial`·`botanical`·`midcentury`·`retro70s`·`surreal`·`naivefolk`) / Format 9(`scene`·`character`·`portrait`·`landscape`·`interior`·`stilllife`·`editorial`·`map`·`comic`) / Technique 16(`flatvector`·`grainy`·`digitalpainting`·`lineart`·`watercolor`·`gouache`·`oilpaint`·`oilpastel`·`coloredpencil`·`ink`·`papercutout`·`collage`·`risograph`·`pixel`·`3drender`·`isometric`)
+  - 사진: Style 11(`editorial`·`cinematic`·`minimal`·`lightairy`·`darkmoody`·`vintage`·`documentary`·`dreamy`·`fineart`·`commercial`·`surreal`) / Format 10(`portrait`·`fashion`·`street`·`landscape`·`interior`·`food`·`flatlay`·`product`·`stilllife`·`architecture`) / Technique 13(`35mmfilm`·`mediumformat`·`digital`·`disposable`·`polaroid`·`toycamera`·`expiredfilm`·`faded`·`flash`·`lightleak`·`doubleexposure`·`longexposure`·`tiltshift`)
+  - 디자인: Style 12(`contemporary`·`swiss`·`bauhaus`·`brutalism`·`y2k`·`retro`·`midcentury`·`artdeco`·`postmodern`·`boho`·`luxury`·`acid`) / Format 10(`poster`·`socialpost`·`magazine`·`bookcover`·`card`·`packaging`·`logo`·`pattern`·`website`·`appscreen`) / Technique 12(`flat`·`gradient`·`typeonly`·`lettering`·`halftone`·`risograph`·`collage`·`lineillustration`·`3d`·`chrome`·`glass`·`generative`)
+- **삭제 옵션 변환:** 이전 NEW 저장본의 삭제 옵션은 열 때 가까운 옵션으로 바꾼다. 일러스트 Pop Art → Retro 70s, Crayon → Oil Pastel, Pencil → Colored Pencil, 사진 Abstract → Minimal, Lo-fi → Disposable, 디자인 Avant-garde → Brutalism, Futurism → Y2K, Signage → Poster, Icon Set → Pattern, Infographic → Magazine.
+- **툴팁:** 각 옵션의 한 줄 정의는 로케일 `Help New {유형} {축} {ID}` 키에 둔다.
 - **공유 카테고리:** Depiction·Background·Color·Tone·Texture·Typography를 OLD와 함께 쓴다. Depth는 NEW에서 쓰지 않는다. Tone Faded는 사진 표현기법 Faded로 옮겨 NEW에서 뺀다.
 - **아이소메트릭:** 일러스트 표현기법 [Isometric](reference/v2/illustration/technique/isometric/prompt.md)이다.
 - **거리·원근감 (각 5, 선택·기본 미선택, NEW 전용):** Distance(거리) [Extreme Close-up](reference/v2/distance/extremecloseup/prompt.md)(`extremecloseup`, 아주 가까이)·Close-up(`closeup`, 가까이)·Medium Shot(`medium`, 중간 거리)·Wide Shot(`wide`, 멀리)·Extreme Wide Shot(`extremewide`, 아주 멀리)는 피사체 묘사 입력 위에, Background Depth(원근감) [Very Shallow Space](reference/v2/backgrounddepth/veryshallow/prompt.md)(`veryshallow`, 아주 얕게)·Shallow Space(`shallow`, 얕게)·Moderate Space(`moderate`, 보통)·Deep Space(`deep`, 깊게)·Very Deep Space(`verydeep`, 아주 깊게)는 배경 묘사 입력 위에 둔다. 두 항목은 별도 제목·도움말 없이 피사체·배경 단계 버튼 아래 줄에 버튼만 두고, 정의는 피사체·배경 도움말 표 아래(구분선 뒤)에 함께 보인다.

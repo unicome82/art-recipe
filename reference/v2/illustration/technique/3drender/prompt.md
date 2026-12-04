@@ -1,5 +1,5 @@
-## 3D Render
+## 3D Clay
 
 - **Category:** New Illustration Technique
 - **Style ID:** `3drender`
-- **Cue:** Soft 3D rendered forms, rounded clay-like volumes, tactile matte materials
+- **Cue:** Soft 3D render, clay-like rounded forms, pastel matte materials, gentle studio light

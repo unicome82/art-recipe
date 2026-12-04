@@ -28,6 +28,15 @@ const legacyCategories: Record<string, string> = {
 // Removed options map to the options that absorbed them, as [category, id] pairs.
 const legacyOptions: Record<string, [string, string][]> = {
   'New Illustration Technique:pencil': [['New Illustration Technique', 'coloredpencil']],
+  'New Illustration Technique:crayon': [['New Illustration Technique', 'oilpastel']],
+  'New Illustration Style:popart': [['New Illustration Style', 'retro70s']],
+  'New Photo Style:abstract': [['New Photo Style', 'minimal']],
+  'New Photo Technique:lofi': [['New Photo Technique', 'disposable']],
+  'New Design Style:avantgarde': [['New Design Style', 'brutalism']],
+  'New Design Style:futurism': [['New Design Style', 'y2k']],
+  'New Design Format:signage': [['New Design Format', 'poster']],
+  'New Design Format:iconset': [['New Design Format', 'pattern']],
+  'New Design Format:infographic': [['New Design Format', 'magazine']],
   'Illustration Style:constructivism': [['Illustration Style', 'geometricillustration']],
   'Illustration Style:suprematism': [['Illustration Style', 'geometricillustration']],
   'Illustration Style:dadaism': [['Illustration Style', 'surrealism']],
@@ -135,7 +144,7 @@ export function parsePresets(raw: string | null, catalog: Option[]): StylePreset
       for (const [category, id] of migrated)
         if (categories.includes(category) && exists(category, id) && !selection[category]?.length)
           selection = toggleOption(selection, category, id);
-      // Every saved mockup keeps its type's required lead style, so none is left untitled.
+      // OLD mockups keep their type's required lead style, so none is left untitled.
       for (const [category, ids] of Object.entries(defaultLeadOptions))
         if (categories.includes(category) && !selection[category]?.length)
           selection = { ...selection, [category]: ids };

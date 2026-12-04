@@ -2,4 +2,4 @@
 
 - **Category:** New Illustration Technique
 - **Style ID:** `ink`
-- **Cue:** Pen and brush ink, strong black linework, hatching and cross-hatching, bold solid ink fills
+- **Cue:** Ink drawing, bold brush or pen lines, solid black fills, crisp contrast

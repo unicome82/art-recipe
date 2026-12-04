@@ -1,5 +1,5 @@
-## Card
+## Invitation Card
 
 - **Category:** New Design Format
 - **Style ID:** `card`
-- **Cue:** Flat card front, one focal motif, generous margins
+- **Cue:** Invitation card design, centered event text, decorative frame, elegant hierarchy

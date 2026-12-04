@@ -2,4 +2,4 @@
 
 - **Category:** New Design Style
 - **Style ID:** `bauhaus`
-- **Cue:** Bauhaus design, circle, triangle and square forms, strong diagonals, asymmetric functional layout
+- **Cue:** Bauhaus aesthetic, primary red, yellow and blue, circles, squares and triangles, geometric sans type, functional modernist balance

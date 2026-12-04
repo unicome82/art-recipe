@@ -2,4 +2,4 @@
 
 - **Category:** New Design Style
 - **Style ID:** `midcentury`
-- **Cue:** Mid-century modern design, organic and geometric shapes, tapered forms, playful asymmetry
+- **Cue:** Mid-century modern design aesthetic, atomic stars and boomerangs, flat geometric shapes, teal, mustard and coral, optimistic 1950s charm

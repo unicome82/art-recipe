@@ -2,4 +2,4 @@
 
 - **Category:** New Photo Format
 - **Style ID:** `food`
-- **Cue:** Plated food as hero, appetizing textures, glossy or steaming surfaces
+- **Cue:** Food photo, styled dish with props, appetizing texture, table setting

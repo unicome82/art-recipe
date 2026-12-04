@@ -2,4 +2,4 @@
 
 - **Category:** New Photo Format
 - **Style ID:** `stilllife`
-- **Cue:** Arranged inanimate objects, deliberate grouping, natural contact shadows
+- **Cue:** Still life photo, arranged objects, sculpted light, quiet artful composition

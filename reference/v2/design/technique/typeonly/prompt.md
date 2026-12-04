@@ -1,5 +1,5 @@
-## Type-only
+## Bold Typography
 
 - **Category:** New Design Technique
 - **Style ID:** `typeonly`
-- **Cue:** Composition built entirely from letterforms, type as image, scale and weight creating hierarchy
+- **Cue:** Type-led layout, oversized expressive letterforms as the main visual

@@ -1,5 +1,5 @@
-## Gradient
+## Grainy Gradient
 
 - **Category:** New Design Technique
 - **Style ID:** `gradient`
-- **Cue:** Smooth luminous color gradients as the main graphic surface
+- **Cue:** Grainy gradient, soft blurred color fields, fine noise texture, glowing transitions

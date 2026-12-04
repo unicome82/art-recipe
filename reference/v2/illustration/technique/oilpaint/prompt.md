@@ -2,4 +2,4 @@
 
 - **Category:** New Illustration Technique
 - **Style ID:** `oilpaint`
-- **Cue:** Thick oil paint, visible impasto brushstrokes, wet-into-wet blended transitions
+- **Cue:** Oil painting, thick textured brushwork, rich blended color, canvas grain

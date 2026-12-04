@@ -2,4 +2,4 @@
 
 - **Category:** New Design Technique
 - **Style ID:** `halftone`
-- **Cue:** Halftone dot screens forming tone and shading
+- **Cue:** Halftone dot screens, printed-comic texture, high-contrast dots

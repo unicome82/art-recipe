@@ -2,4 +2,4 @@
 
 - **Category:** New Illustration Technique
 - **Style ID:** `isometric`
-- **Cue:** Isometric projection at 30-degree angles, parallel edges, equal scale near and far
+- **Cue:** Isometric view, 30-degree parallel projection, evenly parallel edges, tidy miniature world

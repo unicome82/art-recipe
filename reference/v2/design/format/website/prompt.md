@@ -2,4 +2,4 @@
 
 - **Category:** New Design Format
 - **Style ID:** `website`
-- **Cue:** Landing page with header, hero and aligned sections on a 12-column grid
+- **Cue:** Website landing page, hero section, navigation bar, clear call-to-action

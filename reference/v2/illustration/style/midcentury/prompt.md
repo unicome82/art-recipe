@@ -2,4 +2,4 @@
 
 - **Category:** New Illustration Style
 - **Style ID:** `midcentury`
-- **Cue:** 1950s–60s modernist illustration, boomerang and kidney shapes, tapered forms, playful asymmetry
+- **Cue:** Mid-century modern aesthetic, 1950s–60s boomerang and kidney shapes, tapered forms, mustard, teal and tomato palette, playful asymmetry, optimistic retro charm

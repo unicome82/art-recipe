@@ -2,4 +2,4 @@
 
 - **Category:** New Photo Technique
 - **Style ID:** `expiredfilm`
-- **Cue:** Aged film stock, unpredictable color shifts, irregular grain, emulsion flaws
+- **Cue:** Expired film, unpredictable color shifts, irregular grain, emulsion flaws

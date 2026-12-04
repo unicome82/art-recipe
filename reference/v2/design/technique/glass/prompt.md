@@ -2,4 +2,4 @@
 
 - **Category:** New Design Technique
 - **Style ID:** `glass`
-- **Cue:** Translucent frosted panels, soft background blur, thin light edges, rounded geometry
+- **Cue:** Frosted glass, translucent blur panels, soft refracted color

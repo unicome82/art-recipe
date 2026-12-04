@@ -2,4 +2,4 @@
 
 - **Category:** New Design Style
 - **Style ID:** `artdeco`
-- **Cue:** Art Deco design, stepped symmetry, sunburst and fan motifs, elongated geometric ornament, strong verticals
+- **Cue:** Art Deco aesthetic, symmetrical geometric ornament, gold on black, sunburst fans, elegant tall serif type, roaring 1920s glamour

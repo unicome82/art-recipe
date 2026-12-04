@@ -5,6 +5,7 @@ import {
   isRequired,
   detailCategories,
   defaultLeadOptions,
+  leadCategory,
 } from './promptBuilder.ts';
 import type { BuilderVersion, ImageType, Option, Selection } from './promptBuilder.ts';
 
@@ -101,8 +102,12 @@ export function builderDefaults(
     'Depiction',
     'Background',
   ];
-  return Object.fromEntries(
-    categories
+  // NEW styles are optional, so an empty style marks the selection as NEW until one is chosen.
+  const marker =
+    version === 'new' ? [[leadCategory(type === 'photo', type === 'design', version), []]] : [];
+  return Object.fromEntries([
+    ...marker,
+    ...categories
       .filter((category) => isRequired(category, version))
       .flatMap((category) => {
         const preferred =
@@ -115,7 +120,7 @@ export function builderDefaults(
         const id = options.find((option) => option.id === preferred)?.id ?? options[0]?.id;
         return id ? [[category, [id]]] : [];
       }),
-  );
+  ]);
 }
 
 /** OLD settings opened in the NEW Builder keep only the shared choices; NEW defaults fill the rest. */

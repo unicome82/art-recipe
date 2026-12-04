@@ -2,4 +2,4 @@
 
 - **Category:** New Photo Format
 - **Style ID:** `interior`
-- **Cue:** Interior space, furnished room
+- **Cue:** Interior photo, styled living space, furniture, textiles and plants, inviting corner

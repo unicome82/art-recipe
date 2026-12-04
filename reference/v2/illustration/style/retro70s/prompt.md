@@ -2,4 +2,4 @@
 
 - **Category:** New Illustration Style
 - **Style ID:** `retro70s`
-- **Cue:** 1970s illustration, rounded chunky forms, flowing wave and stripe bands, sunburst motifs
+- **Cue:** Groovy 70s aesthetic, rounded chunky forms, flowing wave and rainbow stripe bands, sunburst motifs, orange, brown and mustard palette, warm nostalgic vibe

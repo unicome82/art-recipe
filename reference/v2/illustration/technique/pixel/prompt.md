@@ -2,4 +2,4 @@
 
 - **Category:** New Illustration Technique
 - **Style ID:** `pixel`
-- **Cue:** Low-resolution pixel grid, hard stepped contours, pixel-level shading and dithering
+- **Cue:** Pixel art, visible square pixels, limited palette, crisp retro game look

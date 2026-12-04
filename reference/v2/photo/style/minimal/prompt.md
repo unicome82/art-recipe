@@ -2,4 +2,4 @@
 
 - **Category:** New Photo Style
 - **Style ID:** `minimal`
-- **Cue:** Minimal photograph, one isolated subject, large empty space, clean lines
+- **Cue:** Minimalist photography aesthetic, single subject, vast negative space, clean lines, soft neutral palette, calm serene simplicity

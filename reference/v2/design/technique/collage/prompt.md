@@ -2,4 +2,4 @@
 
 - **Category:** New Design Technique
 - **Style ID:** `collage`
-- **Cue:** Cut-out photo and paper fragments layered with visible edges
+- **Cue:** Cut-and-paste collage, torn paper, photo cutouts, tape and layered textures

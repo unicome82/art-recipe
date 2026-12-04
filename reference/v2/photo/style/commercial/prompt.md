@@ -2,4 +2,4 @@
 
 - **Category:** New Photo Style
 - **Style ID:** `commercial`
-- **Cue:** Advertising photograph, centered hero subject, clean polished staging
+- **Cue:** Commercial photography aesthetic, polished studio lighting, crisp detail, vibrant true color, clean aspirational brand look

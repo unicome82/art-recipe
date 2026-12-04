@@ -2,4 +2,4 @@
 
 - **Category:** New Design Format
 - **Style ID:** `poster`
-- **Cue:** One dominant focal visual, strong hierarchy, deliberate margins
+- **Cue:** Poster design, single vertical sheet, bold headline, strong central visual

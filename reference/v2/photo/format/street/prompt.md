@@ -2,4 +2,4 @@
 
 - **Category:** New Photo Format
 - **Style ID:** `street`
-- **Cue:** Candid public scene, people in an urban setting, unposed moment, observational framing
+- **Cue:** Street photo, city life in motion, urban backdrop, spontaneous framing

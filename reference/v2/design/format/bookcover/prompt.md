@@ -2,4 +2,4 @@
 
 - **Category:** New Design Format
 - **Style ID:** `bookcover`
-- **Cue:** Vertical front cover, one strong cover image, clear margins
+- **Cue:** Book cover design, title and author name, one evocative cover image
