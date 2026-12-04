@@ -264,9 +264,14 @@ button.option-switch {
     margin-inline: -24px;
     padding-inline: 24px;
   }
-  // Prompt boxes show the whole prompt; the popup itself scrolls.
   .prompt-textarea {
+    height: 352px;
     margin: 16px 0 16px;
+  }
+  @media (max-width: $mobile) {
+    .prompt-textarea {
+      height: 50dvh;
+    }
   }
 }
 // Placed by script beside the control that was just pressed.
@@ -2907,7 +2912,15 @@ textarea,
   margin-top: 16px;
 }
 .preset-detail > .prompt-box {
+  @include flex-column;
+  flex: 1;
+  min-height: 160px;
+  max-height: 240px;
   margin-top: 12px;
+  > .prompt-textarea {
+    flex: 1;
+    min-height: 0;
+  }
 }
 // Builder
 .builder {
@@ -2999,6 +3012,12 @@ textarea,
         @include sticky-surface;
         .builder-fullscreen-prompt {
           flex: none;
+          .prompt-textarea {
+            flex: none;
+            min-height: 0;
+            max-height: min(160px, 30dvh);
+            overflow-y: auto;
+          }
         }
       }
     }
@@ -3054,9 +3073,9 @@ textarea,
         display: none;
       }
     }
-    // The whole prompt shows; the output column scrolls instead of the box.
     .prompt-textarea {
-      flex: none;
+      flex: 0 1 auto;
+      min-height: 0;
     }
   }
   &-composer-close {
