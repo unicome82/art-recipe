@@ -35,6 +35,8 @@ const legacyOptions: Record<string, [string, string][]> = {
   'New Photo Technique:lofi': [['New Photo Technique', 'disposable']],
   'New Design Style:avantgarde': [['New Design Style', 'brutalism']],
   'New Design Style:futurism': [['New Design Style', 'y2k']],
+  // Illustration and photo formats were removed; the editorial format became a style.
+  'New Illustration Format:editorial': [['New Illustration Style', 'editorial']],
   'New Design Format:signage': [['New Design Format', 'poster']],
   'New Design Format:iconset': [['New Design Format', 'pattern']],
   'New Design Format:infographic': [['New Design Format', 'magazine']],

@@ -128,17 +128,6 @@ export const detailCategories = ['Depiction', 'Background'];
 // carry a prefix so they never mix with the OLD Builder's categories of the same name.
 export const newPrefix = 'New ';
 export const newOptionOrder: Record<string, string[]> = {
-  'New Illustration Format': [
-    'scene',
-    'character',
-    'portrait',
-    'landscape',
-    'interior',
-    'stilllife',
-    'editorial',
-    'map',
-    'comic',
-  ],
   'New Illustration Style': [
     'contemporary',
     'cozy',
@@ -151,6 +140,7 @@ export const newOptionOrder: Record<string, string[]> = {
     'retro70s',
     'surreal',
     'naivefolk',
+    'editorial',
   ],
   'New Illustration Technique': [
     'flatvector',
@@ -169,18 +159,6 @@ export const newOptionOrder: Record<string, string[]> = {
     'pixel',
     '3drender',
     'isometric',
-  ],
-  'New Photo Format': [
-    'portrait',
-    'fashion',
-    'street',
-    'landscape',
-    'interior',
-    'food',
-    'flatlay',
-    'product',
-    'stilllife',
-    'architecture',
   ],
   'New Photo Style': [
     'editorial',
@@ -359,7 +337,8 @@ export function builderCategories(
     const type = `${newPrefix}${typeLabel(photo, design)}`;
     return [
       `${type} Style`,
-      `${type} Format`,
+      // Only designs pick a format; illustrations and photos leave content to the subject.
+      ...(design ? [`${type} Format`] : []),
       `${type} Technique`,
       ...spaceCategories,
       'Color',
@@ -556,8 +535,16 @@ export function makeMockupPrompt(
   const chosenStyle = chosenOptions([styleCategory], catalog, selection)[0];
   const styleCue = version === 'new' && chosenStyle ? cueOf(chosenStyle) : chosenStyle?.cue;
   // A NEW format and technique follow the style line, each with its cue.
-  const [, format, technique] = builderCategories(photo, design, version);
-  const axis = version === 'new' ? chosenOptions([format, technique], catalog, selection) : [];
+  const axis =
+    version === 'new'
+      ? chosenOptions(
+          builderCategories(photo, design, version).filter(
+            (category) => category.startsWith(newPrefix) && category !== styleCategory,
+          ),
+          catalog,
+          selection,
+        )
+      : [];
   // Naming the medium keeps an illustration style such as Minimalism from turning into photos.
   const media = `${words[type].one}s`;
   // Optional options are listed only when chosen; color always asks for different colors per image.

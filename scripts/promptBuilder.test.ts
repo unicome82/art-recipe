@@ -443,10 +443,9 @@ test('custom names and multiline prompts survive saving and prompt generation', 
   }
 });
 
-test('the NEW Builder splits each type into format, style and technique', async () => {
-  const { composeNewCatalog, selectionVersion, leadCategory } = await import(
-    '../src/utils/promptBuilder.ts'
-  );
+test('the NEW Builder splits each type into style, technique and, for designs, format', async () => {
+  const { composeNewCatalog, selectionVersion, leadCategory } =
+    await import('../src/utils/promptBuilder.ts');
   const { builderDefaults, newBuilderSettings } = await import('../src/utils/builderOptions.ts');
   const oldCatalog = catalog.filter((o) => !o.path.startsWith(join('reference', 'v2')));
   const newCatalog = composeNewCatalog(
@@ -455,7 +454,6 @@ test('the NEW Builder splits each type into format, style and technique', async 
   );
   assert.deepEqual(builderCategories(true, false, 'new'), [
     'New Photo Style',
-    'New Photo Format',
     'New Photo Technique',
     'Distance',
     'Background Depth',
@@ -463,6 +461,13 @@ test('the NEW Builder splits each type into format, style and technique', async 
     'Tone',
     'Text Hierarchy',
   ]);
+  // Only designs pick a format; illustrations and photos leave content to the subject.
+  assert.ok(!builderCategories(false, false, 'new').includes('New Illustration Format'));
+  assert.ok(builderCategories(false, true, 'new').includes('New Design Format'));
+  assert.ok(!newCatalog.some((o) => /^New (Illustration|Photo) Format$/.test(o.category)));
+  assert.ok(
+    newCatalog.some((o) => o.category === 'New Illustration Style' && o.id === 'editorial'),
+  );
   // OLD styles stay out, Tone Faded became a photo technique and Isometric an illustration technique.
   assert.ok(!newCatalog.some((o) => o.category === 'Illustration Style'));
   assert.ok(!newCatalog.some((o) => o.category === 'Tone' && o.id === 'faded'));
@@ -499,7 +504,6 @@ test('the NEW Builder splits each type into format, style and technique', async 
   const text = makeMockupPrompt(
     newCatalog,
     {
-      'New Photo Format': ['portrait'],
       'New Photo Style': ['cinematic'],
       'New Photo Technique': ['toycamera'],
       Tone: ['moody'],
@@ -513,7 +517,7 @@ test('the NEW Builder splits each type into format, style and technique', async 
   );
   assert.match(
     text,
-    /^The header shows the style and options as text: Cinematic · Portrait · Toy Camera · Moody · Simple Detail · Minimal Background · Close-up · Deep Space$/m,
+    /^The header shows the style and options as text: Cinematic · Toy Camera · Moody · Simple Detail · Minimal Background · Close-up · Deep Space$/m,
   );
   assert.match(text, /^Subject Detail: .+\nDistance: .+$/m);
   assert.match(text, /^Image Background: .+\nBackground Depth: .+$/m);
@@ -558,14 +562,13 @@ test('the NEW Builder splits each type into format, style and technique', async 
     'Background',
     'Background Depth',
     'New Photo Style',
-    'New Photo Format',
     'New Photo Technique',
     'Color',
     'Tone',
     'Text Hierarchy',
   ]);
   const customs = [
-    ['New Photo Format', 'Diptych', 'two side-by-side frames'],
+    ['New Photo Technique', 'Diptych', 'two side-by-side frames'],
     ['Distance', 'Bird View', 'seen from high above'],
     ['Text Hierarchy', 'Caption', 'a tiny caption'],
   ].map(([category, label, prompt]) => ({
@@ -581,14 +584,14 @@ test('the NEW Builder splits each type into format, style and technique', async 
     [...newCatalog, ...customs],
     {
       'New Photo Style': ['cinematic'],
-      'New Photo Format': ['custom-Diptych'],
+      'New Photo Technique': ['custom-Diptych'],
       Distance: ['custom-Bird View'],
       'Text Hierarchy': ['custom-Caption', 'headline'],
     },
     { 'Typography Enabled': 'true' },
     'photo',
   );
-  assert.match(customText, /^Format: Diptych — two side-by-side frames$/m);
+  assert.match(customText, /^Technique: Diptych — two side-by-side frames$/m);
   assert.match(customText, /^Distance: seen from high above$/m);
   assert.match(customText, /^Text Hierarchy: One large headline; a tiny caption$/m);
   assert.equal(customText.match(/seen from high above/g)?.length, 1);
@@ -596,7 +599,7 @@ test('the NEW Builder splits each type into format, style and technique', async 
     text,
     /^All photographs share one style: Cinematic — Cinematic aesthetic, movie still framing/m,
   );
-  assert.match(text, /^Format: Portrait — Portrait photo, one person as the focal subject/m);
+  assert.ok(!/^Format:/m.test(text));
   assert.match(text, /^Technique: Toy Camera — Toy camera photo/m);
   assert.match(text, /^Mood: editorial, refined magazine feel$/m);
   assert.match(text, /^Tone: Moody$/m);
@@ -673,4 +676,36 @@ test('the NEW Builder splits each type into format, style and technique', async 
   assert.deepEqual(moved.selection['New Design Style'], ['y2k']);
   assert.deepEqual(emptyStyle.selection['New Illustration Style'], ['cozy']);
   assert.deepEqual(emptyStyle.selection['New Illustration Technique'], ['oilpastel']);
+  // Illustration and photo formats are gone; the editorial format fills an empty style.
+  const [editorial, kept, photo] = parsePresets(
+    JSON.stringify([
+      {
+        id: 'e',
+        photo: false,
+        selection: { 'New Illustration Format': ['editorial'] },
+        fields: {},
+      },
+      {
+        id: 'k',
+        photo: false,
+        selection: {
+          'New Illustration Format': ['editorial'],
+          'New Illustration Style': ['anime'],
+        },
+        fields: {},
+      },
+      {
+        id: 'p',
+        photo: true,
+        selection: { 'New Photo Format': ['food'], 'New Photo Style': ['cinematic'] },
+        fields: {},
+      },
+    ]),
+    catalog,
+  );
+  assert.deepEqual(editorial.selection['New Illustration Style'], ['editorial']);
+  assert.ok(!('New Illustration Format' in editorial.selection));
+  assert.deepEqual(kept.selection['New Illustration Style'], ['anime']);
+  assert.ok(!('New Photo Format' in photo.selection));
+  assert.deepEqual(photo.selection['New Photo Style'], ['cinematic']);
 });
