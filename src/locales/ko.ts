@@ -729,5 +729,244 @@ const translation: Record<string, string> = {
   'Do you really want to delete your account?': '정말 탈퇴하시겠습니까?',
   OK: '확인',
   'Settings saved.': '저장되었습니다.',
+  // NEW Builder: its version switch, update notice, sections, options and definitions.
+  'Builder version': '빌더 버전',
+  'The Builder was updated. Outdated options will be removed. Edit this prompt?':
+    '빌더가 업데이트되었습니다.\n오래된 옵션은 사라집니다. 수정하시겠습니까?',
+  Format: '형식',
+  Technique: '표현기법',
+  'New Illustration Format': '형식',
+  'New Illustration Style': '스타일',
+  'New Illustration Technique': '표현기법',
+  'New Photo Format': '형식',
+  'New Photo Style': '스타일',
+  'New Photo Technique': '표현기법',
+  'New Design Format': '형식',
+  'New Design Style': '스타일',
+  'New Design Technique': '표현기법',
+  'New Scene': '장면',
+  'New Character': '캐릭터',
+  'New Editorial': '에디토리얼',
+  'New Map': '지도',
+  'New Contemporary': '컨템퍼러리',
+  'New Mid-century': '미드센추리',
+  'New Pop Art': '팝 아트',
+  'New Surreal': '초현실',
+  'New Naive Folk': '민속화',
+  'New Retro 70s': '70s 레트로',
+  'New Flat Vector': '플랫 벡터',
+  'New Line Art': '라인 아트',
+  'New Watercolor': '수채화',
+  'New Gouache': '과슈',
+  'New Oil Paint': '유화',
+  'New Pencil': '연필',
+  'New Ink': '잉크',
+  'New Crayon': '크레용',
+  'New Paper Cutout': '페이퍼 컷아웃',
+  'New Collage': '콜라주',
+  'New Risograph': '리소그래프',
+  'New Pixel': '픽셀',
+  'New 3D Render': '3D 렌더',
+  'New Portrait': '인물',
+  'New Fashion': '패션',
+  'New Still Life': '정물',
+  'New Product': '제품',
+  'New Food': '음식',
+  'New Landscape': '풍경',
+  'New Architecture': '건축',
+  'New Interior': '인테리어',
+  'New Street': '스트리트',
+  'New Cinematic': '시네마틱',
+  'New Documentary': '다큐멘터리',
+  'New Fine Art': '파인 아트',
+  'New Minimal': '미니멀',
+  'New Abstract': '추상',
+  'New Commercial': '커머셜',
+  'New Vintage': '빈티지',
+  'New Digital': '디지털',
+  'New 35mm Film': '35mm 필름',
+  'New Medium Format': '중형',
+  'New Polaroid': '폴라로이드',
+  'New Disposable': '일회용',
+  'New Toy Camera': '토이카메라',
+  'New Lo-fi': '로파이',
+  'New Faded': '바랜',
+  'New Expired Film': '만료 필름',
+  'New Light Leak': '빛 샘',
+  'New Flash': '플래시',
+  'New Long Exposure': '장노출',
+  'New Double Exposure': '이중 노출',
+  'New Tilt-shift': '틸트시프트',
+  'New Poster': '포스터',
+  'New Logo': '로고',
+  'New Packaging': '패키지',
+  'New Website': '웹사이트',
+  'New App Screen': '앱 화면',
+  'New Book Cover': '책 표지',
+  'New Card': '카드',
+  'New Signage': '사인',
+  'New Icon Set': '아이콘',
+  'New Infographic': '인포그래픽',
+  'New Pattern': '패턴',
+  'New Swiss': '스위스',
+  'New Bauhaus': '바우하우스',
+  'New Art Deco': '아르 데코',
+  'New Postmodern': '포스트모던',
+  'New Brutalism': '브루탈리즘',
+  'New Y2K': 'Y2K',
+  'New Retro': '레트로',
+  'New Futurism': '퓨처리즘',
+  'New Avant-Garde': '아방가르드',
+  'New Flat': '플랫',
+  'New Gradient': '그라디언트',
+  'New Halftone': '하프톤',
+  'New Glass': '글래스',
+  'New Chrome': '크롬',
+  'New 3D': '3D',
+  'New Generative': '생성형',
+  'New Type-only': '타이포 전용',
+  'Help New Illustration Format scene': '완결된 장면, 배경 속에 놓인 피사체, 뚜렷한 초점 하나.',
+  'Help New Illustration Format character': '오리지널 캐릭터 한 명, 뚜렷한 실루엣, 표현적 포즈.',
+  'Help New Illustration Format editorial':
+    '개념적 에디토리얼 이미지, 하나의 시각적 은유, 상징적 사물.',
+  'Help New Illustration Format map':
+    '일러스트 지도, 작은 아이콘으로 그린 랜드마크, 읽기 쉬운 길과 구역.',
+  'Help New Illustration Style contemporary':
+    '컨템퍼러리 일러스트, 길게 늘인 양식화 비례, 과감하게 단순화한 형태, 경쾌한 비대칭 구성.',
+  'Help New Illustration Style midcentury':
+    '1950–60년대 모더니즘 일러스트, 부메랑·콩팥 모양, 끝이 가는 형태, 경쾌한 비대칭.',
+  'Help New Illustration Style popart':
+    '팝 아트, 굵은 검은 윤곽, 상징적인 대중 소비 이미지, 만화 칸 같은 구도, 과감한 크롭.',
+  'Help New Illustration Style surreal':
+    '초현실 일러스트, 불가능한 병치, 변하거나 합쳐지는 익숙한 사물, 왜곡된 크기.',
+  'Help New Illustration Style naivefolk':
+    '민속화, 소박한 형태, 불규칙한 윤곽, 장식 테두리, 반복 모티프, 어긋난 비례.',
+  'Help New Illustration Style retro70s':
+    '1970년대 일러스트, 둥글고 두툼한 형태, 흐르는 물결·줄무늬 띠, 햇살 모티프.',
+  'Help New Illustration Technique flatvector': '단색 평면 벡터 채움, 선명한 도형 경계, 고른 색면.',
+  'Help New Illustration Technique lineart':
+    '선만으로 그림, 일정한 선 굵기, 채우지 않은 열린 형태.',
+  'Help New Illustration Technique watercolor':
+    '투명한 수채 워시, 부드럽게 번지는 가장자리, 고인 안료, 비치는 흰 종이.',
+  'Help New Illustration Technique gouache':
+    '불투명 무광 과슈, 벨벳 같은 평면 색면, 보이는 붓 경계, 분필 같은 겹친 물감.',
+  'Help New Illustration Technique oilpaint':
+    '두꺼운 유화 물감, 보이는 임파스토 붓질, 젖은 물감끼리 섞인 전환.',
+  'Help New Illustration Technique pencil':
+    '흑연 연필 드로잉, 해칭과 부드러운 음영, 종이 위 연필 입자, 스케치풍 구성선.',
+  'Help New Illustration Technique ink':
+    '펜과 붓 잉크, 강한 검은 선, 해칭과 크로스해칭, 과감한 잉크 채움.',
+  'Help New Illustration Technique crayon':
+    '왁스 크레용·오일파스텔 획, 거친 입자의 칠, 보이는 종이 결, 겹쳐 낙서한 색.',
+  'Help New Illustration Technique papercutout':
+    '겹친 종이 오리기 형태, 살짝 불규칙한 절단면, 층 사이 부드러운 그림자, 보이는 종이 섬유.',
+  'Help New Illustration Technique collage':
+    '오리고 찢은 종이·사진 조각, 가장자리가 보이게 겹침, 섞인 인쇄 재료.',
+  'Help New Illustration Technique risograph':
+    '별색 잉크 2–3층, 약간의 판 어긋남, 거친 잉크 입자, 겹쳐 찍힌 도형.',
+  'Help New Illustration Technique pixel':
+    '저해상도 픽셀 격자, 딱딱한 계단형 윤곽, 픽셀 단위 음영과 디더링.',
+  'Help New Illustration Technique 3drender':
+    '부드러운 3D 렌더 형태, 점토 같은 둥근 볼륨, 촉각적인 무광 소재.',
+  'Help New Photo Format portrait': '인물이 중심 피사체, 얼굴과 표정이 주도.',
+  'Help New Photo Format fashion':
+    '의상 중심 프레임, 뚜렷한 옷 실루엣, 원단의 드레이프와 주름, 옷을 보여 주는 연출 포즈.',
+  'Help New Photo Format stilllife': '배치한 사물, 의도된 묶음, 자연스러운 접지 그림자.',
+  'Help New Photo Format product': '제품 하나가 주인공, 무한 배경, 형태와 소재가 분명히 보임.',
+  'Help New Photo Format food':
+    '담긴 음식이 주인공, 먹음직스러운 질감, 윤기 나거나 김이 나는 표면.',
+  'Help New Photo Format landscape': '자연 풍경, 보이는 지평선.',
+  'Help New Photo Format architecture': '건물 외관, 뚜렷한 구조와 기하.',
+  'Help New Photo Format interior': '실내 공간, 가구가 놓인 방.',
+  'Help New Photo Format street':
+    '꾸밈없는 공공장소 장면, 도시 속 사람들, 연출 없는 순간, 관찰자 프레이밍.',
+  'Help New Photo Style editorial': '잡지 에디토리얼 사진, 아트디렉션된 스타일링, 계산된 구도.',
+  'Help New Photo Style cinematic': '영화 스틸, 이야기가 있는 순간, 넓은 영화적 프레이밍.',
+  'Help New Photo Style documentary':
+    '다큐멘터리 사진, 연출 없는 실제 순간, 꾸밈없고 어설픈 프레이밍, 진짜 환경.',
+  'Help New Photo Style fineart': '파인 아트 사진, 조각적인 구도, 상징적 연출.',
+  'Help New Photo Style minimal': '미니멀 사진, 고립된 피사체 하나, 넓은 빈 공간, 깔끔한 선.',
+  'Help New Photo Style abstract': '추상 사진, 형태·선·질감·반사가 주제, 모호한 스케일.',
+  'Help New Photo Style surreal':
+    '초현실 사진, 사진처럼 사실적인 불가능한 장면, 낯선 병치, 왜곡된 크기.',
+  'Help New Photo Style commercial': '광고 사진, 가운데 놓인 주인공 피사체, 깔끔하게 다듬은 연출.',
+  'Help New Photo Style vintage': '지난 시대의 장면, 그 시대의 소품·패션·디자인.',
+  'Help New Photo Technique digital':
+    '깨끗한 디지털 촬영, 선명한 초점, 적은 노이즈, 중립적이고 실제 같은 표현.',
+  'Help New Photo Technique 35mmfilm':
+    '35mm 필름 느낌, 자연스러운 입자, 은은한 헐레이션, 따뜻한 필름 발색.',
+  'Help New Photo Technique mediumformat':
+    '중형 사진, 고해상도 선명함, 매끄러운 계조, 얕게 떨어지는 초점.',
+  'Help New Photo Technique polaroid':
+    '폴라로이드 즉석 사진, 흰 인화 테두리, 부드러운 초점, 미묘한 색 틀어짐.',
+  'Help New Photo Technique disposable':
+    '일회용 카메라 스냅, 플라스틱 렌즈의 흐릿함, 고르지 않은 노출, 굵은 필름 입자, 즉흥적이고 어설픈 프레이밍.',
+  'Help New Photo Technique toycamera':
+    '토이카메라 사진, 짙은 비네팅, 가장자리로 갈수록 흐려지는 초점, 채도 높고 틀어진 색.',
+  'Help New Photo Technique lofi':
+    '폰카 스냅, 낮은 해상도, 디지털 노이즈, 살짝 흐린 초점, 무심한 프레이밍.',
+  'Help New Photo Technique faded':
+    '오래된 인화 사진, 우윳빛으로 뜬 검정, 바랜 색, 누렇게 뜬 하이라이트, 부드럽게 닳은 표면.',
+  'Help New Photo Technique expiredfilm':
+    '오래된 필름, 예측할 수 없는 색 틀어짐, 불규칙한 입자, 유제 얼룩.',
+  'Help New Photo Technique lightleak':
+    '필름 빛 샘, 프레임 가장자리에서 번지는 따뜻한 주황·빨강 플레어, 부분적으로 날아간 노출.',
+  'Help New Photo Technique flash': '카메라 직광 플래시, 선명한 정면광, 피사체 뒤 진한 그림자.',
+  'Help New Photo Technique longexposure':
+    '장노출, 매끄러운 궤적으로 흐려진 움직임, 선명하게 남은 정지 요소.',
+  'Help New Photo Technique doubleexposure': '이중 노출, 한 프레임에 반투명하게 섞인 두 이미지.',
+  'Help New Photo Technique tiltshift':
+    '틸트시프트 렌즈, 좁은 띠 모양 초점, 흐려진 위아래, 미니어처 모형 효과.',
+  'Help New Design Format poster': '지배적인 중심 비주얼 하나, 강한 위계, 의도된 여백.',
+  'Help New Design Format logo':
+    '확대·축소 가능한 단일 마크, 깔끔한 여백, 아주 작은 실루엣으로도 인식.',
+  'Help New Design Format packaging':
+    '평평한 정면 패널, 대표 요소 하나, 명확한 브랜드 영역, 정돈된 여백.',
+  'Help New Design Format website': '12단 그리드 위 헤더·히어로·정렬된 섹션의 랜딩 페이지.',
+  'Help New Design Format appscreen':
+    '모바일 화면 하나, 8px 간격 그리드, 일관된 컴포넌트, 명확한 주요 동작.',
+  'Help New Design Format bookcover': '세로형 앞표지, 강한 표지 이미지 하나, 명확한 여백.',
+  'Help New Design Format card': '평평한 카드 앞면, 중심 모티프 하나, 넉넉한 여백.',
+  'Help New Design Format signage': '멀리서 읽히는 메시지 하나, 굵은 중심 심볼, 높은 대비.',
+  'Help New Design Format iconset': '균일한 그리드의 아이콘들, 같은 선 굵기·모서리 반경·시각 계열.',
+  'Help New Design Format infographic':
+    '명확한 읽기 순서, 묶인 블록, 그리드 위 일관된 아이콘·차트.',
+  'Help New Design Format pattern':
+    '끊김 없는 전면 반복, 고른 간격의 모티프, 가장자리까지 일정한 크기.',
+  'Help New Design Style contemporary':
+    '컨템퍼러리 스튜디오 디자인, 과감한 모듈형 레이아웃, 넉넉한 여백, 그래픽 포인트 하나, 비대칭 균형.',
+  'Help New Design Style swiss':
+    '스위스 국제 양식, 엄격한 모듈 그리드, 왼쪽 정렬, 깔끔한 산세리프, 명확한 위계.',
+  'Help New Design Style bauhaus':
+    '바우하우스 디자인, 원·삼각형·사각형, 강한 대각선, 비대칭 기능적 레이아웃.',
+  'Help New Design Style artdeco':
+    '아르 데코 디자인, 계단형 대칭, 햇살·부채 모티프, 길게 늘인 기하 장식, 강한 수직선.',
+  'Help New Design Style midcentury':
+    '미드센추리 모던 디자인, 유기·기하 형태, 끝이 가는 형태, 경쾌한 비대칭.',
+  'Help New Design Style postmodern':
+    '멤피스풍 포스트모던 디자인, 구불선·지그재그·도트, 충돌하는 패턴.',
+  'Help New Design Style brutalism':
+    '브루탈리즘 디자인, 날것의 경직된 블록, 드러난 그리드, 급격한 크기 변화, 기본 시스템 서체.',
+  'Help New Design Style y2k':
+    'Y2K 디자인, 부푼 버블 형태, 테크노 유기 곡선, 별·픽셀 모티프, 인터페이스풍 요소.',
+  'Help New Design Style retro':
+    '1960–80년대 레트로 그래픽, 둥근 빈티지 형태, 배지·줄무늬·장식 프레임.',
+  'Help New Design Style futurism': '퓨처리즘 디자인, 유선형 형태, 역동적 대각선, 속도선.',
+  'Help New Design Style avantgarde':
+    '아방가르드 디자인, 파편화된 그리드, 깨진 정렬, 겹친 요소, 극단적인 크기 대비.',
+  'Help New Design Technique flat': '단색 평면 채움, 선명한 경계, 균일한 색면.',
+  'Help New Design Technique gradient': '매끄럽고 빛나는 그라데이션이 주 그래픽 면.',
+  'Help New Design Technique halftone': '명암과 음영을 만드는 하프톤 망점.',
+  'Help New Design Technique risograph': '별색 2–3도, 약간의 판 어긋남, 거친 겹쳐 찍기.',
+  'Help New Design Technique glass':
+    '반투명 서리 패널, 부드러운 배경 블러, 얇고 밝은 가장자리, 둥근 형태.',
+  'Help New Design Technique chrome': '액체 금속 크롬 표면, 거울 반사, 날카로운 하이라이트.',
+  'Help New Design Technique 3d': '렌더링된 3D 형태, 촉각적 소재.',
+  'Help New Design Technique collage': '오려 낸 사진·종이 조각을 가장자리가 보이게 겹침.',
+  'Help New Design Technique generative': '알고리즘 패턴, 반복 파라메트릭 형태, 체계적 변주.',
+  'Help New Design Technique typeonly':
+    '글자꼴만으로 만든 구성, 이미지가 된 타이포, 크기와 굵기로 만든 위계.',
+  'Help Depth isometric':
+    '30도 각도로 내려다본 아이소메트릭 투영, 평행한 모서리, 가깝든 멀든 같은 크기.',
 };
 export default translation;

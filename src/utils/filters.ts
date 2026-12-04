@@ -2,6 +2,7 @@ import {
   aspectRatios,
   builderCategories,
   optionLimit,
+  type BuilderVersion,
   type ImageType,
   type Option,
   type Selection,
@@ -58,8 +59,9 @@ export function pendingBuilderFilters(
   filters: Selection,
   photo: boolean,
   design = false,
+  version: BuilderVersion = 'old',
 ): Selection {
-  const categories = builderCategories(photo, design);
+  const categories = builderCategories(photo, design, version);
   return Object.fromEntries(
     Object.entries(filters).filter(
       ([category, ids]) => categories.includes(category) && ids.length > optionLimit(),

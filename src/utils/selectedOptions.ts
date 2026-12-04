@@ -1,6 +1,7 @@
 import {
   builderCategories,
   imageCategories,
+  selectionVersion,
   type Option,
   type Selection,
 } from './promptBuilder.ts';
@@ -13,7 +14,7 @@ export function selectedBuilderOptions(
   image = false,
 ): Option[] {
   const categories = new Set([
-    ...(image ? imageCategories : builderCategories)(photo, design),
+    ...(image ? imageCategories : builderCategories)(photo, design, selectionVersion(selection)),
     ...(image ? [] : ['Background']),
     ...catalog.filter((option) => option.groupLabel).map((option) => option.category),
   ]);

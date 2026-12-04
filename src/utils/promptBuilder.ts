@@ -109,14 +109,121 @@ export const typographyOrder = [
 // Letter weights that typography picks from at random.
 export const typographyWeights = ['thin', 'bold'];
 // Spatial depth runs from a flat plane through layered planes to deep perspective.
-export const depthOrder = ['flat', 'layered', 'perspective'];
+// Isometric belongs to the NEW Builder only.
+export const depthOrder = ['flat', 'layered', 'perspective', 'isometric'];
 // Categories whose options follow a curated order instead of folder names.
 // How simply or richly each mockup image depicts its subject; every mockup states one level.
 export const depictionLevels = ['verysimple', 'simple', 'balanced', 'complex', 'verycomplex'];
 // Depiction sets how finely the subject is rendered; Background sets how much the setting holds.
 // Both share the five levels and leave the layout to the style.
 export const detailCategories = ['Depiction', 'Background'];
+// The NEW Builder splits each type into format, style and technique; its category names
+// carry a prefix so they never mix with the OLD Builder's categories of the same name.
+export const newPrefix = 'New ';
+export const newOptionOrder: Record<string, string[]> = {
+  'New Illustration Format': ['scene', 'character', 'editorial', 'map'],
+  'New Illustration Style': [
+    'contemporary',
+    'midcentury',
+    'popart',
+    'surreal',
+    'naivefolk',
+    'retro70s',
+  ],
+  'New Illustration Technique': [
+    'flatvector',
+    'lineart',
+    'watercolor',
+    'gouache',
+    'oilpaint',
+    'pencil',
+    'ink',
+    'crayon',
+    'papercutout',
+    'collage',
+    'risograph',
+    'pixel',
+    '3drender',
+  ],
+  'New Photo Format': [
+    'portrait',
+    'fashion',
+    'stilllife',
+    'product',
+    'food',
+    'landscape',
+    'architecture',
+    'interior',
+    'street',
+  ],
+  'New Photo Style': [
+    'editorial',
+    'cinematic',
+    'documentary',
+    'fineart',
+    'minimal',
+    'abstract',
+    'surreal',
+    'commercial',
+    'vintage',
+  ],
+  'New Photo Technique': [
+    'digital',
+    '35mmfilm',
+    'mediumformat',
+    'polaroid',
+    'disposable',
+    'toycamera',
+    'lofi',
+    'faded',
+    'expiredfilm',
+    'lightleak',
+    'flash',
+    'longexposure',
+    'doubleexposure',
+    'tiltshift',
+  ],
+  'New Design Format': [
+    'poster',
+    'logo',
+    'packaging',
+    'website',
+    'appscreen',
+    'bookcover',
+    'card',
+    'signage',
+    'iconset',
+    'infographic',
+    'pattern',
+  ],
+  'New Design Style': [
+    'contemporary',
+    'swiss',
+    'bauhaus',
+    'artdeco',
+    'midcentury',
+    'postmodern',
+    'brutalism',
+    'y2k',
+    'retro',
+    'futurism',
+    'avantgarde',
+  ],
+  'New Design Technique': [
+    'flat',
+    'gradient',
+    'halftone',
+    'risograph',
+    'glass',
+    'chrome',
+    '3d',
+    'collage',
+    'generative',
+    'typeonly',
+  ],
+};
 export const optionOrder: Record<string, string[]> = {
+  ...newOptionOrder,
   'Photo Style': photoStyleOrder,
   'Photo Technique': photoTechniqueOrder,
   'Design Format': designFormatOrder,
@@ -138,6 +245,9 @@ export const requiredCategories = [
   'Design Format',
   'Design Style',
   'Depiction',
+  'New Illustration Style',
+  'New Photo Style',
+  'New Design Style',
 ];
 // The style each type starts with, also filled into saved mockups that lack one.
 export const defaultLeadOptions: Selection = {
@@ -145,6 +255,9 @@ export const defaultLeadOptions: Selection = {
   'Photo Style': ['editorial'],
   'Design Format': ['poster'],
   'Design Style': ['minimalist'],
+  'New Illustration Style': ['contemporary'],
+  'New Photo Style': ['editorial'],
+  'New Design Style': ['contemporary'],
 };
 export const defaultDepiction = 'simple';
 export function optionLimit(): number {
@@ -164,12 +277,49 @@ export function compactFields(fields: Record<string, string>): Record<string, st
 export function isTypographyEnabled(fields: Record<string, string>): boolean {
   return fields['Typography Enabled'] === 'true';
 }
+export type BuilderVersion = 'old' | 'new';
+/** Saved settings name no version; a NEW category in the selection marks NEW settings. */
+export const selectionVersion = (selection: Selection): BuilderVersion =>
+  Object.keys(selection).some((category) => category.startsWith(newPrefix)) ? 'new' : 'old';
+// Categories both Builders share; Tone Faded moved into the NEW photo techniques.
+const sharedCategories = [
+  'Depiction',
+  'Background',
+  'Depth',
+  'Color',
+  'Tone',
+  'Texture',
+  'Typography',
+  'Typography Weight',
+];
+/** The NEW Builder's options: its own format, style and technique, then the shared categories. */
+export function composeNewCatalog(oldCatalog: Option[], newOptions: Option[]): Option[] {
+  return [
+    ...newOptions.filter((option) => option.category.startsWith(newPrefix)),
+    ...oldCatalog.filter(
+      (option) =>
+        sharedCategories.includes(option.category) &&
+        !(option.category === 'Tone' && option.id === 'faded'),
+    ),
+    ...newOptions.filter((option) => !option.category.startsWith(newPrefix)),
+  ];
+}
+const typeLabel = (photo: boolean, design = false) =>
+  design ? 'Design' : photo ? 'Photo' : 'Illustration';
 export function imageType(photo: boolean, design = false): ImageType {
   return design ? 'design' : photo ? 'photo' : 'illustration';
 }
 // The lead style and its optional technique come first so the defining look is read before color.
 // Every type takes an optional spatial depth, shown after the detail level.
-export function builderCategories(photo: boolean, design = false): string[] {
+export function builderCategories(
+  photo: boolean,
+  design = false,
+  version: BuilderVersion = 'old',
+): string[] {
+  if (version === 'new') {
+    const type = `${newPrefix}${typeLabel(photo, design)}`;
+    return [`${type} Format`, `${type} Style`, `${type} Technique`, 'Depth', 'Color', 'Tone'];
+  }
   return design
     ? ['Design Format', 'Design Style', 'Design Graphic', 'Depth', 'Color', 'Tone']
     : photo
@@ -177,8 +327,18 @@ export function builderCategories(photo: boolean, design = false): string[] {
       : ['Illustration Style', 'Depth', 'Color', 'Tone'];
 }
 // Gallery images also carry the texture they were made with.
-export function imageCategories(photo: boolean, design = false): string[] {
-  return [...builderCategories(photo, design), 'Texture'];
+export function imageCategories(
+  photo: boolean,
+  design = false,
+  version: BuilderVersion = 'old',
+): string[] {
+  return [...builderCategories(photo, design, version), 'Texture'];
+}
+/** The category that names a saved mockup: the lead style, or the OLD design format. */
+export function leadCategory(photo: boolean, design = false, version: BuilderVersion = 'old') {
+  return version === 'new'
+    ? `${newPrefix}${typeLabel(photo, design)} Style`
+    : builderCategories(photo, design)[0];
 }
 export function toggleOption(selection: Selection, category: string, id: string): Selection {
   const current = selection[category] ?? [];
@@ -192,7 +352,9 @@ const promptNames: Record<string, string> = {
   'Photo Technique': 'Technique',
   'Design Graphic': 'Graphic',
 };
-const promptCategory = (category: string) => promptNames[category] ?? category;
+// NEW categories print as Format, Style or Technique.
+const promptCategory = (category: string) =>
+  promptNames[category] ?? category.replace(/^New (Illustration|Photo|Design) /, '');
 // Option lines after Color: tone first, then the photo technique or graphic treatment.
 const mockupLineOrder = ['Tone', 'Photo Technique', 'Design Graphic'];
 // Each option prints its label plus the MD's one-line cue so the model gets the decisive rule.
@@ -221,11 +383,18 @@ const words: Record<ImageType, { site: string; one: string }> = {
   design: { site: 'minimal design studio portfolio website', one: 'design' },
 };
 // The lead style names the look; design reads as "Swiss Poster".
-function styleName(catalog: Option[], selection: Selection, type: ImageType) {
+function styleName(
+  catalog: Option[],
+  selection: Selection,
+  type: ImageType,
+  version: BuilderVersion,
+) {
   const lead =
-    type === 'design'
-      ? ['Design Style', 'Design Format']
-      : [builderCategories(type === 'photo')[0]];
+    version === 'new'
+      ? [leadCategory(type === 'photo', type === 'design', version)]
+      : type === 'design'
+        ? ['Design Style', 'Design Format']
+        : [builderCategories(type === 'photo')[0]];
   return lead
     .map(
       (category) =>
@@ -291,20 +460,33 @@ export function makeMockupPrompt(
   type: ImageType,
 ) {
   const custom = selectedCustomOptions(catalog, selection);
-  const style = styleName(catalog, selection, type);
+  const version = selectionVersion(selection);
+  const photo = type === 'photo';
+  const design = type === 'design';
+  const style = styleName(catalog, selection, type, version);
   // The style's cue spells out its form, line and surface; a design uses its Design Style cue.
   const styleCategory =
-    type === 'design' ? 'Design Style' : type === 'photo' ? 'Photo Style' : 'Illustration Style';
+    version === 'new'
+      ? leadCategory(photo, design, version)
+      : design
+        ? 'Design Style'
+        : photo
+          ? 'Photo Style'
+          : 'Illustration Style';
   const styleCue = chosenOptions([styleCategory], catalog, selection)[0]?.cue;
+  // A NEW format and technique follow the style line, each with its cue.
+  const [format, , technique] = builderCategories(photo, design, version);
+  const axis = version === 'new' ? chosenOptions([format, technique], catalog, selection) : [];
   // Naming the medium keeps an illustration style such as Minimalism from turning into photos.
   const media = `${words[type].one}s`;
   // Optional options are listed only when chosen; color always asks for different colors per image.
   const extras = chosenOptions(
-    builderCategories(type === 'photo', type === 'design'),
+    builderCategories(photo, design, version),
     catalog,
     selection,
   ).filter(
     (o) =>
+      !o.category.startsWith(newPrefix) &&
       !['Illustration Style', 'Photo Style', 'Design Format', 'Design Style', 'Depth'].includes(
         o.category,
       ),
@@ -326,6 +508,7 @@ export function makeMockupPrompt(
   // Levels name what they describe, so "Minimal Detail" never reads as a Minimal style.
   const headerText = [
     style,
+    ...axis.map((o) => o.label),
     ...extras.map((o) => o.label),
     depiction && `${depiction.label} Detail`,
     backdrop && `${backdrop.label} Background`,
@@ -341,6 +524,7 @@ export function makeMockupPrompt(
     style
       ? `All ${media} share one style: ${style}${styleCue ? ` — ${styleCue}` : ''}`
       : `All ${media} share one consistent style.`,
+    ...axis.map(optionLine),
     mockupMood,
     ...(!custom.some((option) => option.category === 'Color')
       ? [colorLine(extras.find((o) => o.category === 'Color'))]
@@ -373,9 +557,11 @@ export function makeImagePrompt(
   const subject = fields.Subject?.trim();
   return [
     `Create a standalone ${words[type].one} of ${subject ? `"${subject}"` : 'a subject you choose'}.`,
-    ...chosenOptions(imageCategories(type === 'photo', type === 'design'), catalog, selection).map(
-      (option) => (isCustomOption(option) ? customLine(option) : optionLine(option)),
-    ),
+    ...chosenOptions(
+      imageCategories(type === 'photo', type === 'design', selectionVersion(selection)),
+      catalog,
+      selection,
+    ).map((option) => (isCustomOption(option) ? customLine(option) : optionLine(option))),
     ...selectedCustomOptions(catalog, selection)
       .filter((option) => option.groupLabel || option.category === 'Depiction')
       .map(customLine),

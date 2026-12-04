@@ -761,5 +761,266 @@ const translation: Record<string, string> = {
   'Do you really want to delete your account?': 'Do you really want to delete your account?',
   OK: 'OK',
   'Settings saved.': 'Settings saved.',
+  // NEW Builder: its version switch, update notice, sections, options and definitions.
+  'Builder version': 'Builder version',
+  'The Builder was updated. Outdated options will be removed. Edit this prompt?':
+    'The Builder was updated.\nOutdated options will be removed. Edit this prompt?',
+  Format: 'Format',
+  Technique: 'Technique',
+  'New Illustration Format': 'Format',
+  'New Illustration Style': 'Style',
+  'New Illustration Technique': 'Technique',
+  'New Photo Format': 'Format',
+  'New Photo Style': 'Style',
+  'New Photo Technique': 'Technique',
+  'New Design Format': 'Format',
+  'New Design Style': 'Style',
+  'New Design Technique': 'Technique',
+  'New Scene': 'Scene',
+  'New Character': 'Character',
+  'New Editorial': 'Editorial',
+  'New Map': 'Map',
+  'New Contemporary': 'Contemporary',
+  'New Mid-century': 'Mid-century',
+  'New Pop Art': 'Pop Art',
+  'New Surreal': 'Surreal',
+  'New Naive Folk': 'Naive Folk',
+  'New Retro 70s': 'Retro 70s',
+  'New Flat Vector': 'Flat Vector',
+  'New Line Art': 'Line Art',
+  'New Watercolor': 'Watercolor',
+  'New Gouache': 'Gouache',
+  'New Oil Paint': 'Oil Paint',
+  'New Pencil': 'Pencil',
+  'New Ink': 'Ink',
+  'New Crayon': 'Crayon',
+  'New Paper Cutout': 'Paper Cutout',
+  'New Collage': 'Collage',
+  'New Risograph': 'Risograph',
+  'New Pixel': 'Pixel',
+  'New 3D Render': '3D Render',
+  'New Portrait': 'Portrait',
+  'New Fashion': 'Fashion',
+  'New Still Life': 'Still Life',
+  'New Product': 'Product',
+  'New Food': 'Food',
+  'New Landscape': 'Landscape',
+  'New Architecture': 'Architecture',
+  'New Interior': 'Interior',
+  'New Street': 'Street',
+  'New Cinematic': 'Cinematic',
+  'New Documentary': 'Documentary',
+  'New Fine Art': 'Fine Art',
+  'New Minimal': 'Minimal',
+  'New Abstract': 'Abstract',
+  'New Commercial': 'Commercial',
+  'New Vintage': 'Vintage',
+  'New Digital': 'Digital',
+  'New 35mm Film': '35mm Film',
+  'New Medium Format': 'Medium Format',
+  'New Polaroid': 'Polaroid',
+  'New Disposable': 'Disposable',
+  'New Toy Camera': 'Toy Camera',
+  'New Lo-fi': 'Lo-fi',
+  'New Faded': 'Faded',
+  'New Expired Film': 'Expired Film',
+  'New Light Leak': 'Light Leak',
+  'New Flash': 'Flash',
+  'New Long Exposure': 'Long Exposure',
+  'New Double Exposure': 'Double Exposure',
+  'New Tilt-shift': 'Tilt-shift',
+  'New Poster': 'Poster',
+  'New Logo': 'Logo',
+  'New Packaging': 'Packaging',
+  'New Website': 'Website',
+  'New App Screen': 'App Screen',
+  'New Book Cover': 'Book Cover',
+  'New Card': 'Card',
+  'New Signage': 'Signage',
+  'New Icon Set': 'Icon Set',
+  'New Infographic': 'Infographic',
+  'New Pattern': 'Pattern',
+  'New Swiss': 'Swiss',
+  'New Bauhaus': 'Bauhaus',
+  'New Art Deco': 'Art Deco',
+  'New Postmodern': 'Postmodern',
+  'New Brutalism': 'Brutalism',
+  'New Y2K': 'Y2K',
+  'New Retro': 'Retro',
+  'New Futurism': 'Futurism',
+  'New Avant-Garde': 'Avant-Garde',
+  'New Flat': 'Flat',
+  'New Gradient': 'Gradient',
+  'New Halftone': 'Halftone',
+  'New Glass': 'Glass',
+  'New Chrome': 'Chrome',
+  'New 3D': '3D',
+  'New Generative': 'Generative',
+  'New Type-only': 'Type-only',
+  'Help New Illustration Format scene':
+    'Complete scene, subject within its setting, one clear focal point.',
+  'Help New Illustration Format character':
+    'One original character, distinctive silhouette, expressive pose.',
+  'Help New Illustration Format editorial':
+    'Conceptual editorial image, one visual metaphor, symbolic objects.',
+  'Help New Illustration Format map':
+    'Illustrated map, landmarks drawn as small icons, readable paths and regions.',
+  'Help New Illustration Style contemporary':
+    'Contemporary illustration, stylized elongated proportions, bold simplified shapes, playful asymmetric composition.',
+  'Help New Illustration Style midcentury':
+    '1950s–60s modernist illustration, boomerang and kidney shapes, tapered forms, playful asymmetry.',
+  'Help New Illustration Style popart':
+    'Pop art, bold black outlines, iconic consumer imagery, comic-panel framing, dramatic cropping.',
+  'Help New Illustration Style surreal':
+    'Surreal illustration, impossible juxtapositions, familiar objects transforming or merging, distorted scale.',
+  'Help New Illustration Style naivefolk':
+    'Folk art, naive forms, irregular outlines, ornamental borders, repeating motifs, uneven proportions.',
+  'Help New Illustration Style retro70s':
+    '1970s illustration, rounded chunky forms, flowing wave and stripe bands, sunburst motifs.',
+  'Help New Illustration Technique flatvector':
+    'Solid flat vector fills, crisp shape edges, even color areas.',
+  'Help New Illustration Technique lineart':
+    'Drawn entirely with line, consistent stroke weight, open unfilled shapes.',
+  'Help New Illustration Technique watercolor':
+    'Transparent watercolor washes, soft bleeding edges, pigment pooling, white paper showing through.',
+  'Help New Illustration Technique gouache':
+    'Opaque matte gouache, flat velvety color areas, visible brush edges, chalky layered paint.',
+  'Help New Illustration Technique oilpaint':
+    'Thick oil paint, visible impasto brushstrokes, wet-into-wet blended transitions.',
+  'Help New Illustration Technique pencil':
+    'Graphite pencil drawing, hatching and soft shading, visible pencil grain on paper, sketchy construction lines.',
+  'Help New Illustration Technique ink':
+    'Pen and brush ink, strong black linework, hatching and cross-hatching, bold solid ink fills.',
+  'Help New Illustration Technique crayon':
+    'Waxy crayon and oil pastel strokes, coarse grainy coverage, visible paper tooth, layered scribbled color.',
+  'Help New Illustration Technique papercutout':
+    'Layered cut-paper shapes, trimmed slightly irregular edges, soft cast shadows between layers, visible paper fibers.',
+  'Help New Illustration Technique collage':
+    'Cut and torn paper and photo fragments, layered with visible edges, mixed printed materials.',
+  'Help New Illustration Technique risograph':
+    'Two or three spot-color ink layers, slight misregistration, grainy ink deposits, overprinted shapes.',
+  'Help New Illustration Technique pixel':
+    'Low-resolution pixel grid, hard stepped contours, pixel-level shading and dithering.',
+  'Help New Illustration Technique 3drender':
+    'Soft 3D rendered forms, rounded clay-like volumes, tactile matte materials.',
+  'Help New Photo Format portrait': 'A person as the focal subject, face and expression leading.',
+  'Help New Photo Format fashion':
+    'Garment-focused frame, distinctive clothing silhouettes, fabric drape and folds, directed poses showing the outfit.',
+  'Help New Photo Format stilllife':
+    'Arranged inanimate objects, deliberate grouping, natural contact shadows.',
+  'Help New Photo Format product':
+    'One product as hero, seamless backdrop, form and material clearly shown.',
+  'Help New Photo Format food':
+    'Plated food as hero, appetizing textures, glossy or steaming surfaces.',
+  'Help New Photo Format landscape': 'Natural landscape, visible horizon.',
+  'Help New Photo Format architecture': 'Building exterior, clear structure and geometry.',
+  'Help New Photo Format interior': 'Interior space, furnished room.',
+  'Help New Photo Format street':
+    'Candid public scene, people in an urban setting, unposed moment, observational framing.',
+  'Help New Photo Style editorial':
+    'Magazine editorial photograph, art-directed styling, considered composition.',
+  'Help New Photo Style cinematic': 'Movie still, story-driven moment, wide cinematic framing.',
+  'Help New Photo Style documentary':
+    'Documentary photograph, unstaged real moment, candid imperfect framing, authentic environment.',
+  'Help New Photo Style fineart': 'Fine art photograph, sculptural composition, symbolic staging.',
+  'Help New Photo Style minimal':
+    'Minimal photograph, one isolated subject, large empty space, clean lines.',
+  'Help New Photo Style abstract':
+    'Abstract photograph, shape, line, texture and reflection as the subject, ambiguous scale.',
+  'Help New Photo Style surreal':
+    'Surreal photograph, photoreal impossible scene, uncanny juxtapositions, distorted scale.',
+  'Help New Photo Style commercial':
+    'Advertising photograph, centered hero subject, clean polished staging.',
+  'Help New Photo Style vintage': 'Period scene from a past decade, era props, fashion and design.',
+  'Help New Photo Technique digital':
+    'Clean digital capture, sharp focus, low noise, neutral true-to-life rendering.',
+  'Help New Photo Technique 35mmfilm':
+    '35mm film look, organic grain, gentle halation, warm film color rendition.',
+  'Help New Photo Technique mediumformat':
+    'Medium format photography, high-resolution clarity, smooth tonal gradation, shallow focus falloff.',
+  'Help New Photo Technique polaroid':
+    'Polaroid instant photo, white print border, soft focus, subtle color shifts.',
+  'Help New Photo Technique disposable':
+    'Disposable camera snapshot, plastic-lens softness, uneven exposure, coarse film grain, spontaneous imperfect framing.',
+  'Help New Photo Technique toycamera':
+    'Toy camera photo, heavy dark vignetting, soft focus falling off toward edges, saturated shifted colors.',
+  'Help New Photo Technique lofi':
+    'Phone-camera snapshot, low resolution, digital noise, slightly soft focus, casual framing.',
+  'Help New Photo Technique faded':
+    'Aged photographic print, lifted milky blacks, bleached colors, yellowed highlights, soft worn surface.',
+  'Help New Photo Technique expiredfilm':
+    'Aged film stock, unpredictable color shifts, irregular grain, emulsion flaws.',
+  'Help New Photo Technique lightleak':
+    'Film light leaks, warm orange and red flares bleeding from frame edges, partially washed exposure.',
+  'Help New Photo Technique flash':
+    'Direct on-camera flash, crisp frontal light, hard shadow behind subject.',
+  'Help New Photo Technique longexposure':
+    'Long exposure, motion blurred into smooth streaks, static elements sharp.',
+  'Help New Photo Technique doubleexposure':
+    'Double exposure, two images blended translucently in one frame.',
+  'Help New Photo Technique tiltshift':
+    'Tilt-shift lens, narrow band of focus, blurred top and bottom, miniature model effect.',
+  'Help New Design Format poster':
+    'One dominant focal visual, strong hierarchy, deliberate margins.',
+  'Help New Design Format logo':
+    'Single scalable mark, clean negative space, recognizable as a tiny silhouette.',
+  'Help New Design Format packaging':
+    'Flat front panel, one hero element, clear brand block, tidy margins.',
+  'Help New Design Format website':
+    'Landing page with header, hero and aligned sections on a 12-column grid.',
+  'Help New Design Format appscreen':
+    'One mobile screen, 8px spacing grid, consistent components, clear primary action.',
+  'Help New Design Format bookcover':
+    'Vertical front cover, one strong cover image, clear margins.',
+  'Help New Design Format card': 'Flat card front, one focal motif, generous margins.',
+  'Help New Design Format signage':
+    'One message readable at distance, bold focal symbol, high contrast.',
+  'Help New Design Format iconset':
+    'Icons on an even grid, one shared stroke weight, corner radius and visual family.',
+  'Help New Design Format infographic':
+    'Clear reading order, grouped blocks, consistent icons and charts on a grid.',
+  'Help New Design Format pattern':
+    'Seamless all-over repeat, evenly spaced motifs, consistent scale edge to edge.',
+  'Help New Design Style contemporary':
+    'Contemporary studio design, bold modular layout, generous whitespace, one graphic accent, asymmetric balance.',
+  'Help New Design Style swiss':
+    'Swiss International Style, strict modular grid, flush-left alignment, clean sans-serif, clear hierarchy.',
+  'Help New Design Style bauhaus':
+    'Bauhaus design, circle, triangle and square forms, strong diagonals, asymmetric functional layout.',
+  'Help New Design Style artdeco':
+    'Art Deco design, stepped symmetry, sunburst and fan motifs, elongated geometric ornament, strong verticals.',
+  'Help New Design Style midcentury':
+    'Mid-century modern design, organic and geometric shapes, tapered forms, playful asymmetry.',
+  'Help New Design Style postmodern':
+    'Memphis-inspired postmodern design, squiggles, zigzags and dots, clashing patterns.',
+  'Help New Design Style brutalism':
+    'Brutalist design, raw rigid blocks, exposed grid, abrupt scale jumps, default system fonts.',
+  'Help New Design Style y2k':
+    'Y2K design, inflated bubbly shapes, techno-organic curves, star and pixel motifs, interface-inspired elements.',
+  'Help New Design Style retro':
+    'Retro 1960s–80s graphics, rounded vintage shapes, badges, stripes and decorative frames.',
+  'Help New Design Style futurism':
+    'Futuristic design, streamlined forms, dynamic diagonals, speed lines.',
+  'Help New Design Style avantgarde':
+    'Avant-garde design, fragmented grid, broken alignments, overlapping elements, extreme scale contrast.',
+  'Help New Design Technique flat': 'Flat solid fills, crisp edges, uniform color areas.',
+  'Help New Design Technique gradient':
+    'Smooth luminous color gradients as the main graphic surface.',
+  'Help New Design Technique halftone': 'Halftone dot screens forming tone and shading.',
+  'Help New Design Technique risograph':
+    'Two or three spot inks, slight misregistration, grainy overprint.',
+  'Help New Design Technique glass':
+    'Translucent frosted panels, soft background blur, thin light edges, rounded geometry.',
+  'Help New Design Technique chrome':
+    'Liquid metallic chrome surfaces, mirror reflections, sharp specular highlights.',
+  'Help New Design Technique 3d': 'Rendered 3D forms, tactile materials.',
+  'Help New Design Technique collage':
+    'Cut-out photo and paper fragments layered with visible edges.',
+  'Help New Design Technique generative':
+    'Algorithmic patterns, repeated parametric forms, systematic variation.',
+  'Help New Design Technique typeonly':
+    'Composition built entirely from letterforms, type as image, scale and weight creating hierarchy.',
+  'Help Depth isometric':
+    'Isometric projection at 30-degree angles, parallel edges, equal scale near and far.',
 };
 export default translation;

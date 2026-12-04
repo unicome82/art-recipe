@@ -16,11 +16,14 @@ import SelectionSummary from './components/SelectionSummary';
 import ImageDetail from './components/ImageDetail';
 import ImagePreview from './components/ImagePreview';
 import {
-  builderCategories,
   isCustomOption,
+  leadCategory,
   makeImagePrompt,
+  selectionVersion,
+  type BuilderVersion,
   type Selection,
 } from './utils/promptBuilder';
+import { allCatalog, newCatalog } from './utils/catalogs';
 import {
   useGalleryImage,
   useImageGallery,
@@ -35,6 +38,7 @@ import { normalizeRatio } from './utils/filters';
 import { compactQuery, mobileQuery, useMediaQuery } from './utils/useMediaQuery';
 import { filterCatalog, useGalleryFilters } from './utils/useGalleryFilters';
 import {
+  newBuilderSettings,
   readBuilderOptions,
   visibleBuilderOptions,
   type BuilderOptions,
@@ -51,6 +55,7 @@ import { useFavorites } from './utils/useFavorites';
 import { readViewState, writeViewState } from './utils/urlState';
 import { lazyChunk } from './utils/reloadOnStaleChunk';
 
+const builderVersionKey = 'my-studio-builder-version';
 // Screens opened on demand load separately, so the gallery's own code arrives first.
 const Builder = lazyChunk(() => import('./components/promptbuilder/Builder'));
 const UploadImage = lazyChunk(() => import('./components/UploadImage'));
@@ -308,7 +313,29 @@ export default function App({
     );
   }
   const visibleCatalog = builderCatalog(builderOptions);
-  const draft = useBuilderDraft(visibleCatalog);
+  // The OLD Builder stays available beside the NEW one for now; each keeps its own draft.
+  const [builderVersion, setBuilderVersion] = useState<BuilderVersion>(() => {
+    try {
+      return localStorage.getItem(builderVersionKey) === 'old' ? 'old' : 'new';
+    } catch {
+      return 'new';
+    }
+  });
+  function chooseBuilderVersion(version: BuilderVersion) {
+    setBuilderVersion(version);
+    try {
+      localStorage.setItem(builderVersionKey, version);
+    } catch {
+      // The choice still holds for this visit.
+    }
+  }
+  const oldDraft = useBuilderDraft(visibleCatalog);
+  const newDraft = useBuilderDraft(newCatalog, 'new', newCatalog);
+  const draft = builderVersion === 'new' ? newDraft : oldDraft;
+  function endEdits() {
+    oldDraft.endEdit();
+    newDraft.endEdit();
+  }
   useEffect(() => {
     function restoreScreen() {
       const next = readViewState(window.location.search);
@@ -319,7 +346,7 @@ export default function App({
       setFilterClosing(false);
       setPresetOpen(view === 'prompts');
       setOnlySaved(view === 'favorites');
-      if (!composer) draft.endEdit();
+      if (!composer) endEdits();
       setComposerOpen(composer);
       setBuilder(!matchMedia(mobileQuery).matches && (next.panel ?? restored.defaultPanel));
       setSelectedId(null);
@@ -333,7 +360,7 @@ export default function App({
     }
     window.addEventListener('popstate', restoreScreen);
     return () => window.removeEventListener('popstate', restoreScreen);
-  }, [userId, restored.defaultPanel, draft.endEdit, gallery.restore]);
+  }, [userId, restored.defaultPanel, oldDraft.endEdit, newDraft.endEdit, gallery.restore]);
   function saveBuilderOptions(options: BuilderOptions) {
     try {
       localStorage.setItem(settingsKey, JSON.stringify(options));
@@ -341,15 +368,15 @@ export default function App({
       return false;
     }
     setBuilderOptions(options);
-    draft.reset(builderCatalog(options));
+    oldDraft.reset(builderCatalog(options));
     // Toasts go inside the top open popup; wait for the settings popup to close first.
     window.setTimeout(() => showToast('Settings saved.', true));
     return true;
   }
   const presets = usePresets({ userId, filterType, query, effectiveFilters, showToast });
   const promptChoices = presets.allPresets.map((preset) => {
-    const category = builderCategories(preset.photo, preset.design)[0];
-    const option = [...catalog, ...(preset.customOptions ?? [])].find(
+    const category = leadCategory(preset.photo, preset.design, selectionVersion(preset.selection));
+    const option = [...allCatalog, ...(preset.customOptions ?? [])].find(
       (entry) => entry.category === category && entry.id === preset.selection[category]?.[0],
     );
     return {
@@ -502,7 +529,7 @@ export default function App({
     return null;
   }
   function closeComposer() {
-    draft.endEdit();
+    endEdits();
     setComposerOpen(false);
   }
   const snapshot = settings?.type
@@ -514,7 +541,7 @@ export default function App({
         customOptions: settings.customOptions,
       }
     : null;
-  const detailCatalog = [...catalog, ...(snapshot?.customOptions ?? [])];
+  const detailCatalog = [...allCatalog, ...(snapshot?.customOptions ?? [])];
   const detailPrompt =
     detail && settings?.type && snapshot
       ? makeImagePrompt(
@@ -695,10 +722,16 @@ export default function App({
                 localCount={presets.localCount}
                 importing={presets.importing}
                 importLocal={presets.importLocal}
-                catalog={catalog}
+                catalog={allCatalog}
                 upload={(promptId) => setUpload({ promptId })}
+                // Saved prompts always open in the NEW Builder; OLD choices it lacks drop out.
                 edit={(preset) => {
-                  draft.startEdit(preset);
+                  setBuilderVersion('new');
+                  newDraft.startEdit(
+                    selectionVersion(preset.selection) === 'new'
+                      ? preset
+                      : newBuilderSettings(preset, newCatalog),
+                  );
                   setComposerOpen(true);
                 }}
                 remove={async (id) => {
@@ -845,7 +878,10 @@ export default function App({
                 snapshot && userId
                   ? () => {
                       setSelectedId(null);
-                      draft.restoreCopy(snapshot);
+                      // An image's settings reopen in the Builder that made them.
+                      const version = selectionVersion(snapshot.selection);
+                      setBuilderVersion(version);
+                      (version === 'new' ? newDraft : oldDraft).restoreCopy(snapshot);
                       if (compact) setBuilder(false);
                       setComposerOpen(true);
                     }
@@ -965,7 +1001,9 @@ export default function App({
         <Suspense fallback={null}>
           <Builder
             catalog={draft.catalog}
-            visibleCatalog={visibleCatalog}
+            visibleCatalog={builderVersion === 'new' ? newCatalog : visibleCatalog}
+            version={builderVersion}
+            setVersion={chooseBuilderVersion}
             settings={builderOptions}
             paid={paid}
             saveSettings={saveBuilderOptions}

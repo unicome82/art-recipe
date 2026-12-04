@@ -20,7 +20,7 @@ import {
   isTypographyEnabled,
   optionLimit,
 } from '../../utils/promptBuilder';
-import type { ImageType, Option, Selection } from '../../utils/promptBuilder';
+import type { BuilderVersion, ImageType, Option, Selection } from '../../utils/promptBuilder';
 interface Props {
   catalog: Option[];
   visibleCatalog: Option[];
@@ -47,7 +47,16 @@ interface Props {
   copy: (text: string) => void;
   editing: boolean;
   save: (stay?: boolean) => Promise<string | null>;
+  version: BuilderVersion;
+  setVersion: (version: BuilderVersion) => void;
 }
+// Option section titles; NEW categories drop the prefix and type, as in "Format".
+const sectionTitle = (category: string) =>
+  category.startsWith('New ')
+    ? (category.split(' ').at(-1) ?? category)
+    : ['Illustration Style', 'Photo Style'].includes(category)
+      ? 'Style'
+      : category;
 export default function Builder(p: Props) {
   const { t } = useTranslation();
   // Each opening suggests one of the gallery theme examples at random.
@@ -137,8 +146,9 @@ export default function Builder(p: Props) {
     { id: 'design', label: 'Design' },
   ] as const;
   // The subject is shared by every type and sits above the type tabs; lead styles follow the tabs.
-  const categories = builderCategories(p.photo, design);
+  const categories = builderCategories(p.photo, design, p.version);
   const leadCategories = [
+    ...categories.filter((category) => category.startsWith('New ')),
     'Illustration Style',
     'Photo Style',
     'Photo Technique',
@@ -169,10 +179,7 @@ export default function Builder(p: Props) {
   const choices = (category: string, groupLabel?: string) => (
     <section className="option-section" key={category}>
       <OptionChoices
-        title={
-          groupLabel ??
-          (['Illustration Style', 'Photo Style'].includes(category) ? 'Style' : category)
-        }
+        title={groupLabel ?? sectionTitle(category)}
         customTitle={Boolean(groupLabel)}
         options={p.visibleCatalog
           .filter((o) => o.category === category)
@@ -204,19 +211,37 @@ export default function Builder(p: Props) {
     >
       <div className="builder-viewport" ref={viewportRef}>
         <div className="builder-wrap builder-heading sticky-heading" ref={headingRef}>
-          <h2 className="builder-title">
-            {resolving ? t('Refine filter choices') : t('Which style should we make?')}
-          </h2>
+          <div className="builder-title-row">
+            <h2 className="builder-title">
+              {resolving ? t('Refine filter choices') : t('Which style should we make?')}
+            </h2>
+            {/* The OLD Builder stays as a backup; an edit in progress keeps its version. */}
+            <div className="builder-version" role="group" aria-label={t('Builder version')}>
+              {(['old', 'new'] as const).map((version) => (
+                <button
+                  key={version}
+                  aria-pressed={p.version === version}
+                  disabled={p.editing || saving}
+                  onClick={() => p.setVersion(version)}
+                >
+                  {version}
+                </button>
+              ))}
+            </div>
+          </div>
           <div className="builder-composer-close">
-            <button
-              className="icon-button"
-              aria-label={t('Builder settings')}
-              onClick={openSettings}
-              aria-haspopup="dialog"
-              disabled={saving}
-            >
-              <Icon name="settings" size="20" className="fill" />
-            </button>
+            {/* Builder settings apply to the OLD Builder only for now. */}
+            {p.version === 'old' && (
+              <button
+                className="icon-button"
+                aria-label={t('Builder settings')}
+                onClick={openSettings}
+                aria-haspopup="dialog"
+                disabled={saving}
+              >
+                <Icon name="settings" size="20" className="fill" />
+              </button>
+            )}
             <button
               className="icon-button close-button"
               aria-label={t('Close Builder')}
@@ -235,11 +260,7 @@ export default function Builder(p: Props) {
                 {pending.map(([category, ids]) => (
                   <section className="option-section" key={category}>
                     <OptionChoices
-                      title={
-                        ['Illustration Style', 'Photo Style'].includes(category)
-                          ? 'Style'
-                          : category
-                      }
+                      title={sectionTitle(category)}
                       options={ids.map((id) => ({
                         id,
                         label: (

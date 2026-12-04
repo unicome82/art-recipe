@@ -26,10 +26,13 @@ test('Every catalog option and its shortened UI label has an English and Korean 
         const category = text.match(/\*\*Category:\*\* (.+)/)?.[1];
         assert.ok(label, path);
         // Detail levels use their own keys; every other option also keeps its full label key.
+        // NEW options keep their own keys apart from OLD labels with other meanings.
         const keys =
           category === 'Depiction' || category === 'Background'
             ? [`Detail ${label}`]
-            : [label, label.replace(' Modern', '').replace(/\s+illustration\b/gi, '')];
+            : category?.startsWith('New ')
+              ? [`New ${label}`]
+              : [label, label.replace(' Modern', '').replace(/\s+illustration\b/gi, '')];
         for (const value of keys) {
           assert.ok(en[value] && ko[value], `${path}: ${value}`);
         }
@@ -55,6 +58,9 @@ test('Every Builder option has an English and Korean definition for its help pop
     ...builderCategories(false),
     ...builderCategories(true),
     ...builderCategories(false, true),
+    ...builderCategories(false, false, 'new'),
+    ...builderCategories(true, false, 'new'),
+    ...builderCategories(false, true, 'new'),
   ]);
   function check(dir: string) {
     for (const entry of readdirSync(dir, { withFileTypes: true })) {

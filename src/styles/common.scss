@@ -3279,6 +3279,39 @@ textarea,
   &-heading {
     padding: 0 20px;
   }
+  // The title and the OLD/NEW switch share the space left of the close buttons.
+  &-title-row {
+    flex: 1;
+    @include flex-row($gap: 8px);
+    min-width: 0;
+    > .builder-title {
+      flex: 0 1 auto;
+    }
+  }
+  // The chosen Builder version is filled; an edit in progress keeps its version.
+  &-version {
+    @include flex-row($display: inline-flex);
+    flex: none;
+    border: 1px solid $line;
+    border-radius: $button-radius;
+    button {
+      height: 24px;
+      padding: 0 calc(10em / 12);
+      border-radius: $button-radius;
+      background: transparent;
+      color: $muted;
+      font-size: 12px;
+      font-weight: 500;
+      @include uppercase-text;
+      &[aria-pressed='true'] {
+        background: $black;
+        color: $white;
+      }
+      &:disabled {
+        opacity: 0.5;
+      }
+    }
+  }
   &-title {
     flex: 1;
     @include flex-row($justify: space-between);

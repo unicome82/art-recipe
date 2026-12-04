@@ -5,7 +5,7 @@ import {
   defaultLeadOptions,
   requiredCategories,
 } from './promptBuilder.ts';
-import type { ImageType, Option, Selection } from './promptBuilder.ts';
+import type { BuilderVersion, ImageType, Option, Selection } from './promptBuilder.ts';
 
 export interface BuilderOptions {
   hidden: string[];
@@ -70,8 +70,15 @@ export function visibleBuilderOptions(catalog: Option[], hidden: string[]) {
   });
 }
 
-export function builderDefaults(type: ImageType, catalog: Option[]): Selection {
-  const categories = [...builderCategories(type === 'photo', type === 'design'), 'Depiction'];
+export function builderDefaults(
+  type: ImageType,
+  catalog: Option[],
+  version: BuilderVersion = 'old',
+): Selection {
+  const categories = [
+    ...builderCategories(type === 'photo', type === 'design', version),
+    'Depiction',
+  ];
   return Object.fromEntries(
     categories
       .filter((category) => requiredCategories.includes(category))
@@ -83,4 +90,25 @@ export function builderDefaults(type: ImageType, catalog: Option[]): Selection {
         return id ? [[category, [id]]] : [];
       }),
   );
+}
+
+/** OLD settings opened in the NEW Builder keep only the shared choices; NEW defaults fill the rest. */
+export function newBuilderSettings<
+  T extends { photo: boolean; design?: boolean; selection: Selection; customOptions?: Option[] },
+>(settings: T, catalog: Option[]): T {
+  const { customOptions: _custom, ...rest } = settings;
+  const categories = [
+    ...builderCategories(settings.photo, settings.design === true, 'new'),
+    ...detailCategories,
+  ];
+  const kept = Object.fromEntries(
+    Object.entries(settings.selection).flatMap(([category, ids]) => {
+      const valid = ids.filter((id) =>
+        catalog.some((option) => option.category === category && option.id === id),
+      );
+      return categories.includes(category) && valid.length ? [[category, valid]] : [];
+    }),
+  );
+  const type = settings.design ? 'design' : settings.photo ? 'photo' : 'illustration';
+  return { ...rest, selection: { ...builderDefaults(type, catalog, 'new'), ...kept } } as T;
 }

@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react';
-import baseCatalog from 'virtual:prompt-catalog';
+import oldCatalog from 'virtual:prompt-catalog';
 import { builderDefaults } from './builderOptions';
 import { pendingBuilderFilters, type FilterType } from './filters';
 import type { StylePreset } from './presets';
@@ -12,6 +12,7 @@ import {
   optionLimit,
   requiredCategories,
   toggleOption,
+  type BuilderVersion,
   type ImageType,
   type Selection,
 } from './promptBuilder';
@@ -24,18 +25,23 @@ export type PresetSettings = Pick<
 
 const defaultFields: Record<string, string> = { Subject: '' };
 
-export function useBuilderDraft(visibleCatalog: Option[]) {
+/** One Builder's draft; the OLD and NEW Builders each keep their own. */
+export function useBuilderDraft(
+  visibleCatalog: Option[],
+  version: BuilderVersion = 'old',
+  baseCatalog: Option[] = oldCatalog,
+) {
   const [builderType, setBuilderType] = useState<BuilderType>('illustration');
   const photo = builderType === 'photo';
   const design = builderType === 'design';
   const [illustrationSelection, setIllustrationSelection] = useState<Selection>(() =>
-    builderDefaults('illustration', visibleCatalog),
+    builderDefaults('illustration', visibleCatalog, version),
   );
   const [photoSelection, setPhotoSelection] = useState<Selection>(() =>
-    builderDefaults('photo', visibleCatalog),
+    builderDefaults('photo', visibleCatalog, version),
   );
   const [designSelection, setDesignSelection] = useState<Selection>(() =>
-    builderDefaults('design', visibleCatalog),
+    builderDefaults('design', visibleCatalog, version),
   );
   const [fields, setFields] = useState<Record<string, string>>(defaultFields);
   const [pendingChoices, setPendingChoices] = useState<Selection>({});
@@ -65,7 +71,7 @@ export function useBuilderDraft(visibleCatalog: Option[]) {
       key === 'Typography Enabled' ? value === 'true' : Boolean(value),
     ) ||
     Object.entries(selections).some(([type, [values]]) => {
-      const defaults = builderDefaults(type as ImageType, visibleCatalog);
+      const defaults = builderDefaults(type as ImageType, visibleCatalog, version);
       return Object.entries(values).some(
         ([category, ids]) => ids.length && ids[0] !== defaults[category]?.[0],
       );
@@ -73,9 +79,9 @@ export function useBuilderDraft(visibleCatalog: Option[]) {
     Object.keys(pendingChoices).length > 0;
   function reset(options = visibleCatalog) {
     setBuilderType('illustration');
-    setIllustrationSelection(builderDefaults('illustration', options));
-    setPhotoSelection(builderDefaults('photo', options));
-    setDesignSelection(builderDefaults('design', options));
+    setIllustrationSelection(builderDefaults('illustration', options, version));
+    setPhotoSelection(builderDefaults('photo', options, version));
+    setDesignSelection(builderDefaults('design', options, version));
     setFields(defaultFields);
     setPendingChoices({});
     setPendingSelection({});
@@ -101,11 +107,13 @@ export function useBuilderDraft(visibleCatalog: Option[]) {
       const relevant = Object.fromEntries(
         Object.entries(effectiveFilters).filter(
           ([category, ids]) =>
-            builderCategories(composerPhoto, composerDesign).includes(category) &&
+            builderCategories(composerPhoto, composerDesign, version).includes(category) &&
             ids.length <= optionLimit(),
         ),
       );
-      setPendingChoices(pendingBuilderFilters(effectiveFilters, composerPhoto, composerDesign));
+      setPendingChoices(
+        pendingBuilderFilters(effectiveFilters, composerPhoto, composerDesign, version),
+      );
       setPendingSelection({});
       const composerType = imageType(composerPhoto, composerDesign);
       selections[composerType][1]((previous) => ({ ...previous, ...relevant }));
@@ -130,7 +138,7 @@ export function useBuilderDraft(visibleCatalog: Option[]) {
       return;
     const resolved = Object.fromEntries(
       Object.entries(pendingSelection).filter(([category]) =>
-        builderCategories(photo, design).includes(category),
+        builderCategories(photo, design, version).includes(category),
       ),
     );
     setSelection((previous) => ({ ...previous, ...resolved }));

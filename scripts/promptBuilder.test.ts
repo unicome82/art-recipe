@@ -65,6 +65,9 @@ test('each type keeps its lead style, technique, depth, color and tone; images a
     ...imageCategories(false),
     ...imageCategories(true),
     ...imageCategories(false, true),
+    ...imageCategories(false, false, 'new'),
+    ...imageCategories(true, false, 'new'),
+    ...imageCategories(false, true, 'new'),
     'Depiction',
     'Background',
     // Typography options stay in the catalog as the random typeface and weight pool.
@@ -438,4 +441,103 @@ test('custom names and multiline prompts survive saving and prompt generation', 
     assert.ok(prompt.includes(`조명: ${lighting.prompt}`));
     assert.ok(!prompt.includes(lighting.description));
   }
+});
+
+test('the NEW Builder splits each type into format, style and technique', async () => {
+  const { composeNewCatalog, selectionVersion, leadCategory } = await import(
+    '../src/utils/promptBuilder.ts'
+  );
+  const { builderDefaults, newBuilderSettings } = await import('../src/utils/builderOptions.ts');
+  const oldCatalog = catalog.filter((o) => !o.path.startsWith(join('reference', 'v2')));
+  const newCatalog = composeNewCatalog(
+    oldCatalog,
+    catalog.filter((o) => o.path.startsWith(join('reference', 'v2'))),
+  );
+  assert.deepEqual(builderCategories(true, false, 'new'), [
+    'New Photo Format',
+    'New Photo Style',
+    'New Photo Technique',
+    'Depth',
+    'Color',
+    'Tone',
+  ]);
+  // OLD styles stay out, Tone Faded became a photo technique and Depth gains Isometric.
+  assert.ok(!newCatalog.some((o) => o.category === 'Illustration Style'));
+  assert.ok(!newCatalog.some((o) => o.category === 'Tone' && o.id === 'faded'));
+  assert.ok(newCatalog.some((o) => o.category === 'Depth' && o.id === 'isometric'));
+  assert.ok(!oldCatalog.some((o) => o.category === 'Depth' && o.id === 'isometric'));
+  const defaults = builderDefaults('illustration', newCatalog, 'new');
+  assert.deepEqual(defaults, {
+    'New Illustration Style': ['contemporary'],
+    Depiction: ['simple'],
+  });
+  assert.equal(selectionVersion(defaults), 'new');
+  assert.equal(selectionVersion({ 'Illustration Style': ['popart'] }), 'old');
+  assert.equal(leadCategory(false, true, 'new'), 'New Design Style');
+  const text = makeMockupPrompt(
+    newCatalog,
+    {
+      'New Photo Format': ['portrait'],
+      'New Photo Style': ['cinematic'],
+      'New Photo Technique': ['toycamera'],
+      Tone: ['moody'],
+      Depiction: ['simple'],
+    },
+    { Subject: 'rainy city' },
+    'photo',
+  );
+  assert.match(
+    text,
+    /^The header shows the style and options as text: Cinematic · Portrait · Toy Camera · Moody · Simple Detail$/m,
+  );
+  assert.match(text, /^All photographs share one style: Cinematic — Movie still/m);
+  assert.match(text, /^Format: Portrait — A person as the focal subject/m);
+  assert.match(text, /^Technique: Toy Camera — Toy camera photo/m);
+  assert.match(text, /^Mood: editorial, refined magazine feel$/m);
+  assert.match(text, /^Tone: Moody$/m);
+  const image = makeImagePrompt(
+    newCatalog,
+    { 'New Design Style': ['swiss'], 'New Design Technique': ['halftone'] },
+    {},
+    'design',
+  );
+  assert.match(image, /^Style: Swiss — Swiss International Style/m);
+  assert.match(image, /^Technique: Halftone — Halftone dot screens/m);
+  // OLD settings opened in the NEW Builder keep shared choices and take NEW defaults.
+  const opened = newBuilderSettings(
+    {
+      photo: false,
+      selection: {
+        'Illustration Style': ['popart'],
+        Color: ['pastel'],
+        Tone: ['faded'],
+        Depiction: ['complex'],
+      },
+      customOptions: [],
+    },
+    newCatalog,
+  );
+  assert.deepEqual(opened.selection, {
+    'New Illustration Style': ['contemporary'],
+    Depiction: ['complex'],
+    Color: ['pastel'],
+  });
+  assert.equal(opened.customOptions, undefined);
+  // NEW saves survive parsing with their own categories.
+  const [saved] = parsePresets(
+    JSON.stringify([
+      {
+        id: 'n',
+        photo: false,
+        design: true,
+        selection: { 'New Design Format': ['bookcover'], 'New Design Style': ['bauhaus'] },
+        fields: {},
+      },
+    ]),
+    catalog,
+  );
+  assert.deepEqual(saved.selection, {
+    'New Design Format': ['bookcover'],
+    'New Design Style': ['bauhaus'],
+  });
 });

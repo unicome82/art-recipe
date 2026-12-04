@@ -1,8 +1,14 @@
 import { useEffect, useRef, useState } from 'react';
-import catalog from 'virtual:prompt-catalog';
+import { allCatalog } from './catalogs';
 import type { GalleryTile, ImageVisibility } from '../types';
 import type { GallerySort } from './collectionSort';
-import { builderCategories, imageType, type ImageType, type Selection } from './promptBuilder';
+import {
+  imageType,
+  leadCategory,
+  selectionVersion,
+  type ImageType,
+  type Selection,
+} from './promptBuilder';
 import { parsePresets } from './presets';
 import { supabase } from './supabase';
 import { imageBucket, imagePath } from './uploadImage';
@@ -55,10 +61,12 @@ function asTile(row: ImageRow, index: number): GalleryTile {
             },
           },
         ]),
-        catalog,
+        allCatalog,
       )
     : [];
-  const category = preset ? builderCategories(preset.photo, preset.design)[0] : '';
+  const category = preset
+    ? leadCategory(preset.photo, preset.design, selectionVersion(preset.selection))
+    : '';
   const group = preset?.selection[category]?.[0] ?? '';
   return {
     id: row.id,
@@ -80,7 +88,7 @@ function asTile(row: ImageRow, index: number): GalleryTile {
     thumb: '',
     group,
     label:
-      [...catalog, ...(preset?.customOptions ?? [])].find(
+      [...allCatalog, ...(preset?.customOptions ?? [])].find(
         (entry) => entry.category === category && entry.id === group,
       )?.label ?? row.file_name,
   };

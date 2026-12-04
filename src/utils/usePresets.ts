@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import catalog from 'virtual:prompt-catalog';
+import { allCatalog } from './catalogs';
 import { filterMetadata, matchesFilters, type FilterType } from './filters';
 import { optionLabelKey } from './optionChoices';
 import { parsePresets, presetKey, type StylePreset } from './presets';
@@ -38,7 +38,7 @@ function readPresets(rows: PromptRow[]) {
         },
       })),
     ),
-    catalog,
+    allCatalog,
   );
 }
 
@@ -78,7 +78,7 @@ export function usePresets({ userId, filterType, query, effectiveFilters, showTo
   const [presets, setPresets] = useState<StylePreset[]>([]);
   const [localPresets, setLocalPresets] = useState(() => {
     try {
-      return parsePresets(localStorage.getItem(storageKey), catalog);
+      return parsePresets(localStorage.getItem(storageKey), allCatalog);
     } catch {
       return [];
     }
@@ -118,7 +118,7 @@ export function usePresets({ userId, filterType, query, effectiveFilters, showTo
     const text = Object.entries(preset.selection)
       .flatMap(([category, ids]) =>
         ids.map((id) =>
-          [...catalog, ...(preset.customOptions ?? [])].find(
+          [...allCatalog, ...(preset.customOptions ?? [])].find(
             (o) => o.category === category && o.id === id,
           ),
         ),

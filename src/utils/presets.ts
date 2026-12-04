@@ -5,6 +5,7 @@ import {
   compactFields,
   defaultLeadOptions,
   optionLimit,
+  selectionVersion,
   toggleOption,
   type Option,
   type Selection,
@@ -105,9 +106,10 @@ export function parsePresets(raw: string | null, catalog: Option[]): StylePreset
         available.some((option) => option.category === category && option.id === id);
       let selection: Selection = {};
       const migrated: [string, string][] = [];
-      // Only the categories the mockup Builder still offers are kept.
+      // Only the categories the mockup Builder still offers are kept, by the Builder that saved them.
+      const version = selectionVersion(savedSelection);
       const categories = [
-        ...builderCategories(item.photo, item.design === true),
+        ...builderCategories(item.photo, item.design === true, version),
         ...detailCategories,
         ...customOptions.filter((option) => option.groupLabel).map((option) => option.category),
       ];

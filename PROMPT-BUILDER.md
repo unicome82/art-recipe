@@ -32,6 +32,17 @@
 
 일러스트 Technique·Camera·Mood·Lighting·Composition 카테고리는 사용하지 않는다. Photo Technique·Design Graphic·Background·Depth·Color·Tone은 기본 미선택이다. 빌더 순서는 대상(모든 유형 공통, 유형을 바꿔도 유지) → 유형 탭 → 대표 스타일 → Photo Technique·Design Graphic → Depiction → Background → Depth → Color → Tone → Typography이다.
 
+### 2-1. NEW 빌더 (OLD와 병행)
+
+빌더 제목 오른쪽 OLD·NEW 토글(기본 NEW, 브라우저에 기억)로 고른다. OLD는 위 카테고리를 그대로 쓰는 백업이며, OLD를 삭제하면 빌더 설정(옵션 숨기기·커스텀 옵션)을 NEW에 적용한다. 그 전까지 빌더 설정은 OLD에서만 연다.
+
+- **원본:** `reference/v2/{유형}/{format|style|technique}/{ID}/prompt.md`. 카테고리 이름은 `New {Illustration|Photo|Design} {Format|Style|Technique}`로 OLD 카테고리와 섞이지 않고, 화면·프롬프트에는 Format·Style·Technique로 표시한다. 표시명 번역 키는 `New {표시명}`이다.
+- **축:** 형식은 무엇을 만드는지, 스타일은 형태·구성·시대, 표현기법은 재료·표면·촬영 방식만 다룬다. 스타일은 필수(기본 일러스트·디자인 Contemporary, 사진 Editorial), 형식·표현기법은 선택이다.
+- **공유 카테고리:** Depiction·Background·Depth·Color·Tone·Texture·Typography를 OLD와 함께 쓴다. Depth에는 NEW 전용 [Isometric](reference/v2/depth/isometric/prompt.md)을 더하고, Tone Faded는 사진 표현기법 Faded로 옮겨 NEW에서 뺀다.
+- **빌더 순서:** 대상 → 유형 탭 → 형식 → 스타일 → 표현기법 → Depiction → Background → Depth → Color → Tone → Typography.
+- **저장:** 버전을 따로 저장하지 않는다. 선택에 NEW 카테고리가 있으면 NEW 설정으로 읽는다. OLD로 저장한 프롬프트는 그대로 두고, 수정하면 "빌더가 업데이트되었습니다. 오래된 옵션은 사라집니다. 수정하시겠습니까?" 확인 뒤 NEW 빌더에서 공유 카테고리 선택만 남기고 NEW 기본값으로 연다. 이미지 상세의 설정 복원은 그 이미지를 만든 버전의 빌더로 연다.
+- **필터:** 갤러리 필터·검색은 당분간 OLD 카테고리만 쓴다.
+
 ## 3. 기능
 
 1. **Single Select:** 모든 카테고리는 단일 선택이다. Illustration Style·Photo Style·Design Format·Design Style·Depiction은 항상 하나를 유지하고 나머지는 다시 누르면 해제된다.
@@ -44,6 +55,7 @@
 
 - 모든 원본 MD는 Style ID 아래에 `- **Cue:** …` 한 줄을 둔다. 대표 스타일은 35단어·그 외 20단어 이내 긍정문으로 해당 카테고리 범위의 결정적 규칙·수치만 쓴다. 시안 프롬프트에는 대표 스타일(디자인은 Design Style의 Cue)과 Photo Technique만 `표시명 — Cue`로, 나머지 옵션은 표시명만 출력하고, 갤러리 상세 프롬프트에는 `카테고리: 표시명 — Cue`를 출력하고 나머지 본문은 보관만 한다. Depiction Cue는 시안의 `Subject Detail:` 줄에 쓴다(Balanced 포함). Depth Cue는 그 다음 `Depth:` 줄에, Background Cue는 커스텀 옵션 다음 `Image Background:` 줄에 쓴다.
 - 옵션 순서는 대표 스타일 → Technique·Graphic → Color → Tone(상세 프롬프트는 이어서 Texture)이다. 시안 본문에서는 Technique·Graphic 줄을 Tone 다음에 둔다. Photo Technique은 `Technique`, Design Graphic은 `Graphic`으로 표기한다. 선택하지 않은 항목과 현재 유형에서 숨겨진 항목은 제외한다.
+- **NEW 빌더:** 아래 형식에서 대표 스타일은 NEW Style(디자인도 Format을 붙이지 않음)이고, 스타일 줄 바로 다음에 `Format: 표시명 — Cue`, `Technique: 표시명 — Cue`를 선택한 경우만 출력한다. 헤더는 스타일 · 형식 · 표현기법 · Color · Tone · … 순서다. 상세 프롬프트는 같은 `카테고리: 표시명 — Cue` 규칙을 따른다.
 - **갤러리 시안:**
 
   ```text
