@@ -444,8 +444,7 @@ const translation: Record<string, string> = {
   'Up to 5 images · JPEG, PNG, WebP · 10 MB each': '최대 5장 · JPEG, PNG, WebP · 장당 10MB',
   'Use English letters, numbers, hyphens, or underscores. Start with a letter or number.':
     '영문, 숫자, 하이픈(-), 밑줄(_)만 사용할 수 있습니다. 첫 글자는 영문이나 숫자로 입력하세요.',
-  'This filename is already in use. Choose another name.':
-    '이미 사용 중인 파일명입니다. 다른 이름을 입력하세요.',
+  'This filename is already in use.': '이미 사용 중인 파일명입니다.',
   'No images': '이미지가 없습니다',
   'Expand {{title}} options': '{{title}} 옵션 펼치기',
   'Collapse {{title}} options': '{{title}} 옵션 접기',

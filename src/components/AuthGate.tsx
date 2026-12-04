@@ -1,6 +1,6 @@
 import { filenamePrefix } from '../utils/imageName';
 import googleLogo from '../assets/google-logo.svg';
-import { lazy, Suspense, useEffect, useState, type FormEvent } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState, type FormEvent } from 'react';
 import type { Session, User } from '@supabase/supabase-js';
 import { useTranslation } from 'react-i18next';
 import { authRedirect, supabase } from '../utils/supabase';
@@ -55,6 +55,12 @@ function recoveringFlag() {
 
 type Mode = 'signin' | 'signup' | 'reset';
 
+interface AuthEntry {
+  mode: Mode;
+  action: SignInAction | null;
+  invited: boolean;
+}
+
 // Which fields an error message points at, so they show the error border.
 const errorFields = {
   email: [
@@ -94,6 +100,20 @@ function savedAction(): SignInAction | null {
     // Storage may be unavailable.
   }
   return null;
+}
+
+function rememberLoginAction(action: SignInAction | null) {
+  try {
+    if (action) {
+      sessionStorage.setItem(signInKey, JSON.stringify(action));
+      sessionStorage.setItem(returnKey, window.location.search);
+    } else {
+      sessionStorage.removeItem(signInKey);
+      sessionStorage.removeItem(returnKey);
+    }
+  } catch {
+    // Continue with the current in-page login request.
+  }
 }
 
 function callbackFailed() {
@@ -136,7 +156,9 @@ export default function AuthGate() {
   const [session, setSession] = useState<Session | null>(null);
   const [loading, setLoading] = useState(Boolean(supabase));
   // People arriving from an invite link most likely need an account first.
-  const [mode, setMode] = useState<Mode>(invitedByLink ? 'signup' : 'signin');
+  const [mode, setMode] = useState<Mode>(() =>
+    invitedByLink ? 'signup' : (window.history.state?.authEntry?.mode ?? 'signin'),
+  );
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [passwordConfirm, setPasswordConfirm] = useState('');
@@ -145,6 +167,7 @@ export default function AuthGate() {
     email: string;
   } | null>(null);
   const [pending, setPending] = useState<'email' | 'google' | null>(null);
+  const formVersion = useRef(0);
   const [error, setError] = useState('');
   const [loginAction, setLoginAction] = useState(savedAction);
   // A failed email link keeps the sign-in page open with an explanation.
@@ -169,7 +192,9 @@ export default function AuthGate() {
   } | null>(null);
   const [membershipCheck, setMembershipCheck] = useState(0);
   // A signed-out visit from an invite link opens sign-in with the invitation shown.
-  const [invitePrompt, setInvitePrompt] = useState(invitedByLink);
+  const [invitePrompt, setInvitePrompt] = useState(
+    () => invitedByLink || window.history.state?.authEntry?.invited === true,
+  );
   // The link's code is checked before sign-up shows; a code that no longer works never does.
   const [inviteChecked, setInviteChecked] = useState(!invitedByLink);
   // A link whose code no longer works shows only a notice, with no sign-in form.
@@ -199,17 +224,18 @@ export default function AuthGate() {
     setLinkFailed(false);
     // Each visit opens on sign in, not a form left over from earlier in this tab.
     switchMode(action && invitePrompt ? 'signup' : 'signin');
-    try {
-      if (action) {
-        sessionStorage.setItem(signInKey, JSON.stringify(action));
-        sessionStorage.setItem(returnKey, window.location.search);
-      } else {
-        sessionStorage.removeItem(signInKey);
-        sessionStorage.removeItem(returnKey);
+    if (!session && (action || loginAction || invitePrompt || afterReset || linkFailed)) {
+      const state = window.history.state;
+      if (!action && !state?.authEntry) {
+        const authEntry: AuthEntry = { mode, action: loginAction, invited: invitePrompt };
+        window.history.replaceState({ ...state, authEntry }, '');
       }
-    } catch {
-      // Continue with the current in-page login request.
+      const authEntry = action
+        ? { mode: invitePrompt ? 'signup' : 'signin', action, invited: invitePrompt }
+        : null;
+      window.history.pushState({ ...state, authEntry }, '');
     }
+    rememberLoginAction(action);
   }
 
   // A sent email can go again after a short wait, so repeated taps do not flood the inbox.
@@ -258,13 +284,41 @@ export default function AuthGate() {
     setPending(null);
   }
 
-  function switchMode(next: Mode) {
+  const switchMode = useCallback((next: Mode) => {
+    formVersion.current += 1;
     setMode(next);
     setError('');
     setSent(null);
     setPassword('');
     setPasswordConfirm('');
+  }, []);
+
+  function navigateAuth(next: Mode) {
+    const entry: AuthEntry = { mode, action: loginAction, invited: invitePrompt };
+    const state = window.history.state;
+    if (!state?.authEntry) window.history.replaceState({ ...state, authEntry: entry }, '');
+    window.history.pushState({ ...state, authEntry: { ...entry, mode: next } }, '');
+    switchMode(next);
   }
+
+  useEffect(() => {
+    if (session) return;
+    function restoreAuth(event: PopStateEvent) {
+      const entry = event.state?.authEntry as AuthEntry | null | undefined;
+      // Unrelated gallery entries do not change an auth callback or invite in progress.
+      if (!entry && !loginAction && !invitePrompt && !afterReset && !linkFailed) return;
+      setLoginAction(entry?.action ?? null);
+      rememberLoginAction(entry?.action ?? null);
+      setInvitePrompt(entry?.invited ?? false);
+      setInviteInvalid(false);
+      setLinkFailed(false);
+      setResetDone(false);
+      setAfterReset(Boolean(entry && !entry.action && !entry.invited));
+      switchMode(entry?.mode ?? 'signin');
+    }
+    window.addEventListener('popstate', restoreAuth);
+    return () => window.removeEventListener('popstate', restoreAuth);
+  }, [session, loginAction, invitePrompt, afterReset, linkFailed, switchMode]);
 
   useEffect(() => {
     if (!supabase) return;
@@ -379,6 +433,7 @@ export default function AuthGate() {
         return;
       }
     }
+    const version = formVersion.current;
     setPending('email');
     if (mode === 'signin') {
       const { error } = await supabase.auth.signInWithPassword({
@@ -386,7 +441,7 @@ export default function AuthGate() {
         password,
         ...(turnstileSiteKey ? { options: captcha } : {}),
       });
-      if (error)
+      if (error && version === formVersion.current)
         setError(
           error.code === 'invalid_credentials'
             ? 'The email or password is incorrect.'
@@ -404,6 +459,10 @@ export default function AuthGate() {
           ...captcha,
         },
       });
+      if (version !== formVersion.current) {
+        setPending(null);
+        return;
+      }
       if (error)
         setError(
           error.code === 'weak_password'
@@ -423,14 +482,15 @@ export default function AuthGate() {
         redirectTo: authRedirect(),
         ...captcha,
       });
-      if (error) setError('Could not send the reset link. Try again.');
-      else {
+      if (error) {
+        if (version === formVersion.current) setError('Could not send the reset link. Try again.');
+      } else {
         try {
           localStorage.setItem(resetKey, '1');
         } catch {
           // The reset link still signs in; the new password can be set from the account menu.
         }
-        markSent('reset', address);
+        if (version === formVersion.current) markSent('reset', address);
       }
     }
     if (turnstileSiteKey) setCaptchaReset((value) => value + 1);
@@ -582,7 +642,13 @@ export default function AuthGate() {
       entryForm
       back={
         mode === 'reset'
-          ? { label: t('Back to sign in'), onClick: () => switchMode('signin') }
+          ? {
+              label: t('Back to sign in'),
+              onClick: () => {
+                if (window.history.state?.authEntry?.mode === 'reset') window.history.back();
+                else switchMode('signin');
+              },
+            }
           : { ...toGallery, label: mode === 'signup' ? t('Browse the gallery') : toGallery.label }
       }
       title={mode === 'reset' ? t('Find password') : undefined}
@@ -690,12 +756,12 @@ export default function AuthGate() {
         {alert}
       </form>
       {mode === 'signin' && (
-        <button className="auth-link" type="button" onClick={() => switchMode('reset')}>
+        <button className="auth-link" type="button" onClick={() => navigateAuth('reset')}>
           {t('Forgot your password?')}
         </button>
       )}
       {invitePrompt && mode === 'signup' && (
-        <button className="auth-link" type="button" onClick={() => switchMode('signin')}>
+        <button className="auth-link" type="button" onClick={() => navigateAuth('signin')}>
           {t('Already have an account?')}
         </button>
       )}

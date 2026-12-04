@@ -38,7 +38,7 @@ const maxNameLength = 120;
 const validName = /^[A-Za-z0-9][A-Za-z0-9_-]{0,119}$/;
 const invalidName =
   'Use English letters, numbers, hyphens, or underscores. Start with a letter or number.';
-const duplicateName = 'This filename is already in use. Choose another name.';
+const duplicateName = 'This filename is already in use.';
 
 function baseName(filename: string) {
   return filename.replace(/\.[^.]+$/, '');

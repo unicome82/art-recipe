@@ -444,8 +444,7 @@ const translation: Record<string, string> = {
   'Up to 5 images · JPEG, PNG, WebP · 10 MB each': 'Up to 5 images · JPEG, PNG, WebP · 10 MB each',
   'Use English letters, numbers, hyphens, or underscores. Start with a letter or number.':
     'Use English letters, numbers, hyphens, or underscores. Start with a letter or number.',
-  'This filename is already in use. Choose another name.':
-    'This filename is already in use. Choose another name.',
+  'This filename is already in use.': 'This filename is already in use.',
   'No images': 'No images',
   'Expand {{title}} options': 'Expand {{title}} options',
   'Collapse {{title}} options': 'Collapse {{title}} options',

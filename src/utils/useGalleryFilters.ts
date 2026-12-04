@@ -160,6 +160,10 @@ export function useGalleryFilters({
       setQuery(value);
       onChange();
     },
+    restore(selection: Selection, search: string) {
+      setFilters(selection);
+      setQuery(search);
+    },
     // Header navigation clears the query or the whole filter state without other side effects.
     clearQuery: () => setQuery(''),
     clearAll() {

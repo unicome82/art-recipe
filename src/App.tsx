@@ -270,9 +270,10 @@ export default function App({
     initialQuery: restored.query,
   });
   const { effectiveFilters, filterType, query, displayGroups } = gallery;
+  const screen = presetOpen ? 'prompts' : onlySaved ? 'favorites' : 'gallery';
   const address = writeViewState(
     {
-      view: presetOpen ? 'prompts' : onlySaved ? 'favorites' : 'gallery',
+      view: screen,
       image: selectedId,
       zoom: modal === 'image',
       builder: composerOpen,
@@ -285,11 +286,17 @@ export default function App({
     },
     window.location.search,
   );
+  const historyScreen = useRef<{ view: typeof screen; builder: boolean } | null>(null);
   useEffect(() => {
+    const previous = historyScreen.current;
+    historyScreen.current = { view: screen, builder: composerOpen };
     if (address === window.location.search) return;
     const { pathname, hash } = window.location;
-    window.history.replaceState(window.history.state, '', pathname + address + hash);
-  }, [address]);
+    const url = pathname + address + hash;
+    if (previous && (previous.view !== screen || previous.builder !== composerOpen))
+      window.history.pushState(null, '', url);
+    else window.history.replaceState(window.history.state, '', url);
+  });
   const publicFiltersKey = JSON.stringify(effectiveFilters);
   useEffect(() => setPublicFilters(JSON.parse(publicFiltersKey)), [publicFiltersKey]);
   const settingsKey = `my-studio-builder-options:${userId}`;
@@ -302,6 +309,31 @@ export default function App({
   }
   const visibleCatalog = builderCatalog(builderOptions);
   const draft = useBuilderDraft(visibleCatalog);
+  useEffect(() => {
+    function restoreScreen() {
+      const next = readViewState(window.location.search);
+      const view = userId ? next.view : 'gallery';
+      const composer = Boolean(userId) && next.builder;
+      historyScreen.current = { view, builder: composer };
+      afterFilterClose.current = null;
+      setFilterClosing(false);
+      setPresetOpen(view === 'prompts');
+      setOnlySaved(view === 'favorites');
+      if (!composer) draft.endEdit();
+      setComposerOpen(composer);
+      setBuilder(!matchMedia(mobileQuery).matches && (next.panel ?? restored.defaultPanel));
+      setSelectedId(null);
+      setModal(null);
+      setCopyFallback('');
+      setUpload(null);
+      setGallerySort(next.sort);
+      setFavoriteSort(next.favoriteSort);
+      setLargeThumbnails(next.large);
+      gallery.restore(next.filters, next.query);
+    }
+    window.addEventListener('popstate', restoreScreen);
+    return () => window.removeEventListener('popstate', restoreScreen);
+  }, [userId, restored.defaultPanel, draft.endEdit, gallery.restore]);
   function saveBuilderOptions(options: BuilderOptions) {
     try {
       localStorage.setItem(settingsKey, JSON.stringify(options));
