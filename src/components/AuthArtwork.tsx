@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { useMediaQuery } from '../utils/useMediaQuery';
 import Icon from './Icon';
@@ -14,7 +14,7 @@ const loginArt = Object.values(
 
 const rotationDelay = 7000;
 
-export default function AuthArtwork() {
+export default function AuthArtwork({ children }: { children?: ReactNode }) {
   const { t } = useTranslation();
   const reducedMotion = useMediaQuery('(prefers-reduced-motion: reduce)');
   const [index, setIndex] = useState(() => Math.floor(Math.random() * loginArt.length));
@@ -81,6 +81,7 @@ export default function AuthArtwork() {
       >
         <Icon name="chevron_right" size="18" />
       </button>
+      {children}
     </div>
   );
 }

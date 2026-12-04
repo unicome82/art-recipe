@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react';
+import { mobileQuery, useMediaQuery } from '../utils/useMediaQuery';
 import AuthArtwork from './AuthArtwork';
 import Icon, { type IconName } from './Icon';
 import LanguageMenu from './LanguageMenu';
@@ -28,25 +29,25 @@ export default function AuthScreen({
   status,
   children,
 }: Props) {
+  const mobile = useMediaQuery(mobileQuery);
+  const toolbar = (
+    <div className="auth-toolbar">
+      {back ? (
+        <button className="auth-back" type="button" disabled={back.disabled} onClick={back.onClick}>
+          {back.label}
+        </button>
+      ) : (
+        <span />
+      )}
+      <LanguageMenu />
+    </div>
+  );
+
   return (
     <main className={entryForm ? 'auth-page type-entry' : 'auth-page'}>
-      <AuthArtwork />
+      <AuthArtwork>{mobile && toolbar}</AuthArtwork>
       <div className="auth-panel">
-        <div className="auth-toolbar">
-          {back ? (
-            <button
-              className="auth-back"
-              type="button"
-              disabled={back.disabled}
-              onClick={back.onClick}
-            >
-              {back.label}
-            </button>
-          ) : (
-            <span />
-          )}
-          <LanguageMenu />
-        </div>
+        {!mobile && toolbar}
         <section className="auth-card" aria-label={title ?? 'Art Recipe'}>
           <header className="auth-heading">
             <div className="brand auth-brand">
