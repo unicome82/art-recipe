@@ -1839,7 +1839,7 @@ textarea,
         place-self: center;
         position: relative;
         color: $white;
-        filter: drop-shadow(0 1px 4px rgba($black, 0.8));
+        filter: drop-shadow(0 1px 4px rgba($black, 0.1));
         pointer-events: none;
       }
       .auth-panel {
@@ -1855,13 +1855,13 @@ textarea,
           margin-inline-start: 0;
           border: 0;
           color: $white;
-          @include sticky-surface(rgba($black, 0.4));
+          @include sticky-surface(rgba($black, 0.2));
           -webkit-backdrop-filter: blur(8px);
         }
         .language-menu > .icon-button {
           background: transparent;
           color: $white;
-          filter: drop-shadow(0 1px 4px rgba($black, 0.8));
+          filter: drop-shadow(0 1px 4px rgba($black, 0.1));
         }
       }
       .auth-card {

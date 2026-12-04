@@ -33,17 +33,14 @@ export default function AuthScreen({
   status,
   children,
 }: Props) {
-  const brand = (
-    <>
-      <Logo />
-      ART RECIPE
-    </>
-  );
-
   return (
     <main className={mobileArtwork ? 'auth-page type-artwork' : 'auth-page'}>
       {carousel ? <AuthArtwork /> : <div className="auth-art-static" aria-hidden="true" />}
-      {mobileArtwork && <div className="brand art-brand">{brand}</div>}
+      {mobileArtwork && (
+        <div className="brand art-brand">
+          <Logo />
+        </div>
+      )}
       <div className="auth-panel">
         <div className="auth-toolbar">
           {back ? (
@@ -63,7 +60,10 @@ export default function AuthScreen({
         </div>
         <section className="auth-card" aria-label={title ?? 'Art Recipe'}>
           <header className="auth-heading">
-            <div className="brand auth-brand">{brand}</div>
+            <div className="brand auth-brand">
+              <Logo />
+              ART RECIPE
+            </div>
             {status && (
               <span className={'auth-status' + (status.error ? ' error' : '')}>
                 <Icon name={status.icon} size="28" />
