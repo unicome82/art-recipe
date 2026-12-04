@@ -796,7 +796,7 @@ const translation: Record<string, string> = {
   'New Watercolor': 'Watercolor',
   'New Gouache': 'Gouache',
   'New Oil Paint': 'Oil Paint',
-  'New Pencil': 'Pencil',
+  'New Colored Pencil': 'Colored Pencil',
   'New Ink': 'Ink',
   'New Crayon': 'Crayon',
   'New Paper Cutout': 'Paper Cutout',
@@ -884,7 +884,8 @@ const translation: Record<string, string> = {
     'Transparent paint that bleeds and lets the paper show.',
   'Help New Illustration Technique gouache': 'Opaque, velvety matte paint.',
   'Help New Illustration Technique oilpaint': 'Thick paint with visible brushstrokes.',
-  'Help New Illustration Technique pencil': 'Pencil lines with soft shading.',
+  'Help New Illustration Technique coloredpencil':
+    'Layered colored pencil strokes with paper grain.',
   'Help New Illustration Technique ink': 'Strong black pen and brush lines with hatching.',
   'Help New Illustration Technique crayon': 'Rough, waxy crayon and oil pastel strokes.',
   'Help New Illustration Technique papercutout': 'Layers of cut paper with soft shadows.',

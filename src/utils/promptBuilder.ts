@@ -143,7 +143,7 @@ export const newOptionOrder: Record<string, string[]> = {
     'watercolor',
     'gouache',
     'oilpaint',
-    'pencil',
+    'coloredpencil',
     'ink',
     'crayon',
     'papercutout',

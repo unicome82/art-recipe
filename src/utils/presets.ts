@@ -27,6 +27,7 @@ const legacyCategories: Record<string, string> = {
 };
 // Removed options map to the options that absorbed them, as [category, id] pairs.
 const legacyOptions: Record<string, [string, string][]> = {
+  'New Illustration Technique:pencil': [['New Illustration Technique', 'coloredpencil']],
   'Illustration Style:constructivism': [['Illustration Style', 'geometricillustration']],
   'Illustration Style:suprematism': [['Illustration Style', 'geometricillustration']],
   'Illustration Style:dadaism': [['Illustration Style', 'surrealism']],
