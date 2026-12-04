@@ -1817,16 +1817,55 @@ textarea,
   grid-template-columns: minmax(0, 67fr) minmax(480px, 33fr);
   min-height: 100dvh;
   background: $page;
-  &::before {
-    content: '';
-    background: #a4a597 var(--auth-art, url('../assets/login-art.webp')) center / cover no-repeat;
-  }
-  // Phones show the form alone, full screen.
   @media (max-width: $mobile) {
     grid-template-columns: minmax(0, 1fr);
-    &::before {
-      display: none;
+  }
+}
+.auth-art-static {
+  background: #a4a597 url('../assets/login-art.webp') center / cover no-repeat;
+  @media (max-width: $mobile) {
+    display: none;
+  }
+}
+.auth-art {
+  position: relative;
+  background: #a4a597;
+  @media (max-width: $mobile) {
+    display: none;
+  }
+  .surface,
+  .slide {
+    position: absolute;
+    inset: 0;
+  }
+  .surface {
+    touch-action: pan-y pinch-zoom;
+    cursor: grab;
+    &:active {
+      cursor: grabbing;
     }
+  }
+  .slide {
+    background: center / cover no-repeat;
+    @media (prefers-reduced-motion: no-preference) {
+      animation: auth-art-in 240ms ease-out;
+    }
+  }
+  .controls {
+    @include flex-row($gap: 8px);
+    position: absolute;
+    right: 16px;
+    bottom: 16px;
+  }
+  .icon-button {
+    --icon-button-size: 36px;
+    color: $ink;
+    background: $white;
+  }
+}
+@keyframes auth-art-in {
+  from {
+    opacity: 0.6;
   }
 }
 .auth-panel {
