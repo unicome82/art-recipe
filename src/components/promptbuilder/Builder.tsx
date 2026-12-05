@@ -450,7 +450,7 @@ export default function Builder(p: Props) {
                                     ? '4+'
                                     : count
                                       ? optionOrder[colorCount].indexOf(count.id) + 1
-                                      : 0}
+                                      : t('Auto')}
                                 </output>
                                 <button
                                   type="button"

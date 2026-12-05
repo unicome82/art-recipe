@@ -742,6 +742,7 @@ const translation: Record<string, string> = {
   Technique: '표현기법',
   'Decrease color count': '색 개수 줄이기',
   'Increase color count': '색 개수 늘리기',
+  Auto: '자동',
   'Color controls': '컬러',
   'New Color Count': '색 개수',
   'New One Color': '1색',
