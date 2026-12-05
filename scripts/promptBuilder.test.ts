@@ -368,6 +368,15 @@ test('NEW color controls keep palette, color count, intensity and value contrast
   assert.match(curatedMockup, /Palette: Cherry Red · Butter Yellow · Aura Indigo/);
   assert.match(curatedMockup, /dill green, and alpine oat/);
   assert.match(curatedMockup, /Choose the specified number of main hues from these five colors/);
+  const monotone = toggleOption(curated, 'New Color Intensity', 'monotone');
+  const monotoneMockup = makeMockupPrompt(catalog, monotone, {}, 'illustration');
+  assert.match(monotoneMockup, /Color Intensity: Monotone Colors — Use one hue family per image/);
+  assert.doesNotMatch(monotoneMockup, /Color Count:|specified number of main hues/);
+  assert.doesNotMatch(
+    makeImagePrompt(catalog, monotone, {}, 'illustration'),
+    /Color Count:|specified number of main hues/,
+  );
+
   assert.match(
     makeImagePrompt(catalog, curated, {}, 'illustration'),
     /Choose the specified number of main hues from these five colors/,

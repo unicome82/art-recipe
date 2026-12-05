@@ -14,6 +14,7 @@ import { useAfterFirstPaint } from '../../utils/useAfterFirstPaint';
 /** Number of 'Mockup subject example N' strings in each locale. */
 const subjectExampleCount = 8;
 import {
+  activeColorOption,
   builderCategories,
   colorCategories,
   colorCount,
@@ -427,7 +428,7 @@ export default function Builder(p: Props) {
                     {isNew && (
                       <section className="option-section">
                         <h3 className="option-heading">{t('Color controls')}</h3>
-                        {!grayscale && (
+                        {activeColorOption(p.selection, colorCount, selectedCount ?? '') && (
                           <div className="color-row">
                             <div
                               className="color-count"
@@ -467,7 +468,7 @@ export default function Builder(p: Props) {
                             ) && choiceRow(colorCount, undefined, false)}
                           </div>
                         )}
-                        <div className="color-row">
+                        <div className="color-row color-tone">
                           {!grayscale && choiceRow(colorIntensity, undefined, false)}
                           {choiceRow(contrast, undefined, false)}
                         </div>

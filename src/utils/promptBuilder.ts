@@ -143,6 +143,7 @@ export const colorCategories = [colorCount, colorIntensity, palette, contrast];
 export const isLegacyContrast = (id: string) => id === 'lowcontrast' || id === 'highcontrast';
 
 export function activeColorOption(selection: Selection, category: string, id: string) {
+  if (category === colorCount && selection[colorIntensity]?.includes('monotone')) return false;
   if (selection[palette]?.includes('grayscale') && [colorCount, colorIntensity].includes(category))
     return false;
   if (
@@ -155,7 +156,7 @@ export function activeColorOption(selection: Selection, category: string, id: st
 
 export const newOptionOrder: Record<string, string[]> = {
   [colorCount]: ['one', 'two', 'three', 'fourplus'],
-  [colorIntensity]: ['muted', 'natural', 'vivid'],
+  [colorIntensity]: ['pastel', 'natural', 'muted', 'vivid', 'rich', 'monotone'],
   [palette]: [
     'blue-wasabi-burgundy',
     'persimmon-jade-cream',
@@ -738,7 +739,12 @@ export function makeImagePrompt(
         isCustomOption(option)
           ? customLine(option)
           : option.category === palette
-            ? paletteLine(option, Boolean(selection[colorCount]?.length))
+            ? paletteLine(
+                option,
+                (selection[colorCount] ?? []).some((id) =>
+                  activeColorOption(selection, colorCount, id),
+                ),
+              )
             : optionLine(option),
       ),
     ...(hasSubject(fields) ? [] : [noSubjectLine]),

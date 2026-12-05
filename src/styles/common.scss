@@ -1605,6 +1605,9 @@ textarea,
 .color-row {
   @include flex-row($gap: 8px 16px);
   flex-wrap: wrap;
+  &.color-tone {
+    gap: 4px;
+  }
   & + & {
     margin-top: 8px;
   }

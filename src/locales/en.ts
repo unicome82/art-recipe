@@ -788,6 +788,14 @@ const translation: Record<string, string> = {
   'Help New Color Count fourplus':
     'Use at least four distinct hue families with clear dominant, supporting, and accent colors.',
   'New Color Intensity': 'Color Intensity',
+  'New Pastel Colors': 'Pastel Colors',
+  'Help New Color Intensity pastel': 'Use light, low-saturation hues with a gentle pastel finish.',
+  'New Rich Colors': 'Rich Colors',
+  'Help New Color Intensity rich':
+    'Use full-bodied, richly saturated hues with deep, layered color variations.',
+  'New Monotone Colors': 'Monotone Colors',
+  'Help New Color Intensity monotone':
+    'Use one hue family per image, with variations in lightness and saturation.',
   'New Muted Colors': 'Muted Colors',
   'Help New Color Intensity muted': 'Use low-saturation hues with understated chroma.',
   'New Natural Colors': 'Natural Colors',
