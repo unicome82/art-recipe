@@ -799,8 +799,6 @@ const translation: Record<string, string> = {
   'New Contrast': '대비',
   'New Low Contrast': '낮은 대비',
   'Help New Contrast low': '밝고 어두운 값의 차이를 줄여요.',
-  'New Medium Contrast': '보통 대비',
-  'Help New Contrast medium': '중간 밝기를 살리며 명암을 적당히 나눠요.',
   'New High Contrast': '높은 대비',
   'Help New Contrast high': '밝은 부분과 어두운 부분을 뚜렷하게 나눠요.',
   'New Illustration Style': '스타일',

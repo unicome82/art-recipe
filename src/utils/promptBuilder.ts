@@ -168,7 +168,7 @@ export const newOptionOrder: Record<string, string[]> = {
     'grayscale',
     ...legacyPalettes,
   ],
-  [contrast]: ['low', 'medium', 'high'],
+  [contrast]: ['low', 'high'],
   'New Illustration Style': [
     'contemporary',
     'cozy',

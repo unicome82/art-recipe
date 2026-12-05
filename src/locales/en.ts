@@ -840,8 +840,6 @@ const translation: Record<string, string> = {
   'New Contrast': 'Contrast',
   'New Low Contrast': 'Low Contrast',
   'Help New Contrast low': 'Keep light and dark values close for gentle separation.',
-  'New Medium Contrast': 'Medium Contrast',
-  'Help New Contrast medium': 'Separate light and dark values moderately with distinct midtones.',
   'New High Contrast': 'High Contrast',
   'Help New Contrast high': 'Set bright highlights against deep darks with crisp tonal separation.',
   'New Illustration Style': 'Style',
