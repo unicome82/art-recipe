@@ -54,23 +54,36 @@ export default function OptionChoices({
   const labels = options.filter((option) => selected.includes(option.id)).map(label);
   const list = (items: Choice[], chosen: string[], pick: (id: string) => void) => (
     <div className="option-list">
-      {items.map((option) => (
-        <button
-          className="option-choice"
-          key={option.id}
-          aria-pressed={chosen.includes(option.id)}
-          onClick={() => pick(option.id)}
-        >
-          {option.category === palette && !isCustomOption(option) && (
-            <span className="palette-swatch" data-palette={option.id} aria-hidden="true">
-              <span />
-              <span />
-              <span />
-            </span>
-          )}
-          {label(option)}
-        </button>
-      ))}
+      {items.map((option) => {
+        const name = label(option);
+        const swatch = option.category === palette && !isCustomOption(option);
+        return (
+          <button
+            className="option-choice"
+            key={option.id}
+            aria-label={swatch ? name : undefined}
+            aria-pressed={chosen.includes(option.id)}
+            onClick={() => pick(option.id)}
+          >
+            {swatch ? (
+              <>
+                <span className="palette-swatch" data-palette={option.id} aria-hidden="true">
+                  <span />
+                  <span />
+                  <span />
+                  <span />
+                  <span />
+                </span>
+                <span className="palette-label" aria-hidden="true">
+                  {name}
+                </span>
+              </>
+            ) : (
+              name
+            )}
+          </button>
+        );
+      })}
     </div>
   );
   const helpRows = (items: Choice[], category: string) =>

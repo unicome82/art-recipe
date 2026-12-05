@@ -138,6 +138,7 @@ export const colorCount = 'New Color Count';
 export const colorIntensity = 'New Color Intensity';
 export const palette = 'New Palette';
 export const contrast = 'New Contrast';
+export const legacyPalettes = ['warm', 'cool', 'earthy', 'jewel', 'neutral'];
 export const colorCategories = [colorCount, colorIntensity, palette, contrast];
 export const isLegacyContrast = (id: string) => id === 'lowcontrast' || id === 'highcontrast';
 
@@ -155,7 +156,18 @@ export function activeColorOption(selection: Selection, category: string, id: st
 export const newOptionOrder: Record<string, string[]> = {
   [colorCount]: ['one', 'two', 'three', 'fourplus'],
   [colorIntensity]: ['muted', 'natural', 'vivid'],
-  [palette]: ['warm', 'cool', 'earthy', 'jewel', 'neutral', 'grayscale'],
+  [palette]: [
+    'blue-wasabi-burgundy',
+    'persimmon-jade-cream',
+    'cobalt-orange-ivory',
+    'lavender-navy-mustard',
+    'aqua-pink-salmon',
+    'lilac-mint-butter',
+    'cherry-butter-indigo',
+    'desert-aqua-mocha',
+    'grayscale',
+    ...legacyPalettes,
+  ],
   [contrast]: ['low', 'medium', 'high'],
   'New Illustration Style': [
     'contemporary',
@@ -443,6 +455,14 @@ const optionLine = (o: Option) => {
   const cue = cueOf(o);
   return `${promptCategory(o.category)}: ${o.label}${cue ? ` — ${cue}` : ''}`;
 };
+const paletteLine = (option: Option, hasColorCount: boolean) => {
+  const line = optionLine(option).replace(/[.]?$/, '.');
+  if (option.id === 'grayscale' || isCustomOption(option) || legacyPalettes.includes(option.id))
+    return line;
+  return hasColorCount
+    ? `${line} Choose the specified number of main hues from these five colors.`
+    : `${line} Choose the main hues from these five colors.`;
+};
 // NEW categories print custom options in their own lines, not in the custom block.
 const inlineCustom = (category: string) =>
   category.startsWith(newPrefix) ||
@@ -594,6 +614,7 @@ export function makeMockupPrompt(
       : [];
   const colors = version === 'new' ? chosenOptions(colorCategories, catalog, selection) : [];
   const chosenPalette = colors.find((option) => option.category === palette);
+  const hasColorCount = colors.some((option) => option.category === colorCount);
   // Naming the medium keeps an illustration style such as Minimalism from turning into photos.
   const media = `${words[type].one}s`;
   // Optional options are listed only when chosen; color always asks for different colors per image.
@@ -660,7 +681,7 @@ export function makeMockupPrompt(
     mockupMood,
     ...colors.map((option) =>
       option === chosenPalette
-        ? `${optionLine(option)}. ${option.id === 'grayscale' ? 'Vary gray values across images.' : 'Vary color combinations and proportions within this palette across images.'}`
+        ? `${paletteLine(option, hasColorCount)} ${option.id === 'grayscale' ? 'Vary gray values across images.' : 'Vary color combinations and proportions within this palette across images.'}`
         : optionLine(option),
     ),
     ...(!chosenPalette &&
@@ -713,7 +734,13 @@ export function makeImagePrompt(
           // Composition shapes a whole gallery, not one standalone image.
           option.category !== composition && option.category !== textHierarchy,
       )
-      .map((option) => (isCustomOption(option) ? customLine(option) : optionLine(option))),
+      .map((option) =>
+        isCustomOption(option)
+          ? customLine(option)
+          : option.category === palette
+            ? paletteLine(option, Boolean(selection[colorCount]?.length))
+            : optionLine(option),
+      ),
     ...(hasSubject(fields) ? [] : [noSubjectLine]),
     ...(hasBackground(fields) ? [] : [noBackgroundLine]),
     ...selectedCustomOptions(catalog, selection)

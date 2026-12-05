@@ -1,4 +1,3 @@
-import { colorCategories } from '../../utils/promptBuilder';
 import {
   useEffect,
   useId,
@@ -20,7 +19,10 @@ import {
 import { optionLabelKey } from '../../utils/optionChoices';
 import Icon from '../Icon';
 import {
+  colorCategories,
   isCustomOption,
+  legacyPalettes,
+  palette,
   type BuilderVersion,
   type ImageType,
   type Option,
@@ -104,7 +106,9 @@ export default function BuilderSettings({
     ),
     ...customGroups,
   ]);
-  const available = [...catalog, ...settings.custom];
+  const available = [...catalog, ...settings.custom].filter(
+    (option) => option.category !== palette || !legacyPalettes.includes(option.id),
+  );
   const visible = new Set(visibleBuilderOptions(available, settings.hidden).map(optionKey));
 
   function addOption(event: FormEvent<HTMLFormElement>, category?: string) {

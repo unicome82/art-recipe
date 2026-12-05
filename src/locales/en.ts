@@ -772,6 +772,10 @@ const translation: Record<string, string> = {
     'The Builder was updated.\nOutdated options will be removed. Edit this prompt?',
   Format: 'Format',
   Technique: 'Technique',
+  'Decrease color count': 'Decrease color count',
+  'Increase color count': 'Increase color count',
+  '4 or more colors': '4 or more',
+  '{{count}} colors': '{{count}}',
   'Color controls': 'Color',
   'New Color Count': 'Color Count',
   'New One Color': 'One Color',
@@ -791,6 +795,30 @@ const translation: Record<string, string> = {
   'New Vivid Colors': 'Vivid Colors',
   'Help New Color Intensity vivid': 'Use distinctly saturated hues with strong chroma.',
   'New Palette': 'Palette',
+  'New Blue · Wasabi · Burgundy': 'Blue · Wasabi · Burgundy',
+  'Help New Palette blue-wasabi-burgundy':
+    'Build the palette around icy blue, wasabi yellow-green, and deep burgundy.',
+  'New Persimmon · Jade · Cream': 'Persimmon · Jade · Cream',
+  'Help New Palette persimmon-jade-cream':
+    'Build the palette around persimmon orange-red, muted jade green, and warm cream.',
+  'New Cobalt · Orange · Ivory': 'Cobalt · Orange · Ivory',
+  'Help New Palette cobalt-orange-ivory':
+    'Build the palette around cobalt blue, vivid orange, and warm ivory.',
+  'New Lavender · Navy · Mustard': 'Lavender · Navy · Mustard',
+  'Help New Palette lavender-navy-mustard':
+    'Build the palette around soft lavender, deep navy, and mustard yellow.',
+  'New Aqua · Hot Pink · Salmon': 'Aqua · Hot Pink · Salmon',
+  'Help New Palette aqua-pink-salmon':
+    'Build the palette around bright aqua, hot pink, and salmon coral.',
+  'New Lilac · Mint · Butter Yellow': 'Lilac · Mint · Butter Yellow',
+  'Help New Palette lilac-mint-butter':
+    'Build the palette around soft lilac, mint green, and butter yellow.',
+  'New Cherry Red · Butter Yellow · Aura Indigo': 'Cherry Red · Butter Yellow · Aura Indigo',
+  'Help New Palette cherry-butter-indigo':
+    'Build the palette around cherry red, butter yellow, and lavender-leaning aura indigo.',
+  'New Desert Orange · Aqua Blue · Mocha Brown': 'Desert Orange · Aqua Blue · Mocha Brown',
+  'Help New Palette desert-aqua-mocha':
+    'Build the palette around desert orange, aqua blue, and mocha brown.',
   'New Warm Palette': 'Warm Palette',
   'Help New Palette warm': 'Favor warm hues such as red, orange, and yellow.',
   'New Cool Palette': 'Cool Palette',

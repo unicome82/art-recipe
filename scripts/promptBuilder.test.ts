@@ -363,6 +363,15 @@ test('NEW color controls keep palette, color count, intensity and value contrast
   const warmMockup = makeMockupPrompt(catalog, warm, {}, 'illustration');
   assert.match(warmMockup, /Palette: Warm Palette — Favor warm hues/);
   assert.doesNotMatch(warmMockup, /Color: different colors/);
+  const curated = toggleOption(selection, 'New Palette', 'cherry-butter-indigo');
+  const curatedMockup = makeMockupPrompt(catalog, curated, {}, 'illustration');
+  assert.match(curatedMockup, /Palette: Cherry Red · Butter Yellow · Aura Indigo/);
+  assert.match(curatedMockup, /dill green, and alpine oat/);
+  assert.match(curatedMockup, /Choose the specified number of main hues from these five colors/);
+  assert.match(
+    makeImagePrompt(catalog, curated, {}, 'illustration'),
+    /Choose the specified number of main hues from these five colors/,
+  );
   const grayscale = toggleOption(warm, 'New Palette', 'grayscale');
   assert.equal(grayscale['New Color Count'], undefined);
   assert.equal(grayscale['New Color Intensity'], undefined);

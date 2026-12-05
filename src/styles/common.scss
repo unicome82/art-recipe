@@ -1602,18 +1602,47 @@ textarea,
     }
   }
 }
+.color-row {
+  @include flex-row($gap: 8px 16px);
+  flex-wrap: wrap;
+  & + & {
+    margin-top: 8px;
+  }
+  .option-choices {
+    margin-inline: 0;
+    & + .option-choices {
+      margin-top: 0;
+    }
+  }
+  .option-list {
+    padding-inline: 0;
+  }
+}
+.color-count {
+  @include flex-row($gap: 4px);
+  output {
+    min-width: 64px;
+    padding-inline: 4px;
+    color: $ink;
+    font-size: $button-font-size;
+    text-align: center;
+  }
+  .option-choice {
+    justify-content: center;
+    min-width: $option-control-height;
+  }
+  button:disabled {
+    opacity: 0.4;
+  }
+}
 .palette-swatch {
   display: inline-flex;
-  vertical-align: middle;
-  margin-inline-end: 4px;
   > span {
-    width: 12px;
-    height: 12px;
-    border: 1px solid $white;
+    width: 16px;
+    height: 16px;
     border-radius: 50%;
-    box-shadow: 0 0 0 1px $gray-200;
     & + span {
-      margin-inline-start: -4px;
+      margin-inline-start: -5px;
     }
   }
   @each $palette, $colors in $palette-swatches {
@@ -1626,7 +1655,31 @@ textarea,
     }
   }
 }
+.palette-label {
+  display: none;
+  position: absolute;
+  inset-block-start: calc(100% + 4px);
+  inset-inline-start: 0;
+  z-index: 1;
+  padding: 4px 8px;
+  border-radius: 4px;
+  background: $black;
+  color: $white;
+  pointer-events: none;
+}
 .option-choice {
+  &:has(.palette-label) {
+    position: relative;
+    &:focus-visible .palette-label {
+      display: block;
+    }
+    @media (hover: hover) {
+      &:hover .palette-label {
+        display: block;
+      }
+    }
+  }
+
   @include flex-row($gap: 3px, $display: inline-flex);
   flex-shrink: 0;
   height: $option-control-height;
