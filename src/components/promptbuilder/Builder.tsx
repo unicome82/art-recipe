@@ -428,50 +428,53 @@ export default function Builder(p: Props) {
                     {isNew && (
                       <section className="option-section">
                         <h3 className="option-heading">{t('Color controls')}</h3>
-                        {activeColorOption(p.selection, colorCount, selectedCount ?? '') && (
-                          <div className="color-row">
-                            <div
-                              className="color-count"
-                              role="group"
-                              aria-label={t('New Color Count')}
-                            >
-                              <button
-                                type="button"
-                                className="option-choice"
-                                aria-label={t('Decrease color count')}
-                                disabled={!selectedCount}
-                                onClick={() => changeCount(-1)}
-                              >
-                                −
-                              </button>
-                              <output aria-live="polite">
-                                {count?.id === 'fourplus'
-                                  ? t('4 or more colors')
-                                  : count
-                                    ? t('{{count}} colors', {
-                                        count: optionOrder[colorCount].indexOf(count.id) + 1,
-                                      })
-                                    : t('None selected')}
-                              </output>
-                              <button
-                                type="button"
-                                className="option-choice"
-                                aria-label={t('Increase color count')}
-                                disabled={!nextCount}
-                                onClick={() => changeCount(1)}
-                              >
-                                +
-                              </button>
-                            </div>
-                            {p.visibleCatalog.some(
-                              (option) => option.category === colorCount && isCustomOption(option),
-                            ) && choiceRow(colorCount, undefined, false)}
-                          </div>
-                        )}
                         <div className="color-row color-tone">
-                          {!grayscale && choiceRow(colorIntensity, undefined, false)}
+                          {activeColorOption(p.selection, colorCount, selectedCount ?? '') && (
+                            <>
+                              <div
+                                className="color-count"
+                                role="group"
+                                aria-label={t('New Color Count')}
+                              >
+                                <button
+                                  type="button"
+                                  className="option-choice"
+                                  aria-label={t('Decrease color count')}
+                                  disabled={!selectedCount}
+                                  onClick={() => changeCount(-1)}
+                                >
+                                  <Icon name="remove" size="16" />
+                                </button>
+                                <output aria-live="polite">
+                                  {count?.id === 'fourplus'
+                                    ? '4+'
+                                    : count
+                                      ? optionOrder[colorCount].indexOf(count.id) + 1
+                                      : 0}
+                                </output>
+                                <button
+                                  type="button"
+                                  className="option-choice"
+                                  aria-label={t('Increase color count')}
+                                  disabled={!nextCount}
+                                  onClick={() => changeCount(1)}
+                                >
+                                  <Icon name="add" size="16" />
+                                </button>
+                              </div>
+                              {p.visibleCatalog.some(
+                                (option) =>
+                                  option.category === colorCount && isCustomOption(option),
+                              ) && choiceRow(colorCount, undefined, false)}
+                            </>
+                          )}
                           {choiceRow(contrast, undefined, false)}
                         </div>
+                        {!grayscale && (
+                          <div className="color-row">
+                            {choiceRow(colorIntensity, undefined, false)}
+                          </div>
+                        )}
                         <div className="color-row">{choiceRow(palette, undefined, false)}</div>
                       </section>
                     )}

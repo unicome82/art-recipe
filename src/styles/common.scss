@@ -1624,7 +1624,7 @@ textarea,
 .color-count {
   @include flex-row($gap: 4px);
   output {
-    min-width: 64px;
+    min-width: 24px;
     padding-inline: 4px;
     color: $ink;
     font-size: $button-font-size;

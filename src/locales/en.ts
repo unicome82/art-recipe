@@ -774,8 +774,6 @@ const translation: Record<string, string> = {
   Technique: 'Technique',
   'Decrease color count': 'Decrease color count',
   'Increase color count': 'Increase color count',
-  '4 or more colors': '4 or more',
-  '{{count}} colors': '{{count}}',
   'Color controls': 'Color',
   'New Color Count': 'Color Count',
   'New One Color': 'One Color',

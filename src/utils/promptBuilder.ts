@@ -143,7 +143,6 @@ export const colorCategories = [colorCount, colorIntensity, palette, contrast];
 export const isLegacyContrast = (id: string) => id === 'lowcontrast' || id === 'highcontrast';
 
 export function activeColorOption(selection: Selection, category: string, id: string) {
-  if (category === colorCount && selection[colorIntensity]?.includes('monotone')) return false;
   if (selection[palette]?.includes('grayscale') && [colorCount, colorIntensity].includes(category))
     return false;
   if (
@@ -456,10 +455,19 @@ const optionLine = (o: Option) => {
   const cue = cueOf(o);
   return `${promptCategory(o.category)}: ${o.label}${cue ? ` — ${cue}` : ''}`;
 };
-const paletteLine = (option: Option, hasColorCount: boolean) => {
+const isMonotone = (selection: Selection) => selection[colorIntensity]?.includes('monotone');
+const colorCountLine = (option: Option, selection: Selection) => {
+  if (!isMonotone(selection) || isCustomOption(option)) return optionLine(option);
+  const count = newOptionOrder[colorCount].indexOf(option.id) + 1;
+  const amount = count === 4 ? 'at least 4' : `exactly ${count}`;
+  return `Color Count: Use ${amount} distinct ${count === 1 ? 'tone' : 'tones'} within the single hue family.`;
+};
+const paletteLine = (option: Option, selection: Selection, hasColorCount: boolean) => {
   const line = optionLine(option).replace(/[.]?$/, '.');
   if (option.id === 'grayscale' || isCustomOption(option) || legacyPalettes.includes(option.id))
     return line;
+  if (isMonotone(selection))
+    return `${line} Choose one hue from these five colors and use it as the base for the tones.`;
   return hasColorCount
     ? `${line} Choose the specified number of main hues from these five colors.`
     : `${line} Choose the main hues from these five colors.`;
@@ -682,8 +690,10 @@ export function makeMockupPrompt(
     mockupMood,
     ...colors.map((option) =>
       option === chosenPalette
-        ? `${paletteLine(option, hasColorCount)} ${option.id === 'grayscale' ? 'Vary gray values across images.' : 'Vary color combinations and proportions within this palette across images.'}`
-        : optionLine(option),
+        ? `${paletteLine(option, selection, hasColorCount)} ${option.id === 'grayscale' ? 'Vary gray values across images.' : 'Vary color combinations and proportions within this palette across images.'}`
+        : option.category === colorCount
+          ? colorCountLine(option, selection)
+          : optionLine(option),
     ),
     ...(!chosenPalette &&
     !custom.some(
@@ -741,11 +751,14 @@ export function makeImagePrompt(
           : option.category === palette
             ? paletteLine(
                 option,
+                selection,
                 (selection[colorCount] ?? []).some((id) =>
                   activeColorOption(selection, colorCount, id),
                 ),
               )
-            : optionLine(option),
+            : option.category === colorCount
+              ? colorCountLine(option, selection)
+              : optionLine(option),
       ),
     ...(hasSubject(fields) ? [] : [noSubjectLine]),
     ...(hasBackground(fields) ? [] : [noBackgroundLine]),

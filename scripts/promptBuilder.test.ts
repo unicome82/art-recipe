@@ -371,10 +371,14 @@ test('NEW color controls keep palette, color count, intensity and value contrast
   const monotone = toggleOption(curated, 'New Color Intensity', 'monotone');
   const monotoneMockup = makeMockupPrompt(catalog, monotone, {}, 'illustration');
   assert.match(monotoneMockup, /Color Intensity: Monotone Colors — Use one hue family per image/);
-  assert.doesNotMatch(monotoneMockup, /Color Count:|specified number of main hues/);
-  assert.doesNotMatch(
+  assert.match(
+    monotoneMockup,
+    /Color Count: Use at least 4 distinct tones within the single hue family/,
+  );
+  assert.match(monotoneMockup, /Choose one hue from these five colors/);
+  assert.match(
     makeImagePrompt(catalog, monotone, {}, 'illustration'),
-    /Color Count:|specified number of main hues/,
+    /Color Count: Use at least 4 distinct tones within the single hue family/,
   );
 
   assert.match(
