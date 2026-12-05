@@ -39,7 +39,7 @@ export default function SelectedOptions({
   const { t } = useTranslation(undefined, english ? { lng: 'en' } : undefined);
   const subjectOn = hasSubject(fields);
   const backgroundOn = hasBackground(fields);
-  // A subject or background switched off hides its choices and shows one fixed chip instead.
+  // Disabled subject and background choices are hidden in every summary.
   const options = selectedBuilderOptions(catalog, selection, photo, design, !mockup).filter(
     (option) =>
       (subjectOn || !['Depiction', composition].includes(option.category)) &&
@@ -74,10 +74,6 @@ export default function SelectedOptions({
     ...(isTypographyEnabled(fields)
       ? [{ key: 'typography', title: t('Typography'), label: t('Typography') }]
       : []),
-    ...(subjectOn ? [] : [{ key: 'no-subject', title: t('Depiction'), label: t('No subject') }]),
-    ...(backgroundOn
-      ? []
-      : [{ key: 'no-background', title: t('Background'), label: t('No background') }]),
     ...(mockup && depiction && subjectOn
       ? [
           {
@@ -107,9 +103,16 @@ export default function SelectedOptions({
       </div>
     );
   }
+  // The editable Builder summary also shows which sections are switched off.
+  const inactiveOptions = [
+    ...(!subjectOn ? [{ key: 'no-subject', title: t('Depiction'), label: t('No subject') }] : []),
+    ...(!backgroundOn
+      ? [{ key: 'no-background', title: t('Background'), label: t('No background') }]
+      : []),
+  ];
   return (
     <div className="selected-options" role="group" aria-label={t('Selected options')}>
-      {fixedOptions.map((option) => (
+      {[...fixedOptions, ...inactiveOptions].map((option) => (
         <span className="selected-option fixed-option" key={option.key} title={option.title}>
           {option.label}
         </span>
