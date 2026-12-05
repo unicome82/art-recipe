@@ -463,12 +463,19 @@ const colorCountLine = (option: Option, selection: Selection) => {
   const amount = count === 4 ? 'at least 4' : `exactly ${count}`;
   return `Color Count: Use ${amount} distinct ${count === 1 ? 'tone' : 'tones'} within the single hue family.`;
 };
-const paletteLine = (option: Option, selection: Selection, hasColorCount: boolean) => {
+const paletteLine = (
+  option: Option,
+  selection: Selection,
+  hasColorCount: boolean,
+  mockup = false,
+) => {
   const line = optionLine(option).replace(/[.]?$/, '.');
   if (option.id === 'grayscale' || isCustomOption(option) || legacyPalettes.includes(option.id))
     return line;
   if (isMonotone(selection))
     return `${line} Choose one hue from these five colors and use it as the base for the tones.`;
+  if (hasColorCount && mockup)
+    return `${line} For each image, select the specified number of main hues exclusively from these five palette colors.`;
   return hasColorCount
     ? `${line} Choose the specified number of main hues from these five colors.`
     : `${line} Choose the main hues from these five colors.`;
@@ -703,7 +710,7 @@ export function makeMockupPrompt(
     mockupMood,
     ...colors.map((option) =>
       option === chosenPalette
-        ? `${paletteLine(option, selection, hasColorCount)} ${option.id === 'grayscale' ? 'Vary gray values across images.' : 'Vary color combinations and proportions within this palette across images.'}`
+        ? `${paletteLine(option, selection, hasColorCount, true)} ${option.id === 'grayscale' ? 'Vary gray values across images.' : 'Vary color combinations and proportions within this palette across images.'}`
         : option.category === colorCount
           ? colorCountLine(option, selection)
           : optionLine(option),
