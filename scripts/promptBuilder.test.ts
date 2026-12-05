@@ -565,9 +565,9 @@ test('the NEW Builder splits each type into style, technique and, for designs, f
   // NEW Builder settings list its own categories, and custom options print their prompt inline.
   const { settingsCategories, readCustomOptions } = await import('../src/utils/builderOptions.ts');
   assert.deepEqual(settingsCategories('photo', 'new'), [
-    'Composition',
     'Depiction',
     'Background',
+    'Composition',
     'New Photo Style',
     'New Photo Technique',
     'Color',

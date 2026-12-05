@@ -117,10 +117,10 @@ export const compositionOrder = [
   'mix',
   'closeup',
   'wide',
-  'story',
-  'moodboard',
   'objects',
   'figures',
+  'story',
+  'moodboard',
 ];
 // How much text each image carries, from a small caption to many text blocks; shown with Typography.
 export const textHierarchy = 'Text Hierarchy';

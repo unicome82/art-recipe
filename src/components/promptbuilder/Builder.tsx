@@ -330,8 +330,6 @@ export default function Builder(p: Props) {
                     onChange={(e) => p.setFields({ ...p.fields, Subject: e.target.value })}
                   />
                 </section>
-                {/* With the subject switched off the gallery is abstract, so composition hides. */}
-                {ready && categories.includes(composition) && subjectOn && choices(composition)}
                 {typeTabs(p.type, p.setType)}
                 {/* The NEW Builder sets the subject and background first, then the look. */}
                 {ready && p.version === 'old' && lead.map((category) => choices(category))}
@@ -380,6 +378,8 @@ export default function Builder(p: Props) {
                           'Background note placeholder',
                         )}
                     </section>
+                    {/* With the subject switched off the gallery is abstract, so composition hides. */}
+                    {categories.includes(composition) && subjectOn && choices(composition)}
                     {p.version === 'new' && lead.map((category) => choices(category))}
                     {rest.map((category) => choices(category))}
                     {/* Typography only adds an optional text; each image picks its own typeface. */}
