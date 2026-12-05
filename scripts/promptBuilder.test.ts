@@ -576,6 +576,32 @@ test('custom names and multiline prompts survive saving and prompt generation', 
   }
 });
 
+test('NEW typography reserves image headlines for the Headline option', () => {
+  const selection = { 'New Photo Style': ['editorial'] };
+  const fields = { 'Typography Enabled': 'true' };
+  const supportingOnly =
+    /Text Placement: Use small supporting text only .*Omit image headlines and titles\./;
+
+  const mockup = makeMockupPrompt(catalog, selection, fields, 'photo');
+  assert.match(mockup, supportingOnly);
+  assert.match(mockup, /^The header shows .*Editorial · Balanced Detail$/m);
+  assert.match(mockup, /Choose suitable wording for the supporting text/);
+  assert.match(
+    makeImagePrompt(
+      catalog,
+      { ...selection, 'Text Hierarchy': ['sub'] },
+      { ...fields, Text: 'Caption' },
+      'photo',
+    ),
+    supportingOnly,
+  );
+  assert.doesNotMatch(
+    makeMockupPrompt(catalog, { ...selection, 'Text Hierarchy': ['headline'] }, fields, 'photo'),
+    supportingOnly,
+  );
+  assert.doesNotMatch(makeMockupPrompt(catalog, selection, {}, 'photo'), supportingOnly);
+});
+
 test('the NEW Builder splits each type into style, technique and, for designs, format', async () => {
   const { composeNewCatalog, selectionVersion, leadCategory } = await import(
     '../src/utils/promptBuilder.ts'

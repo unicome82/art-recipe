@@ -551,7 +551,10 @@ function typographyLines(
   mockup: boolean,
 ) {
   if (!isTypographyEnabled(fields)) return [];
-  const hierarchy = textLevels(catalog, selection).map(cueOf).join('; ');
+  const levels = textLevels(catalog, selection);
+  const hierarchy = levels.map(cueOf).join('; ');
+  const supportingTextOnly =
+    selectionVersion(selection) === 'new' && !levels.some((option) => option.id === 'headline');
   const labels = (category: string, order: string[]) =>
     catalog
       .filter((o) => o.category === category)
@@ -565,9 +568,16 @@ function typographyLines(
   return [
     `Typography: ${mockup ? 'a different typeface and lettering style for each image' : 'one typeface and lettering style'}, picked at random from ${faces}, in a ${weights} weight`,
     ...(hierarchy ? [`Text Hierarchy: ${hierarchy}`] : []),
+    ...(supportingTextOnly
+      ? [
+          `Text Placement: Use small supporting text only within ${target}. Omit image headlines and titles.`,
+        ]
+      : []),
     fields.Text?.trim()
       ? `Text: ${fields.Text}`
-      : `Text: Not specified. Choose suitable wording freely to complement ${target}.`,
+      : supportingTextOnly
+        ? `Text: Choose suitable wording for the supporting text in ${target}.`
+        : `Text: Not specified. Choose suitable wording freely to complement ${target}.`,
   ];
 }
 // One theme runs through the gallery; each image takes its own angle on it.
