@@ -347,6 +347,47 @@ test('saved mockups keep only offered categories and migrate removed styles', ()
   });
 });
 
+test('NEW color controls keep palette, color count, intensity and value contrast independent', () => {
+  const selection = {
+    'New Illustration Style': [],
+    'New Color Count': ['fourplus'],
+    'New Color Intensity': ['vivid'],
+    'New Contrast': ['high'],
+  };
+  const mockup = makeMockupPrompt(catalog, selection, {}, 'illustration');
+  assert.match(mockup, /Color Count: Four or More Colors — Use at least four/);
+  assert.match(mockup, /Color Intensity: Vivid Colors — Use distinctly saturated hues/);
+  assert.match(mockup, /Contrast: High Contrast — Set bright highlights/);
+  assert.match(mockup, /Color: different colors for each image/);
+  const warm = toggleOption(selection, 'New Palette', 'warm');
+  const warmMockup = makeMockupPrompt(catalog, warm, {}, 'illustration');
+  assert.match(warmMockup, /Palette: Warm Palette — Favor warm hues/);
+  assert.doesNotMatch(warmMockup, /Color: different colors/);
+  const grayscale = toggleOption(warm, 'New Palette', 'grayscale');
+  assert.equal(grayscale['New Color Count'], undefined);
+  assert.equal(grayscale['New Color Intensity'], undefined);
+  assert.match(makeImagePrompt(catalog, grayscale, {}, 'illustration'), /Palette: Grayscale/);
+  const legacy = { 'New Illustration Style': [], Color: ['pastel'], Tone: ['lowcontrast'] };
+  assert.match(makeMockupPrompt(catalog, legacy, {}, 'illustration'), /Color: Pastel/);
+  assert.equal(toggleOption(legacy, 'New Contrast', 'high').Tone, undefined);
+});
+
+test('NEW Absurdist prompts use the Cue for the selected image type', () => {
+  const illustration = makeMockupPrompt(
+    catalog,
+    { 'New Illustration Style': ['absurdist'] },
+    {},
+    'illustration',
+  );
+  const photo = makeMockupPrompt(catalog, { 'New Photo Style': ['absurdist'] }, {}, 'photo');
+
+  assert.match(
+    illustration,
+    /All illustrations share one style: Absurdist — .*deadpan visual jokes/,
+  );
+  assert.match(photo, /All photographs share one style: Absurdist — .*deadpan staging/);
+});
+
 test('every option has a short positive Cue and curated orders list exactly the catalog IDs', () => {
   for (const option of catalog) {
     assert.ok(option.cue, option.path);
@@ -457,6 +498,10 @@ test('the NEW Builder splits each type into style, technique and, for designs, f
     'New Photo Style',
     'New Photo Technique',
     'Composition',
+    'New Color Count',
+    'New Color Intensity',
+    'New Palette',
+    'New Contrast',
     'Color',
     'Tone',
     'Text Hierarchy',
@@ -570,7 +615,10 @@ test('the NEW Builder splits each type into style, technique and, for designs, f
     'Composition',
     'New Photo Style',
     'New Photo Technique',
-    'Color',
+    'New Color Count',
+    'New Color Intensity',
+    'New Palette',
+    'New Contrast',
     'Tone',
     'Text Hierarchy',
   ]);

@@ -34,10 +34,7 @@ export function settingsCategories(type: ImageType, version: BuilderVersion = 'o
       'Depiction',
       'Background',
       'Composition',
-      ...categories.filter((category) => category.startsWith('New ')),
-      'Color',
-      'Tone',
-      'Text Hierarchy',
+      ...categories.filter((category) => category !== 'Composition' && category !== 'Color'),
     ];
   categories.splice(categories.indexOf('Depth'), 0, ...detailCategories);
   return categories;

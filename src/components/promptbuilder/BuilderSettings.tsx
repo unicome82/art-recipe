@@ -1,3 +1,4 @@
+import { colorCategories } from '../../utils/promptBuilder';
 import {
   useEffect,
   useId,
@@ -95,7 +96,7 @@ export default function BuilderSettings({
           t(
             ['Illustration Style', 'Photo Style'].includes(category)
               ? 'Style'
-              : category.startsWith('New ')
+              : category.startsWith('New ') && !colorCategories.includes(category)
                 ? (category.split(' ').at(-1) ?? category)
                 : category,
           ),

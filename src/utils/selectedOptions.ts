@@ -1,4 +1,5 @@
 import {
+  activeColorOption,
   builderCategories,
   imageCategories,
   selectionVersion,
@@ -20,7 +21,12 @@ export function selectedBuilderOptions(
   ]);
   return [...categories].flatMap((category) =>
     (selection[category] ?? []).flatMap((id) =>
-      catalog.filter((option) => option.category === category && option.id === id),
+      catalog.filter(
+        (option) =>
+          option.category === category &&
+          option.id === id &&
+          activeColorOption(selection, category, id),
+      ),
     ),
   );
 }

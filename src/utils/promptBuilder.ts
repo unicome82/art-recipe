@@ -134,7 +134,29 @@ export const detailCategories = ['Depiction', 'Background'];
 // The NEW Builder splits each type into format, style and technique; its category names
 // carry a prefix so they never mix with the OLD Builder's categories of the same name.
 export const newPrefix = 'New ';
+export const colorCount = 'New Color Count';
+export const colorIntensity = 'New Color Intensity';
+export const palette = 'New Palette';
+export const contrast = 'New Contrast';
+export const colorCategories = [colorCount, colorIntensity, palette, contrast];
+export const isLegacyContrast = (id: string) => id === 'lowcontrast' || id === 'highcontrast';
+
+export function activeColorOption(selection: Selection, category: string, id: string) {
+  if (selection[palette]?.includes('grayscale') && [colorCount, colorIntensity].includes(category))
+    return false;
+  if (
+    category === 'Color' &&
+    [colorCount, colorIntensity, palette].some((key) => selection[key]?.length)
+  )
+    return false;
+  return !(category === 'Tone' && isLegacyContrast(id) && selection[contrast]?.length);
+}
+
 export const newOptionOrder: Record<string, string[]> = {
+  [colorCount]: ['one', 'two', 'three', 'fourplus'],
+  [colorIntensity]: ['muted', 'natural', 'vivid'],
+  [palette]: ['warm', 'cool', 'earthy', 'jewel', 'neutral', 'grayscale'],
+  [contrast]: ['low', 'medium', 'high'],
   'New Illustration Style': [
     'contemporary',
     'cozy',
@@ -146,6 +168,7 @@ export const newOptionOrder: Record<string, string[]> = {
     'midcentury',
     'retro70s',
     'surreal',
+    'absurdist',
     'naivefolk',
     'editorial',
   ],
@@ -179,6 +202,7 @@ export const newOptionOrder: Record<string, string[]> = {
     'fineart',
     'commercial',
     'surreal',
+    'absurdist',
   ],
   'New Photo Technique': [
     '35mmfilm',
@@ -351,6 +375,7 @@ export function builderCategories(
       ...(design ? [`${type} Format`] : []),
       `${type} Technique`,
       composition,
+      ...colorCategories,
       'Color',
       'Tone',
       textHierarchy,
@@ -383,11 +408,20 @@ export function toggleOption(selection: Selection, category: string, id: string)
       ...selection,
       [category]: current.includes(id) ? current.filter((v) => v !== id) : [...current, id],
     };
-  return {
+  const next = {
     ...selection,
     [category]:
       !isRequired(category, selectionVersion(selection)) && current.includes(id) ? [] : [id],
   };
+  if (next[category].length && [colorCount, colorIntensity, palette].includes(category))
+    delete next.Color;
+  if (category === palette && next[palette].includes('grayscale')) {
+    delete next[colorCount];
+    delete next[colorIntensity];
+  }
+  if (category === contrast && next[contrast].length && next.Tone?.some(isLegacyContrast))
+    delete next.Tone;
+  return next;
 }
 // The prompt drops the type from technique categories.
 const promptNames: Record<string, string> = {
@@ -396,7 +430,7 @@ const promptNames: Record<string, string> = {
 };
 // NEW categories print as Format, Style or Technique.
 const promptCategory = (category: string) =>
-  promptNames[category] ?? category.replace(/^New (Illustration|Photo|Design) /, '');
+  promptNames[category] ?? category.replace(/^New (?:(?:Illustration|Photo|Design) )?/, '');
 // Option lines after Color: tone first, then the photo technique or graphic treatment.
 const mockupLineOrder = ['Tone', 'Photo Technique', 'Design Graphic'];
 // Each option prints its label plus the MD's one-line cue so the model gets the decisive rule.
@@ -425,7 +459,9 @@ function selectedCustomOptions(catalog: Option[], selection: Selection) {
 function chosenOptions(categories: string[], catalog: Option[], selection: Selection): Option[] {
   return categories.flatMap((category) =>
     (selection[category] ?? []).flatMap((id) =>
-      catalog.filter((o) => o.category === category && o.id === id),
+      catalog.filter(
+        (o) => o.category === category && o.id === id && activeColorOption(selection, category, id),
+      ),
     ),
   );
 }
@@ -547,12 +583,17 @@ export function makeMockupPrompt(
     version === 'new'
       ? chosenOptions(
           builderCategories(photo, design, version).filter(
-            (category) => category.startsWith(newPrefix) && category !== styleCategory,
+            (category) =>
+              category.startsWith(newPrefix) &&
+              category !== styleCategory &&
+              !colorCategories.includes(category),
           ),
           catalog,
           selection,
         )
       : [];
+  const colors = version === 'new' ? chosenOptions(colorCategories, catalog, selection) : [];
+  const chosenPalette = colors.find((option) => option.category === palette);
   // Naming the medium keeps an illustration style such as Minimalism from turning into photos.
   const media = `${words[type].one}s`;
   // Optional options are listed only when chosen; color always asks for different colors per image.
@@ -597,6 +638,7 @@ export function makeMockupPrompt(
   const headerText = [
     style,
     ...axis.map((o) => o.label),
+    ...colors.map((o) => o.label),
     ...extras.map((o) => o.label),
     depiction ? `${depiction.label} Detail` : !subjectOn && 'No Subject',
     backdrop ? `${backdrop.label} Background` : !backgroundOn && 'Plain Background',
@@ -616,7 +658,16 @@ export function makeMockupPrompt(
       : `All ${media} share one consistent style.`,
     ...axis.map(optionLine),
     mockupMood,
-    ...(!custom.some((option) => option.category === 'Color')
+    ...colors.map((option) =>
+      option === chosenPalette
+        ? `${optionLine(option)}. ${option.id === 'grayscale' ? 'Vary gray values across images.' : 'Vary color combinations and proportions within this palette across images.'}`
+        : optionLine(option),
+    ),
+    ...(!chosenPalette &&
+    !custom.some(
+      (option) =>
+        option.category === 'Color' && activeColorOption(selection, option.category, option.id),
+    )
       ? [colorLine(extras.find((o) => o.category === 'Color'))]
       : []),
     ...extras
@@ -630,7 +681,9 @@ export function makeMockupPrompt(
     // Subject and background detail are set apart so each reaches its own part of the image.
     ...(!subjectOn ? [noSubjectLine] : detail ? [`Subject Detail: ${detail}`] : []),
     ...(depth?.cue ? [`Depth: ${depth.cue}`] : []),
-    ...custom.filter((o) => !inlineCustom(o.category)).map(customLine),
+    ...custom
+      .filter((o) => !inlineCustom(o.category) && activeColorOption(selection, o.category, o.id))
+      .map(customLine),
     // The mockup site already has a white background, so the line names the images' background.
     ...(!backgroundOn ? [noBackgroundLine] : background ? [`Image Background: ${background}`] : []),
     ...typographyLines(catalog, selection, fields, true),

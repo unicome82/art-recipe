@@ -15,6 +15,11 @@ import { useAfterFirstPaint } from '../../utils/useAfterFirstPaint';
 const subjectExampleCount = 8;
 import {
   builderCategories,
+  colorCategories,
+  colorCount,
+  colorIntensity,
+  palette,
+  isLegacyContrast,
   depictionDefault,
   composition,
   textHierarchy,
@@ -58,11 +63,13 @@ interface Props {
 }
 // Option section titles; NEW categories drop the prefix and type, as in "Format".
 const sectionTitle = (category: string) =>
-  category.startsWith('New ')
-    ? (category.split(' ').at(-1) ?? category)
-    : ['Illustration Style', 'Photo Style'].includes(category)
-      ? 'Style'
-      : category;
+  colorCategories.includes(category)
+    ? category
+    : category.startsWith('New ')
+      ? (category.split(' ').at(-1) ?? category)
+      : ['Illustration Style', 'Photo Style'].includes(category)
+        ? 'Style'
+        : category;
 export default function Builder(p: Props) {
   const { t } = useTranslation();
   // Each opening suggests one of the gallery theme examples at random.
@@ -154,7 +161,9 @@ export default function Builder(p: Props) {
   // The subject is shared by every type and sits above the type tabs; lead styles follow the tabs.
   const categories = builderCategories(p.photo, design, p.version);
   const leadCategories = [
-    ...categories.filter((category) => category.startsWith('New ')),
+    ...categories.filter(
+      (category) => category.startsWith('New ') && !colorCategories.includes(category),
+    ),
     'Illustration Style',
     'Photo Style',
     'Photo Technique',
@@ -168,6 +177,7 @@ export default function Builder(p: Props) {
     (category) =>
       !leadCategories.includes(category) && category !== composition && category !== textHierarchy,
   );
+  const grayscale = p.selection[palette]?.includes('grayscale');
   const typography = isTypographyEnabled(p.fields);
   const subjectOn = hasSubject(p.fields);
   const backgroundOn = hasBackground(p.fields);
@@ -213,7 +223,16 @@ export default function Builder(p: Props) {
         title={groupLabel ?? sectionTitle(category)}
         customTitle={Boolean(groupLabel)}
         options={p.visibleCatalog
-          .filter((o) => o.category === category)
+          .filter(
+            (o) =>
+              o.category === category &&
+              !(
+                isNew &&
+                category === 'Tone' &&
+                isLegacyContrast(o.id) &&
+                !p.selection.Tone?.includes(o.id)
+              ),
+          )
           .map((o) =>
             isCustomOption(o) ? o : { id: o.id, label: o.label.replace(' Modern', ''), category },
           )}
@@ -381,7 +400,14 @@ export default function Builder(p: Props) {
                     {/* With the subject switched off the gallery is abstract, so composition hides. */}
                     {categories.includes(composition) && subjectOn && choices(composition)}
                     {p.version === 'new' && lead.map((category) => choices(category))}
-                    {rest.map((category) => choices(category))}
+                    {rest
+                      .filter(
+                        (category) =>
+                          !isNew ||
+                          (category !== 'Color' &&
+                            !(grayscale && [colorCount, colorIntensity].includes(category))),
+                      )
+                      .map((category) => choices(category))}
                     {/* Typography only adds an optional text; each image picks its own typeface. */}
                     {/* The NEW Builder adds an optional text hierarchy row above the text. */}
                     <section className="option-section">
