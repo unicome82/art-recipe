@@ -1,5 +1,5 @@
-## Figures
+## Subjects
 
 - **Category:** Composition
 - **Style ID:** `figures`
-- **Cue:** Each image shows a different figure or pose from that theme
+- **Cue:** Each image highlights a different subject from that theme or presents the same subject in a different way

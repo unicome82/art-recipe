@@ -1049,8 +1049,9 @@ const translation: Record<string, string> = {
   'Help Composition moodboard': 'Scenes, objects, textures and color details, like a moodboard.',
   Objects: 'Objects',
   'Help Composition objects': 'A different symbolic object of the theme in each image.',
-  Figures: 'Figures',
-  'Help Composition figures': 'A different figure or pose of the theme in each image.',
+  Subjects: 'Subjects',
+  'Help Composition figures':
+    'A different subject from the theme, or a different way of showing it, in each image.',
   'Text Hierarchy': 'Text Hierarchy',
   Headline: 'Headline',
   'Subtext 1–2': 'Subtext 1–2',

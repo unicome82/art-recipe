@@ -347,6 +347,21 @@ test('saved mockups keep only offered categories and migrate removed styles', ()
   });
 });
 
+test('the existing Subjects composition selection works with non-person themes', () => {
+  const prompt = makeMockupPrompt(
+    catalog,
+    { 'New Illustration Style': [], Composition: ['figures'] },
+    { Subject: 'Ceramic tableware' },
+    'illustration',
+  );
+
+  assert.match(prompt, /^The header shows .*Subjects$/m);
+  assert.match(
+    prompt,
+    /All images explore the same theme: Ceramic tableware\. Each image highlights a different subject from that theme or presents the same subject in a different way/,
+  );
+});
+
 test('NEW mockups add type-specific people guidance after subject detail', () => {
   const illustration = { 'New Illustration Style': [] };
   const photo = { 'New Photo Style': [] };

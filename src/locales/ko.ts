@@ -997,8 +997,9 @@ const translation: Record<string, string> = {
   'Help Composition moodboard': '장면·오브젝트·질감·색 디테일을 무드보드처럼.',
   Objects: '오브젝트',
   'Help Composition objects': '이미지마다 테마의 다른 상징적 오브젝트.',
-  Figures: '인물',
-  'Help Composition figures': '이미지마다 테마의 다른 인물이나 포즈.',
+  Subjects: '피사체',
+  'Help Composition figures':
+    '컷마다 주제에 맞는 다른 피사체를 보여주거나 같은 피사체를 다르게 표현해요.',
   'Text Hierarchy': '텍스트 위계',
   Headline: '제목',
   'Subtext 1–2': '서브 1~2',
