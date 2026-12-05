@@ -756,7 +756,7 @@ const translation: Record<string, string> = {
   'New Botanical': '보태니컬',
   'New Mid-century': '미드센추리',
   'New Retro': '레트로',
-  'New Dreamy Surreal': '몽환 초현실',
+  'New Dreamy Surreal': '초현실',
   'New Folk': '포크',
   'New Editorial': '에디토리얼',
   'New Flat Vector': '플랫',
