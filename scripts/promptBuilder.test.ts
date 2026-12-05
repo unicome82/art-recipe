@@ -347,6 +347,28 @@ test('saved mockups keep only offered categories and migrate removed styles', ()
   });
 });
 
+test('NEW mockups add type-specific people guidance after subject detail', () => {
+  const illustration = { 'New Illustration Style': [] };
+  const photo = { 'New Photo Style': [] };
+  assert.match(
+    makeMockupPrompt(catalog, illustration, {}, 'illustration'),
+    /^Subject Detail: .*\nWhen people appear, give each person distinct facial features/m,
+  );
+  assert.match(
+    makeMockupPrompt(catalog, photo, {}, 'photo'),
+    /^Subject Detail: .*\nWhen people appear, retain natural skin texture/m,
+  );
+  assert.doesNotMatch(
+    makeMockupPrompt(catalog, photo, { 'No Subject': 'true' }, 'photo'),
+    /When people appear/,
+  );
+  assert.doesNotMatch(
+    makeMockupPrompt(catalog, { 'New Design Style': [] }, {}, 'design'),
+    /When people appear/,
+  );
+  assert.doesNotMatch(makeMockupPrompt(catalog, {}, {}, 'photo'), /When people appear/);
+});
+
 test('NEW color controls keep palette, color count, intensity and value contrast independent', () => {
   const selection = {
     'New Illustration Style': [],
