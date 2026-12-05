@@ -496,12 +496,7 @@ function chosenOptions(categories: string[], catalog: Option[], selection: Selec
     ),
   );
 }
-const peopleGuidance: Partial<Record<ImageType, string>> = {
-  illustration:
-    'When people appear, give each person distinct facial features, subtle asymmetry, and an expressive gesture that fits the selected style.',
-  photo:
-    'When people appear, retain natural skin texture and subtle facial asymmetry, with relaxed expressions, believable hand placement, and natural weight shifts.',
-};
+const peopleGuidance = 'When people appear, vary their facial features.';
 
 const words: Record<ImageType, { site: string; one: string }> = {
   illustration: { site: 'minimal gallery website', one: 'illustration' },
@@ -656,7 +651,7 @@ export function makeMockupPrompt(
   // Depth follows the detail level and spells out its cue, like the detail line.
   const depth = chosenOptions(['Depth'], catalog, selection)[0];
   const subjectOn = hasSubject(fields);
-  const people = version === 'new' && subjectOn ? peopleGuidance[type] : undefined;
+  const showPeopleGuidance = version === 'new' && subjectOn && !design;
   const backgroundOn = hasBackground(fields);
   // Composition only shapes galleries with a subject; abstract ones vary in their own way.
   const arrangement = subjectOn ? chosenOptions([composition], catalog, selection)[0] : undefined;
@@ -722,7 +717,7 @@ export function makeMockupPrompt(
       ),
     // Subject and background detail are set apart so each reaches its own part of the image.
     ...(!subjectOn ? [noSubjectLine] : detail ? [`Subject Detail: ${detail}`] : []),
-    ...(people ? [people] : []),
+    ...(showPeopleGuidance ? [peopleGuidance] : []),
     ...(depth?.cue ? [`Depth: ${depth.cue}`] : []),
     ...custom
       .filter((o) => !inlineCustom(o.category) && activeColorOption(selection, o.category, o.id))
