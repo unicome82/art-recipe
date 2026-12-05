@@ -740,6 +740,7 @@ const translation: Record<string, string> = {
     '빌더가 업데이트되었습니다.\n오래된 옵션은 사라집니다. 수정하시겠습니까?',
   Format: '형식',
   Technique: '표현기법',
+  'Color controls': '컬러',
   'New Color Count': '색 개수',
   'New One Color': '1색',
   'Help New Color Count one': '한 색 계열에서 밝기와 채도를 바꿔요.',

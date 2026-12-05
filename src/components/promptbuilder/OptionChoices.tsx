@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { optionLabelKey } from '../../utils/optionChoices';
 import Icon from '../Icon';
-import { isCustomOption } from '../../utils/promptBuilder';
+import { isCustomOption, palette } from '../../utils/promptBuilder';
 import OptionSummary from './OptionSummary';
 import { useEffect, useLayoutEffect, useId, useRef, useState, type ReactNode } from 'react';
 interface Choice {
@@ -19,6 +19,7 @@ interface Props {
   helpCategory?: string;
   afterHeading?: ReactNode;
   showOptions?: boolean;
+  showHeading?: boolean;
   collapsible?: boolean;
   /** Builder categories show the collapsed summary beside the title; filters keep it below. */
   summaryInHeading?: boolean;
@@ -37,6 +38,7 @@ export default function OptionChoices({
   helpCategory,
   afterHeading,
   showOptions = true,
+  showHeading = true,
   collapsible = true,
   summaryInHeading = false,
   allIsUnfiltered = false,
@@ -44,7 +46,7 @@ export default function OptionChoices({
   const { t } = useTranslation();
   const rowId = useId();
   const [expanded, setExpanded] = useState(true);
-  const isExpanded = !collapsible || expanded;
+  const isExpanded = !showHeading || !collapsible || expanded;
   const canCollapse = collapsible && showOptions && options.length > 0;
   const heading = customTitle ? title : t(title);
   const label = (option: Choice) =>
@@ -59,6 +61,13 @@ export default function OptionChoices({
           aria-pressed={chosen.includes(option.id)}
           onClick={() => pick(option.id)}
         >
+          {option.category === palette && !isCustomOption(option) && (
+            <span className="palette-swatch" data-palette={option.id} aria-hidden="true">
+              <span />
+              <span />
+              <span />
+            </span>
+          )}
           {label(option)}
         </button>
       ))}
@@ -124,62 +133,64 @@ export default function OptionChoices({
   );
   return (
     <>
-      <h3 className="option-heading" aria-label={heading}>
-        {canCollapse ? (
-          <button
-            className="option-heading-label"
-            aria-expanded={expanded}
-            aria-controls={rowId}
-            onClick={() => setExpanded(!expanded)}
-          >
-            {heading}
-          </button>
-        ) : (
-          heading
-        )}
-        {helpCategory && (
-          <span className="option-heading-actions option-help" ref={helpRef}>
+      {showHeading && (
+        <h3 className="option-heading" aria-label={heading}>
+          {canCollapse ? (
             <button
-              className="option-help-button"
-              aria-label={t('Show {{title}} definitions', { title: heading })}
-              aria-expanded={helpOpen}
-              aria-controls={helpId}
-              onClick={() => setHelpOpen(!helpOpen)}
+              className="option-heading-label"
+              aria-expanded={expanded}
+              aria-controls={rowId}
+              onClick={() => setExpanded(!expanded)}
             >
-              <Icon name="help" size="16" className="w300" />
+              {heading}
             </button>
-            {helpOpen && (
-              <div
-                className="option-help-popup"
-                id={helpId}
-                role="tooltip"
-                data-placement={helpAbove ? 'top' : 'bottom'}
+          ) : (
+            heading
+          )}
+          {helpCategory && (
+            <span className="option-heading-actions option-help" ref={helpRef}>
+              <button
+                className="option-help-button"
+                aria-label={t('Show {{title}} definitions', { title: heading })}
+                aria-expanded={helpOpen}
+                aria-controls={helpId}
+                onClick={() => setHelpOpen(!helpOpen)}
               >
-                <div className="option-help-scroll">
-                  <table>
-                    <tbody>{helpRows(options, helpCategory)}</tbody>
-                  </table>
+                <Icon name="help" size="16" className="w300" />
+              </button>
+              {helpOpen && (
+                <div
+                  className="option-help-popup"
+                  id={helpId}
+                  role="tooltip"
+                  data-placement={helpAbove ? 'top' : 'bottom'}
+                >
+                  <div className="option-help-scroll">
+                    <table>
+                      <tbody>{helpRows(options, helpCategory)}</tbody>
+                    </table>
+                  </div>
                 </div>
-              </div>
-            )}
-          </span>
-        )}
-        {headerControl && <span className="option-heading-actions">{headerControl}</span>}
-        {showOptions && !isExpanded && summaryInHeading && summary}
-        {canCollapse && (
-          <button
-            className="choice-toggle"
-            aria-label={t(expanded ? 'Collapse {{title}} options' : 'Expand {{title}} options', {
-              title: heading,
-            })}
-            aria-expanded={expanded}
-            aria-controls={rowId}
-            onClick={() => setExpanded(!expanded)}
-          >
-            <Icon name={expanded ? 'expand_less' : 'expand_more'} size="16" />
-          </button>
-        )}
-      </h3>
+              )}
+            </span>
+          )}
+          {headerControl && <span className="option-heading-actions">{headerControl}</span>}
+          {showOptions && !isExpanded && summaryInHeading && summary}
+          {canCollapse && (
+            <button
+              className="choice-toggle"
+              aria-label={t(expanded ? 'Collapse {{title}} options' : 'Expand {{title}} options', {
+                title: heading,
+              })}
+              aria-expanded={expanded}
+              aria-controls={rowId}
+              onClick={() => setExpanded(!expanded)}
+            >
+              <Icon name={expanded ? 'expand_less' : 'expand_more'} size="16" />
+            </button>
+          )}
+        </h3>
+      )}
       {showOptions && isExpanded && afterHeading}
       {showOptions && (isExpanded || !summaryInHeading) && (
         <div className="option-choices" id={rowId} role="group" aria-label={heading}>

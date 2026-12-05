@@ -89,3 +89,36 @@ $tab-text: $gray-600;
 $tag-text: $gray-600;
 $primary-hover-background: $gray-700;
 $count-text: $gray-500;
+
+$palette-swatches: (
+  warm: (
+    #ce3e3c,
+    #ea813e,
+    #f4c653,
+  ),
+  cool: (
+    #3d69cb,
+    #2c9e9a,
+    #8567be,
+  ),
+  earthy: (
+    #bd6248,
+    #7c864e,
+    #d9b688,
+  ),
+  jewel: (
+    #168467,
+    #3157a5,
+    #a82952,
+  ),
+  neutral: (
+    #f5efe2,
+    #ad9b88,
+    #4a4648,
+  ),
+  grayscale: (
+    #242424,
+    #858585,
+    $white,
+  ),
+);

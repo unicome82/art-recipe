@@ -1,3 +1,4 @@
+@use 'sass:list';
 @use './variable' as *;
 @use './mixin' as *;
 
@@ -1540,6 +1541,9 @@ textarea,
   position: relative;
   margin-inline: -$content-padding;
   min-width: 0;
+  & + & {
+    margin-top: 8px;
+  }
 }
 .option-list {
   @include flex-row($gap: 4px);
@@ -1595,6 +1599,30 @@ textarea,
     > span {
       flex-shrink: 0;
       @include option-tag;
+    }
+  }
+}
+.palette-swatch {
+  display: inline-flex;
+  vertical-align: middle;
+  margin-inline-end: 4px;
+  > span {
+    width: 12px;
+    height: 12px;
+    border: 1px solid $white;
+    border-radius: 50%;
+    box-shadow: 0 0 0 1px $gray-200;
+    & + span {
+      margin-inline-start: -4px;
+    }
+  }
+  @each $palette, $colors in $palette-swatches {
+    &[data-palette='#{$palette}'] {
+      @for $index from 1 through list.length($colors) {
+        > span:nth-child(#{$index}) {
+          background-color: list.nth($colors, $index);
+        }
+      }
     }
   }
 }

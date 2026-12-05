@@ -772,6 +772,7 @@ const translation: Record<string, string> = {
     'The Builder was updated.\nOutdated options will be removed. Edit this prompt?',
   Format: 'Format',
   Technique: 'Technique',
+  'Color controls': 'Color',
   'New Color Count': 'Color Count',
   'New One Color': 'One Color',
   'Help New Color Count one': 'Use one hue family with variations in lightness and saturation.',

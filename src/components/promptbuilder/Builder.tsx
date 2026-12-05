@@ -217,30 +217,35 @@ export default function Builder(p: Props) {
       onChange={(e) => p.setFields({ ...p.fields, [field]: e.target.value })}
     />
   );
+  const choiceRow = (category: string, groupLabel?: string, showHeading = true) => (
+    <OptionChoices
+      key={category}
+      showHeading={showHeading}
+      title={groupLabel ?? sectionTitle(category)}
+      customTitle={Boolean(groupLabel)}
+      options={p.visibleCatalog
+        .filter(
+          (o) =>
+            o.category === category &&
+            !(
+              isNew &&
+              category === 'Tone' &&
+              isLegacyContrast(o.id) &&
+              !p.selection.Tone?.includes(o.id)
+            ),
+        )
+        .map((o) =>
+          isCustomOption(o) ? o : { id: o.id, label: o.label.replace(' Modern', ''), category },
+        )}
+      selected={p.selection[category] ?? []}
+      choose={(id) => p.toggle(category, id)}
+      helpCategory={showHeading ? category : undefined}
+      summaryInHeading
+    />
+  );
   const choices = (category: string, groupLabel?: string) => (
     <section className="option-section" key={category}>
-      <OptionChoices
-        title={groupLabel ?? sectionTitle(category)}
-        customTitle={Boolean(groupLabel)}
-        options={p.visibleCatalog
-          .filter(
-            (o) =>
-              o.category === category &&
-              !(
-                isNew &&
-                category === 'Tone' &&
-                isLegacyContrast(o.id) &&
-                !p.selection.Tone?.includes(o.id)
-              ),
-          )
-          .map((o) =>
-            isCustomOption(o) ? o : { id: o.id, label: o.label.replace(' Modern', ''), category },
-          )}
-        selected={p.selection[category] ?? []}
-        choose={(id) => p.toggle(category, id)}
-        helpCategory={category}
-        summaryInHeading
-      />
+      {choiceRow(category, groupLabel)}
     </section>
   );
   const typeTabs = (active: ImageType, choose: (type: ImageType) => void) => (
@@ -400,12 +405,21 @@ export default function Builder(p: Props) {
                     {/* With the subject switched off the gallery is abstract, so composition hides. */}
                     {categories.includes(composition) && subjectOn && choices(composition)}
                     {p.version === 'new' && lead.map((category) => choices(category))}
+                    {isNew && (
+                      <section className="option-section">
+                        <h3 className="option-heading">{t('Color controls')}</h3>
+                        {colorCategories
+                          .filter(
+                            (category) =>
+                              !grayscale || ![colorCount, colorIntensity].includes(category),
+                          )
+                          .map((category) => choiceRow(category, undefined, false))}
+                      </section>
+                    )}
                     {rest
                       .filter(
                         (category) =>
-                          !isNew ||
-                          (category !== 'Color' &&
-                            !(grayscale && [colorCount, colorIntensity].includes(category))),
+                          !isNew || (category !== 'Color' && !colorCategories.includes(category)),
                       )
                       .map((category) => choices(category))}
                     {/* Typography only adds an optional text; each image picks its own typeface. */}
