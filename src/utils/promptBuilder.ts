@@ -153,6 +153,14 @@ export function activeColorOption(selection: Selection, category: string, id: st
   return !(category === 'Tone' && isLegacyContrast(id) && selection[contrast]?.length);
 }
 
+const sharedStyleOrder = [
+  'editorial',
+  'experimental',
+  'surreal',
+  'absurdist',
+  'uncanny',
+  'minimal',
+];
 export const newOptionOrder: Record<string, string[]> = {
   [colorCount]: ['one', 'two', 'three', 'fourplus'],
   [colorIntensity]: ['pastel', 'natural', 'muted', 'vivid', 'rich', 'monotone'],
@@ -170,20 +178,16 @@ export const newOptionOrder: Record<string, string[]> = {
   ],
   [contrast]: ['low', 'high'],
   'New Illustration Style': [
+    ...sharedStyleOrder,
     'contemporary',
     'cozy',
-    'minimal',
     'boho',
     'anime',
     'celestial',
     'botanical',
     'midcentury',
     'retro70s',
-    'surreal',
-    'absurdist',
-    'uncanny',
     'naivefolk',
-    'editorial',
   ],
   'New Illustration Technique': [
     'flatvector',
@@ -204,9 +208,8 @@ export const newOptionOrder: Record<string, string[]> = {
     'isometric',
   ],
   'New Photo Style': [
-    'editorial',
+    ...sharedStyleOrder,
     'cinematic',
-    'minimal',
     'lightairy',
     'darkmoody',
     'vintage',
@@ -214,9 +217,6 @@ export const newOptionOrder: Record<string, string[]> = {
     'dreamy',
     'fineart',
     'commercial',
-    'surreal',
-    'absurdist',
-    'uncanny',
   ],
   'New Photo Technique': [
     '35mmfilm',
@@ -258,6 +258,7 @@ export const newOptionOrder: Record<string, string[]> = {
     'boho',
     'luxury',
     'acid',
+    'experimental',
   ],
   'New Design Technique': [
     'flat',

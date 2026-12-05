@@ -819,6 +819,7 @@ const translation: Record<string, string> = {
   'New Retro': '레트로',
   'New Dreamy Surreal': '초현실',
   'New Folk': '포크',
+  'New Experimental': '실험적인',
   'New Editorial': '에디토리얼',
   'New Flat Vector': '플랫',
   'New Grainy Digital': '그레인',
@@ -890,6 +891,8 @@ const translation: Record<string, string> = {
   'New Chrome': '크롬',
   'New Glass': '글래스',
   'New Generative': '패턴',
+  'Help New Illustration Style experimental':
+    '여러 방식의 선과 자국을 섞고 형태와 질감을 뜻밖의 방식으로 겹친 그림.',
   'Help New Illustration Style contemporary': '요즘 트렌드를 따른 군더더기 없는 그림.',
   'Help New Illustration Style cozy': '어린이 그림책처럼 따뜻하고 부드러운 색의 그림.',
   'Help New Illustration Style minimal': '도형 몇 개와 넓은 여백으로 절제한 그림.',
@@ -922,6 +925,8 @@ const translation: Record<string, string> = {
   'Help New Illustration Technique pixel': '네모 픽셀로 그린 레트로 게임풍 그림.',
   'Help New Illustration Technique 3drender': '점토처럼 둥글고 부드러운 3D 그림.',
   'Help New Illustration Technique isometric': '원근 없이 비스듬히 내려다본 미니어처 같은 그림.',
+  'Help New Photo Style experimental':
+    '낯선 프레이밍에 반사, 움직임의 잔상, 렌즈 왜곡 등을 활용한 사진.',
   'Help New Photo Style editorial': '잡지 화보처럼 기획하고 연출한 사진.',
   'Help New Photo Style cinematic': '영화의 한 장면 같은 극적인 빛과 색의 사진.',
   'Help New Photo Style minimal': '피사체 하나와 넓은 여백의 단순한 사진.',
@@ -949,6 +954,8 @@ const translation: Record<string, string> = {
   'Help New Photo Technique doubleexposure': '두 이미지를 반투명하게 겹친 사진.',
   'Help New Photo Technique longexposure': '움직임을 흐린 줄기로 남긴 사진.',
   'Help New Photo Technique tiltshift': '좁은 초점으로 미니어처처럼 보이는 사진.',
+  'Help New Design Style experimental':
+    '그리드를 깨고 글자 배치와 크기, 정보의 위계를 새롭게 구성한 디자인.',
   'Help New Design Style contemporary': '여백과 산세리프로 정돈한 미니멀 디자인.',
   'Help New Design Style swiss': '엄격한 그리드와 산세리프의 스위스 스타일.',
   'Help New Design Style bauhaus': '원색과 기본 도형의 바우하우스 스타일.',

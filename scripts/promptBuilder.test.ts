@@ -447,6 +447,26 @@ test('NEW Absurdist prompts use the Cue for the selected image type', () => {
   assert.match(photo, /All photographs share one style: Absurdist — .*deadpan staging/);
 });
 
+test('illustration and photo start with Editorial and Experimental shares the style ID', () => {
+  const illustration = optionOrder['New Illustration Style'];
+  const photo = optionOrder['New Photo Style'];
+  assert.deepEqual(illustration.slice(0, 2), ['editorial', 'experimental']);
+  assert.deepEqual(
+    illustration.filter((id) => photo.includes(id)),
+    photo.filter((id) => illustration.includes(id)),
+  );
+
+  for (const [type, category, cue] of [
+    ['illustration', 'New Illustration Style', /mixed mark-making/],
+    ['photo', 'New Photo Style', /unconventional framing/],
+    ['design', 'New Design Style', /broken grids/],
+  ] as const) {
+    const prompt = makeMockupPrompt(catalog, { [category]: ['experimental'] }, {}, type);
+    assert.match(prompt, /share one style: Experimental/);
+    assert.match(prompt, cue);
+  }
+});
+
 test('NEW Uncanny uses a different Cue for illustration and photo', () => {
   const illustration = makeMockupPrompt(
     catalog,

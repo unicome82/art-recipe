@@ -860,6 +860,7 @@ const translation: Record<string, string> = {
   'New Retro': 'Retro',
   'New Dreamy Surreal': 'Dreamy Surreal',
   'New Folk': 'Folk',
+  'New Experimental': 'Experimental',
   'New Editorial': 'Editorial',
   'New Flat Vector': 'Flat Vector',
   'New Grainy Digital': 'Grainy Digital',
@@ -931,6 +932,8 @@ const translation: Record<string, string> = {
   'New Chrome': 'Chrome',
   'New Glass': 'Glass',
   'New Generative': 'Generative',
+  'Help New Illustration Style experimental':
+    'Mixed marks and unexpected layers of shapes and textures.',
   'Help New Illustration Style contemporary':
     'A clean, uncluttered look that follows current trends.',
   'Help New Illustration Style cozy': "Warm, soft colors like a children's picture book.",
@@ -972,6 +975,8 @@ const translation: Record<string, string> = {
   'Help New Illustration Technique 3drender': 'Soft, rounded 3D like clay.',
   'Help New Illustration Technique isometric':
     'An angled top-down view with no perspective, like a miniature.',
+  'Help New Photo Style experimental':
+    'Unconventional framing with reflections, motion blur, or optical distortion.',
   'Help New Photo Style editorial': 'A planned, styled photo like a magazine spread.',
   'Help New Photo Style cinematic': 'Dramatic light and color like a still from a film.',
   'Help New Photo Style minimal': 'A simple photo of one subject with wide empty space.',
@@ -1000,6 +1005,8 @@ const translation: Record<string, string> = {
   'Help New Photo Technique doubleexposure': 'Two images layered semi-transparently.',
   'Help New Photo Technique longexposure': 'Movement left as soft blurred streaks.',
   'Help New Photo Technique tiltshift': 'A narrow focus band that makes the scene look miniature.',
+  'Help New Design Style experimental':
+    'Broken grids, unconventional type placement, and unexpected visual hierarchy.',
   'Help New Design Style contemporary': 'Minimal design with white space and sans-serif type.',
   'Help New Design Style swiss': 'Swiss style with a strict grid and sans-serif type.',
   'Help New Design Style bauhaus': 'Bauhaus style with primary colors and basic shapes.',
