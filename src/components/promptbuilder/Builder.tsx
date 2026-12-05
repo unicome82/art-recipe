@@ -422,7 +422,7 @@ export default function Builder(p: Props) {
                           'Background note placeholder',
                         )}
                     </section>
-                    {/* With the subject switched off the gallery is abstract, so composition hides. */}
+                    {/* Composition hides when the subject controls are switched off. */}
                     {categories.includes(composition) && subjectOn && choices(composition)}
                     {p.version === 'new' && lead.map((category) => choices(category))}
                     {isNew && (

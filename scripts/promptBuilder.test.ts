@@ -691,18 +691,46 @@ test('the NEW Builder splits each type into style, technique and, for designs, f
     text,
     /^All images explore the same theme: rainy city\. Each image shows a different part of that theme, from close details to symbolic objects to wider views, and all share one consistent style and mood\.$/m,
   );
-  // Switched off, the subject and background lines state there is none.
-  const bare = makeMockupPrompt(
+  const toggledSelection = {
+    'New Photo Style': ['cinematic'],
+    Composition: ['mix'],
+    Background: ['balanced'],
+  };
+  const notes = { Subject: 'rainy city', 'Subject Note': 'a cat', 'Background Note': 'a wall' };
+  const noSubject = makeMockupPrompt(
     newCatalog,
-    { 'New Photo Style': ['cinematic'], Composition: ['mix'] },
-    { 'No Subject': 'true', 'No Background': 'true', 'Subject Note': 'a cat' },
+    toggledSelection,
+    { ...notes, 'No Subject': 'true' },
     'photo',
   );
-  assert.match(bare, /^Subject: no distinct subject, an abstract or pattern composition$/m);
-  assert.match(bare, /^Image Background: plain solid-color background, no setting$/m);
-  assert.match(bare, /No Subject · Plain Background$/m);
-  assert.ok(!/Mixed Views|Subject Detail:|a cat|close details/.test(bare));
-  assert.match(bare, /Each image explores that theme in a different abstract way, and all share/);
+  assert.doesNotMatch(
+    noSubject,
+    /No Subject|^Subject:|Subject Detail:|When people appear|a cat|Mixed Views|abstract way/m,
+  );
+  assert.match(noSubject, /^Image Background: a wall/m);
+  assert.match(noSubject, /same theme: rainy city\. Each image takes a different angle/);
+
+  const noBackground = makeMockupPrompt(
+    newCatalog,
+    toggledSelection,
+    { ...notes, 'No Background': 'true' },
+    'photo',
+  );
+  assert.doesNotMatch(
+    noBackground,
+    /Plain Background|Balanced Background|Image Background:|a wall/,
+  );
+  assert.match(noBackground, /^Subject Detail: a cat/m);
+  assert.match(noBackground, /Mixed Views/);
+
+  const standalone = makeImagePrompt(
+    newCatalog,
+    toggledSelection,
+    { ...notes, 'No Subject': 'true', 'No Background': 'true' },
+    'photo',
+  );
+  assert.match(standalone, /^Create a standalone photograph of "rainy city"/);
+  assert.doesNotMatch(standalone, /^Subject:|Image Background:/m);
   // Text Hierarchy joins the typography lines only while the switch is on.
   const typed = (on: string) =>
     makeMockupPrompt(

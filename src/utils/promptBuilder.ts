@@ -338,8 +338,6 @@ export function compactFields(fields: Record<string, string>): Record<string, st
 // The subject and background switches start on; turned off, the mockup states there is none.
 export const hasSubject = (fields: Record<string, string>) => fields['No Subject'] !== 'true';
 export const hasBackground = (fields: Record<string, string>) => fields['No Background'] !== 'true';
-const noSubjectLine = 'Subject: no distinct subject, an abstract or pattern composition';
-const noBackgroundLine = 'Image Background: plain solid-color background, no setting';
 /** Typography is optional for every type and applies only while its switch is on. */
 export function isTypographyEnabled(fields: Record<string, string>): boolean {
   return fields['Typography Enabled'] === 'true';
@@ -583,7 +581,6 @@ function typographyLines(
 // One theme runs through the gallery; each image takes its own angle on it.
 const subjectVariation =
   'Each image takes a different angle on that theme, changing what it focuses on and how it is framed';
-const abstractVariation = 'Each image explores that theme in a different abstract way';
 // A chosen composition's cue replaces the variation; every gallery keeps one style and mood.
 const subjectLine = (subject: string | undefined, variation: string) =>
   `${subject ? `All images explore the same theme: ${subject}.` : 'All images explore one shared theme of your choice.'} ${variation}, and all share one consistent style and mood.`;
@@ -664,7 +661,7 @@ export function makeMockupPrompt(
   const subjectOn = hasSubject(fields);
   const showPeopleGuidance = version === 'new' && subjectOn && !design;
   const backgroundOn = hasBackground(fields);
-  // Composition only shapes galleries with a subject; abstract ones vary in their own way.
+  // Composition only applies while subject controls are enabled.
   const arrangement = subjectOn ? chosenOptions([composition], catalog, selection)[0] : undefined;
   // The header spells out the chosen look so each mockup labels its own settings.
   const depictionId = selection.Depiction?.[0] ?? depictionDefault(selection);
@@ -686,8 +683,8 @@ export function makeMockupPrompt(
     ...axis.map((o) => o.label),
     ...colors.map((o) => o.label),
     ...extras.map((o) => o.label),
-    depiction ? `${depiction.label} Detail` : !subjectOn && 'No Subject',
-    backdrop ? `${backdrop.label} Background` : !backgroundOn && 'Plain Background',
+    depiction && `${depiction.label} Detail`,
+    backdrop && `${backdrop.label} Background`,
     depth?.label,
     arrangement?.label,
     ...(isTypographyEnabled(fields) ? textLevels(catalog, selection).map((o) => o.label) : []),
@@ -727,19 +724,21 @@ export function makeMockupPrompt(
           `${promptCategory(o.category)}: ${o.label}${o.category === 'Photo Technique' && o.cue ? ` — ${o.cue}` : ''}`,
       ),
     // Subject and background detail are set apart so each reaches its own part of the image.
-    ...(!subjectOn ? [noSubjectLine] : detail ? [`Subject Detail: ${detail}`] : []),
+    ...(subjectOn && detail ? [`Subject Detail: ${detail}`] : []),
     ...(showPeopleGuidance ? [peopleGuidance] : []),
     ...(depth?.cue ? [`Depth: ${depth.cue}`] : []),
     ...custom
-      .filter((o) => !inlineCustom(o.category) && activeColorOption(selection, o.category, o.id))
+      .filter(
+        (o) =>
+          !inlineCustom(o.category) &&
+          (subjectOn || o.category !== 'Depiction') &&
+          activeColorOption(selection, o.category, o.id),
+      )
       .map(customLine),
     // The mockup site already has a white background, so the line names the images' background.
-    ...(!backgroundOn ? [noBackgroundLine] : background ? [`Image Background: ${background}`] : []),
+    ...(backgroundOn && background ? [`Image Background: ${background}`] : []),
     ...typographyLines(catalog, selection, fields, true),
-    subjectLine(
-      fields.Subject?.trim(),
-      subjectOn ? (arrangement && cueOf(arrangement)) || subjectVariation : abstractVariation,
-    ),
+    subjectLine(fields.Subject?.trim(), (arrangement && cueOf(arrangement)) || subjectVariation),
   ].join('\n');
 }
 /** A standalone prompt for one gallery image, usable without the mockup chat. */
@@ -777,10 +776,10 @@ export function makeImagePrompt(
               ? colorCountLine(option, selection)
               : optionLine(option),
       ),
-    ...(hasSubject(fields) ? [] : [noSubjectLine]),
-    ...(hasBackground(fields) ? [] : [noBackgroundLine]),
     ...selectedCustomOptions(catalog, selection)
-      .filter((option) => option.groupLabel || option.category === 'Depiction')
+      .filter(
+        (option) => option.groupLabel || (hasSubject(fields) && option.category === 'Depiction'),
+      )
       .map(customLine),
     ...typographyLines(catalog, selection, fields, false),
     `Aspect Ratio: ${fields['Aspect Ratio']?.trim() || '1:1'}`,
