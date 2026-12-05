@@ -457,6 +457,8 @@ const optionLine = (o: Option) => {
   const cue = cueOf(o);
   return `${promptCategory(o.category)}: ${o.label}${cue ? ` — ${cue}` : ''}`;
 };
+const colorPriorityLine =
+  'Color Priority: Follow the selected color settings when they conflict with the style, format, technique, or tone.';
 const isMonotone = (selection: Selection) => selection[colorIntensity]?.includes('monotone');
 const colorCountLine = (option: Option, selection: Selection) => {
   if (!isMonotone(selection) || isCustomOption(option)) return optionLine(option);
@@ -470,7 +472,7 @@ const paletteLine = (
   hasColorCount: boolean,
   mockup = false,
 ) => {
-  const line = optionLine(option).replace(/[.]?$/, '.');
+  const line = `Palette: ${cueOf(option) ?? ''}`.replace(/[.]?$/, '.');
   if (option.id === 'grayscale' || isCustomOption(option) || legacyPalettes.includes(option.id))
     return line;
   if (isMonotone(selection))
@@ -689,7 +691,7 @@ export function makeMockupPrompt(
   const headerText = [
     style,
     ...axis.map((o) => o.label),
-    ...colors.map((o) => o.label),
+    ...colors.filter((o) => o.category !== palette).map((o) => o.label),
     ...extras.map((o) => o.label),
     depiction && `${depiction.label} Detail`,
     backdrop && `${backdrop.label} Background`,
@@ -709,6 +711,9 @@ export function makeMockupPrompt(
       : `All ${media} share one consistent style.`,
     ...axis.map(optionLine),
     mockupMood,
+    ...(version === 'new' && (colors.length || extras.some((option) => option.category === 'Color'))
+      ? [colorPriorityLine]
+      : []),
     ...colors.map((option) =>
       option === chosenPalette
         ? `${paletteLine(option, selection, hasColorCount, true)} ${option.id === 'grayscale' ? 'Vary gray values across images.' : 'Vary color combinations and proportions within this palette across images.'}`
@@ -757,13 +762,21 @@ export function makeImagePrompt(
   type: ImageType,
 ) {
   const subject = fields.Subject?.trim();
+  const version = selectionVersion(selection);
+  const options = chosenOptions(
+    imageCategories(type === 'photo', type === 'design', version),
+    catalog,
+    selection,
+  );
+  const hasColorSettings =
+    version === 'new' &&
+    options.some(
+      (option) => colorCategories.includes(option.category) || option.category === 'Color',
+    );
   return [
     `Create a standalone ${words[type].one} of ${subject ? `"${subject}"` : 'a subject you choose'}.`,
-    ...chosenOptions(
-      imageCategories(type === 'photo', type === 'design', selectionVersion(selection)),
-      catalog,
-      selection,
-    )
+    ...(hasColorSettings ? [colorPriorityLine] : []),
+    ...options
       .filter(
         (option) =>
           // Composition shapes a whole gallery, not one standalone image.

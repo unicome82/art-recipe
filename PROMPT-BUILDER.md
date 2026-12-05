@@ -69,7 +69,7 @@
 
 - 모든 원본 MD는 Style ID 아래에 `- **Cue:** …` 한 줄을 둔다. 대표 스타일은 35단어·그 외 20단어 이내 긍정문으로 해당 카테고리 범위의 결정적 규칙·수치만 쓴다. 시안 프롬프트에는 대표 스타일(디자인은 Design Style의 Cue)과 Photo Technique만 `표시명 — Cue`로, 나머지 옵션은 표시명만 출력하고, 갤러리 상세 프롬프트에는 `카테고리: 표시명 — Cue`를 출력하고 나머지 본문은 보관만 한다. Depiction Cue는 시안의 `Subject Detail:` 줄에 쓴다(Balanced 포함). Depth Cue는 그 다음 `Depth:` 줄에, Background Cue는 커스텀 옵션 다음 `Image Background:` 줄에 쓴다.
 - 옵션 순서는 대표 스타일 → Technique·Graphic → Color → Tone(상세 프롬프트는 이어서 Texture)이다. 시안 본문에서는 Technique·Graphic 줄을 Tone 다음에 둔다. Photo Technique은 `Technique`, Design Graphic은 `Graphic`으로 표기한다. 선택하지 않은 항목과 현재 유형에서 숨겨진 항목은 제외한다.
-- **NEW 빌더:** 아래 형식에서 대표 스타일은 NEW Style(디자인도 Format을 붙이지 않음)이고, 스타일 줄 바로 다음에 `Format: 표시명 — Cue`(디자인만), `Technique: 표시명 — Cue`를 선택한 경우만 출력한다. 헤더는 스타일 · 형식 · 표현기법 · 색 개수 · 선명도 · 팔레트 · 대비 · Tone · … 순서다. 시안의 컬러 옵션은 각각 표시명과 Cue를 출력한다. 상세 프롬프트는 같은 `카테고리: 표시명 — Cue` 규칙을 따른다.
+- **NEW 빌더:** 아래 형식에서 대표 스타일은 NEW Style(디자인도 Format을 붙이지 않음)이고, 스타일 줄 바로 다음에 `Format: 표시명 — Cue`(디자인만), `Technique: 표시명 — Cue`를 선택한 경우만 출력한다. 헤더는 스타일 · 형식 · 표현기법 · 색 개수 · 선명도 · 대비 · Tone · … 순서다. 시안의 컬러 옵션은 표시명과 Cue를 출력하며, 팔레트는 이름 없이 Cue만 적는다. NEW에서는 컬러 옵션을 선택했을 때 충돌하는 스타일·형식·표현기법·톤보다 컬러 설정을 우선하라고 시안과 상세 프롬프트에 지시한다. 상세 프롬프트는 같은 `카테고리: 표시명 — Cue` 규칙을 따른다.
 - **갤러리 시안:**
 
   ```text

@@ -398,11 +398,25 @@ test('NEW color controls keep palette, color count, intensity and value contrast
   assert.match(mockup, /Color: different colors for each image/);
   const warm = toggleOption(selection, 'New Palette', 'warm');
   const warmMockup = makeMockupPrompt(catalog, warm, {}, 'illustration');
-  assert.match(warmMockup, /Palette: Warm Palette — Favor warm hues/);
+  assert.match(warmMockup, /Palette: Favor warm hues/);
   assert.doesNotMatch(warmMockup, /Color: different colors/);
   const curated = toggleOption(selection, 'New Palette', 'cherry-butter-indigo');
   const curatedMockup = makeMockupPrompt(catalog, curated, {}, 'illustration');
-  assert.match(curatedMockup, /Palette: Cherry Red · Butter Yellow · Aura Indigo/);
+  assert.doesNotMatch(curatedMockup, /^The header shows .*Cherry Red/m);
+  assert.doesNotMatch(curatedMockup, /Cherry Red · Butter Yellow · Aura Indigo/);
+  assert.match(
+    curatedMockup,
+    /Palette: cherry red, butter yellow, aura indigo, dill green, and alpine oat/,
+  );
+  assert.match(curatedMockup, /^Color Priority: Follow the selected color settings/m);
+  assert.match(
+    makeImagePrompt(catalog, curated, {}, 'illustration'),
+    /^Color Priority: Follow the selected color settings/m,
+  );
+  assert.doesNotMatch(
+    makeMockupPrompt(catalog, { 'New Illustration Style': [] }, {}, 'illustration'),
+    /^Color Priority:/m,
+  );
   assert.match(curatedMockup, /dill green, and alpine oat/);
   assert.match(
     curatedMockup,
@@ -428,7 +442,10 @@ test('NEW color controls keep palette, color count, intensity and value contrast
   const grayscale = toggleOption(warm, 'New Palette', 'grayscale');
   assert.equal(grayscale['New Color Count'], undefined);
   assert.equal(grayscale['New Color Intensity'], undefined);
-  assert.match(makeImagePrompt(catalog, grayscale, {}, 'illustration'), /Palette: Grayscale/);
+  assert.match(
+    makeImagePrompt(catalog, grayscale, {}, 'illustration'),
+    /Palette: Use only black, white, and intermediate gray values/,
+  );
   const legacy = { 'New Illustration Style': [], Color: ['pastel'], Tone: ['lowcontrast'] };
   assert.match(makeMockupPrompt(catalog, legacy, {}, 'illustration'), /Color: Pastel/);
   assert.equal(toggleOption(legacy, 'New Contrast', 'high').Tone, undefined);
