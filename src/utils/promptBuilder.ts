@@ -181,6 +181,7 @@ export const newOptionOrder: Record<string, string[]> = {
     'retro70s',
     'surreal',
     'absurdist',
+    'uncanny',
     'naivefolk',
     'editorial',
   ],
@@ -215,6 +216,7 @@ export const newOptionOrder: Record<string, string[]> = {
     'commercial',
     'surreal',
     'absurdist',
+    'uncanny',
   ],
   'New Photo Technique': [
     '35mmfilm',

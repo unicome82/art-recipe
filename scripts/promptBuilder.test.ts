@@ -410,6 +410,19 @@ test('NEW Absurdist prompts use the Cue for the selected image type', () => {
   assert.match(photo, /All photographs share one style: Absurdist — .*deadpan staging/);
 });
 
+test('NEW Uncanny uses a different Cue for illustration and photo', () => {
+  const illustration = makeMockupPrompt(
+    catalog,
+    { 'New Illustration Style': ['uncanny'] },
+    {},
+    'illustration',
+  );
+  const photo = makeMockupPrompt(catalog, { 'New Photo Style': ['uncanny'] }, {}, 'photo');
+
+  assert.match(illustration, /Uncanny — .*subtly misplaced features/);
+  assert.match(photo, /Uncanny — .*rigid poses, subtly mismatched details/);
+});
+
 test('every option has a short positive Cue and curated orders list exactly the catalog IDs', () => {
   for (const option of catalog) {
     assert.ok(option.cue, option.path);

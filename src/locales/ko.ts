@@ -845,7 +845,8 @@ const translation: Record<string, string> = {
   'New Fine Art': '파인 아트',
   'New Commercial': '커머셜',
   'New Surreal': '초현실',
-  'New Absurdist': '부조리',
+  'New Absurdist': '엉뚱한',
+  'New Uncanny': '기묘한',
   'New 35mm Film': '필름',
   'New Medium Format': '중형 카메라',
   'New Digital': '디지털',
@@ -898,6 +899,8 @@ const translation: Record<string, string> = {
   'Help New Illustration Style botanical': '박물학 도감처럼 섬세하게 그린 식물 그림.',
   'Help New Illustration Style midcentury': '1950~60년대풍의 유기적 형태와 경쾌한 배치.',
   'Help New Illustration Style retro70s': '물결과 무지개 줄무늬의 따뜻한 레트로풍 그림.',
+  'Help New Illustration Style uncanny':
+    '익숙한 형태의 세부가 살짝 어긋나 불편한 느낌을 주는 그림.',
   'Help New Illustration Style surreal': '꿈처럼 현실에서 있을 수 없는 장면을 그린 그림.',
   'Help New Illustration Style absurdist':
     '익숙한 사물에 엉뚱한 쓰임새를 부여해 무표정한 유머를 만드는 그림.',
@@ -929,6 +932,8 @@ const translation: Record<string, string> = {
   'Help New Photo Style dreamy': '빛이 번지고 뿌연 몽환적인 사진.',
   'Help New Photo Style fineart': '회화처럼 개념과 분위기를 담은 작품 사진.',
   'Help New Photo Style commercial': '선명한 조명과 정확한 색의 광고 사진.',
+  'Help New Photo Style uncanny':
+    '일상적인 장면의 경직된 자세와 어긋난 세부가 묘한 불편함을 주는 사진.',
   'Help New Photo Style surreal': '있을 수 없는 장면을 사진처럼 연출한 사진.',
   'Help New Photo Style absurdist': '일상적인 장소에서 엉뚱한 행동을 진지하게 연출한 사진.',
   'Help New Photo Technique 35mmfilm': '입자와 따뜻한 색이 있는 35mm 필름 느낌.',

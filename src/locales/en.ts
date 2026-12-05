@@ -887,6 +887,7 @@ const translation: Record<string, string> = {
   'New Commercial': 'Commercial',
   'New Surreal': 'Surreal',
   'New Absurdist': 'Absurdist',
+  'New Uncanny': 'Uncanny',
   'New 35mm Film': '35mm Film',
   'New Medium Format': 'Medium Format',
   'New Digital': 'Digital',
@@ -944,6 +945,7 @@ const translation: Record<string, string> = {
     "Delicate plant drawings like a naturalist's field guide.",
   'Help New Illustration Style midcentury': 'Organic forms and playful layouts from the 1950s–60s.',
   'Help New Illustration Style retro70s': 'Warm retro look with waves and rainbow stripes.',
+  'Help New Illustration Style uncanny': 'Almost-familiar forms with subtly misplaced features.',
   'Help New Illustration Style surreal': 'Dreamlike scenes that could never happen in reality.',
   'Help New Illustration Style absurdist':
     'Deadpan visual jokes that give familiar objects absurd functions.',
@@ -980,6 +982,8 @@ const translation: Record<string, string> = {
   'Help New Photo Style dreamy': 'A hazy, dreamy photo with glowing light.',
   'Help New Photo Style fineart': 'An art photo that carries an idea and a mood, like a painting.',
   'Help New Photo Style commercial': 'An advertising photo with crisp lighting and accurate color.',
+  'Help New Photo Style uncanny':
+    'Believable scenes with rigid poses and subtly mismatched details.',
   'Help New Photo Style surreal': 'A staged photo of a scene that could never happen.',
   'Help New Photo Style absurdist':
     'Deadpan photos of absurd actions staged in believable everyday settings.',
