@@ -98,7 +98,7 @@ test('each type keeps its lead style, technique, depth, color and tone; images a
   );
   assert.ok(
     makeMockupPrompt(catalog, { Depiction: ['balanced'] }, { Subject: 'A cat' }, 'photo').endsWith(
-      '\nAll images explore the same theme: A cat. Each image shows a different scene from that theme, and all share one consistent style and mood.',
+      '\nAll images explore the same theme: A cat. Each image takes a different angle on that theme, changing what it focuses on and how it is framed, and all share one consistent style and mood.',
     ),
   );
 });
@@ -129,7 +129,7 @@ test('mockup prompt names one style, the depiction level and the subject without
       'Mood: editorial and artistic, refined art-magazine feel',
       'Color: different colors for each image',
       'Subject Detail: minimal subject detail, simplified forms, smooth surfaces',
-      'All images explore the same theme: A tall building. Each image shows a different scene from that theme, and all share one consistent style and mood.',
+      'All images explore the same theme: A tall building. Each image takes a different angle on that theme, changing what it focuses on and how it is framed, and all share one consistent style and mood.',
     ].join('\n'),
   );
   // Depth follows the detail level in the header and adds its cue after the Detail line.
@@ -178,13 +178,13 @@ test('mockup prompt names one style, the depiction level and the subject without
   assert.equal(tone('monochrome'), 'Color: Monochrome, with a different hue for each image');
   assert.ok(
     rich.endsWith(
-      '\nSubject Detail: intricate subject detail, fine texture rendered across every surface\nAll images explore one shared theme of your choice. Each image shows a different scene from that theme, and all share one consistent style and mood.',
+      '\nSubject Detail: intricate subject detail, fine texture rendered across every surface\nAll images explore one shared theme of your choice. Each image takes a different angle on that theme, changing what it focuses on and how it is framed, and all share one consistent style and mood.',
     ),
   );
   assert.ok(!rich.includes('Street') && !rich.includes('Aspect Ratio'));
   assert.ok(
     makeMockupPrompt(catalog, {}, {}, 'illustration').includes(
-      '\nSubject Detail: simple subject detail, clean forms, light texture\nAll images explore one shared theme of your choice. Each image shows a different scene from that theme, and all share one consistent style and mood.',
+      '\nSubject Detail: simple subject detail, clean forms, light texture\nAll images explore one shared theme of your choice. Each image takes a different angle on that theme, changing what it focuses on and how it is framed, and all share one consistent style and mood.',
     ),
   );
   assert.ok(
@@ -456,8 +456,7 @@ test('the NEW Builder splits each type into style, technique and, for designs, f
   assert.deepEqual(builderCategories(true, false, 'new'), [
     'New Photo Style',
     'New Photo Technique',
-    'Distance',
-    'Background Depth',
+    'Composition',
     'Color',
     'Tone',
     'Text Hierarchy',
@@ -476,7 +475,7 @@ test('the NEW Builder splits each type into style, technique and, for designs, f
     newCatalog.some((o) => o.category === 'New Illustration Technique' && o.id === 'isometric'),
   );
   assert.ok(!newCatalog.some((o) => o.category === 'Depth'));
-  // Distance and Background Depth replace Depth and stay optional.
+  // Composition replaces Depth and stays optional.
   const defaults = builderDefaults('illustration', newCatalog, 'new');
   // NEW styles are optional: the empty style keeps the draft marked as NEW.
   // The subject and background both start at the middle level.
@@ -515,29 +514,32 @@ test('the NEW Builder splits each type into style, technique and, for designs, f
       Tone: ['moody'],
       Depiction: ['simple'],
       Background: ['verysimple'],
-      Distance: ['closeup'],
-      'Background Depth': ['deep'],
+      Composition: ['mix'],
     },
     { Subject: 'rainy city' },
     'photo',
   );
   assert.match(
     text,
-    /^The header shows the style and options as text: Cinematic · Toy Camera · Moody · Simple Detail · Minimal Background · Close-up · Deep Space$/m,
+    /^The header shows the style and options as text: Cinematic · Toy Camera · Moody · Simple Detail · Minimal Background · Mixed Views$/m,
   );
-  assert.match(text, /^Subject Detail: .+\nDistance: .+$/m);
-  assert.match(text, /^Image Background: .+\nBackground Depth: .+$/m);
+  // A chosen composition replaces how each image varies across the theme.
+  assert.match(
+    text,
+    /^All images explore the same theme: rainy city\. Each image shows a different part of that theme, from close details to symbolic objects to wider views, and all share one consistent style and mood\.$/m,
+  );
   // Switched off, the subject and background lines state there is none.
   const bare = makeMockupPrompt(
     newCatalog,
-    { 'New Photo Style': ['cinematic'], Distance: ['closeup'], 'Background Depth': ['deep'] },
+    { 'New Photo Style': ['cinematic'], Composition: ['mix'] },
     { 'No Subject': 'true', 'No Background': 'true', 'Subject Note': 'a cat' },
     'photo',
   );
   assert.match(bare, /^Subject: no distinct subject, an abstract or pattern composition$/m);
   assert.match(bare, /^Image Background: plain solid-color background, no setting$/m);
   assert.match(bare, /No Subject · Plain Background$/m);
-  assert.ok(!/Distance:|Background Depth:|Subject Detail:|a cat/.test(bare));
+  assert.ok(!/Mixed Views|Subject Detail:|a cat|close details/.test(bare));
+  assert.match(bare, /Each image explores that theme in a different abstract way, and all share/);
   // Text Hierarchy joins the typography lines only while the switch is on.
   const typed = (on: string) =>
     makeMockupPrompt(
@@ -563,10 +565,9 @@ test('the NEW Builder splits each type into style, technique and, for designs, f
   // NEW Builder settings list its own categories, and custom options print their prompt inline.
   const { settingsCategories, readCustomOptions } = await import('../src/utils/builderOptions.ts');
   assert.deepEqual(settingsCategories('photo', 'new'), [
+    'Composition',
     'Depiction',
-    'Distance',
     'Background',
-    'Background Depth',
     'New Photo Style',
     'New Photo Technique',
     'Color',
@@ -575,7 +576,7 @@ test('the NEW Builder splits each type into style, technique and, for designs, f
   ]);
   const customs = [
     ['New Photo Technique', 'Diptych', 'two side-by-side frames'],
-    ['Distance', 'Bird View', 'seen from high above'],
+    ['Composition', 'Bird View', 'Each image looks down on that theme from high above'],
     ['Text Hierarchy', 'Caption', 'a tiny caption'],
   ].map(([category, label, prompt]) => ({
     id: `custom-${label}`,
@@ -591,16 +592,19 @@ test('the NEW Builder splits each type into style, technique and, for designs, f
     {
       'New Photo Style': ['cinematic'],
       'New Photo Technique': ['custom-Diptych'],
-      Distance: ['custom-Bird View'],
+      Composition: ['custom-Bird View'],
       'Text Hierarchy': ['custom-Caption', 'headline'],
     },
     { 'Typography Enabled': 'true' },
     'photo',
   );
   assert.match(customText, /^Technique: Diptych — two side-by-side frames$/m);
-  assert.match(customText, /^Distance: seen from high above$/m);
+  assert.match(
+    customText,
+    /Each image looks down on that theme from high above, and all share one consistent style/,
+  );
   assert.match(customText, /^Text Hierarchy: One large headline; a tiny caption$/m);
-  assert.equal(customText.match(/seen from high above/g)?.length, 1);
+  assert.equal(customText.match(/from high above/g)?.length, 1);
   assert.match(
     text,
     /^All photographs share one style: Cinematic — Cinematic aesthetic, movie still look/m,
@@ -714,4 +718,27 @@ test('the NEW Builder splits each type into style, technique and, for designs, f
   assert.deepEqual(kept.selection['New Illustration Style'], ['anime']);
   assert.ok(!('New Photo Format' in photo.selection));
   assert.deepEqual(photo.selection['New Photo Style'], ['cinematic']);
+  // Distance folds into Composition and Background Depth is dropped.
+  const [near, far, middle] = parsePresets(
+    JSON.stringify(
+      [['extremecloseup'], ['wide'], ['medium']].map((distance, index) => ({
+        id: `d${index}`,
+        photo: false,
+        selection: {
+          'New Illustration Style': [],
+          Distance: distance,
+          'Background Depth': ['deep'],
+        },
+        fields: {},
+      })),
+    ),
+    catalog,
+  );
+  assert.deepEqual(near.selection.Composition, ['closeup']);
+  assert.deepEqual(far.selection.Composition, ['wide']);
+  assert.ok(!middle.selection.Composition?.length);
+  for (const preset of [near, far, middle]) {
+    assert.ok(!('Distance' in preset.selection));
+    assert.ok(!('Background Depth' in preset.selection));
+  }
 });

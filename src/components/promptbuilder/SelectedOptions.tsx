@@ -7,7 +7,7 @@ import {
   hasBackground,
   hasSubject,
   isRequired,
-  spaceCategories,
+  composition,
   textHierarchy,
   selectionVersion,
   type Option,
@@ -42,8 +42,8 @@ export default function SelectedOptions({
   // A subject or background switched off hides its choices and shows one fixed chip instead.
   const options = selectedBuilderOptions(catalog, selection, photo, design, !mockup).filter(
     (option) =>
-      (subjectOn || !['Depiction', 'Distance'].includes(option.category)) &&
-      (backgroundOn || !['Background', 'Background Depth'].includes(option.category)) &&
+      (subjectOn || !['Depiction', composition].includes(option.category)) &&
+      (backgroundOn || option.category !== 'Background') &&
       (isTypographyEnabled(fields) || option.category !== textHierarchy),
   );
   const depiction = catalog.find(
@@ -58,7 +58,7 @@ export default function SelectedOptions({
   const chipLabel = (option: Option) =>
     option.category === 'Background'
       ? t('Background level {{label}}', { label: optionLabel(option) })
-      : spaceCategories.includes(option.category)
+      : option.category === composition
         ? `${t(option.category)} ${optionLabel(option)}`
         : optionLabel(option);
   const fixedOptions = [

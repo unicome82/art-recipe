@@ -35,6 +35,11 @@ const legacyOptions: Record<string, [string, string][]> = {
   'New Photo Technique:lofi': [['New Photo Technique', 'disposable']],
   'New Design Style:avantgarde': [['New Design Style', 'brutalism']],
   'New Design Style:futurism': [['New Design Style', 'y2k']],
+  // Distance folded into Composition; Background Depth was removed with it.
+  'Distance:extremecloseup': [['Composition', 'closeup']],
+  'Distance:closeup': [['Composition', 'closeup']],
+  'Distance:wide': [['Composition', 'wide']],
+  'Distance:extremewide': [['Composition', 'wide']],
   // Illustration and photo formats were removed; the editorial format became a style.
   'New Illustration Format:editorial': [['New Illustration Style', 'editorial']],
   'New Design Format:signage': [['New Design Format', 'poster']],

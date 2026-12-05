@@ -16,7 +16,7 @@ const subjectExampleCount = 8;
 import {
   builderCategories,
   depictionDefault,
-  spaceCategories,
+  composition,
   textHierarchy,
   isCustomOption,
   isTypographyEnabled,
@@ -163,23 +163,11 @@ export default function Builder(p: Props) {
     'Design Graphic',
   ];
   const lead = categories.filter((category) => leadCategories.includes(category));
-  // Distance and Background Depth sit above the subject and background notes they qualify.
+  // Composition sits under the subject it spreads across the gallery.
   const rest = categories.filter(
     (category) =>
-      !leadCategories.includes(category) &&
-      !spaceCategories.includes(category) &&
-      category !== textHierarchy,
+      !leadCategories.includes(category) && category !== composition && category !== textHierarchy,
   );
-  // They have no title of their own: their buttons and definitions join the level above.
-  const space = (category: string) =>
-    categories.includes(category)
-      ? {
-          category,
-          options: p.visibleCatalog.filter((o) => o.category === category),
-          selected: p.selection[category] ?? [],
-          choose: (id: string) => p.toggle(category, id),
-        }
-      : undefined;
   const typography = isTypographyEnabled(p.fields);
   const subjectOn = hasSubject(p.fields);
   const backgroundOn = hasBackground(p.fields);
@@ -342,6 +330,8 @@ export default function Builder(p: Props) {
                     onChange={(e) => p.setFields({ ...p.fields, Subject: e.target.value })}
                   />
                 </section>
+                {/* With the subject switched off the gallery is abstract, so composition hides. */}
+                {ready && categories.includes(composition) && subjectOn && choices(composition)}
                 {typeTabs(p.type, p.setType)}
                 {/* The NEW Builder sets the subject and background first, then the look. */}
                 {ready && p.version === 'old' && lead.map((category) => choices(category))}
@@ -355,7 +345,6 @@ export default function Builder(p: Props) {
                         choose={(id) => p.toggle('Depiction', id)}
                         helpCategory="Depiction"
                         summaryInHeading
-                        extra={space('Distance')}
                         showOptions={!isNew || subjectOn}
                         headerControl={
                           isNew &&
@@ -376,7 +365,6 @@ export default function Builder(p: Props) {
                         choose={(id) => p.toggle('Background', id)}
                         helpCategory="Background"
                         summaryInHeading
-                        extra={space('Background Depth')}
                         showOptions={!isNew || backgroundOn}
                         headerControl={
                           isNew &&

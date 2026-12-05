@@ -31,10 +31,9 @@ export function settingsCategories(type: ImageType, version: BuilderVersion = 'o
   const categories = builderCategories(type === 'photo', type === 'design', version);
   if (version === 'new')
     return [
+      'Composition',
       'Depiction',
-      'Distance',
       'Background',
-      'Background Depth',
       ...categories.filter((category) => category.startsWith('New ')),
       'Color',
       'Tone',

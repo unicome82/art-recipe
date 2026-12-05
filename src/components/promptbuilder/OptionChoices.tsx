@@ -26,8 +26,6 @@ interface Props {
   options: Choice[];
   selected: string[];
   choose: (id: string) => void;
-  /** A second, untitled row of buttons under the options; its definitions join the help table. */
-  extra?: { category: string; options: Choice[]; selected: string[]; choose: (id: string) => void };
 }
 export default function OptionChoices({
   title,
@@ -42,7 +40,6 @@ export default function OptionChoices({
   collapsible = true,
   summaryInHeading = false,
   allIsUnfiltered = false,
-  extra,
 }: Props) {
   const { t } = useTranslation();
   const rowId = useId();
@@ -52,17 +49,9 @@ export default function OptionChoices({
   const heading = customTitle ? title : t(title);
   const label = (option: Choice) =>
     isCustomOption(option) ? option.label : t(optionLabelKey(option));
-  const labels = [
-    ...options.filter((option) => selected.includes(option.id)),
-    ...(extra?.options.filter((option) => extra.selected.includes(option.id)) ?? []),
-  ].map(label);
-  const list = (
-    items: Choice[],
-    chosen: string[],
-    pick: (id: string) => void,
-    ariaLabel?: string,
-  ) => (
-    <div className="option-list" role={ariaLabel ? 'group' : undefined} aria-label={ariaLabel}>
+  const labels = options.filter((option) => selected.includes(option.id)).map(label);
+  const list = (items: Choice[], chosen: string[], pick: (id: string) => void) => (
+    <div className="option-list">
       {items.map((option) => (
         <button
           className="option-choice"
@@ -169,7 +158,6 @@ export default function OptionChoices({
                 <div className="option-help-scroll">
                   <table>
                     <tbody>{helpRows(options, helpCategory)}</tbody>
-                    {extra && <tbody>{helpRows(extra.options, extra.category)}</tbody>}
                   </table>
                 </div>
               </div>
@@ -195,14 +183,7 @@ export default function OptionChoices({
       {showOptions && isExpanded && afterHeading}
       {showOptions && (isExpanded || !summaryInHeading) && (
         <div className="option-choices" id={rowId} role="group" aria-label={heading}>
-          {isExpanded ? (
-            <>
-              {list(options, selected, choose)}
-              {extra && list(extra.options, extra.selected, extra.choose, t(extra.category))}
-            </>
-          ) : (
-            summary
-          )}
+          {isExpanded ? list(options, selected, choose) : summary}
         </div>
       )}
     </>

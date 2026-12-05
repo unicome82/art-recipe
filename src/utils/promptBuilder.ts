@@ -110,11 +110,18 @@ export const typographyOrder = [
 export const typographyWeights = ['thin', 'bold'];
 // Spatial depth runs from a flat plane through layered planes to deep perspective.
 export const depthOrder = ['flat', 'layered', 'perspective'];
-// The NEW Builder splits depth into how close the subject sits and how deep the setting runs.
-export const distanceOrder = ['extremecloseup', 'closeup', 'medium', 'wide', 'extremewide'];
-export const backgroundDepthOrder = ['veryshallow', 'shallow', 'moderate', 'deep', 'verydeep'];
-// Both are optional and placed above the subject and background notes they qualify.
-export const spaceCategories = ['Distance', 'Background Depth'];
+// The NEW Builder's composition sets how the gallery's images vary across the theme;
+// left unchosen, each image takes its own angle.
+export const composition = 'Composition';
+export const compositionOrder = [
+  'mix',
+  'closeup',
+  'wide',
+  'story',
+  'moodboard',
+  'objects',
+  'figures',
+];
 // How much text each image carries, from a small caption to many text blocks; shown with Typography.
 export const textHierarchy = 'Text Hierarchy';
 export const textHierarchyOrder = ['headline', 'sub', 'submulti'];
@@ -240,8 +247,7 @@ export const optionOrder: Record<string, string[]> = {
   Typography: typographyOrder,
   'Typography Weight': typographyWeights,
   Depth: depthOrder,
-  Distance: distanceOrder,
-  'Background Depth': backgroundDepthOrder,
+  [composition]: compositionOrder,
   [textHierarchy]: textHierarchyOrder,
   Depiction: depictionLevels,
   Background: depictionLevels,
@@ -344,7 +350,7 @@ export function builderCategories(
       // Only designs pick a format; illustrations and photos leave content to the subject.
       ...(design ? [`${type} Format`] : []),
       `${type} Technique`,
-      ...spaceCategories,
+      composition,
       'Color',
       'Tone',
       textHierarchy,
@@ -406,7 +412,7 @@ const optionLine = (o: Option) => {
 // NEW categories print custom options in their own lines, not in the custom block.
 const inlineCustom = (category: string) =>
   category.startsWith(newPrefix) ||
-  spaceCategories.includes(category) ||
+  category === composition ||
   category === textHierarchy ||
   category === 'Background';
 
@@ -494,15 +500,13 @@ function typographyLines(
       : `Text: Not specified. Choose suitable wording freely to complement ${target}.`,
   ];
 }
-// One theme runs through the gallery; each image shows its own scene from it.
+// One theme runs through the gallery; each image takes its own angle on it.
 const subjectVariation =
-  'Each image shows a different scene from that theme, and all share one consistent style and mood.';
-const abstractVariation =
-  'Each image explores that theme in a different abstract way, and all share one consistent style and mood.';
-const subjectLine = (subject?: string, variation = subjectVariation) =>
-  subject
-    ? `All images explore the same theme: ${subject}. ${variation}`
-    : `All images explore one shared theme of your choice. ${variation}`;
+  'Each image takes a different angle on that theme, changing what it focuses on and how it is framed';
+const abstractVariation = 'Each image explores that theme in a different abstract way';
+// A chosen composition's cue replaces the variation; every gallery keeps one style and mood.
+const subjectLine = (subject: string | undefined, variation: string) =>
+  `${subject ? `All images explore the same theme: ${subject}.` : 'All images explore one shared theme of your choice.'} ${variation}, and all share one consistent style and mood.`;
 // Every mockup keeps an editorial, artistic art-magazine mood.
 const mockupMood = 'Mood: editorial and artistic, refined art-magazine feel';
 // Each image gets its own colors so the gallery does not settle on one color;
@@ -565,7 +569,7 @@ export function makeMockupPrompt(
         'Design Format',
         'Design Style',
         'Depth',
-        ...spaceCategories,
+        composition,
         textHierarchy,
       ].includes(o.category),
   );
@@ -573,11 +577,8 @@ export function makeMockupPrompt(
   const depth = chosenOptions(['Depth'], catalog, selection)[0];
   const subjectOn = hasSubject(fields);
   const backgroundOn = hasBackground(fields);
-  const [distance, spaceDepth] = spaceCategories.map((category, index) =>
-    (index ? backgroundOn : subjectOn)
-      ? chosenOptions([category], catalog, selection)[0]
-      : undefined,
-  );
+  // Composition only shapes galleries with a subject; abstract ones vary in their own way.
+  const arrangement = subjectOn ? chosenOptions([composition], catalog, selection)[0] : undefined;
   // The header spells out the chosen look so each mockup labels its own settings.
   const depictionId = selection.Depiction?.[0] ?? depictionDefault(selection);
   const depiction = subjectOn
@@ -600,8 +601,7 @@ export function makeMockupPrompt(
     depiction ? `${depiction.label} Detail` : !subjectOn && 'No Subject',
     backdrop ? `${backdrop.label} Background` : !backgroundOn && 'Plain Background',
     depth?.label,
-    distance?.label,
-    spaceDepth?.label,
+    arrangement?.label,
     ...(isTypographyEnabled(fields) ? textLevels(catalog, selection).map((o) => o.label) : []),
     ...custom.filter((o) => o.groupLabel).map((o) => o.label),
   ]
@@ -630,13 +630,14 @@ export function makeMockupPrompt(
     // Subject and background detail are set apart so each reaches its own part of the image.
     ...(!subjectOn ? [noSubjectLine] : detail ? [`Subject Detail: ${detail}`] : []),
     ...(depth?.cue ? [`Depth: ${depth.cue}`] : []),
-    ...(distance && cueOf(distance) ? [`Distance: ${cueOf(distance)}`] : []),
     ...custom.filter((o) => !inlineCustom(o.category)).map(customLine),
     // The mockup site already has a white background, so the line names the images' background.
     ...(!backgroundOn ? [noBackgroundLine] : background ? [`Image Background: ${background}`] : []),
-    ...(spaceDepth && cueOf(spaceDepth) ? [`Background Depth: ${cueOf(spaceDepth)}`] : []),
     ...typographyLines(catalog, selection, fields, true),
-    subjectLine(fields.Subject?.trim(), subjectOn ? subjectVariation : abstractVariation),
+    subjectLine(
+      fields.Subject?.trim(),
+      subjectOn ? (arrangement && cueOf(arrangement)) || subjectVariation : abstractVariation,
+    ),
   ].join('\n');
 }
 /** A standalone prompt for one gallery image, usable without the mockup chat. */
@@ -656,9 +657,8 @@ export function makeImagePrompt(
     )
       .filter(
         (option) =>
-          (option.category !== 'Distance' || hasSubject(fields)) &&
-          (option.category !== 'Background Depth' || hasBackground(fields)) &&
-          option.category !== textHierarchy,
+          // Composition shapes a whole gallery, not one standalone image.
+          option.category !== composition && option.category !== textHierarchy,
       )
       .map((option) => (isCustomOption(option) ? customLine(option) : optionLine(option))),
     ...(hasSubject(fields) ? [] : [noSubjectLine]),
