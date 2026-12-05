@@ -181,6 +181,7 @@ export const newOptionOrder: Record<string, string[]> = {
     ...sharedStyleOrder,
     'contemporary',
     'cozy',
+    'childlikeillustration',
     'boho',
     'anime',
     'celestial',

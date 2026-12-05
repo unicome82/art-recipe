@@ -470,6 +470,20 @@ test('illustration and photo start with Editorial and Experimental shares the st
   }
 });
 
+test('NEW Childlike Illustration uses the OLD Childlike Illustration Cue verbatim', () => {
+  const old = catalog.find(
+    (option) => option.category === 'Illustration Style' && option.id === 'childlikeillustration',
+  );
+  assert.ok(old?.cue);
+  const prompt = makeMockupPrompt(
+    catalog,
+    { 'New Illustration Style': ['childlikeillustration'] },
+    {},
+    'illustration',
+  );
+  assert.ok(prompt.includes(`Childlike Illustration — ${old.cue}`));
+});
+
 test('NEW Uncanny uses a different Cue for illustration and photo', () => {
   const illustration = makeMockupPrompt(
     catalog,

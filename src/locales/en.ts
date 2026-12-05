@@ -851,6 +851,7 @@ const translation: Record<string, string> = {
   'New Design Style': 'Style',
   'New Design Technique': 'Technique',
   'New Contemporary': 'Contemporary',
+  'New Childlike Illustration': 'Childlike Illustration',
   'New Cozy Storybook': 'Cozy Storybook',
   'New Minimal': 'Minimal',
   'New Boho Abstract': 'Boho Abstract',
@@ -937,6 +938,8 @@ const translation: Record<string, string> = {
     'Mixed marks and unexpected layers of shapes and textures.',
   'Help New Illustration Style contemporary':
     'A clean, uncluttered look that follows current trends.',
+  'Help New Illustration Style childlikeillustration':
+    'Playful, childlike drawing with wobbly outlines and spontaneous marks.',
   'Help New Illustration Style cozy': "Warm, soft colors like a children's picture book.",
   'Help New Illustration Style minimal': 'A few shapes and wide empty space, kept restrained.',
   'Help New Illustration Style boho':
@@ -956,24 +959,23 @@ const translation: Record<string, string> = {
   'Help New Illustration Style naivefolk': 'Simple hand-made look with traditional folk ornament.',
   'Help New Illustration Style editorial':
     'An image that tells an idea through a metaphor, like an article illustration.',
-  'Help New Illustration Technique flatvector':
-    'Clean vector art filled with solid color and no texture.',
+  'Help New Illustration Technique flatvector': 'Clean-edged vector art with solid color fills.',
   'Help New Illustration Technique grainy': 'Digital art with grain from noise gradients.',
   'Help New Illustration Technique digitalpainting':
     'Digital painting with softly blended brushwork.',
-  'Help New Illustration Technique lineart': 'Drawn with lines of even weight only.',
+  'Help New Illustration Technique lineart': 'Line art with mostly unfilled interiors.',
   'Help New Illustration Technique watercolor': 'Watercolor with transparent, bleeding paint.',
   'Help New Illustration Technique gouache': 'Opaque, matte gouache paint.',
-  'Help New Illustration Technique oilpaint': 'Oil paint with thick brush marks.',
+  'Help New Illustration Technique oilpaint': 'Oil painting with tactile brushwork.',
   'Help New Illustration Technique oilpastel': 'Waxy, smudged oil pastel.',
   'Help New Illustration Technique coloredpencil': 'Colored pencil with layered strokes.',
-  'Help New Illustration Technique ink': 'Black ink drawn with a pen or brush.',
+  'Help New Illustration Technique ink': 'Delicate pen lines and areas filled with ink.',
   'Help New Illustration Technique papercutout': 'Layered cut paper.',
   'Help New Illustration Technique collage': 'Collage of cut paper, photos and color shapes.',
   'Help New Illustration Technique risograph':
     'Risograph print with a few spot colors and rough ink grain.',
-  'Help New Illustration Technique pixel': 'Retro game art made of square pixels.',
-  'Help New Illustration Technique 3drender': 'Soft, rounded 3D like clay.',
+  'Help New Illustration Technique pixel': 'Visible square pixels and a limited palette.',
+  'Help New Illustration Technique 3drender': 'Soft 3D rendering of forms made of clay.',
   'Help New Illustration Technique isometric':
     'An angled top-down view with no perspective, like a miniature.',
   'Help New Photo Style experimental':

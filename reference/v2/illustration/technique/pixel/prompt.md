@@ -2,4 +2,4 @@
 
 - **Category:** New Illustration Technique
 - **Style ID:** `pixel`
-- **Cue:** Pixel art, visible square pixels, limited palette, crisp retro game look
+- **Cue:** Pixel art, visible square pixels, limited palette
