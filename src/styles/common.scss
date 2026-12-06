@@ -1204,6 +1204,9 @@ textarea,
 // Image detail and saved prompt tags.
 .option-tags > span {
   @include tag-pill;
+  &:has(> .palette-swatch) {
+    border: 0;
+  }
   > .palette-swatch {
     vertical-align: middle;
   }
@@ -1636,6 +1639,7 @@ textarea,
   > span {
     width: 16px;
     height: 16px;
+    border: 1px solid $white;
     border-radius: 50%;
     & + span {
       margin-inline-start: -5px;
@@ -1698,6 +1702,15 @@ textarea,
     border: 1px solid $selected-border;
     background: transparent;
     color: $ink;
+  }
+  &:has(> .palette-swatch) {
+    border: 0;
+    &:hover:not(:disabled) {
+      background: $gray-50;
+    }
+    &[aria-pressed='true'] {
+      background: $gray-200;
+    }
   }
   @media (max-width: $mobile) {
     --button-font-size: 13px;
