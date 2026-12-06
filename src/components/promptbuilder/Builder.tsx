@@ -1,5 +1,6 @@
 import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
+import { optionLabelKey } from '../../utils/optionChoices';
 import { closeSheet } from '../../utils/sheetDialogs';
 import Icon from '../Icon';
 import OptionChoices from './OptionChoices';
@@ -187,6 +188,7 @@ export default function Builder(p: Props) {
       !leadCategories.includes(category) && category !== composition && category !== textHierarchy,
   );
   const showColorDetails = activeColorOption(p.selection, colorCount, '');
+  const selectedColorCount = p.selection[colorCount]?.[0] ?? '';
   const typography = isTypographyEnabled(p.fields);
   const subjectOn = hasSubject(p.fields);
   const backgroundOn = hasBackground(p.fields);
@@ -423,7 +425,28 @@ export default function Builder(p: Props) {
                       <section className="option-section">
                         <h3 className="option-heading">{t('Color controls')}</h3>
                         <div className="color-row color-tone">
-                          {showColorDetails && choiceRow(colorCount, undefined, false)}
+                          {showColorDetails && (
+                            <BuilderSelect
+                              label={t(colorCount)}
+                              value={selectedColorCount}
+                              change={(value) => {
+                                if (value === selectedColorCount) return;
+                                if (value) p.toggle(colorCount, value);
+                                else p.removeOption(colorCount, selectedColorCount);
+                              }}
+                              options={[
+                                { value: '', label: t('Auto') },
+                                ...p.visibleCatalog
+                                  .filter((option) => option.category === colorCount)
+                                  .map((option) => ({
+                                    value: option.id,
+                                    label: isCustomOption(option)
+                                      ? option.label
+                                      : t(optionLabelKey(option)),
+                                  })),
+                              ]}
+                            />
+                          )}
                           {choiceRow(contrast, undefined, false)}
                         </div>
                         {showColorDetails && (

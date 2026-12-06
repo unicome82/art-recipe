@@ -748,6 +748,7 @@ const translation: Record<string, string> = {
   Format: '형식',
   Technique: '표현기법',
   'Color controls': '컬러',
+  Auto: '자동',
   'New Color Count': '색 개수',
   'New One Color': '1색',
   'Help New Color Count one': '한 색 계열에서 밝기와 채도를 바꿔요.',

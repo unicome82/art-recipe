@@ -5,6 +5,7 @@ import { pendingBuilderFilters, type FilterType } from './filters';
 import type { StylePreset } from './presets';
 import {
   builderCategories,
+  colorCount,
   type Option,
   isCustomOption,
   imageType,
@@ -179,7 +180,10 @@ export function useBuilderDraft(
       ),
     ]);
     setBuilderType(type);
-    selections[type][1](structuredClone(preset.selection));
+    const restoredSelection = structuredClone(preset.selection);
+    if (restoredSelection[colorCount])
+      restoredSelection[colorCount] = restoredSelection[colorCount].slice(0, 1);
+    selections[type][1](restoredSelection);
     setFields({ ...defaultFields, ...preset.fields });
     setPendingChoices({});
     setPendingSelection({});

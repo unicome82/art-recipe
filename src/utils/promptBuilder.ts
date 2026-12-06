@@ -327,7 +327,9 @@ export function isRequired(category: string, version: BuilderVersion = 'old') {
   return requiredCategories.includes(category) || (version === 'new' && category === 'Background');
 }
 const multiCategories = [
-  ...colorCategories,
+  colorIntensity,
+  palette,
+  contrast,
   'Color',
   'Illustration Style',
   'Photo Style',

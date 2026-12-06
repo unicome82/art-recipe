@@ -558,7 +558,6 @@ test('style, format, technique and color categories keep up to three choices thr
     'New Design Style',
     'New Design Format',
     'New Design Technique',
-    'New Color Count',
     'New Color Intensity',
     'New Palette',
     'New Contrast',
@@ -575,12 +574,18 @@ test('style, format, technique and color categories keep up to three choices thr
       choices.slice(0, 3).map((option) => option.id),
     );
   }
+  assert.deepEqual(
+    toggleOption({ 'New Color Count': ['one'] }, 'New Color Count', 'two')['New Color Count'],
+    ['two'],
+  );
+  selection['New Color Count'] = ['one', 'two', 'three'];
   const [saved] = parsePresets(
     JSON.stringify([{ id: 'multi', photo: false, design: true, selection, fields: {} }]),
     catalog,
   );
   for (const category of categories)
     assert.deepEqual(saved.selection[category], selection[category]);
+  assert.deepEqual(saved.selection['New Color Count'], ['one']);
   const prompt = makeMockupPrompt(catalog, saved.selection, saved.fields, 'design');
   const image = makeMockupPrompt(catalog, saved.selection, { 'Image Count': '1' }, 'design');
   for (const category of categories.slice(0, 3)) {
@@ -592,7 +597,7 @@ test('style, format, technique and color categories keep up to three choices thr
   for (const output of [prompt, image]) {
     assert.match(output, /Color Variations: .*use one of those choices per image/);
     assert.equal(output.match(/^Palette:/gm)?.length, 3);
-    assert.equal(output.match(/^Color Count:/gm)?.length, 3);
+    assert.equal(output.match(/^Color Count:/gm)?.length, 1);
     assert.equal(output.match(/^Color Intensity:/gm)?.length, 3);
     assert.equal(output.match(/^Contrast:/gm)?.length, 2);
   }
