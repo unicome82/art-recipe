@@ -1080,8 +1080,7 @@ const translation: Record<string, string> = {
   Objects: 'Objects',
   'Help Composition objects': 'A different symbolic object of the theme in each image.',
   Subjects: 'Subjects',
-  'Help Composition figures':
-    'A different subject from the theme, or a different way of showing it, in each image.',
+  'Help Composition figures': 'Each image highlights a different subject from the theme.',
   'Text Hierarchy': 'Text Hierarchy',
   Headline: 'Headline',
   'Subtext 1–2': 'Subtext 1–2',

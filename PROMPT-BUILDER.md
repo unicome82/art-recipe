@@ -68,7 +68,7 @@ OLD 빌더의 프롬프트 원본과 옵션 목록은 [OLD 빌더 프롬프트 �
   {Technique: 표시명 — Photo Technique Cue — 선택한 경우만}
   {Graphic: 표시명 — 선택한 경우만}
   Subject Detail: {피사체 묘사 — 입력한 경우만}{Depiction Cue}
-  {When people appear, vary their facial features. — NEW 일러스트·사진에서 피사체가 켜진 경우만}
+  {When people appear, depict different individuals with varied facial expressions, directions of gaze, and head angles. — NEW 일러스트·사진에서 피사체가 켜진 경우만}
   {Depth: Depth Cue — 선택한 경우만}
   {커스텀 옵션: {카테고리 | 커스텀 카테고리명}: {사용자 문구} — 선택한 경우만}
   {Image Background: {배경 묘사 — 입력한 경우만}{Background Cue | 커스텀 Background 문구} — 단계나 묘사가 있는 경우만}

@@ -560,7 +560,8 @@ function chosenOptions(categories: string[], catalog: Option[], selection: Selec
 }
 const illustrationGuidance =
   'Create depth through overlapping forms and subtle variations in edges and detail. Keep the focal area most defined. In colored areas, build up rich, full color in a way that suits the selected technique.';
-const peopleGuidance = 'When people appear, vary their facial features.';
+const peopleGuidance =
+  'When people appear, depict different individuals with varied facial expressions, directions of gaze, and head angles.';
 
 const words: Record<ImageType, { site: string; one: string }> = {
   illustration: { site: 'minimal gallery website', one: 'illustration' },

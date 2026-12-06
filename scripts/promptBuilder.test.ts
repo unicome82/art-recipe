@@ -374,7 +374,7 @@ test('the existing Subjects composition selection works with non-person themes',
   assert.match(prompt, /^The header shows .*Subjects$/m);
   assert.match(
     prompt,
-    /All images explore the same theme: Ceramic tableware\. Each image highlights a different subject from that theme or presents the same subject in a different way/,
+    /All images explore the same theme: Ceramic tableware\. Each image highlights a different subject from that theme, and all share one consistent style and mood\./,
   );
 });
 
@@ -531,16 +531,16 @@ test('NEW illustration mockups ask for depth and rich color even without a techn
   );
 });
 
-test('NEW illustration and photo mockups ask for varied facial features after subject detail', () => {
+test('NEW illustration and photo mockups ask for distinct people and varied expressions after subject detail', () => {
   const illustration = { 'New Illustration Style': [] };
   const photo = { 'New Photo Style': [] };
   assert.match(
     makeMockupPrompt(catalog, illustration, {}, 'illustration'),
-    /^Subject Detail: .*\nWhen people appear, vary their facial features\.$/m,
+    /^Subject Detail: .*\nWhen people appear, depict different individuals with varied facial expressions, directions of gaze, and head angles\.$/m,
   );
   assert.match(
     makeMockupPrompt(catalog, photo, {}, 'photo'),
-    /^Subject Detail: .*\nWhen people appear, vary their facial features\.$/m,
+    /^Subject Detail: .*\nWhen people appear, depict different individuals with varied facial expressions, directions of gaze, and head angles\.$/m,
   );
   assert.doesNotMatch(
     makeMockupPrompt(catalog, photo, { 'No Subject': 'true' }, 'photo'),
