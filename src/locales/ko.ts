@@ -241,8 +241,8 @@ const translation: Record<string, string> = {
   'Could not sign out. Try again.': '로그아웃하지 못했습니다. 다시 시도해 주세요.',
   'Saving…': '저장 중…',
   'Could not save the prompt. Try again.': '프롬프트를 저장하지 못했습니다. 다시 시도해 주세요.',
-  'You can save up to 20 prompts. Delete one to make room.':
-    '프롬프트는 최대 20개까지 저장할 수 있습니다. 하나를 삭제한 뒤 다시 시도해 주세요.',
+  'You can save up to 100 prompts. Delete one to make room.':
+    '프롬프트는 최대 100개까지 저장할 수 있습니다. 하나를 삭제한 뒤 다시 시도해 주세요.',
   'Could not delete the prompt. Try again.': '프롬프트를 삭제하지 못했습니다. 다시 시도해 주세요.',
   'Loading saved prompts…': '저장한 프롬프트를 불러오는 중…',
   'Could not load saved prompts.': '저장한 프롬프트를 불러오지 못했습니다.',

@@ -241,8 +241,8 @@ const translation: Record<string, string> = {
   'Could not sign out. Try again.': 'Could not sign out. Try again.',
   'Saving…': 'Saving…',
   'Could not save the prompt. Try again.': 'Could not save the prompt. Try again.',
-  'You can save up to 20 prompts. Delete one to make room.':
-    'You can save up to 20 prompts. Delete one to make room.',
+  'You can save up to 100 prompts. Delete one to make room.':
+    'You can save up to 100 prompts. Delete one to make room.',
   'Could not delete the prompt. Try again.': 'Could not delete the prompt. Try again.',
   'Loading saved prompts…': 'Loading saved prompts…',
   'Could not load saved prompts.': 'Could not load saved prompts.',

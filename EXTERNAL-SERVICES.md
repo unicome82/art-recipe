@@ -1,17 +1,17 @@
 # Art Recipe 외부 서비스
 
-| 서비스                       | 역할                                                                                                | 적용 상태                                                                         |
-| ---------------------------- | --------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
-| GitHub                       | `unicome82/art-recipe` 소스·문서·SQL 보관, Actions 빌드 검사                                        | 사용 중                                                                           |
-| Cloudflare Pages             | React/Vite 프런트엔드 배포. GitHub `main` 연결                                                      | 배포 확인. 운영 주소는 `https://artrecipe.pages.dev`                              |
-| Supabase Auth                | 세션, Google OAuth, 이메일 매직링크                                                                 | Google 로그인 확인. 이메일 발송 연동은 별도 확인 필요                             |
-| Supabase Postgres / Data API | 사용자별 프롬프트, 이미지 정보·설정 스냅샷, RLS, 이미지 용량 40MB·프롬프트 20개 한도, 초대코드 회원 | 기본 마이그레이션 3개 적용, 프롬프트 수정·저장 확인. Storage 전환 SQL도 적용 확인 |
-| Supabase Storage             | 비공개 `my-studio-images` 버킷에 WebP 저장본과 썸네일 보관                                          | 마이그레이션 실행 확인. 실제 환경 업로드 검증 필요                                |
-| Google Cloud OAuth           | Art Recipe Google 로그인                                                                            | OAuth 클라이언트와 Supabase 연동, 로그인 확인                                     |
-| Gmail SMTP / Resend          | Supabase Auth의 가입 확인·비밀번호 재설정 메일 발송                                                 | 베타는 서비스용 Gmail 앱 비밀번호로 연결. 정식 운영 시 도메인과 Resend로 교체     |
-| jsDelivr                     | Pretendard 글꼴 제공 (dynamic subset)                                                               | 프런트엔드에서 사용 중                                                            |
-| Google Fonts                 | Material Symbols 아이콘 제공 (쓰는 아이콘만 `icon_names`로 요청)                                    | 프런트엔드에서 사용 중                                                            |
-| npm Registry                 | 개발·배포 빌드의 npm 의존성 배포                                                                    | 빌드 시 사용                                                                      |
+| 서비스                       | 역할                                                                                                 | 적용 상태                                                                         |
+| ---------------------------- | ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| GitHub                       | `unicome82/art-recipe` 소스·문서·SQL 보관, Actions 빌드 검사                                         | 사용 중                                                                           |
+| Cloudflare Pages             | React/Vite 프런트엔드 배포. GitHub `main` 연결                                                       | 배포 확인. 운영 주소는 `https://artrecipe.pages.dev`                              |
+| Supabase Auth                | 세션, Google OAuth, 이메일 매직링크                                                                  | Google 로그인 확인. 이메일 발송 연동은 별도 확인 필요                             |
+| Supabase Postgres / Data API | 사용자별 프롬프트, 이미지 정보·설정 스냅샷, RLS, 이미지 용량 40MB·프롬프트 100개 한도, 초대코드 회원 | 기본 마이그레이션 3개 적용, 프롬프트 수정·저장 확인. Storage 전환 SQL도 적용 확인 |
+| Supabase Storage             | 비공개 `my-studio-images` 버킷에 WebP 저장본과 썸네일 보관                                           | 마이그레이션 실행 확인. 실제 환경 업로드 검증 필요                                |
+| Google Cloud OAuth           | Art Recipe Google 로그인                                                                             | OAuth 클라이언트와 Supabase 연동, 로그인 확인                                     |
+| Gmail SMTP / Resend          | Supabase Auth의 가입 확인·비밀번호 재설정 메일 발송                                                  | 베타는 서비스용 Gmail 앱 비밀번호로 연결. 정식 운영 시 도메인과 Resend로 교체     |
+| jsDelivr                     | Pretendard 글꼴 제공 (dynamic subset)                                                                | 프런트엔드에서 사용 중                                                            |
+| Google Fonts                 | Material Symbols 아이콘 제공 (쓰는 아이콘만 `icon_names`로 요청)                                     | 프런트엔드에서 사용 중                                                            |
+| npm Registry                 | 개발·배포 빌드의 npm 의존성 배포                                                                     | 빌드 시 사용                                                                      |
 
 ## 이미지 변환과 비용
 

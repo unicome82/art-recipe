@@ -7,7 +7,7 @@ import en from '../src/locales/en.ts';
 
 const migration = (name: string) =>
   readFileSync(new URL(`../supabase/migrations/${name}`, import.meta.url), 'utf8');
-const limits = migration('202612010003_raise_free_limits.sql');
+const limits = migration('202612060001_raise_prompt_limit.sql');
 const invites = migration('202612010004_invite_codes.sql');
 const storage = migration('202612020005_image_storage_quota.sql');
 
