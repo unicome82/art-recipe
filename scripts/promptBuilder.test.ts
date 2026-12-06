@@ -501,7 +501,7 @@ test('brief mockups keep option names and user text while omitting Cue and defau
   assert.match(prompt, /^All images explore the same theme: Flowers\.$/m);
   assert.doesNotMatch(
     prompt,
-    /burnish|Editorial illustration aesthetic|When people appear|Image Background:|Color Priority:/,
+    /burnish|Editorial illustration aesthetic|When illustrated human characters appear|Image Background:|Color Priority:/,
   );
   const image = makeImagePrompt(
     catalog,
@@ -531,17 +531,20 @@ test('NEW illustration mockups ask for depth and rich color even without a techn
   );
 });
 
-test('NEW illustration and photo mockups ask for distinct people and varied expressions after subject detail', () => {
+test('illustration and photo use medium-specific people guidance after subject detail', () => {
   const illustration = { 'New Illustration Style': [] };
   const photo = { 'New Photo Style': [] };
   assert.match(
     makeMockupPrompt(catalog, illustration, {}, 'illustration'),
-    /^Subject Detail: .*\nWhen people appear, depict different individuals with varied facial expressions, directions of gaze, and head angles\.$/m,
+    /^Subject Detail: .*\nWhen illustrated human characters appear, make each one distinct and vary their facial expressions, gaze directions, and head angles\.$/m,
   );
   assert.match(
     makeMockupPrompt(catalog, photo, {}, 'photo'),
     /^Subject Detail: .*\nWhen people appear, depict different individuals with varied facial expressions, directions of gaze, and head angles\.$/m,
   );
+  const single = makeMockupPrompt(catalog, illustration, { 'Image Count': '1' }, 'illustration');
+  assert.match(single, /When illustrated human characters appear/);
+  assert.doesNotMatch(single, /When people appear/);
   assert.doesNotMatch(
     makeMockupPrompt(catalog, photo, { 'No Subject': 'true' }, 'photo'),
     /When people appear/,
@@ -967,7 +970,7 @@ test('the NEW Builder splits each type into style, technique and, for designs, f
   );
   assert.doesNotMatch(
     noSubject,
-    /No Subject|^Subject:|Subject Detail:|When people appear|a cat|Mixed Views|abstract way/m,
+    /No Subject|^Subject:|Subject Detail:|When illustrated human characters appear|a cat|Mixed Views|abstract way/m,
   );
   assert.match(noSubject, /^Image Background: a wall/m);
   assert.match(noSubject, /same theme: rainy city\. Each image takes a different angle/);
