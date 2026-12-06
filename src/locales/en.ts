@@ -133,6 +133,7 @@ const translation: Record<string, string> = {
   'Gallery navigation': 'Gallery navigation',
   'Toggle Builder': 'Toggle Builder',
   'Image type': 'Image type',
+  Illust: 'Illust',
   Illustration: 'Illustration',
   Photo: 'Photo',
   'Style filters': 'Style filters',

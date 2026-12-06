@@ -133,6 +133,7 @@ const translation: Record<string, string> = {
   'Gallery navigation': '갤러리 내비게이션',
   'Toggle Builder': '빌더 열기·닫기',
   'Image type': '이미지 유형',
+  Illust: '일러스트',
   Illustration: '일러스트',
   Photo: '사진',
   'Style filters': '스타일 필터',

@@ -748,6 +748,17 @@ export default function App({
                       bookmarks={bookmarks}
                       selectedId={selected && belongs(selected) ? selected.id : undefined}
                       emptyMessage="No images"
+                      tagLabel={(tile) => {
+                        if (!tile.type || tile.label === tile.fileName) return tile.group;
+                        const category = leadCategory(
+                          tile.type === 'photo',
+                          tile.type === 'design',
+                          selectionVersion(tile.selection),
+                        );
+                        return isCustomOption({ id: tile.group })
+                          ? tile.label
+                          : t(optionLabelKey({ label: tile.label, category }));
+                      }}
                       select={(tile) => {
                         if (compact) setBuilder(false);
                         setSelectedId(tile.id);

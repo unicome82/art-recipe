@@ -28,8 +28,7 @@ interface Props {
   hasLinkedImages: (id: string) => boolean;
   gallery: (promptId?: string) => ReactNode;
 }
-// The image type leads every title in English, whatever the UI language.
-const typePrefix = { illustration: 'Illust', photo: 'Photo', design: 'Design' };
+const typeLabel = { illustration: 'Illust', photo: 'Photo', design: 'Design' };
 
 export default function Presets(p: Props) {
   const { t } = useTranslation();
@@ -109,7 +108,7 @@ export default function Presets(p: Props) {
           <article className="preset-item" key={id} aria-label={item.title}>
             <div className="preset-item-heading">
               <h3 className="preset-name">
-                <span className="preset-type">{typePrefix[item.type]}</span>
+                <span className="preset-type">{t(typeLabel[item.type])}</span>
                 {item.title}
               </h3>
               <div className="preset-item-actions">

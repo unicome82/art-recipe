@@ -13,6 +13,7 @@ interface Props {
   selectedId?: string;
   emptyMessage: string;
   select: (tile: GalleryTile) => void;
+  tagLabel?: (tile: GalleryTile) => string;
   // Signed out: no heart on thumbnails.
   toggleBookmark?: (id: string) => void;
 }
@@ -263,7 +264,7 @@ export default function Gallery(p: Props) {
                     <span className="tile-title">{imageName(tile)}</span>
                     {tile.group && (
                       <span className="tags">
-                        <span>#{tile.group}</span>
+                        <span>#{p.tagLabel?.(tile) ?? tile.group}</span>
                       </span>
                     )}
                     {tile.deleting && <span>{t('Deletion incomplete')}</span>}
