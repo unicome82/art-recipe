@@ -2,4 +2,4 @@
 
 - **Category:** New Illustration Technique
 - **Style ID:** `pixel`
-- **Cue:** Pixel art, visible square pixels, limited palette
+- **Cue:** Pixel art, visible square pixels

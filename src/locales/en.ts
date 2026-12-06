@@ -959,23 +959,27 @@ const translation: Record<string, string> = {
   'Help New Illustration Style naivefolk': 'Simple hand-made look with traditional folk ornament.',
   'Help New Illustration Style editorial':
     'An image that tells an idea through a metaphor, like an article illustration.',
-  'Help New Illustration Technique flatvector': 'Clean-edged vector art with solid color fills.',
+  'Help New Illustration Technique flatvector':
+    'Clean-edged vector art with solid color fills and minimal shading.',
   'Help New Illustration Technique grainy': 'Digital art with grain from noise gradients.',
   'Help New Illustration Technique digitalpainting':
-    'Digital painting with softly blended brushwork.',
+    'Digital painting with soft brush strokes and painterly blending.',
   'Help New Illustration Technique lineart': 'Line art with mostly unfilled interiors.',
   'Help New Illustration Technique watercolor': 'Watercolor with even washes and clean edges.',
   'Help New Illustration Technique gouache': 'Opaque, matte gouache paint.',
-  'Help New Illustration Technique oilpaint': 'Oil painting with tactile brushwork.',
+  'Help New Illustration Technique oilpaint':
+    'Oil painting with tactile brushwork and thin transparent glazes.',
   'Help New Illustration Technique oilpastel': 'Waxy, smudged oil pastel.',
-  'Help New Illustration Technique coloredpencil': 'Areas filled with colored pencil.',
+  'Help New Illustration Technique coloredpencil':
+    'Layered colored pencil, burnished to blend the pigment smoothly.',
   'Help New Illustration Technique ink': 'Delicate pen lines and areas filled with ink.',
   'Help New Illustration Technique papercutout': 'Layered cut paper.',
-  'Help New Illustration Technique collage': 'Collage of cut paper, photos and color shapes.',
+  'Help New Illustration Technique collage': 'Printed color fields and translucent collage layers.',
   'Help New Illustration Technique risograph':
     'Risograph print with a few spot colors and rough ink grain.',
-  'Help New Illustration Technique pixel': 'Visible square pixels and a limited palette.',
-  'Help New Illustration Technique 3drender': 'Soft 3D rendering of forms made of clay.',
+  'Help New Illustration Technique pixel': 'Artwork made of visible square pixels.',
+  'Help New Illustration Technique 3drender':
+    'Soft 3D render of matte forms assembled from colored clay.',
   'Help New Illustration Technique isometric':
     'An angled top-down view with no perspective, like a miniature.',
   'Help New Photo Style experimental':

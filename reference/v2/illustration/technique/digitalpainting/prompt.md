@@ -2,4 +2,4 @@
 
 - **Category:** New Illustration Technique
 - **Style ID:** `digitalpainting`
-- **Cue:** Digital painting, soft brush strokes, painterly blending, glowing light
+- **Cue:** Digital painting, soft brush strokes, painterly blending

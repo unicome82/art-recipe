@@ -913,22 +913,27 @@ const translation: Record<string, string> = {
     '익숙한 사물에 엉뚱한 쓰임새를 부여해 무표정한 유머를 만드는 그림.',
   'Help New Illustration Style naivefolk': '전통 민속 장식을 쓴 소박한 손작업 느낌의 그림.',
   'Help New Illustration Style editorial': '기사·칼럼처럼 은유로 이야기를 전하는 그림.',
-  'Help New Illustration Technique flatvector': '선명한 윤곽과 단색 면으로 구성한 벡터 그림.',
+  'Help New Illustration Technique flatvector':
+    '선명한 윤곽과 단색 면에 최소한의 명암을 더한 벡터 그림.',
   'Help New Illustration Technique grainy': '노이즈 그라데이션으로 입자감을 준 디지털 그림.',
-  'Help New Illustration Technique digitalpainting': '붓 터치가 부드럽게 섞인 디지털 회화.',
+  'Help New Illustration Technique digitalpainting': '부드러운 붓질과 회화적인 혼색의 디지털 회화.',
   'Help New Illustration Technique lineart': '형태 안쪽을 대부분 비워 둔 선 그림.',
   'Help New Illustration Technique watercolor':
     '색면을 고르게 채우고 경계를 깔끔하게 표현한 수채화.',
   'Help New Illustration Technique gouache': '불투명하고 무광인 과슈 물감 그림.',
-  'Help New Illustration Technique oilpaint': '붓질의 터치감이 느껴지는 유화.',
+  'Help New Illustration Technique oilpaint':
+    '붓질의 터치감과 얇게 겹친 투명 물감층이 보이는 유화.',
   'Help New Illustration Technique oilpastel': '왁스처럼 문지른 오일 파스텔 그림.',
-  'Help New Illustration Technique coloredpencil': '색연필로 면을 채운 그림.',
+  'Help New Illustration Technique coloredpencil':
+    '색연필을 여러 겹 칠한 뒤 눌러 문질러 매끈하게 섞은 그림.',
   'Help New Illustration Technique ink': '섬세한 펜선과 잉크로 채운 면이 있는 그림.',
   'Help New Illustration Technique papercutout': '종이를 오려 겹친 그림.',
-  'Help New Illustration Technique collage': '종이·사진·색면을 오려 붙인 콜라주.',
+  'Help New Illustration Technique collage':
+    '인쇄물에서 오려낸 색면과 아래가 비치는 반투명 층을 겹친 콜라주.',
   'Help New Illustration Technique risograph': '별색 몇 개와 거친 잉크 입자의 리소 인쇄.',
-  'Help New Illustration Technique pixel': '네모 픽셀과 제한된 색을 사용한 그림.',
-  'Help New Illustration Technique 3drender': '점토로 만든 형태를 부드럽게 표현한 3D 그림.',
+  'Help New Illustration Technique pixel': '네모 픽셀이 또렷하게 보이는 그림.',
+  'Help New Illustration Technique 3drender':
+    '색이 다른 점토 조각을 붙인 무광 형태의 부드러운 3D 그림.',
   'Help New Illustration Technique isometric': '원근 없이 비스듬히 내려다본 미니어처 같은 그림.',
   'Help New Photo Style experimental':
     '낯선 프레이밍에 반사, 움직임의 잔상, 렌즈 왜곡 등을 활용한 사진.',
