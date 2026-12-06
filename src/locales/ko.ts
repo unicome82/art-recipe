@@ -940,7 +940,7 @@ const translation: Record<string, string> = {
   'Help New Illustration Technique risograph': '별색 몇 개와 거친 잉크 입자의 리소 인쇄.',
   'Help New Illustration Technique pixel': '네모 픽셀이 또렷하게 보이는 그림.',
   'Help New Illustration Technique 3drender':
-    '형태의 볼륨과 깊이감이 느껴지는 3D 일러스트. 부드러운 빛이 표면의 질감을 드러내고 자연스러운 그림자를 만든다.',
+    '형태의 볼륨과 깊이감이 뚜렷한 3D 렌더링. 빛이 각 표면의 재질 특성을 드러낸다.',
   'Help New Illustration Technique sandart':
     '표면에 고운 반짝이 가루를 뿌려, 작은 입자들이 빛을 받아 섬세하게 반짝인다.',
   'Help New Illustration Technique isometric': '원근 없이 비스듬히 내려다본 미니어처 같은 그림.',

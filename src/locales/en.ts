@@ -987,7 +987,7 @@ const translation: Record<string, string> = {
     'Risograph print with a few spot colors and rough ink grain.',
   'Help New Illustration Technique pixel': 'Artwork made of visible square pixels.',
   'Help New Illustration Technique 3drender':
-    '3D illustration with sculpted forms, visible depth, and soft lighting that reveals surface textures and casts natural shadows.',
+    '3D rendering with clear volume, visible depth, and lighting that reveals the material qualities of each surface.',
   'Help New Illustration Technique sandart':
     'Fine glitter dusted across the surface, with tiny reflective particles that catch the light and create a delicate sparkle.',
   'Help New Illustration Technique isometric':
