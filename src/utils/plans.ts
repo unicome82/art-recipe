@@ -4,7 +4,7 @@ const megabyte = 1024 * 1024;
 // (full image plus thumbnail) and the saved prompt slots.
 export const freePlan = {
   storageBytes: 40 * megabyte,
-  prompts: 100,
+  prompts: 50,
 } as const;
 
 // Storage sizes as people read them, e.g. 12.3 MB or 2 GB.
