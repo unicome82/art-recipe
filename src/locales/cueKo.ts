@@ -80,7 +80,7 @@ const cueKo: Record<string, string> = {
   'New Illustration Technique:3drender':
     '뚜렷한 부피와 보이는 깊이, 각 표면의 재질을 드러내는 조명이 있는 3D 렌더링.',
   'New Illustration Technique:sandart':
-    '표면에 고운 글리터를 뿌려, 빛을 받는 작은 반사 입자가 은은하게 반짝인다.',
+    '일부 영역에 고운 글리터를 뿌려, 빛을 받는 작은 반사 입자가 은은하게 반짝인다.',
 
   'New Photo Style:editorial': '에디토리얼 사진 미감, 연출된 잡지 화보 느낌, 의도된 구도',
   'New Photo Style:experimental':

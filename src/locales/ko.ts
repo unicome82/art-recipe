@@ -855,7 +855,7 @@ const translation: Record<string, string> = {
   'New Collage': '콜라주',
   'New Risograph': '리소그래프',
   'New Pixel': '픽셀',
-  'New Glitter': '반짝이',
+  'New Glitter': '글리터',
   'New Isometric': '아이소메트릭',
   'New Cinematic': '시네마틱',
   'New Light & Airy': '화사한',
@@ -953,7 +953,7 @@ const translation: Record<string, string> = {
   'Help New Illustration Technique 3drender':
     '형태의 볼륨과 깊이감이 뚜렷한 3D 렌더링. 빛이 각 표면의 재질 특성을 드러낸다.',
   'Help New Illustration Technique sandart':
-    '표면에 고운 반짝이 가루를 뿌려, 작은 입자들이 빛을 받아 섬세하게 반짝인다.',
+    '일부 영역에 고운 글리터 가루를 뿌려, 작은 입자들이 빛을 받아 섬세하게 반짝인다.',
   'Help New Illustration Technique isometric': '원근 없이 비스듬히 내려다본 미니어처 같은 그림.',
   'Help New Photo Style experimental':
     '낯선 프레이밍에 반사, 움직임의 잔상, 렌즈 왜곡 등을 활용한 사진.',

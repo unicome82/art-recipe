@@ -1000,7 +1000,7 @@ const translation: Record<string, string> = {
   'Help New Illustration Technique 3drender':
     '3D rendering with clear volume, visible depth, and lighting that reveals the material qualities of each surface.',
   'Help New Illustration Technique sandart':
-    'Fine glitter dusted across the surface, with tiny reflective particles that catch the light and create a delicate sparkle.',
+    'Fine glitter sprinkled over selected areas, with tiny reflective particles that catch the light and create a delicate sparkle.',
   'Help New Illustration Technique isometric':
     'An angled top-down view with no perspective, like a miniature.',
   'Help New Photo Style experimental':

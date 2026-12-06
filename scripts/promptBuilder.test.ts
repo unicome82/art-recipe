@@ -422,7 +422,7 @@ test('saved single-image output keeps the selected look without masonry instruct
     single
       .split('\n')
       .includes(
-        'Technique: Glitter — Fine glitter dusted across the surface, with tiny reflective particles that catch the light and create a delicate sparkle.',
+        'Technique: Glitter — Fine glitter sprinkled over selected areas, with tiny reflective particles that catch the light and create a delicate sparkle.',
       ),
   );
   assert.match(single, /^Subject Detail: fresh stems — /m);
