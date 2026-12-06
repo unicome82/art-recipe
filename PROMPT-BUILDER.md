@@ -32,7 +32,7 @@ OLD 빌더의 프롬프트 원본과 옵션 목록은 [OLD 빌더 프롬프트 �
 - **텍스트 위계 (3, 다중 선택·기본 미선택, NEW 전용):** Text Hierarchy — [Headline](reference/v2/texthierarchy/headline/prompt.md)(`headline`, 제목)·Subtext 1–2(`sub`, 서브 1~2)·Subtext 3+(`submulti`, 서브 3+). 빌더에서 유일한 다중 선택 카테고리이며(다시 누르면 그 옵션만 해제), 고른 Cue는 위 순서대로 `; `로 이어 한 줄에 쓴다. Typography 스위치를 켜면 문구 입력 위에 버튼 한 줄로 보이고 정의는 Typography 도움말에 둔다. 시안·상세 프롬프트에는 타이포가 켜졌을 때만 `Typography:`와 `Text:` 사이에 `Text Hierarchy: {Cue; Cue}` 줄로, 헤더에는 표시명들로 들어간다. 제목을 선택하지 않았으면 이미지 안의 문구는 작은 보조 텍스트로 제한한다. 갤러리 웹사이트의 헤더는 그대로 출력한다.
 - **빌더 설정:** 계정별 localStorage `my-studio-builder-options-new:{userId}`에 저장한다. 카테고리 순서는 Subject Detail → Background → Composition → Style → Format(디자인만) → Technique → Color → Tone → Text Hierarchy이다. NEW 커스텀 옵션은 자기 줄에 Cue 대신 프롬프트 필드를 쓴다(Style·Format·Technique는 `표시명 — 프롬프트`, Composition은 주제 줄의 변주 문장, Text Hierarchy는 기본 옵션 뒤에 이어 씀).
 - **빌더 순서:** 대상 → 유형 탭 → Depiction(·피사체 묘사) → Background(·배경 묘사) → 구성 → 스타일 → 형식(디자인만) → 표현기법 → 컬러(색 개수·선명도·팔레트·대비) → Tone → Typography. NEW에서는 Background도 필수이며 Depiction·Background 모두 기본 Balanced(밸런스)이고, 이전 NEW 저장본에 배경 단계가 없으면 기본값으로 읽는다.
-- **저장:** 버전을 따로 저장하지 않는다. 선택에 NEW 카테고리가 있으면 NEW 설정으로 읽는다. OLD 설정을 편집하거나 이미지 상세에서 복원하면 현재 빌더에서 지원하는 선택값과 기본값으로 연다. 편집한 설정은 저장할 때 반영한다.
+- **저장:** 버전을 따로 저장하지 않는다. 선택에 NEW 카테고리가 있으면 NEW 설정으로 읽는다. OLD 설정을 편집하거나 이미지 상세에서 복원할 때 공통 경고를 표시한다. 확인하면 현재 빌더에서 지원하는 선택값과 기본값으로 연다. 편집한 설정은 저장할 때 반영한다.
 - **필터:** 갤러리 필터·검색은 당분간 OLD 카테고리만 쓴다.
 
 ## 3. 기능

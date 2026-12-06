@@ -774,6 +774,8 @@ const translation: Record<string, string> = {
   'Do you really want to delete your account?': 'Do you really want to delete your account?',
   OK: 'OK',
   'Settings saved.': 'Settings saved.',
+  'Some saved options are unavailable in the current Builder and will be left out. Continue?':
+    'Some saved options are unavailable in the current Builder and will be left out. Continue?',
   // Builder sections, options, and definitions.
   Format: 'Format',
   Technique: 'Technique',

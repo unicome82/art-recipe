@@ -42,7 +42,8 @@ import {
   visibleBuilderOptions,
   type BuilderOptions,
 } from './utils/builderOptions';
-import { useBuilderDraft } from './utils/useBuilderDraft';
+import { useBuilderDraft, type PresetSettings } from './utils/useBuilderDraft';
+import { closeSheet } from './utils/sheetDialogs';
 import { automaticFilenamePrefix } from './utils/imageName';
 import { optionLabelKey } from './utils/optionChoices';
 import { usePresets } from './utils/usePresets';
@@ -248,6 +249,10 @@ export default function App({
   const [toastCentered, setToastCentered] = useState(false);
   const [modal, setModal] = useState<'prompt' | 'image' | null>(restored.zoom ? 'image' : null);
   const modalRef = useRef<HTMLDialogElement>(null);
+  const legacyWarningRef = useRef<HTMLDialogElement>(null);
+  const [legacyBuilderAction, setLegacyBuilderAction] = useState<(() => void) | null>(null);
+  const dismissLegacyWarning = () =>
+    closeSheet(legacyWarningRef.current, () => setLegacyBuilderAction(null));
   const galleryRef = useRef<HTMLElement>(null);
   function resetGalleryScroll(behavior: ScrollBehavior = 'auto') {
     const scroller = compact ? window : galleryRef.current;
@@ -312,8 +317,19 @@ export default function App({
   }
   const visibleCatalog = builderCatalog(builderOptions);
   const draft = useBuilderDraft(visibleCatalog, newCatalog);
+  function openBuilderSettings<T extends PresetSettings>(settings: T, open: (settings: T) => void) {
+    if (selectionVersion(settings.selection) === 'new') {
+      open(settings);
+      return;
+    }
+    setLegacyBuilderAction(() => () => open(newBuilderSettings(settings, newCatalog)));
+  }
+  useLayoutEffect(() => {
+    if (legacyBuilderAction) legacyWarningRef.current?.showModal();
+  }, [legacyBuilderAction]);
   useEffect(() => {
     function restoreScreen() {
+      setLegacyBuilderAction(null);
       const next = readViewState(window.location.search);
       const view = userId ? next.view : 'gallery';
       const composer = Boolean(userId) && next.builder;
@@ -700,15 +716,12 @@ export default function App({
                 importLocal={presets.importLocal}
                 catalog={allCatalog}
                 upload={(promptId) => setUpload({ promptId })}
-                // Saved prompts always open in the NEW Builder; OLD choices it lacks drop out.
-                edit={(preset) => {
-                  draft.startEdit(
-                    selectionVersion(preset.selection) === 'new'
-                      ? preset
-                      : newBuilderSettings(preset, newCatalog),
-                  );
-                  setComposerOpen(true);
-                }}
+                edit={(preset) =>
+                  openBuilderSettings(preset, (settings) => {
+                    draft.startEdit(settings);
+                    setComposerOpen(true);
+                  })
+                }
                 remove={async (id) => {
                   const removed = await presets.remove(id);
                   if (removed && selected?.promptId === id) setSelectedId(null);
@@ -852,16 +865,13 @@ export default function App({
               guest={!userId}
               restore={
                 snapshot && userId
-                  ? () => {
-                      setSelectedId(null);
-                      draft.restoreCopy(
-                        selectionVersion(snapshot.selection) === 'new'
-                          ? snapshot
-                          : newBuilderSettings(snapshot, newCatalog),
-                      );
-                      if (compact) setBuilder(false);
-                      setComposerOpen(true);
-                    }
+                  ? () =>
+                      openBuilderSettings(snapshot, (settings) => {
+                        setSelectedId(null);
+                        draft.restoreCopy(settings);
+                        if (compact) setBuilder(false);
+                        setComposerOpen(true);
+                      })
                   : undefined
               }
               update={
@@ -1005,6 +1015,50 @@ export default function App({
             editing={Boolean(draft.editingId)}
           />
         </Suspense>
+      )}
+      {legacyBuilderAction && (
+        <dialog
+          ref={legacyWarningRef}
+          className="modal builder-warning"
+          aria-labelledby="legacy-builder-warning"
+          data-own-cancel=""
+          onCancel={(event) => {
+            event.preventDefault();
+            dismissLegacyWarning();
+          }}
+        >
+          <div className="builder-warning-heading">
+            <h3 id="legacy-builder-warning">
+              {t(
+                'Some saved options are unavailable in the current Builder and will be left out. Continue?',
+              )}
+            </h3>
+            <button
+              className="icon-button close-button"
+              aria-label={t('Close dialog')}
+              onClick={dismissLegacyWarning}
+            >
+              <Icon name="close" size="24" className="w200" />
+            </button>
+          </div>
+          <div className="prompt-actions builder-actions">
+            <button className="secondary action-button" autoFocus onClick={dismissLegacyWarning}>
+              {t('Cancel')}
+            </button>
+            <button
+              className="primary action-button"
+              onClick={() => {
+                if (legacyWarningRef.current?.hasAttribute('data-closing')) return;
+                closeSheet(legacyWarningRef.current, () => {
+                  setLegacyBuilderAction(null);
+                  legacyBuilderAction();
+                });
+              }}
+            >
+              {t('OK')}
+            </button>
+          </div>
+        </dialog>
       )}
       <dialog
         ref={modalRef}

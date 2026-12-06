@@ -741,6 +741,8 @@ const translation: Record<string, string> = {
   'Do you really want to delete your account?': '정말 탈퇴하시겠습니까?',
   OK: '확인',
   'Settings saved.': '저장되었습니다.',
+  'Some saved options are unavailable in the current Builder and will be left out. Continue?':
+    '현재 빌더에서 지원하지 않는 일부 옵션은 제외됩니다. 계속하시겠습니까?',
   // NEW Builder: its version switch, update notice, sections, options and definitions.
   Format: '형식',
   Technique: '표현기법',
