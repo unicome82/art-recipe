@@ -158,7 +158,8 @@ export default function Builder(p: Props) {
   const mobile = useMediaQuery(mobileQuery);
   // The option lists after the type tabs follow a frame after the builder opens.
   const ready = useAfterFirstPaint();
-  const [promptCollapsed, setPromptCollapsed] = useState(mobile);
+  const singleImage = isSingleImagePrompt(p.fields);
+  const [promptCollapsed, setPromptCollapsed] = useState(mobile && !singleImage);
   const briefPrompt = isBriefPrompt(p.fields);
   const prompt = p.mockupPrompt;
   const types = [
@@ -539,8 +540,11 @@ export default function Builder(p: Props) {
                   <BuilderSelect
                     className="collection-sort"
                     label={t('Prompt output')}
-                    value={isSingleImagePrompt(p.fields) ? 'single' : 'masonry'}
-                    change={(value) => flipField('Single Image', value === 'single')}
+                    value={singleImage ? 'single' : 'masonry'}
+                    change={(value) => {
+                      flipField('Single Image', value === 'single');
+                      setPromptCollapsed(false);
+                    }}
                     options={[
                       { value: 'single', label: t('One image') },
                       { value: 'masonry', label: t('Masonry') },

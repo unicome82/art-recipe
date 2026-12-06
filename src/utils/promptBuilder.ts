@@ -811,10 +811,24 @@ export function makeImagePrompt(
   const custom = selectedCustomOptions(catalog, selection).filter(
     (option) => option.groupLabel || (hasSubject(fields) && option.category === 'Depiction'),
   );
+  const depiction =
+    fromBuilder && hasSubject(fields)
+      ? catalog.find(
+          (option) =>
+            option.category === 'Depiction' &&
+            option.id === (selection.Depiction?.[0] ?? depictionDefault(selection)),
+        )
+      : undefined;
+  const backdrop =
+    fromBuilder && hasBackground(fields)
+      ? chosenOptions(['Background'], catalog, selection)[0]
+      : undefined;
   if (isBriefPrompt(fields)) {
     const labels = options
       .filter((option) => option.category !== composition && option.category !== textHierarchy)
       .map((option) => option.label);
+    if (depiction) labels.push(`${depiction.label} Detail`);
+    if (backdrop) labels.push(`${backdrop.label} Background`);
     labels.push(...custom.map((option) => option.label));
     if (isTypographyEnabled(fields))
       labels.push(...textLevels(catalog, selection).map((option) => option.label));
@@ -832,13 +846,7 @@ export function makeImagePrompt(
       (option) => colorCategories.includes(option.category) || option.category === 'Color',
     );
   const detail =
-    fromBuilder && hasSubject(fields)
-      ? noted(fields['Subject Note'], depictionPhrase(catalog, selection))
-      : undefined;
-  const backdrop =
-    fromBuilder && hasBackground(fields)
-      ? chosenOptions(['Background'], catalog, selection)[0]
-      : undefined;
+    fromBuilder && hasSubject(fields) ? noted(fields['Subject Note'], depiction?.cue) : undefined;
   const background =
     fromBuilder && hasBackground(fields)
       ? noted(fields['Background Note'], backdrop && cueOf(backdrop))

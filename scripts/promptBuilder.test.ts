@@ -394,7 +394,7 @@ test('saved single-image output keeps the selected look without masonry instruct
     { ...saved.fields, 'Brief Prompt': 'true' },
     'illustration',
   );
-  assert.match(brief, /^Options: Editorial · Sand Art$/m);
+  assert.match(brief, /^Options: Editorial · Sand Art · Balanced Detail · Balanced Background$/m);
   assert.match(brief, /^Subject Detail: fresh stems$/m);
   assert.doesNotMatch(brief, /masonry|fine grains/i);
 
