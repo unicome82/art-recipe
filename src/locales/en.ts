@@ -886,7 +886,7 @@ const translation: Record<string, string> = {
   'New Collage': 'Collage',
   'New Risograph': 'Risograph',
   'New Pixel': 'Pixel',
-  'New Sand Art': 'Sand Art',
+  'New Glitter': 'Glitter',
   'New Flat Lighting': 'Flat Lighting',
   'New Isometric': 'Isometric',
   'New Cinematic': 'Cinematic',
@@ -990,7 +990,7 @@ const translation: Record<string, string> = {
   'Help New Illustration Technique 3drender':
     '3D illustration with sculpted forms, visible depth, and soft lighting that reveals surface textures and casts natural shadows.',
   'Help New Illustration Technique sandart':
-    'Sand art with fine grains of colored sand forming a slightly rough surface, its granular texture revealed by the light.',
+    'Fine glitter dusted across the surface, with tiny reflective particles that catch the light and create a delicate sparkle.',
   'Help New Illustration Technique isometric':
     'An angled top-down view with no perspective, like a miniature.',
   'Help New Illustration Technique flatlighting':

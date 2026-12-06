@@ -398,7 +398,13 @@ test('saved single-image output keeps the selected look without masonry instruct
   assert.equal(compactFields(saved.fields)['Image Count'], '1');
   const single = makeMockupPrompt(catalog, saved.selection, saved.fields, 'illustration');
   assert.match(single, /^Create a standalone illustration of "Flowers"\./);
-  assert.match(single, /^Technique: Sand Art — Sand art with fine grains/m);
+  assert.ok(
+    single
+      .split('\n')
+      .includes(
+        'Technique: Glitter — Fine glitter dusted across the surface, with tiny reflective particles that catch the light and create a delicate sparkle.',
+      ),
+  );
   assert.match(single, /^Subject Detail: fresh stems — /m);
   assert.match(single, /^Image Background: linen — /m);
   assert.doesNotMatch(single, /masonry|website|header|All images|Each image|Aspect Ratio:/i);
@@ -409,7 +415,7 @@ test('saved single-image output keeps the selected look without masonry instruct
     { ...saved.fields, 'Brief Prompt': 'true' },
     'illustration',
   );
-  assert.match(brief, /^Options: Editorial · Sand Art · Balanced Detail · Balanced Background$/m);
+  assert.match(brief, /^Options: Editorial · Glitter · Balanced Detail · Balanced Background$/m);
   assert.match(brief, /^Subject Detail: fresh stems$/m);
   assert.doesNotMatch(brief, /masonry|fine grains/i);
 

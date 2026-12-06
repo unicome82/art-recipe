@@ -1,5 +1,5 @@
-## Sand Art
+## Glitter
 
 - **Category:** New Illustration Technique
 - **Style ID:** `sandart`
-- **Cue:** Sand art with fine grains of colored sand forming a slightly rough surface, its granular texture revealed by the light.
+- **Cue:** Fine glitter dusted across the surface, with tiny reflective particles that catch the light and create a delicate sparkle.

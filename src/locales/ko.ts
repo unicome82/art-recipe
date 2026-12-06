@@ -844,7 +844,7 @@ const translation: Record<string, string> = {
   'New Collage': '콜라주',
   'New Risograph': '리소그래프',
   'New Pixel': '픽셀',
-  'New Sand Art': '샌드 아트',
+  'New Glitter': '반짝이',
   'New Flat Lighting': '균일 조명',
   'New Isometric': '아이소메트릭',
   'New Cinematic': '시네마틱',
@@ -943,7 +943,7 @@ const translation: Record<string, string> = {
   'Help New Illustration Technique 3drender':
     '형태의 볼륨과 깊이감이 느껴지는 3D 일러스트. 부드러운 빛이 표면의 질감을 드러내고 자연스러운 그림자를 만든다.',
   'Help New Illustration Technique sandart':
-    '고운 색모래로 만든 샌드 아트. 살짝 까슬한 표면에 빛이 닿아 모래알 하나하나의 질감이 드러난다.',
+    '표면에 고운 반짝이 가루를 뿌려, 작은 입자들이 빛을 받아 섬세하게 반짝인다.',
   'Help New Illustration Technique isometric': '원근 없이 비스듬히 내려다본 미니어처 같은 그림.',
   'Help New Illustration Technique flatlighting':
     '고르게 퍼지는 빛, 부드럽고 옅은 그림자, 낮은 명암 대비로 색과 형태가 또렷하게 드러난다.',
