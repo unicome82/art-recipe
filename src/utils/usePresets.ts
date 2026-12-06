@@ -51,6 +51,7 @@ function promptValues(settings: PresetSettings) {
     ...(fields['No Subject'] ? { noSubject: 'true' } : {}),
     ...(fields['No Background'] ? { noBackground: 'true' } : {}),
     ...(fields['Brief Prompt'] ? { briefPrompt: 'true' } : {}),
+    ...(fields['Single Image'] ? { singleImage: 'true' } : {}),
   };
   return {
     type: imageType(settings.photo, settings.design),

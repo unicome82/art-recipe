@@ -362,6 +362,52 @@ test('the existing Subjects composition selection works with non-person themes',
   );
 });
 
+test('saved single-image output keeps the selected look without masonry instructions', () => {
+  const selection = {
+    'New Illustration Style': ['editorial'],
+    'New Illustration Technique': ['sandart'],
+    Composition: ['figures'],
+    Background: ['balanced'],
+  };
+  const [saved] = parsePresets(
+    JSON.stringify([
+      {
+        id: 'single',
+        photo: false,
+        selection: { ...selection, __notes: { singleImage: 'true' } },
+        fields: { Subject: 'Flowers', 'Subject Note': 'fresh stems', 'Background Note': 'linen' },
+      },
+    ]),
+    catalog,
+  );
+  assert.equal(compactFields(saved.fields)['Single Image'], 'true');
+  const single = makeMockupPrompt(catalog, saved.selection, saved.fields, 'illustration');
+  assert.match(single, /^Create a standalone illustration of "Flowers"\./);
+  assert.match(single, /^Technique: Sand Art — Sand art with fine grains/m);
+  assert.match(single, /^Subject Detail: fresh stems — /m);
+  assert.match(single, /^Image Background: linen — /m);
+  assert.doesNotMatch(single, /masonry|website|header|All images|Each image|Aspect Ratio:/i);
+
+  const brief = makeMockupPrompt(
+    catalog,
+    saved.selection,
+    { ...saved.fields, 'Brief Prompt': 'true' },
+    'illustration',
+  );
+  assert.match(brief, /^Options: Editorial · Sand Art$/m);
+  assert.match(brief, /^Subject Detail: fresh stems$/m);
+  assert.doesNotMatch(brief, /masonry|fine grains/i);
+
+  const masonry = makeMockupPrompt(
+    catalog,
+    saved.selection,
+    { ...saved.fields, 'Single Image': '' },
+    'illustration',
+  );
+  assert.match(masonry, /masonry gallery of 9 to 12 illustrations/);
+  assert.match(masonry, /^The header shows .*Subjects$/m);
+});
+
 test('brief mockups keep option names and user text while omitting Cue and default guidance', () => {
   const selection = {
     'New Illustration Style': ['editorial'],

@@ -330,6 +330,7 @@ export function compactFields(fields: Record<string, string>): Record<string, st
   return {
     Subject: fields.Subject ?? '',
     ...(isBriefPrompt(fields) ? { 'Brief Prompt': 'true' } : {}),
+    ...(isSingleImagePrompt(fields) ? { 'Single Image': 'true' } : {}),
     ...(fields['Subject Note'] ? { 'Subject Note': fields['Subject Note'] } : {}),
     ...(fields['Background Note'] ? { 'Background Note': fields['Background Note'] } : {}),
     ...(isTypographyEnabled(fields) ? { 'Typography Enabled': 'true' } : {}),
@@ -342,6 +343,8 @@ export function compactFields(fields: Record<string, string>): Record<string, st
 export const hasSubject = (fields: Record<string, string>) => fields['No Subject'] !== 'true';
 export const hasBackground = (fields: Record<string, string>) => fields['No Background'] !== 'true';
 export const isBriefPrompt = (fields: Record<string, string>) => fields['Brief Prompt'] === 'true';
+export const isSingleImagePrompt = (fields: Record<string, string>) =>
+  fields['Single Image'] === 'true';
 /** Typography is optional for every type and applies only while its switch is on. */
 export function isTypographyEnabled(fields: Record<string, string>): boolean {
   return fields['Typography Enabled'] === 'true';
@@ -623,13 +626,14 @@ function briefInputLines(fields: Record<string, string>) {
     ...(typographyOn && fields.Text?.trim() ? [`Text: ${fields.Text}`] : []),
   ];
 }
-/** One mockup of a minimal gallery site whose 9 to 12 images share the chosen style. */
+/** Generate the selected Builder output, defaulting to a gallery mockup. */
 export function makeMockupPrompt(
   catalog: Option[],
   selection: Selection,
   fields: Record<string, string>,
   type: ImageType,
 ) {
+  if (isSingleImagePrompt(fields)) return makeImagePrompt(catalog, selection, fields, type, true);
   const custom = selectedCustomOptions(catalog, selection);
   const version = selectionVersion(selection);
   const photo = type === 'photo';
@@ -792,6 +796,7 @@ export function makeImagePrompt(
   selection: Selection,
   fields: Record<string, string>,
   type: ImageType,
+  fromBuilder = false,
 ) {
   const subject = fields.Subject?.trim();
   const version = selectionVersion(selection);
@@ -801,7 +806,8 @@ export function makeImagePrompt(
     selection,
   );
   const intro = `Create a standalone ${words[type].one} of ${subject ? `"${subject}"` : 'a subject you choose'}.`;
-  const ratio = `Aspect Ratio: ${fields['Aspect Ratio']?.trim() || '1:1'}`;
+  const aspectRatio = fields['Aspect Ratio']?.trim();
+  const ratio = fromBuilder && !aspectRatio ? [] : [`Aspect Ratio: ${aspectRatio || '1:1'}`];
   const custom = selectedCustomOptions(catalog, selection).filter(
     (option) => option.groupLabel || (hasSubject(fields) && option.category === 'Depiction'),
   );
@@ -816,7 +822,7 @@ export function makeImagePrompt(
       intro,
       ...(labels.length ? [`Options: ${labels.join(' · ')}`] : []),
       ...briefInputLines(fields),
-      ratio,
+      ...ratio,
     ].join('\n');
   }
   const chosenPalette = options.find((option) => option.category === palette);
@@ -825,8 +831,22 @@ export function makeImagePrompt(
     options.some(
       (option) => colorCategories.includes(option.category) || option.category === 'Color',
     );
+  const detail =
+    fromBuilder && hasSubject(fields)
+      ? noted(fields['Subject Note'], depictionPhrase(catalog, selection))
+      : undefined;
+  const backdrop =
+    fromBuilder && hasBackground(fields)
+      ? chosenOptions(['Background'], catalog, selection)[0]
+      : undefined;
+  const background =
+    fromBuilder && hasBackground(fields)
+      ? noted(fields['Background Note'], backdrop && cueOf(backdrop))
+      : undefined;
   return [
     intro,
+    ...(fromBuilder ? [mockupMood] : []),
+    ...(fromBuilder && version === 'new' && type === 'illustration' ? [illustrationGuidance] : []),
     ...(hasColorSettings ? [colorPriorityLine] : []),
     ...paletteBeforeCount(options, chosenPalette)
       .filter(
@@ -844,7 +864,12 @@ export function makeImagePrompt(
               : optionLine(option),
       ),
     ...custom.map(customLine),
+    ...(detail ? [`Subject Detail: ${detail}`] : []),
+    ...(fromBuilder && version === 'new' && hasSubject(fields) && type !== 'design'
+      ? [peopleGuidance]
+      : []),
+    ...(background ? [`Image Background: ${background}`] : []),
     ...typographyLines(catalog, selection, fields, false),
-    ratio,
+    ...ratio,
   ].join('\n');
 }

@@ -6,6 +6,7 @@ import OptionChoices from './OptionChoices';
 import SelectedOptions from './SelectedOptions';
 import Panel from '../Panel';
 import BuilderSettings from './BuilderSettings';
+import BuilderSelect from './BuilderSelect';
 import type { BuilderOptions } from '../../utils/builderOptions';
 import SelectionSummary from '../SelectionSummary';
 import { mobileQuery, useMediaQuery } from '../../utils/useMediaQuery';
@@ -17,6 +18,7 @@ import {
   activeColorOption,
   builderCategories,
   isBriefPrompt,
+  isSingleImagePrompt,
   colorCategories,
   colorCount,
   colorIntensity,
@@ -532,8 +534,18 @@ export default function Builder(p: Props) {
               <section
                 className={'builder-fullscreen-prompt' + (promptCollapsed ? ' collapsed' : '')}
               >
-                <h3>
-                  <span>{t('Prompt')}</span>
+                <div className="prompt-heading">
+                  <h3>{t('Prompt')}</h3>
+                  <BuilderSelect
+                    className="collection-sort"
+                    label={t('Prompt output')}
+                    value={isSingleImagePrompt(p.fields) ? 'single' : 'masonry'}
+                    change={(value) => flipField('Single Image', value === 'single')}
+                    options={[
+                      { value: 'single', label: t('One image') },
+                      { value: 'masonry', label: t('Masonry') },
+                    ]}
+                  />
                   <span className="prompt-mode">
                     {t('Brief prompt')}
                     {toggleSwitch('Brief prompt', briefPrompt, () =>
@@ -552,7 +564,7 @@ export default function Builder(p: Props) {
                   >
                     <Icon name={promptCollapsed ? 'expand_more' : 'expand_less'} size="16" />
                   </button>
-                </h3>
+                </div>
                 <div
                   id={`${tabsId}-prompt-content`}
                   className="builder-fullscreen-prompt-content"

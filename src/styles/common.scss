@@ -3126,9 +3126,6 @@ textarea,
       gap: 0;
       padding: 20px 20px 0;
     }
-    h3 {
-      @include builder-option-heading;
-    }
     > .prompt-actions {
       flex-shrink: 0;
       padding: $content-padding;
@@ -3145,6 +3142,17 @@ textarea,
   }
   &-fullscreen-prompt {
     @include flex-column;
+    .prompt-heading {
+      @include builder-option-heading;
+      justify-content: flex-start;
+      h3 {
+        margin: 0;
+        font: inherit;
+      }
+      .collection-sort {
+        margin-inline-start: 0;
+      }
+    }
     .prompt-mode {
       @include flex-row($gap: 4px);
       margin-inline-end: auto;

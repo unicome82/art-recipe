@@ -28,12 +28,13 @@ export default function BuilderSelect({
     function position() {
       const bounds = trigger.current?.getBoundingClientRect();
       if (!bounds || !dropdown) return;
-      // Centered under the trigger, kept inside the viewport.
-      const width = dropdown.getBoundingClientRect().width;
+      const { width, height } = dropdown.getBoundingClientRect();
       const center = bounds.left + bounds.width / 2 - width / 2;
       const left = Math.max(8, Math.min(center, window.innerWidth - width - 8));
       dropdown.style.left = `${left}px`;
-      dropdown.style.top = `${bounds.bottom + 8}px`;
+      const below = bounds.bottom + 8;
+      const above = bounds.top - height - 8;
+      dropdown.style.top = `${below + height > window.innerHeight && above >= 8 ? above : below}px`;
     }
     dropdown?.showPopover();
     position();
