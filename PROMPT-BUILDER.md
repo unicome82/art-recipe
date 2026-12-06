@@ -34,7 +34,7 @@ OLD 빌더의 프롬프트 원본과 옵션 목록은 [OLD 빌더 프롬프트 �
 - **빌더 설정:** 계정별 localStorage `my-studio-builder-options-new:{userId}`에 저장한다. 카테고리 순서는 Subject Detail → Background → Composition → Style → Format(디자인만) → Technique → Color → Tone → Text Hierarchy이다. NEW 커스텀 옵션은 자기 줄에 Cue 대신 프롬프트 필드를 쓴다(Style·Format·Technique는 `표시명 — 프롬프트`, Composition은 주제 줄의 변주 문장, Text Hierarchy는 기본 옵션 뒤에 이어 씀).
 - **빌더 순서:** 대상 → 유형 탭 → Depiction(·피사체 묘사) → Background(·배경 묘사) → 구성 → 스타일 → 형식(디자인만) → 표현기법 → 컬러(색 개수·선명도·팔레트·대비) → Tone → Typography. NEW에서는 Background도 필수이며 Depiction·Background 모두 기본 Balanced(밸런스)이고, 이전 NEW 저장본에 배경 단계가 없으면 기본값으로 읽는다.
 - **저장:** 버전을 따로 저장하지 않는다. 선택에 NEW 카테고리가 있으면 NEW 설정으로 읽는다. OLD 설정을 편집하거나 이미지 상세에서 복원할 때 공통 경고를 표시한다. 확인하면 현재 빌더에서 지원하는 선택값과 기본값으로 연다. 편집한 설정은 저장할 때 반영한다.
-- **필터:** 갤러리 필터·검색은 당분간 OLD 카테고리만 쓴다.
+- **필터:** 갤러리 필터는 현재 빌더의 유형별 스타일·형식·표현기법, 컬러와 공통 톤·질감을 사용한다. 검색은 기존 이미지의 옵션명도 조회한다.
 
 ## 3. 기능
 

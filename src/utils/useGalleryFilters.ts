@@ -1,19 +1,19 @@
 import { useMemo, useState } from 'react';
 import { useTranslation } from 'react-i18next';
-import catalog from 'virtual:prompt-catalog';
+import { allCatalog, newCatalog } from './catalogs';
 import { sortCollection, type CollectionSort, type GallerySort } from './collectionSort';
 import { imageName } from './imageName';
 import { optionLabelKey } from './optionChoices';
 import {
   activeFilters,
   filterMetadata,
+  filterCategories,
   filterTypeOf,
   imageTypes,
   matchesFilters,
   normalizeRatio,
   retainFilters,
   toggleFilter,
-  withoutDetailFilters,
 } from './filters';
 import type { Selection } from './promptBuilder';
 import type { GalleryTile } from '../types';
@@ -23,7 +23,7 @@ const typeLabel = { illustration: 'Illustration', photo: 'Photo', design: 'Desig
 export const filterCatalog = [
   // Image types are multi-select buttons like any other filter category.
   ...imageTypes.map((id) => ({ id, label: typeLabel[id], category: 'Type', path: '', prompt: '' })),
-  ...catalog,
+  ...newCatalog.filter((option) => filterCategories({}).includes(option.category)),
 ];
 interface Options {
   tiles?: GalleryTile[];
@@ -52,7 +52,7 @@ export function useGalleryFilters({
   initialQuery = '',
 }: Options) {
   const { t } = useTranslation();
-  const [selected, setFilters] = useState<Selection>(() => withoutDetailFilters(initialFilters));
+  const [selected, setFilters] = useState<Selection>(() => retainFilters(initialFilters));
   const imageOptions = useMemo(() => {
     const present = new Map<string, Set<string>>(
       Object.entries(extraOptions ?? {}).map(([category, ids]) => [category, new Set(ids)]),
@@ -95,7 +95,7 @@ export function useGalleryFilters({
     option ? [option.label, t(optionLabelKey(option))] : [];
   const visible = tiles.filter((tile) => {
     const applied = Object.entries(tile.selection).flatMap(([category, ids]) =>
-      ids.map((id) => catalog.find((o) => o.category === category && o.id === id)),
+      ids.map((id) => allCatalog.find((o) => o.category === category && o.id === id)),
     );
     // Mirrors the thumbnail and detail tags: name, subject, type, ratio and every applied option.
     const text = [
@@ -162,7 +162,7 @@ export function useGalleryFilters({
       onChange();
     },
     restore(selection: Selection, search: string) {
-      setFilters(withoutDetailFilters(selection));
+      setFilters(retainFilters(selection));
       setQuery(search);
     },
     // Header navigation clears the query or the whole filter state without other side effects.

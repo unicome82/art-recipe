@@ -25,10 +25,13 @@ interface Props {
 }
 
 const filterTitles: Record<string, string> = {
-  'Design Format': 'Design format',
-  'Design Style': 'Design style',
-  'Photo Technique': 'Photo technique',
-  'Design Graphic': 'Design graphic',
+  'New Illustration Style': 'Filter illustration style',
+  'New Illustration Technique': 'Filter illustration technique',
+  'New Photo Style': 'Filter photo style',
+  'New Photo Technique': 'Filter photo technique',
+  'New Design Format': 'Filter design format',
+  'New Design Style': 'Filter design style',
+  'New Design Technique': 'Filter design technique',
 };
 
 export default function Filter(p: Props) {

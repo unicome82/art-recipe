@@ -8,8 +8,16 @@ const sql = readFileSync(
   'utf8',
 );
 
+const currentFiltersSql = readFileSync(
+  new URL('../supabase/migrations/202612060004_current_gallery_filters.sql', import.meta.url),
+  'utf8',
+);
+
 test('server filter matching uses the same style categories per image type', () => {
-  const block = sql.slice(sql.indexOf('styles(type, category) as ('), sql.indexOf('), checked as'));
+  const block = currentFiltersSql.slice(
+    currentFiltersSql.indexOf('styles(type, category) as ('),
+    currentFiltersSql.indexOf('), checked as'),
+  );
   const pairs = [...block.matchAll(/\('(\w+)', '([^']+)'\)/g)].map(([, type, category]) => [
     type,
     category,
@@ -17,7 +25,10 @@ test('server filter matching uses the same style categories per image type', () 
   const expected = Object.entries(styleCategories).flatMap(([type, categories]) =>
     categories.map((category) => [type, category]),
   );
-  assert.deepEqual(pairs.sort(), expected.sort());
+  assert.deepEqual(
+    pairs.filter(([, category]) => category.startsWith('New ')).sort(),
+    expected.sort(),
+  );
 });
 
 test('server paging accepts only the gallery sort orders', () => {

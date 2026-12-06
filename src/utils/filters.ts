@@ -1,7 +1,7 @@
 import {
   aspectRatios,
   builderCategories,
-  detailCategories,
+  colorCategories,
   optionLimit,
   type BuilderVersion,
   type ImageType,
@@ -13,11 +13,11 @@ export type FilterType = 'all' | 'illustration' | 'photo' | 'design';
 
 export const imageTypes: ImageType[] = ['illustration', 'photo', 'design'];
 // Each type's own style categories; the remaining filter categories are shared.
-// Mirrored by public.studio_filters_match in the public gallery paging migration.
+// Mirrored by public.studio_filters_match in the current gallery filters migration.
 export const styleCategories: Record<ImageType, string[]> = {
-  illustration: ['Illustration Style'],
-  photo: ['Photo Style', 'Photo Technique'],
-  design: ['Design Format', 'Design Style', 'Design Graphic'],
+  illustration: ['New Illustration Style', 'New Illustration Technique'],
+  photo: ['New Photo Style', 'New Photo Technique'],
+  design: ['New Design Format', 'New Design Style', 'New Design Technique'],
 };
 /** The chosen image types, or every type when none is chosen. */
 export function filterTypes(filters: Selection): ImageType[] {
@@ -33,13 +33,13 @@ export function filterTypeOf(filters: Selection): FilterType {
 // Styles of every chosen type (all types when none is chosen) plus the shared options.
 export function filterCategories(filters: Selection): string[] {
   const types = filterTypes(filters);
-  return ['Type', ...types.flatMap((type) => styleCategories[type]), 'Color', 'Tone', 'Texture'];
-}
-
-export function withoutDetailFilters(filters: Selection): Selection {
-  return Object.fromEntries(
-    Object.entries(filters).filter(([category]) => !detailCategories.includes(category)),
-  );
+  return [
+    'Type',
+    ...types.flatMap((type) => styleCategories[type]),
+    ...colorCategories,
+    'Tone',
+    'Texture',
+  ];
 }
 
 export function retainFilters(filters: Selection): Selection {
