@@ -845,6 +845,7 @@ const translation: Record<string, string> = {
   'New Risograph': '리소그래프',
   'New Pixel': '픽셀',
   'New Sand Art': '샌드 아트',
+  'New Flat Lighting': '균일 조명',
   'New Isometric': '아이소메트릭',
   'New Cinematic': '시네마틱',
   'New Light & Airy': '화사한',
@@ -944,6 +945,8 @@ const translation: Record<string, string> = {
   'Help New Illustration Technique sandart':
     '고운 색모래로 만든 샌드 아트. 살짝 까슬한 표면에 빛이 닿아 모래알 하나하나의 질감이 드러난다.',
   'Help New Illustration Technique isometric': '원근 없이 비스듬히 내려다본 미니어처 같은 그림.',
+  'Help New Illustration Technique flatlighting':
+    '고르게 퍼지는 빛, 부드럽고 옅은 그림자, 낮은 명암 대비로 색과 형태가 또렷하게 드러난다.',
   'Help New Photo Style experimental':
     '낯선 프레이밍에 반사, 움직임의 잔상, 렌즈 왜곡 등을 활용한 사진.',
   'Help New Photo Style editorial': '잡지 화보처럼 기획하고 연출한 사진.',
@@ -973,6 +976,8 @@ const translation: Record<string, string> = {
   'Help New Photo Technique doubleexposure': '두 이미지를 반투명하게 겹친 사진.',
   'Help New Photo Technique longexposure': '움직임을 흐린 줄기로 남긴 사진.',
   'Help New Photo Technique tiltshift': '좁은 초점으로 미니어처처럼 보이는 사진.',
+  'Help New Photo Technique flatlighting':
+    '고르게 퍼지는 빛, 부드럽고 옅은 그림자, 낮은 명암 대비로 색과 형태가 또렷하게 드러난다.',
   'Help New Design Style experimental':
     '그리드를 깨고 글자 배치와 크기, 정보의 위계를 새롭게 구성한 디자인.',
   'Help New Design Style contemporary': '여백과 산세리프로 정돈한 미니멀 디자인.',
@@ -1009,6 +1014,8 @@ const translation: Record<string, string> = {
   'Help New Design Technique chrome': '거울처럼 반사되는 액체 금속.',
   'Help New Design Technique glass': '흐릿하게 비치는 반투명 유리.',
   'Help New Design Technique generative': '코드로 만든 정밀한 반복 패턴.',
+  'Help New Design Technique flatlighting':
+    '고르게 퍼지는 빛, 부드럽고 옅은 그림자, 낮은 명암 대비로 색과 형태가 또렷하게 드러난다.',
   // NEW Builder composition: how the gallery's images vary across the theme.
   Composition: '구성',
   'Mixed Views': '믹스',

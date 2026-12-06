@@ -208,6 +208,7 @@ export const newOptionOrder: Record<string, string[]> = {
     '3drender',
     'sandart',
     'isometric',
+    'flatlighting',
   ],
   'New Photo Style': [
     ...sharedStyleOrder,
@@ -234,6 +235,7 @@ export const newOptionOrder: Record<string, string[]> = {
     'doubleexposure',
     'longexposure',
     'tiltshift',
+    'flatlighting',
   ],
   'New Design Format': [
     'poster',
@@ -275,6 +277,7 @@ export const newOptionOrder: Record<string, string[]> = {
     'chrome',
     'glass',
     'generative',
+    'flatlighting',
   ],
 };
 export const optionOrder: Record<string, string[]> = {

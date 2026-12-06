@@ -347,6 +347,21 @@ test('saved mockups keep only offered categories and migrate removed styles', ()
   });
 });
 
+test('Flat Lighting uses the same technique cue for illustrations, photos, and designs', () => {
+  const techniques = ['Illustration', 'Photo', 'Design'] as const;
+  const cue =
+    'Even, diffuse lighting with soft, faint shadows and low tonal contrast, keeping colors and shapes clearly defined.';
+  for (const technique of techniques) {
+    const type =
+      technique === 'Illustration' ? 'illustration' : technique === 'Photo' ? 'photo' : 'design';
+    const selection = { [`New ${technique} Technique`]: ['flatlighting'] };
+    const mockup = makeMockupPrompt(catalog, selection, {}, type);
+    const image = makeImagePrompt(catalog, selection, {}, type);
+    assert.ok(mockup.split('\n').includes(`Technique: Flat Lighting — ${cue}`));
+    assert.ok(image.split('\n').includes(`Technique: Flat Lighting — ${cue}`));
+  }
+});
+
 test('the existing Subjects composition selection works with non-person themes', () => {
   const prompt = makeMockupPrompt(
     catalog,

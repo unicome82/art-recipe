@@ -887,6 +887,7 @@ const translation: Record<string, string> = {
   'New Risograph': 'Risograph',
   'New Pixel': 'Pixel',
   'New Sand Art': 'Sand Art',
+  'New Flat Lighting': 'Flat Lighting',
   'New Isometric': 'Isometric',
   'New Cinematic': 'Cinematic',
   'New Light & Airy': 'Light & Airy',
@@ -992,6 +993,8 @@ const translation: Record<string, string> = {
     'Sand art with fine grains of colored sand forming a slightly rough surface, its granular texture revealed by the light.',
   'Help New Illustration Technique isometric':
     'An angled top-down view with no perspective, like a miniature.',
+  'Help New Illustration Technique flatlighting':
+    'Even, diffuse lighting with soft, faint shadows and low tonal contrast, keeping colors and shapes clearly defined.',
   'Help New Photo Style experimental':
     'Unconventional framing with reflections, motion blur, or optical distortion.',
   'Help New Photo Style editorial': 'A planned, styled photo like a magazine spread.',
@@ -1022,6 +1025,8 @@ const translation: Record<string, string> = {
   'Help New Photo Technique doubleexposure': 'Two images layered semi-transparently.',
   'Help New Photo Technique longexposure': 'Movement left as soft blurred streaks.',
   'Help New Photo Technique tiltshift': 'A narrow focus band that makes the scene look miniature.',
+  'Help New Photo Technique flatlighting':
+    'Even, diffuse lighting with soft, faint shadows and low tonal contrast, keeping colors and shapes clearly defined.',
   'Help New Design Style experimental':
     'Broken grids, unconventional type placement, and unexpected visual hierarchy.',
   'Help New Design Style contemporary': 'Minimal design with white space and sans-serif type.',
@@ -1059,6 +1064,8 @@ const translation: Record<string, string> = {
   'Help New Design Technique chrome': 'Mirror-like liquid metal.',
   'Help New Design Technique glass': 'Frosted, see-through glass.',
   'Help New Design Technique generative': 'Precise repeating patterns made with code.',
+  'Help New Design Technique flatlighting':
+    'Even, diffuse lighting with soft, faint shadows and low tonal contrast, keeping colors and shapes clearly defined.',
   // NEW Builder composition: how the gallery's images vary across the theme.
   Composition: 'Composition',
   'Mixed Views': 'Mixed Views',
