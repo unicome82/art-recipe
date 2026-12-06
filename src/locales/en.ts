@@ -781,6 +781,8 @@ const translation: Record<string, string> = {
   Format: 'Format',
   Technique: 'Technique',
   'Color controls': 'Color',
+  'Decrease color count': 'Decrease color count',
+  'Increase color count': 'Increase color count',
   Auto: 'Auto',
   'New Color Count': 'Color Count',
   'New One Color': 'One Color',
