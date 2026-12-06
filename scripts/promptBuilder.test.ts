@@ -370,7 +370,19 @@ test('brief mockups keep option names and user text while omitting Cue and defau
     Composition: ['figures'],
   };
   const fields = { Subject: 'Flowers', 'Subject Note': 'fresh stems', 'No Background': 'true' };
-  const prompt = makeMockupPrompt(catalog, selection, fields, 'illustration', true);
+  const [saved] = parsePresets(
+    JSON.stringify([
+      {
+        id: 'brief',
+        photo: false,
+        selection: { ...selection, __notes: { briefPrompt: 'true' } },
+        fields,
+      },
+    ]),
+    catalog,
+  );
+  assert.equal(saved.fields['Brief Prompt'], 'true');
+  const prompt = makeMockupPrompt(catalog, saved.selection, saved.fields, 'illustration');
 
   assert.match(prompt, /header: Editorial · Colored Pencil · Balanced Detail · Subjects/);
   assert.match(prompt, /^Palette: Grayscale$/m);
@@ -380,6 +392,16 @@ test('brief mockups keep option names and user text while omitting Cue and defau
     prompt,
     /burnish|Editorial illustration aesthetic|When people appear|Image Background:|Color Priority:/,
   );
+  const image = makeImagePrompt(
+    catalog,
+    saved.selection,
+    { ...saved.fields, 'Aspect Ratio': '3:4' },
+    'illustration',
+  );
+  assert.match(image, /^Options: Editorial · Colored Pencil · Grayscale$/m);
+  assert.match(image, /^Subject Detail: fresh stems$/m);
+  assert.match(image, /^Aspect Ratio: 3:4$/m);
+  assert.doesNotMatch(image, /burnish|Subjects|Image Background:|Color Priority:/);
   assert.match(makeMockupPrompt(catalog, selection, fields, 'illustration'), /burnish/);
 });
 

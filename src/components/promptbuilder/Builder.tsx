@@ -16,7 +16,7 @@ const subjectExampleCount = 8;
 import {
   activeColorOption,
   builderCategories,
-  makeMockupPrompt,
+  isBriefPrompt,
   colorCategories,
   colorCount,
   colorIntensity,
@@ -157,10 +157,8 @@ export default function Builder(p: Props) {
   // The option lists after the type tabs follow a frame after the builder opens.
   const ready = useAfterFirstPaint();
   const [promptCollapsed, setPromptCollapsed] = useState(mobile);
-  const [briefPrompt, setBriefPrompt] = useState(false);
-  const prompt = briefPrompt
-    ? makeMockupPrompt(p.catalog, p.selection, p.fields, p.type, true)
-    : p.mockupPrompt;
+  const briefPrompt = isBriefPrompt(p.fields);
+  const prompt = p.mockupPrompt;
   const types = [
     { id: 'illustration', label: 'Illustration' },
     { id: 'photo', label: 'Photo' },
@@ -539,7 +537,7 @@ export default function Builder(p: Props) {
                   <span className="prompt-mode">
                     {t('Brief prompt')}
                     {toggleSwitch('Brief prompt', briefPrompt, () =>
-                      setBriefPrompt((value) => !value),
+                      flipField('Brief Prompt', !briefPrompt),
                     )}
                   </span>
                   <button

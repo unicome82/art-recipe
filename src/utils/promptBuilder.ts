@@ -328,6 +328,7 @@ export function optionLimit(category?: string): number {
 export function compactFields(fields: Record<string, string>): Record<string, string> {
   return {
     Subject: fields.Subject ?? '',
+    ...(isBriefPrompt(fields) ? { 'Brief Prompt': 'true' } : {}),
     ...(fields['Subject Note'] ? { 'Subject Note': fields['Subject Note'] } : {}),
     ...(fields['Background Note'] ? { 'Background Note': fields['Background Note'] } : {}),
     ...(isTypographyEnabled(fields) ? { 'Typography Enabled': 'true' } : {}),
@@ -339,6 +340,7 @@ export function compactFields(fields: Record<string, string>): Record<string, st
 // The subject and background switches start on; turned off, the mockup states there is none.
 export const hasSubject = (fields: Record<string, string>) => fields['No Subject'] !== 'true';
 export const hasBackground = (fields: Record<string, string>) => fields['No Background'] !== 'true';
+export const isBriefPrompt = (fields: Record<string, string>) => fields['Brief Prompt'] === 'true';
 /** Typography is optional for every type and applies only while its switch is on. */
 export function isTypographyEnabled(fields: Record<string, string>): boolean {
   return fields['Typography Enabled'] === 'true';
@@ -608,13 +610,23 @@ const colorLine = (color?: Option) =>
   color
     ? `Color: ${color.label}, with ${colorVariation[color.id] ?? 'different colors'} for each image`
     : 'Color: different colors for each image';
+function briefInputLines(fields: Record<string, string>) {
+  const subjectNote = hasSubject(fields) && fields['Subject Note']?.trim();
+  const backgroundNote = hasBackground(fields) && fields['Background Note']?.trim();
+  const typographyOn = isTypographyEnabled(fields);
+  return [
+    ...(subjectNote ? [`Subject Detail: ${subjectNote}`] : []),
+    ...(backgroundNote ? [`Image Background: ${backgroundNote}`] : []),
+    ...(typographyOn ? ['Typography: On'] : []),
+    ...(typographyOn && fields.Text?.trim() ? [`Text: ${fields.Text}`] : []),
+  ];
+}
 /** One mockup of a minimal gallery site whose 9 to 12 images share the chosen style. */
 export function makeMockupPrompt(
   catalog: Option[],
   selection: Selection,
   fields: Record<string, string>,
   type: ImageType,
-  brief = false,
 ) {
   const custom = selectedCustomOptions(catalog, selection);
   const version = selectionVersion(selection);
@@ -706,21 +718,15 @@ export function makeMockupPrompt(
     .filter(Boolean)
     .join(' · ');
   const intro = `Generate a new image from scratch, with no reference image: a mockup of a ${words[type].site} with a white background, only a simple header and a masonry gallery of 9 to 12 ${media} in mixed aspect ratios.`;
-  if (brief) {
+  if (isBriefPrompt(fields)) {
     const subject = fields.Subject?.trim();
-    const subjectNote = subjectOn && fields['Subject Note']?.trim();
-    const backgroundNote = backgroundOn && fields['Background Note']?.trim();
-    const typographyOn = isTypographyEnabled(fields);
     return [
       intro,
       ...(headerText
         ? [`Apply these options to the images and show their names in the header: ${headerText}`]
         : []),
       ...(chosenPalette ? [`Palette: ${chosenPalette.label}`] : []),
-      ...(subjectNote ? [`Subject Detail: ${subjectNote}`] : []),
-      ...(backgroundNote ? [`Image Background: ${backgroundNote}`] : []),
-      ...(typographyOn ? ['Typography: On'] : []),
-      ...(typographyOn && fields.Text?.trim() ? [`Text: ${fields.Text}`] : []),
+      ...briefInputLines(fields),
       subject
         ? `All images explore the same theme: ${subject}.`
         : 'All images explore one shared theme of your choice.',
@@ -793,13 +799,32 @@ export function makeImagePrompt(
     catalog,
     selection,
   );
+  const intro = `Create a standalone ${words[type].one} of ${subject ? `"${subject}"` : 'a subject you choose'}.`;
+  const ratio = `Aspect Ratio: ${fields['Aspect Ratio']?.trim() || '1:1'}`;
+  const custom = selectedCustomOptions(catalog, selection).filter(
+    (option) => option.groupLabel || (hasSubject(fields) && option.category === 'Depiction'),
+  );
+  if (isBriefPrompt(fields)) {
+    const labels = options
+      .filter((option) => option.category !== composition && option.category !== textHierarchy)
+      .map((option) => option.label);
+    labels.push(...custom.map((option) => option.label));
+    if (isTypographyEnabled(fields))
+      labels.push(...textLevels(catalog, selection).map((option) => option.label));
+    return [
+      intro,
+      ...(labels.length ? [`Options: ${labels.join(' · ')}`] : []),
+      ...briefInputLines(fields),
+      ratio,
+    ].join('\n');
+  }
   const hasColorSettings =
     version === 'new' &&
     options.some(
       (option) => colorCategories.includes(option.category) || option.category === 'Color',
     );
   return [
-    `Create a standalone ${words[type].one} of ${subject ? `"${subject}"` : 'a subject you choose'}.`,
+    intro,
     ...(hasColorSettings ? [colorPriorityLine] : []),
     ...options
       .filter(
@@ -822,12 +847,8 @@ export function makeImagePrompt(
               ? colorCountLine(option, selection)
               : optionLine(option),
       ),
-    ...selectedCustomOptions(catalog, selection)
-      .filter(
-        (option) => option.groupLabel || (hasSubject(fields) && option.category === 'Depiction'),
-      )
-      .map(customLine),
+    ...custom.map(customLine),
     ...typographyLines(catalog, selection, fields, false),
-    `Aspect Ratio: ${fields['Aspect Ratio']?.trim() || '1:1'}`,
+    ratio,
   ].join('\n');
 }

@@ -50,6 +50,7 @@ function promptValues(settings: PresetSettings) {
     ...(fields['Background Note'] ? { background: fields['Background Note'] } : {}),
     ...(fields['No Subject'] ? { noSubject: 'true' } : {}),
     ...(fields['No Background'] ? { noBackground: 'true' } : {}),
+    ...(fields['Brief Prompt'] ? { briefPrompt: 'true' } : {}),
   };
   return {
     type: imageType(settings.photo, settings.design),
