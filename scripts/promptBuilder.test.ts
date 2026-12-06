@@ -14,6 +14,7 @@ import {
   optionOrder,
   toggleOption,
   type Option,
+  type Selection,
 } from '../src/utils/promptBuilder.ts';
 import { parsePresets } from '../src/utils/presets.ts';
 function catalogAt(dir: string): Option[] {
@@ -255,8 +256,8 @@ test('gallery image prompts list texture and the image ratio', () => {
   assert.ok(image.endsWith('Aspect Ratio: 3:4'));
 });
 
-test('single choice per category; required categories stay selected', () => {
-  assert.deepEqual(toggleOption({ Color: ['muted'] }, 'Color', 'vivid').Color, ['vivid']);
+test('single-choice and required categories keep their existing selection rules', () => {
+  assert.deepEqual(toggleOption({ Color: ['muted'] }, 'Color', 'vivid').Color, ['muted', 'vivid']);
   assert.deepEqual(toggleOption({ Color: ['muted'] }, 'Color', 'muted').Color, []);
   assert.deepEqual(toggleOption({ Depiction: ['rich'] }, 'Depiction', 'rich').Depiction, ['rich']);
   for (const category of ['Illustration Style', 'Photo Style', 'Design Style'])
@@ -552,6 +553,51 @@ test('NEW illustration and photo mockups ask for varied facial features after su
   assert.doesNotMatch(makeMockupPrompt(catalog, {}, {}, 'photo'), /When people appear/);
 });
 
+test('style, format, technique and color categories keep up to three choices through saving', () => {
+  const categories = [
+    'New Design Style',
+    'New Design Format',
+    'New Design Technique',
+    'New Color Count',
+    'New Color Intensity',
+    'New Palette',
+    'New Contrast',
+  ];
+  let selection: Selection = {};
+  for (const category of categories) {
+    const choices = catalog.filter(
+      (option) => option.category === category && option.id !== 'grayscale',
+    );
+    for (const option of choices.slice(0, 4))
+      selection = toggleOption(selection, category, option.id);
+    assert.deepEqual(
+      selection[category],
+      choices.slice(0, 3).map((option) => option.id),
+    );
+  }
+  const [saved] = parsePresets(
+    JSON.stringify([{ id: 'multi', photo: false, design: true, selection, fields: {} }]),
+    catalog,
+  );
+  for (const category of categories)
+    assert.deepEqual(saved.selection[category], selection[category]);
+  const prompt = makeMockupPrompt(catalog, saved.selection, saved.fields, 'design');
+  const image = makeMockupPrompt(catalog, saved.selection, { 'Image Count': '1' }, 'design');
+  for (const category of categories.slice(0, 3)) {
+    for (const id of selection[category]) {
+      const option = catalog.find((option) => option.category === category && option.id === id);
+      assert.ok(option?.cue && prompt.includes(option.cue) && image.includes(option.cue));
+    }
+  }
+  for (const output of [prompt, image]) {
+    assert.match(output, /Color Variations: .*use one of those choices per image/);
+    assert.equal(output.match(/^Palette:/gm)?.length, 3);
+    assert.equal(output.match(/^Color Count:/gm)?.length, 3);
+    assert.equal(output.match(/^Color Intensity:/gm)?.length, 3);
+    assert.equal(output.match(/^Contrast:/gm)?.length, 2);
+  }
+});
+
 test('NEW color controls keep palette, color count, intensity and value contrast independent', () => {
   const selection = {
     'New Illustration Style': [],
@@ -590,7 +636,7 @@ test('NEW color controls keep palette, color count, intensity and value contrast
     curatedMockup,
     /^Palette: cherry red, butter yellow, aura indigo, dill green, and alpine oat\.\nColor Count: Use at least 4 colors per image, randomly selected from the palette, with variations within each\.$/m,
   );
-  const monotone = toggleOption(curated, 'New Color Intensity', 'monotone');
+  const monotone = { ...curated, 'New Color Intensity': ['monotone'] };
   const monotoneMockup = makeMockupPrompt(catalog, monotone, {}, 'illustration');
   assert.match(monotoneMockup, /Color Intensity: Monotone Colors — Use one hue family per image/);
   assert.match(
@@ -613,7 +659,10 @@ test('NEW color controls keep palette, color count, intensity and value contrast
     /^Palette: cherry red, butter yellow, aura indigo, dill green, and alpine oat\.$/m,
   );
   assert.doesNotMatch(autoMockup, /^Color Count:/m);
-  const grayscale = toggleOption(warm, 'New Palette', 'grayscale');
+  const mixed = toggleOption(warm, 'New Palette', 'grayscale');
+  assert.deepEqual(mixed['New Color Count'], ['fourplus']);
+  assert.deepEqual(mixed['New Color Intensity'], ['vivid']);
+  const grayscale = toggleOption(mixed, 'New Palette', 'warm');
   assert.equal(grayscale['New Color Count'], undefined);
   assert.equal(grayscale['New Color Intensity'], undefined);
   assert.match(

@@ -1617,23 +1617,6 @@ textarea,
     padding-inline: 0;
   }
 }
-.color-count {
-  @include flex-row($gap: 4px);
-  output {
-    min-width: 24px;
-    padding-inline: 4px;
-    color: $ink;
-    font-size: $button-font-size;
-    text-align: center;
-  }
-  .option-choice {
-    justify-content: center;
-    min-width: $option-control-height;
-  }
-  button:disabled {
-    opacity: 0.4;
-  }
-}
 .palette-swatch {
   display: inline-flex;
   > span {

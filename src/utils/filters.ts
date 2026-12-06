@@ -71,7 +71,7 @@ export function pendingBuilderFilters(
   const categories = builderCategories(photo, design, version);
   return Object.fromEntries(
     Object.entries(filters).filter(
-      ([category, ids]) => categories.includes(category) && ids.length > optionLimit(),
+      ([category, ids]) => categories.includes(category) && ids.length > optionLimit(category),
     ),
   );
 }

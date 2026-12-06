@@ -143,7 +143,11 @@ export const colorCategories = [colorCount, colorIntensity, palette, contrast];
 export const isLegacyContrast = (id: string) => id === 'lowcontrast' || id === 'highcontrast';
 
 export function activeColorOption(selection: Selection, category: string, id: string) {
-  if (selection[palette]?.includes('grayscale') && [colorCount, colorIntensity].includes(category))
+  if (
+    selection[palette]?.length === 1 &&
+    selection[palette][0] === 'grayscale' &&
+    [colorCount, colorIntensity].includes(category)
+  )
     return false;
   if (
     category === 'Color' &&
@@ -297,8 +301,7 @@ export const optionOrder: Record<string, string[]> = {
   Background: depictionLevels,
 };
 export const aspectRatios = ['1:1', '4:5', '3:4', '2:3', '9:16', '4:3', '3:2', '16:9'];
-// Every Builder category takes one decisive choice; choosing it again clears it,
-// except required categories, which always keep one choice.
+// Required categories keep at least one choice.
 export const requiredCategories = [
   'Illustration Style',
   'Photo Style',
@@ -323,8 +326,24 @@ export const defaultBackground = 'balanced';
 export function isRequired(category: string, version: BuilderVersion = 'old') {
   return requiredCategories.includes(category) || (version === 'new' && category === 'Background');
 }
-// Text Hierarchy alone takes several choices, such as a headline with short subtext.
-export const multiCategories = ['Text Hierarchy'];
+const multiCategories = [
+  ...colorCategories,
+  'Color',
+  'Illustration Style',
+  'Photo Style',
+  'Photo Technique',
+  'Design Style',
+  'Design Format',
+  'Design Graphic',
+  'New Illustration Style',
+  'New Illustration Technique',
+  'New Photo Style',
+  'New Photo Technique',
+  'New Design Style',
+  'New Design Format',
+  'New Design Technique',
+  textHierarchy,
+];
 export function optionLimit(category?: string): number {
   return category && multiCategories.includes(category) ? 3 : 1;
 }
@@ -429,19 +448,18 @@ export function leadCategory(photo: boolean, design = false, version: BuilderVer
 }
 export function toggleOption(selection: Selection, category: string, id: string): Selection {
   const current = selection[category] ?? [];
-  if (multiCategories.includes(category))
-    return {
-      ...selection,
-      [category]: current.includes(id) ? current.filter((v) => v !== id) : [...current, id],
-    };
+  const limit = optionLimit(category);
+  const selected = current.includes(id);
+  const required = isRequired(category, selectionVersion(selection));
+  if (selected && required && current.length === 1) return selection;
+  if (!selected && limit > 1 && current.length >= limit) return selection;
   const next = {
     ...selection,
-    [category]:
-      !isRequired(category, selectionVersion(selection)) && current.includes(id) ? [] : [id],
+    [category]: selected ? current.filter((v) => v !== id) : limit === 1 ? [id] : [...current, id],
   };
   if (next[category].length && [colorCount, colorIntensity, palette].includes(category))
     delete next.Color;
-  if (category === palette && next[palette].includes('grayscale')) {
+  if (category === palette && next[palette].length === 1 && next[palette][0] === 'grayscale') {
     delete next[colorCount];
     delete next[colorIntensity];
   }
@@ -471,7 +489,8 @@ const optionLine = (o: Option) => {
 };
 const colorPriorityLine =
   'Color Priority: Follow the selected color settings when they conflict with the style, format, technique, or tone.';
-const isMonotone = (selection: Selection) => selection[colorIntensity]?.includes('monotone');
+const isMonotone = (selection: Selection) =>
+  selection[colorIntensity]?.length === 1 && selection[colorIntensity][0] === 'monotone';
 const colorCountLine = (option: Option, selection: Selection, chosenPalette?: Option) => {
   if (isCustomOption(option)) return optionLine(option);
   const count = newOptionOrder[colorCount].indexOf(option.id) + 1;
@@ -488,12 +507,31 @@ const colorCountLine = (option: Option, selection: Selection, chosenPalette?: Op
 const paletteLine = (option: Option) =>
   `Palette: ${cueOf(option) || option.label}`.replace(/[.]?$/, '.');
 
-function paletteBeforeCount(options: Option[], chosenPalette?: Option): Option[] {
+function paletteBeforeCount(options: Option[], palettes: Option[]): Option[] {
   const countIndex = options.findIndex((option) => option.category === colorCount);
-  if (!chosenPalette || countIndex < 0) return options;
+  if (!palettes.length || countIndex < 0) return options;
   return options.flatMap((option, index) =>
-    index === countIndex ? [chosenPalette, option] : option === chosenPalette ? [] : [option],
+    index === countIndex ? [...palettes, option] : option.category === palette ? [] : [option],
   );
+}
+
+function optionChoiceGuidance(options: Option[]): string[] {
+  const colors = options.filter(
+    ({ category }) => colorCategories.includes(category) || category === 'Color',
+  );
+  const formats = options.filter(
+    ({ category }) => category === 'New Design Format' || category === 'Design Format',
+  );
+  return [
+    ...(formats.length > 1
+      ? ['Format Variations: Use one of the selected formats per image.']
+      : []),
+    ...(new Set(colors.map(({ category }) => category)).size < colors.length
+      ? [
+          'Color Variations: When a color setting lists several choices, use one of those choices per image. Apply color count and intensity only to images that use color.',
+        ]
+      : []),
+  ];
 }
 
 // NEW categories print custom options in their own lines, not in the custom block.
@@ -541,9 +579,10 @@ function styleName(
         ? ['Design Style', 'Design Format']
         : [builderCategories(type === 'photo')[0]];
   return lead
-    .map(
-      (category) =>
-        catalog.find((o) => o.category === category && o.id === selection[category]?.[0])?.label,
+    .map((category) =>
+      chosenOptions([category], catalog, selection)
+        .map((o) => o.label)
+        .join(' + '),
     )
     .filter(Boolean)
     .join(' ');
@@ -655,8 +694,10 @@ export function makeMockupPrompt(
         : photo
           ? 'Photo Style'
           : 'Illustration Style';
-  const chosenStyle = chosenOptions([styleCategory], catalog, selection)[0];
-  const styleCue = version === 'new' && chosenStyle ? cueOf(chosenStyle) : chosenStyle?.cue;
+  const styleCue = chosenOptions([styleCategory], catalog, selection)
+    .map((option) => (version === 'new' ? cueOf(option) : option.cue))
+    .filter(Boolean)
+    .join('; ');
   // A NEW format and technique follow the style line, each with its cue.
   const axis =
     version === 'new'
@@ -672,7 +713,7 @@ export function makeMockupPrompt(
         )
       : [];
   const colors = version === 'new' ? chosenOptions(colorCategories, catalog, selection) : [];
-  const chosenPalette = colors.find((option) => option.category === palette);
+  const palettes = colors.filter((option) => option.category === palette);
   // Naming the medium keeps an illustration style such as Minimalism from turning into photos.
   const media = `${words[type].one}s`;
   // Optional options are listed only when chosen; color always asks for different colors per image.
@@ -693,6 +734,12 @@ export function makeMockupPrompt(
         textHierarchy,
       ].includes(o.category),
   );
+  const guidance = optionChoiceGuidance([
+    ...axis,
+    ...colors,
+    ...extras,
+    ...(version === 'old' ? chosenOptions(['Design Format'], catalog, selection) : []),
+  ]);
   // Depth follows the detail level and spells out its cue, like the detail line.
   const depth = chosenOptions(['Depth'], catalog, selection)[0];
   const subjectOn = hasSubject(fields);
@@ -745,7 +792,8 @@ export function makeMockupPrompt(
               : `Apply these options to the images and show their names in the header: ${headerText}`,
           ]
         : []),
-      ...(chosenPalette ? [`Palette: ${chosenPalette.label}`] : []),
+      ...palettes.map((option) => `Palette: ${option.label}`),
+      ...guidance,
       ...briefInputLines(fields),
       subject
         ? `All images explore the same theme: ${subject}.`
@@ -769,19 +817,26 @@ export function makeMockupPrompt(
     ...(version === 'new' && (colors.length || extras.some((option) => option.category === 'Color'))
       ? [colorPriorityLine]
       : []),
-    ...paletteBeforeCount(colors, chosenPalette).map((option) =>
+    ...guidance,
+    ...paletteBeforeCount(colors, palettes).map((option) =>
       option.category === palette
         ? paletteLine(option)
         : option.category === colorCount
-          ? colorCountLine(option, selection, chosenPalette)
+          ? colorCountLine(
+              option,
+              selection,
+              palettes.find((option) => option.id !== 'grayscale'),
+            )
           : optionLine(option),
     ),
-    ...(!chosenPalette &&
+    ...(!palettes.length &&
     !custom.some(
       (option) =>
         option.category === 'Color' && activeColorOption(selection, option.category, option.id),
     )
-      ? [colorLine(extras.find((o) => o.category === 'Color'))]
+      ? extras.some((o) => o.category === 'Color')
+        ? extras.filter((o) => o.category === 'Color').map(colorLine)
+        : [colorLine()]
       : []),
     ...extras
       .filter((o) => o.category !== 'Color' && !isCustomOption(o))
@@ -854,11 +909,12 @@ export function makeImagePrompt(
     return [
       intro,
       ...(labels.length ? [`Options: ${labels.join(' · ')}`] : []),
+      ...optionChoiceGuidance(options),
       ...briefInputLines(fields),
       ...ratio,
     ].join('\n');
   }
-  const chosenPalette = options.find((option) => option.category === palette);
+  const palettes = options.filter((option) => option.category === palette);
   const hasColorSettings =
     version === 'new' &&
     options.some(
@@ -875,7 +931,8 @@ export function makeImagePrompt(
     ...(fromBuilder ? [mockupMood] : []),
     ...(fromBuilder && version === 'new' && type === 'illustration' ? [illustrationGuidance] : []),
     ...(hasColorSettings ? [colorPriorityLine] : []),
-    ...paletteBeforeCount(options, chosenPalette)
+    ...optionChoiceGuidance(options),
+    ...paletteBeforeCount(options, palettes)
       .filter(
         (option) =>
           // Composition shapes a whole gallery, not one standalone image.
@@ -887,7 +944,11 @@ export function makeImagePrompt(
           : isCustomOption(option)
             ? customLine(option)
             : option.category === colorCount
-              ? colorCountLine(option, selection, chosenPalette)
+              ? colorCountLine(
+                  option,
+                  selection,
+                  palettes.find((option) => option.id !== 'grayscale'),
+                )
               : optionLine(option),
       ),
     ...custom.map(customLine),

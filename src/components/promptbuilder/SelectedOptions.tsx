@@ -137,7 +137,9 @@ export default function SelectedOptions({
       ))}
       {options.map((option) => {
         const label = chipLabel(option);
-        const required = isRequired(option.category, selectionVersion(selection));
+        const required =
+          isRequired(option.category, selectionVersion(selection)) &&
+          selection[option.category]?.length === 1;
         return (
           <span
             className={'selected-option' + (required ? ' fixed-option' : '')}

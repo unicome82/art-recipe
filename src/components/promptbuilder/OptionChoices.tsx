@@ -27,6 +27,7 @@ interface Props {
   allIsUnfiltered?: boolean;
   options: Choice[];
   selected: string[];
+  maxSelected?: number;
   choose: (id: string) => void;
 }
 export default function OptionChoices({
@@ -34,6 +35,7 @@ export default function OptionChoices({
   customTitle,
   options,
   selected,
+  maxSelected = Infinity,
   choose,
   headerControl,
   helpCategory,
@@ -64,6 +66,7 @@ export default function OptionChoices({
             key={option.id}
             aria-label={swatch ? name : undefined}
             aria-pressed={chosen.includes(option.id)}
+            disabled={chosen.length >= maxSelected && !chosen.includes(option.id)}
             onClick={() => pick(option.id)}
           >
             {swatch ? (

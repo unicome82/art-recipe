@@ -10,7 +10,6 @@ import {
   imageType,
   makeMockupPrompt,
   optionLimit,
-  isRequired,
   toggleOption,
   type BuilderVersion,
   type ImageType,
@@ -73,7 +72,8 @@ export function useBuilderDraft(
     Object.entries(selections).some(([type, [values]]) => {
       const defaults = builderDefaults(type as ImageType, visibleCatalog, version);
       return Object.entries(values).some(
-        ([category, ids]) => ids.length && ids[0] !== defaults[category]?.[0],
+        ([category, ids]) =>
+          ids.length > 1 || (ids.length === 1 && ids[0] !== defaults[category]?.[0]),
       );
     }) ||
     Object.keys(pendingChoices).length > 0;
@@ -108,7 +108,7 @@ export function useBuilderDraft(
         Object.entries(effectiveFilters).filter(
           ([category, ids]) =>
             builderCategories(composerPhoto, composerDesign, version).includes(category) &&
-            ids.length <= optionLimit(),
+            ids.length <= optionLimit(category),
         ),
       );
       setPendingChoices(
@@ -122,7 +122,10 @@ export function useBuilderDraft(
     appliedFilters.current = signature;
   }
   function choosePending(category: string, id: string) {
-    setPendingSelection((previous) => ({ ...previous, [category]: [id] }));
+    setPendingSelection((previous) => ({
+      ...previous,
+      [category]: toggleOption({ [category]: previous[category] ?? [] }, category, id)[category],
+    }));
   }
   function applyPending() {
     if (
@@ -130,7 +133,7 @@ export function useBuilderDraft(
         const chosen = pendingSelection[category] ?? [];
         return (
           chosen.length === 0 ||
-          chosen.length > optionLimit() ||
+          chosen.length > optionLimit(category) ||
           chosen.some((id) => !ids.includes(id))
         );
       })
@@ -146,14 +149,12 @@ export function useBuilderDraft(
     setPendingSelection({});
   }
   function toggle(category: string, id: string) {
-    setSelection(toggleOption(selection, category, id));
+    setSelection((previous) => toggleOption(previous, category, id));
   }
   function removeOption(category: string, id: string) {
-    if (isRequired(category, version)) return;
-    setSelection((previous) => ({
-      ...previous,
-      [category]: (previous[category] ?? []).filter((value) => value !== id),
-    }));
+    setSelection((previous) =>
+      previous[category]?.includes(id) ? toggleOption(previous, category, id) : previous,
+    );
   }
   function changeType(type: ImageType) {
     if (type === builderType) return;

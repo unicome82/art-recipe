@@ -35,7 +35,6 @@ import {
   hasBackground,
   hasSubject,
   optionLimit,
-  optionOrder,
 } from '../../utils/promptBuilder';
 import type { BuilderVersion, ImageType, Option, Selection } from '../../utils/promptBuilder';
 interface Props {
@@ -128,7 +127,7 @@ export default function Builder(p: Props) {
   const resolving = pending.length > 0;
   const canApply = pending.every(([category]) => {
     const count = p.pendingSelection[category]?.length ?? 0;
-    return count > 0 && count <= optionLimit();
+    return count > 0 && count <= optionLimit(category);
   });
   const tabsId = useId();
   const viewportRef = useRef<HTMLDivElement>(null);
@@ -187,19 +186,7 @@ export default function Builder(p: Props) {
     (category) =>
       !leadCategories.includes(category) && category !== composition && category !== textHierarchy,
   );
-  const grayscale = p.selection[palette]?.includes('grayscale');
-  const counts = p.visibleCatalog.filter(
-    (option) => option.category === colorCount && !isCustomOption(option),
-  );
-  const selectedCount = p.selection[colorCount]?.[0];
-  const countIndex = counts.findIndex((option) => option.id === selectedCount);
-  const count = counts[countIndex];
-  const nextCount = counts[countIndex + 1];
-  const changeCount = (direction: -1 | 1) => {
-    const target = counts[countIndex + direction];
-    if (target) p.toggle(colorCount, target.id);
-    else if (selectedCount && direction === -1) p.removeOption(colorCount, selectedCount);
-  };
+  const showColorDetails = activeColorOption(p.selection, colorCount, '');
   const typography = isTypographyEnabled(p.fields);
   const subjectOn = hasSubject(p.fields);
   const backgroundOn = hasBackground(p.fields);
@@ -249,7 +236,6 @@ export default function Builder(p: Props) {
         .filter(
           (o) =>
             o.category === category &&
-            (category !== colorCount || isCustomOption(o)) &&
             (category !== palette ||
               !legacyPalettes.includes(o.id) ||
               p.selection[palette]?.includes(o.id)) &&
@@ -264,6 +250,7 @@ export default function Builder(p: Props) {
           isCustomOption(o) ? o : { id: o.id, label: o.label.replace(' Modern', ''), category },
         )}
       selected={p.selection[category] ?? []}
+      maxSelected={optionLimit(category) > 1 ? optionLimit(category) : undefined}
       choose={(id) => p.toggle(category, id)}
       helpCategory={showHeading ? category : undefined}
       summaryInHeading
@@ -350,6 +337,7 @@ export default function Builder(p: Props) {
                         category,
                       }))}
                       selected={p.pendingSelection[category] ?? []}
+                      maxSelected={optionLimit(category) > 1 ? optionLimit(category) : undefined}
                       choose={(id) => p.choosePending(category, id)}
                       collapsible={false}
                     />
@@ -435,48 +423,10 @@ export default function Builder(p: Props) {
                       <section className="option-section">
                         <h3 className="option-heading">{t('Color controls')}</h3>
                         <div className="color-row color-tone">
-                          {activeColorOption(p.selection, colorCount, selectedCount ?? '') && (
-                            <>
-                              <div
-                                className="color-count"
-                                role="group"
-                                aria-label={t('New Color Count')}
-                              >
-                                <button
-                                  type="button"
-                                  className="option-choice"
-                                  aria-label={t('Decrease color count')}
-                                  disabled={!selectedCount}
-                                  onClick={() => changeCount(-1)}
-                                >
-                                  <Icon name="remove" size="16" />
-                                </button>
-                                <output aria-live="polite">
-                                  {count?.id === 'fourplus'
-                                    ? '4+'
-                                    : count
-                                      ? optionOrder[colorCount].indexOf(count.id) + 1
-                                      : t('Auto')}
-                                </output>
-                                <button
-                                  type="button"
-                                  className="option-choice"
-                                  aria-label={t('Increase color count')}
-                                  disabled={!nextCount}
-                                  onClick={() => changeCount(1)}
-                                >
-                                  <Icon name="add" size="16" />
-                                </button>
-                              </div>
-                              {p.visibleCatalog.some(
-                                (option) =>
-                                  option.category === colorCount && isCustomOption(option),
-                              ) && choiceRow(colorCount, undefined, false)}
-                            </>
-                          )}
+                          {showColorDetails && choiceRow(colorCount, undefined, false)}
                           {choiceRow(contrast, undefined, false)}
                         </div>
-                        {!grayscale && (
+                        {showColorDetails && (
                           <div className="color-row">
                             {choiceRow(colorIntensity, undefined, false)}
                           </div>
