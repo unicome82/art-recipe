@@ -25,6 +25,7 @@ interface Props {
   importing: boolean;
   importLocal: () => Promise<void>;
   copy: (prompt: string) => void;
+  hasLinkedImages: (id: string) => boolean;
   gallery: (promptId?: string) => ReactNode;
 }
 // The image type leads every title in English, whatever the UI language.
@@ -227,7 +228,11 @@ export default function Presets(p: Props) {
             {t('Confirm delete {{name}}', { name: deleting.title })}
           </h3>
           <p id={`${detailId}-delete-note`}>
-            {t('Linked images and their saved settings will stay in your gallery.')}
+            {t(
+              p.hasLinkedImages(deleting.id)
+                ? 'Linked images and their saved settings will stay in your gallery.'
+                : 'This prompt cannot be recovered after deletion.',
+            )}
           </p>
           {deleteFailed && <p role="alert">{t('Could not delete the prompt. Try again.')}</p>}
           <div className="prompt-actions builder-actions">

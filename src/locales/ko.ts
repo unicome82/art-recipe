@@ -450,6 +450,7 @@ const translation: Record<string, string> = {
   'Upload {{count}} images_one': '이미지 1장 업로드',
   'Upload {{count}} images_other': '{{count}}장 업로드',
   'Upload complete.': '업로드가 완료됐습니다.',
+  'This prompt cannot be recovered after deletion.': '삭제한 프롬프트는 복구할 수 없습니다.',
   'Linked images and their saved settings will stay in your gallery.':
     '연결된 이미지와 업로드 당시 설정은 갤러리에 남습니다.',
   Filename: '파일명',

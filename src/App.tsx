@@ -752,6 +752,7 @@ export default function App({
                   if (removed && selected?.promptId === id) setSelectedId(null);
                   return removed;
                 }}
+                hasLinkedImages={(id) => images.tiles.some((tile) => tile.promptId === id)}
                 copy={copy}
                 gallery={(promptId) => {
                   const belongs = promptId

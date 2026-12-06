@@ -450,6 +450,8 @@ const translation: Record<string, string> = {
   'Upload {{count}} images_one': 'Upload 1 image',
   'Upload {{count}} images_other': 'Upload {{count}} images',
   'Upload complete.': 'Upload complete.',
+  'This prompt cannot be recovered after deletion.':
+    'This prompt cannot be recovered after deletion.',
   'Linked images and their saved settings will stay in your gallery.':
     'Linked images and their saved settings will stay in your gallery.',
   Filename: 'Filename',
