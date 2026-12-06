@@ -839,7 +839,7 @@ const translation: Record<string, string> = {
   'New Collage': '콜라주',
   'New Risograph': '리소그래프',
   'New Pixel': '픽셀',
-  'New 3D Clay': '3D 클레이',
+  'New Sand Art': '샌드 아트',
   'New Isometric': '아이소메트릭',
   'New Cinematic': '시네마틱',
   'New Light & Airy': '화사한',
@@ -935,7 +935,9 @@ const translation: Record<string, string> = {
   'Help New Illustration Technique risograph': '별색 몇 개와 거친 잉크 입자의 리소 인쇄.',
   'Help New Illustration Technique pixel': '네모 픽셀이 또렷하게 보이는 그림.',
   'Help New Illustration Technique 3drender':
-    '색이 다른 점토 조각을 붙인 무광 형태의 부드러운 3D 그림.',
+    '형태의 볼륨과 깊이감이 느껴지는 3D 일러스트. 부드러운 빛이 표면의 질감을 드러내고 자연스러운 그림자를 만든다.',
+  'Help New Illustration Technique sandart':
+    '고운 색모래로 만든 샌드 아트. 살짝 까슬한 표면에 빛이 닿아 모래알 하나하나의 질감이 드러난다.',
   'Help New Illustration Technique isometric': '원근 없이 비스듬히 내려다본 미니어처 같은 그림.',
   'Help New Photo Style experimental':
     '낯선 프레이밍에 반사, 움직임의 잔상, 렌즈 왜곡 등을 활용한 사진.',

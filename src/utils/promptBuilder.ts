@@ -206,6 +206,7 @@ export const newOptionOrder: Record<string, string[]> = {
     'risograph',
     'pixel',
     '3drender',
+    'sandart',
     'isometric',
   ],
   'New Photo Style': [

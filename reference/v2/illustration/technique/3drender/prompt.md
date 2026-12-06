@@ -1,5 +1,5 @@
-## 3D Clay
+## 3D
 
 - **Category:** New Illustration Technique
 - **Style ID:** `3drender`
-- **Cue:** Soft 3D render, forms assembled from pieces of colored clay, matte surfaces, gentle studio light
+- **Cue:** 3D illustration with sculpted forms, visible depth, and soft lighting that reveals surface textures and casts natural shadows.

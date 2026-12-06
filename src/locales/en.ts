@@ -881,7 +881,7 @@ const translation: Record<string, string> = {
   'New Collage': 'Collage',
   'New Risograph': 'Risograph',
   'New Pixel': 'Pixel',
-  'New 3D Clay': '3D Clay',
+  'New Sand Art': 'Sand Art',
   'New Isometric': 'Isometric',
   'New Cinematic': 'Cinematic',
   'New Light & Airy': 'Light & Airy',
@@ -982,7 +982,9 @@ const translation: Record<string, string> = {
     'Risograph print with a few spot colors and rough ink grain.',
   'Help New Illustration Technique pixel': 'Artwork made of visible square pixels.',
   'Help New Illustration Technique 3drender':
-    'Soft 3D render of matte forms assembled from colored clay.',
+    '3D illustration with sculpted forms, visible depth, and soft lighting that reveals surface textures and casts natural shadows.',
+  'Help New Illustration Technique sandart':
+    'Sand art with fine grains of colored sand forming a slightly rough surface, its granular texture revealed by the light.',
   'Help New Illustration Technique isometric':
     'An angled top-down view with no perspective, like a miniature.',
   'Help New Photo Style experimental':
