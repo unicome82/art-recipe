@@ -917,7 +917,8 @@ const translation: Record<string, string> = {
   'Help New Illustration Technique grainy': '노이즈 그라데이션으로 입자감을 준 디지털 그림.',
   'Help New Illustration Technique digitalpainting': '붓 터치가 부드럽게 섞인 디지털 회화.',
   'Help New Illustration Technique lineart': '형태 안쪽을 대부분 비워 둔 선 그림.',
-  'Help New Illustration Technique watercolor': '물감이 투명하게 번지는 수채화.',
+  'Help New Illustration Technique watercolor':
+    '색면을 고르게 채우고 경계를 깔끔하게 표현한 수채화.',
   'Help New Illustration Technique gouache': '불투명하고 무광인 과슈 물감 그림.',
   'Help New Illustration Technique oilpaint': '붓질의 터치감이 느껴지는 유화.',
   'Help New Illustration Technique oilpastel': '왁스처럼 문지른 오일 파스텔 그림.',

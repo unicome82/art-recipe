@@ -964,7 +964,7 @@ const translation: Record<string, string> = {
   'Help New Illustration Technique digitalpainting':
     'Digital painting with softly blended brushwork.',
   'Help New Illustration Technique lineart': 'Line art with mostly unfilled interiors.',
-  'Help New Illustration Technique watercolor': 'Watercolor with transparent, bleeding paint.',
+  'Help New Illustration Technique watercolor': 'Watercolor with even washes and clean edges.',
   'Help New Illustration Technique gouache': 'Opaque, matte gouache paint.',
   'Help New Illustration Technique oilpaint': 'Oil painting with tactile brushwork.',
   'Help New Illustration Technique oilpastel': 'Waxy, smudged oil pastel.',

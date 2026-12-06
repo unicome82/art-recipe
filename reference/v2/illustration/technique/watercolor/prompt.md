@@ -2,4 +2,4 @@
 
 - **Category:** New Illustration Technique
 - **Style ID:** `watercolor`
-- **Cue:** Loose watercolor, translucent washes, soft blooms and bleeding edges
+- **Cue:** Watercolor flat washes, even color within each shape, clean wet-on-dry edges
