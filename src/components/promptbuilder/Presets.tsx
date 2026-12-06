@@ -240,7 +240,7 @@ export default function Presets(p: Props) {
               {t('Cancel')}
             </button>
             <button
-              className="primary danger action-button"
+              className="primary action-button"
               disabled={removing}
               onClick={() => void confirmDelete()}
             >

@@ -363,7 +363,7 @@ export default function ImageDetail(p: Props) {
                 {t('Cancel')}
               </button>
               <button
-                className="primary danger action-button"
+                className="primary action-button"
                 disabled={deleting}
                 onClick={() => void remove()}
               >

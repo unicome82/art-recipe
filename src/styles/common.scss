@@ -12,16 +12,6 @@
       background: $primary-hover-background;
     }
   }
-  // Destructive confirmations (delete image, delete account).
-  &.danger {
-    border-color: $error;
-    background: $error;
-    @media (min-width: 601px) and (hover: hover) {
-      &:hover:not(:disabled) {
-        background: $error-hover;
-      }
-    }
-  }
 }
 .secondary {
   @include button-frame;
