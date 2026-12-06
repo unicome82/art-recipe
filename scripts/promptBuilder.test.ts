@@ -456,7 +456,7 @@ test('NEW color controls keep palette, color count, intensity and value contrast
   assert.match(mockup, /Color: different colors for each image/);
   const warm = toggleOption(selection, 'New Palette', 'warm');
   const warmMockup = makeMockupPrompt(catalog, warm, {}, 'illustration');
-  assert.match(warmMockup, /Palette: Favor warm hues/);
+  assert.match(warmMockup, /^Palette: warm red, orange, golden yellow, brick red, and apricot\.$/m);
   assert.doesNotMatch(warmMockup, /Color: different colors/);
   const curated = toggleOption(selection, 'New Palette', 'cherry-butter-indigo');
   const curatedMockup = makeMockupPrompt(catalog, curated, {}, 'illustration');
@@ -478,31 +478,37 @@ test('NEW color controls keep palette, color count, intensity and value contrast
   assert.match(curatedMockup, /dill green, and alpine oat/);
   assert.match(
     curatedMockup,
-    /For each image, select the specified number of main hues exclusively from these five palette colors/,
+    /^Palette: cherry red, butter yellow, aura indigo, dill green, and alpine oat\.\nColor Count: Use at least 4 colors per image, randomly selected from the palette, with variations within each\.$/m,
   );
   const monotone = toggleOption(curated, 'New Color Intensity', 'monotone');
   const monotoneMockup = makeMockupPrompt(catalog, monotone, {}, 'illustration');
   assert.match(monotoneMockup, /Color Intensity: Monotone Colors — Use one hue family per image/);
   assert.match(
     monotoneMockup,
-    /Color Count: Use at least 4 distinct tones within the single hue family/,
+    /Color Count: Randomly choose one hue from the palette and use at least 4 distinct tones of that hue\./,
   );
-  assert.match(monotoneMockup, /Choose one hue from these five colors/);
   assert.match(
     makeImagePrompt(catalog, monotone, {}, 'illustration'),
-    /Color Count: Use at least 4 distinct tones within the single hue family/,
+    /Color Count: Randomly choose one hue from the palette and use at least 4 distinct tones of that hue\./,
   );
 
   assert.match(
     makeImagePrompt(catalog, curated, {}, 'illustration'),
-    /Choose the specified number of main hues from these five colors/,
+    /^Palette: cherry red, butter yellow, aura indigo, dill green, and alpine oat\.\nColor Count: Use at least 4 colors per image, randomly selected from the palette, with variations within each\.$/m,
   );
+  const auto = { ...curated, 'New Color Count': [] };
+  const autoMockup = makeMockupPrompt(catalog, auto, {}, 'illustration');
+  assert.match(
+    autoMockup,
+    /^Palette: cherry red, butter yellow, aura indigo, dill green, and alpine oat\.$/m,
+  );
+  assert.doesNotMatch(autoMockup, /^Color Count:/m);
   const grayscale = toggleOption(warm, 'New Palette', 'grayscale');
   assert.equal(grayscale['New Color Count'], undefined);
   assert.equal(grayscale['New Color Intensity'], undefined);
   assert.match(
     makeImagePrompt(catalog, grayscale, {}, 'illustration'),
-    /Palette: Use only black, white, and intermediate gray values/,
+    /^Palette: black, white, and gray\.$/m,
   );
   const legacy = { 'New Illustration Style': [], Color: ['pastel'], Tone: ['lowcontrast'] };
   assert.match(makeMockupPrompt(catalog, legacy, {}, 'illustration'), /Color: Pastel/);

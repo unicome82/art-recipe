@@ -2,4 +2,4 @@
 
 - **Category:** New Palette
 - **Style ID:** `warm`
-- **Cue:** Favor warm hues such as red, orange, and yellow
+- **Cue:** warm red, orange, golden yellow, brick red, and apricot

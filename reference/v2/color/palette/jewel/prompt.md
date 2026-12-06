@@ -2,4 +2,4 @@
 
 - **Category:** New Palette
 - **Style ID:** `jewel`
-- **Cue:** Favor jewel hues such as emerald, sapphire, ruby, and amber
+- **Cue:** emerald, sapphire, ruby, plum, and amber

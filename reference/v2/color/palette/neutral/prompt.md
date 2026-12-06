@@ -2,4 +2,4 @@
 
 - **Category:** New Palette
 - **Style ID:** `neutral`
-- **Cue:** Favor neutral hues such as ivory, beige, taupe, and charcoal
+- **Cue:** ivory, beige, charcoal, taupe, and dark gray

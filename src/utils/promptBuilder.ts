@@ -462,29 +462,30 @@ const optionLine = (o: Option) => {
 const colorPriorityLine =
   'Color Priority: Follow the selected color settings when they conflict with the style, format, technique, or tone.';
 const isMonotone = (selection: Selection) => selection[colorIntensity]?.includes('monotone');
-const colorCountLine = (option: Option, selection: Selection) => {
-  if (!isMonotone(selection) || isCustomOption(option)) return optionLine(option);
+const colorCountLine = (option: Option, selection: Selection, chosenPalette?: Option) => {
+  if (isCustomOption(option)) return optionLine(option);
   const count = newOptionOrder[colorCount].indexOf(option.id) + 1;
   const amount = count === 4 ? 'at least 4' : `exactly ${count}`;
-  return `Color Count: Use ${amount} distinct ${count === 1 ? 'tone' : 'tones'} within the single hue family.`;
+  if (isMonotone(selection)) {
+    return chosenPalette
+      ? `Color Count: Randomly choose one hue from the palette and use ${amount} distinct ${count === 1 ? 'tone' : 'tones'} of that hue.`
+      : `Color Count: Use ${amount} distinct ${count === 1 ? 'tone' : 'tones'} within the single hue family.`;
+  }
+  return chosenPalette
+    ? `Color Count: Use ${amount} ${count === 1 ? 'color' : 'colors'} per image, randomly selected from the palette, with variations within each.`
+    : optionLine(option);
 };
-const paletteLine = (
-  option: Option,
-  selection: Selection,
-  hasColorCount: boolean,
-  mockup = false,
-) => {
-  const line = `Palette: ${cueOf(option) ?? ''}`.replace(/[.]?$/, '.');
-  if (option.id === 'grayscale' || isCustomOption(option) || legacyPalettes.includes(option.id))
-    return line;
-  if (isMonotone(selection))
-    return `${line} Choose one hue from these five colors and use it as the base for the tones.`;
-  if (hasColorCount && mockup)
-    return `${line} For each image, select the specified number of main hues exclusively from these five palette colors.`;
-  return hasColorCount
-    ? `${line} Choose the specified number of main hues from these five colors.`
-    : `${line} Choose the main hues from these five colors.`;
-};
+const paletteLine = (option: Option) =>
+  `Palette: ${cueOf(option) || option.label}`.replace(/[.]?$/, '.');
+
+function paletteBeforeCount(options: Option[], chosenPalette?: Option): Option[] {
+  const countIndex = options.findIndex((option) => option.category === colorCount);
+  if (!chosenPalette || countIndex < 0) return options;
+  return options.flatMap((option, index) =>
+    index === countIndex ? [chosenPalette, option] : option === chosenPalette ? [] : [option],
+  );
+}
+
 // NEW categories print custom options in their own lines, not in the custom block.
 const inlineCustom = (category: string) =>
   category.startsWith(newPrefix) ||
@@ -660,7 +661,6 @@ export function makeMockupPrompt(
       : [];
   const colors = version === 'new' ? chosenOptions(colorCategories, catalog, selection) : [];
   const chosenPalette = colors.find((option) => option.category === palette);
-  const hasColorCount = colors.some((option) => option.category === colorCount);
   // Naming the medium keeps an illustration style such as Minimalism from turning into photos.
   const media = `${words[type].one}s`;
   // Optional options are listed only when chosen; color always asks for different colors per image.
@@ -745,11 +745,11 @@ export function makeMockupPrompt(
     ...(version === 'new' && (colors.length || extras.some((option) => option.category === 'Color'))
       ? [colorPriorityLine]
       : []),
-    ...colors.map((option) =>
-      option === chosenPalette
-        ? `${paletteLine(option, selection, hasColorCount, true)} ${option.id === 'grayscale' ? 'Vary gray values across images.' : 'Vary color combinations and proportions within this palette across images.'}`
+    ...paletteBeforeCount(colors, chosenPalette).map((option) =>
+      option.category === palette
+        ? paletteLine(option)
         : option.category === colorCount
-          ? colorCountLine(option, selection)
+          ? colorCountLine(option, selection, chosenPalette)
           : optionLine(option),
     ),
     ...(!chosenPalette &&
@@ -818,6 +818,7 @@ export function makeImagePrompt(
       ratio,
     ].join('\n');
   }
+  const chosenPalette = options.find((option) => option.category === palette);
   const hasColorSettings =
     version === 'new' &&
     options.some(
@@ -826,25 +827,19 @@ export function makeImagePrompt(
   return [
     intro,
     ...(hasColorSettings ? [colorPriorityLine] : []),
-    ...options
+    ...paletteBeforeCount(options, chosenPalette)
       .filter(
         (option) =>
           // Composition shapes a whole gallery, not one standalone image.
           option.category !== composition && option.category !== textHierarchy,
       )
       .map((option) =>
-        isCustomOption(option)
-          ? customLine(option)
-          : option.category === palette
-            ? paletteLine(
-                option,
-                selection,
-                (selection[colorCount] ?? []).some((id) =>
-                  activeColorOption(selection, colorCount, id),
-                ),
-              )
+        option.category === palette
+          ? paletteLine(option)
+          : isCustomOption(option)
+            ? customLine(option)
             : option.category === colorCount
-              ? colorCountLine(option, selection)
+              ? colorCountLine(option, selection, chosenPalette)
               : optionLine(option),
       ),
     ...custom.map(customLine),

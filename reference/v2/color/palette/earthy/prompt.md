@@ -2,4 +2,4 @@
 
 - **Category:** New Palette
 - **Style ID:** `earthy`
-- **Cue:** Favor earth hues such as terracotta, olive, sand, and brown
+- **Cue:** terracotta, olive, sand, brown, and moss green
