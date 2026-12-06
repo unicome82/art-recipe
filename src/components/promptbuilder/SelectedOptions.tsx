@@ -26,6 +26,7 @@ export interface SelectedOptionsProps {
   design?: boolean;
   remove?: (category: string, id: string) => void;
   english?: boolean;
+  hideType?: boolean;
   /** Mockup settings show the depiction level instead of a single image's ratio. */
   mockup?: boolean;
 }
@@ -37,6 +38,7 @@ export default function SelectedOptions({
   design = false,
   remove,
   english = false,
+  hideType = false,
   mockup = false,
 }: SelectedOptionsProps) {
   const { t } = useTranslation(undefined, english ? { lng: 'en' } : undefined);
@@ -64,11 +66,15 @@ export default function SelectedOptions({
       ? t('Background level {{label}}', { label: optionLabel(option) })
       : optionLabel(option);
   const fixedOptions = [
-    {
-      key: 'type',
-      title: t('Type'),
-      label: t(design ? 'Design' : photo ? 'Photo' : 'Illustration'),
-    },
+    ...(hideType
+      ? []
+      : [
+          {
+            key: 'type',
+            title: t('Type'),
+            label: t(design ? 'Design' : photo ? 'Photo' : 'Illustration'),
+          },
+        ]),
     ...(mockup || !fields['Aspect Ratio']
       ? []
       : [{ key: 'ratio', title: t('Aspect ratio'), label: fields['Aspect Ratio'] }]),
@@ -103,6 +109,8 @@ export default function SelectedOptions({
           ),
       })),
     ];
+    const isComposition = (tag: (typeof tags)[number]) => tag.key.startsWith(`${composition}:`);
+    tags.sort((a, b) => Number(isComposition(b)) - Number(isComposition(a)));
     return (
       <div className="option-tags" role="group" aria-label={t('Selected options')}>
         {tags.map((tag) => (

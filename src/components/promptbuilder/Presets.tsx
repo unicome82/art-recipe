@@ -186,6 +186,7 @@ export default function Presets(p: Props) {
                   photo={item.preset.photo}
                   design={item.preset.design}
                   mockup
+                  hideType
                 />
               </div>
               <div className="prompt-box">
