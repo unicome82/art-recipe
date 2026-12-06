@@ -890,8 +890,9 @@ test('NEW typography reserves image headlines for the Headline option', () => {
 });
 
 test('the NEW Builder splits each type into style, technique and, for designs, format', async () => {
-  const { composeNewCatalog, selectionVersion, leadCategory } =
-    await import('../src/utils/promptBuilder.ts');
+  const { composeNewCatalog, selectionVersion, leadCategory } = await import(
+    '../src/utils/promptBuilder.ts'
+  );
   const { builderDefaults, newBuilderSettings } = await import('../src/utils/builderOptions.ts');
   const oldCatalog = catalog.filter((o) => !o.path.startsWith(join('reference', 'v2')));
   const newCatalog = composeNewCatalog(

@@ -39,6 +39,7 @@ export type IconName =
   | 'visibility'
   | 'visibility_off'
   | 'mail'
+  | 'menu_book'
   | 'error'
   | 'arrow_back'
   | 'chevron_left'

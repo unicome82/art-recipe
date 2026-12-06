@@ -3182,6 +3182,40 @@ textarea,
   &-composer-close {
     @include flex-row($gap: 4px);
   }
+  // The Cue guide button sits right after the Builder title.
+  &-title-row {
+    @include flex-row($gap: 4px);
+    min-width: 0;
+  }
+  // Each option's Cue, with its Korean reading below in the shared gray.
+  &-cue-guide .cue-list {
+    > div {
+      display: grid;
+      grid-template-columns: 160px minmax(0, 1fr);
+      gap: 4px 16px;
+      padding: 12px 0;
+      border-bottom: 1px solid $line;
+      &:last-child {
+        border-bottom: 0;
+      }
+      @media (max-width: $mobile) {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+    dt {
+      font-size: var(--text-input, 13px);
+      font-weight: 500;
+    }
+    dd {
+      @include flex-column;
+      gap: 4px;
+      font-size: var(--text-input, 13px);
+      line-height: 1.5;
+      [lang='ko'] {
+        color: $muted;
+      }
+    }
+  }
   &-warning {
     position: relative;
     width: min(400px, calc(100% - 32px));

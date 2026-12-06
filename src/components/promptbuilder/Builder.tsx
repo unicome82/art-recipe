@@ -7,6 +7,7 @@ import SelectedOptions from './SelectedOptions';
 import Panel from '../Panel';
 import BuilderSettings from './BuilderSettings';
 import BuilderSelect from './BuilderSelect';
+import CueGuide from './CueGuide';
 import type { BuilderOptions } from '../../utils/builderOptions';
 import SelectionSummary from '../SelectionSummary';
 import { mobileQuery, useMediaQuery } from '../../utils/useMediaQuery';
@@ -82,11 +83,13 @@ export default function Builder(p: Props) {
   const [confirming, setConfirming] = useState(false);
   const [saving, setSaving] = useState(false);
   const [saveError, setSaveError] = useState('');
+  const [guideType, setGuideType] = useState<ImageType | null>(null);
   const settingsOpen = settingsType !== null;
   const exitSettings = () => setSettingsType(null);
   function close() {
     if (saving) return;
     if (confirming) setConfirming(false);
+    else if (guideType) setGuideType(null);
     else if (settingsOpen) exitSettings();
     else p.close();
   }
@@ -275,9 +278,22 @@ export default function Builder(p: Props) {
     >
       <div className="builder-viewport" ref={viewportRef}>
         <div className="builder-wrap builder-heading sticky-heading" ref={headingRef}>
-          <h2 className="builder-title">
-            {resolving ? t('Refine filter choices') : t('Which style should we make?')}
-          </h2>
+          <div className="builder-title-row">
+            <h2 className="builder-title">
+              {resolving ? t('Refine filter choices') : t('Which style should we make?')}
+            </h2>
+            {!resolving && (
+              <button
+                className="icon-button"
+                aria-label={t('Cue guide')}
+                title={t('Cue guide')}
+                aria-haspopup="dialog"
+                onClick={() => setGuideType(p.type)}
+              >
+                <Icon name="menu_book" size="20" className="w300" />
+              </button>
+            )}
+          </div>
           <div className="builder-composer-close">
             <button
               className="icon-button"
@@ -604,6 +620,14 @@ export default function Builder(p: Props) {
             </button>
           </div>
         </dialog>
+      )}
+      {guideType && (
+        <CueGuide
+          catalog={p.visibleCatalog}
+          type={guideType}
+          tabs={typeTabs(guideType, setGuideType)}
+          close={() => setGuideType(null)}
+        />
       )}
       {settingsType && (
         <BuilderSettings

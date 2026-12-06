@@ -225,6 +225,7 @@ const translation: Record<string, string> = {
   'Image gallery': '이미지 갤러리',
   'Full prompt': '전체 프롬프트',
   'YOUR PROMPT': '내 프롬프트',
+  'Cue guide': 'Cue 전체보기',
   'Close dialog': '대화상자 닫기',
   'Copied to clipboard': '클립보드에 복사했습니다',
   'Clipboard unavailable. Select and copy the prompt manually.':

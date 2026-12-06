@@ -225,6 +225,7 @@ const translation: Record<string, string> = {
   'Image gallery': 'Image gallery',
   'Full prompt': 'Full prompt',
   'YOUR PROMPT': 'YOUR PROMPT',
+  'Cue guide': 'Cue guide',
   'Close dialog': 'Close dialog',
   'Copied to clipboard': 'Copied to clipboard',
   'Clipboard unavailable. Select and copy the prompt manually.':
