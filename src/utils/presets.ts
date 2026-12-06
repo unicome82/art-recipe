@@ -122,6 +122,7 @@ export function parsePresets(raw: string | null, catalog: Option[]): StylePreset
           ['No Background', notes.noBackground],
           ['Brief Prompt', notes.briefPrompt],
           ['Single Image', notes.singleImage],
+          ['Image Count', notes.imageCount],
         ].filter((entry): entry is [string, string] => typeof entry[1] === 'string'),
       );
       const customOptions = readCustomOptions(__customOptions ?? item.customOptions);

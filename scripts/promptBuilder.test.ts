@@ -122,7 +122,7 @@ test('mockup prompt names one style, the depiction level and the subject without
   assert.equal(
     text,
     [
-      'Generate a new image from scratch, with no reference image: a mockup of a minimal gallery website with a white background, only a simple header and a masonry gallery of 9 to 12 illustrations in mixed aspect ratios.',
+      'Generate a new image from scratch, with no reference image: a mockup of a minimal gallery website with a white background, only a simple header and a masonry gallery of at least 9 illustrations in mixed aspect ratios.',
       'The header shows the style and options as text: Geometric Illustration · Minimal Detail',
       '',
       'All illustrations share one style: Geometric Illustration — Subjects constructed from circles, arcs, polygons and intersecting planes, precise tangencies, calculated proportions, repeated geometric relationships, clean structural boundaries, deliberate overlaps, mathematically balanced compositions, clearly defined spatial divisions',
@@ -380,7 +380,7 @@ test('saved single-image output keeps the selected look without masonry instruct
     ]),
     catalog,
   );
-  assert.equal(compactFields(saved.fields)['Single Image'], 'true');
+  assert.equal(compactFields(saved.fields)['Image Count'], '1');
   const single = makeMockupPrompt(catalog, saved.selection, saved.fields, 'illustration');
   assert.match(single, /^Create a standalone illustration of "Flowers"\./);
   assert.match(single, /^Technique: Sand Art — Sand art with fine grains/m);
@@ -401,11 +401,35 @@ test('saved single-image output keeps the selected look without masonry instruct
   const masonry = makeMockupPrompt(
     catalog,
     saved.selection,
-    { ...saved.fields, 'Single Image': '' },
+    { ...saved.fields, 'Image Count': '9+' },
     'illustration',
   );
-  assert.match(masonry, /masonry gallery of 9 to 12 illustrations/);
+  assert.match(masonry, /masonry gallery of at least 9 illustrations/);
   assert.match(masonry, /^The header shows .*Subjects$/m);
+});
+
+test('masonry output requests the saved count in both prompt modes', () => {
+  for (const count of ['2', '4', '6', '8', '9+']) {
+    const [saved] = parsePresets(
+      JSON.stringify([
+        { id: 'count', photo: true, selection: { __notes: { imageCount: count } }, fields: {} },
+      ]),
+      catalog,
+    );
+    for (const brief of ['', 'true']) {
+      const prompt = makeMockupPrompt(
+        catalog,
+        saved.selection,
+        { ...saved.fields, 'Brief Prompt': brief },
+        'photo',
+      );
+      assert.ok(
+        prompt.includes(
+          `masonry gallery of ${count === '9+' ? 'at least 9' : `exactly ${count}`} photographs`,
+        ),
+      );
+    }
+  }
 });
 
 test('brief mockups keep option names and user text while omitting Cue and default guidance', () => {

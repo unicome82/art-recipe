@@ -327,10 +327,11 @@ export function optionLimit(category?: string): number {
 }
 // Saved mockups keep the subject, the subject and background notes, and the typography switch and text.
 export function compactFields(fields: Record<string, string>): Record<string, string> {
+  const imageCount = promptImageCount(fields);
   return {
     Subject: fields.Subject ?? '',
     ...(isBriefPrompt(fields) ? { 'Brief Prompt': 'true' } : {}),
-    ...(isSingleImagePrompt(fields) ? { 'Single Image': 'true' } : {}),
+    ...(imageCount !== '9+' ? { 'Image Count': imageCount } : {}),
     ...(fields['Subject Note'] ? { 'Subject Note': fields['Subject Note'] } : {}),
     ...(fields['Background Note'] ? { 'Background Note': fields['Background Note'] } : {}),
     ...(isTypographyEnabled(fields) ? { 'Typography Enabled': 'true' } : {}),
@@ -343,8 +344,10 @@ export function compactFields(fields: Record<string, string>): Record<string, st
 export const hasSubject = (fields: Record<string, string>) => fields['No Subject'] !== 'true';
 export const hasBackground = (fields: Record<string, string>) => fields['No Background'] !== 'true';
 export const isBriefPrompt = (fields: Record<string, string>) => fields['Brief Prompt'] === 'true';
-export const isSingleImagePrompt = (fields: Record<string, string>) =>
-  fields['Single Image'] === 'true';
+export const promptImageCounts = ['1', '2', '4', '6', '8', '9+'] as const;
+export const promptImageCount = (fields: Record<string, string>) =>
+  promptImageCounts.find((count) => count === fields['Image Count']) ??
+  (fields['Single Image'] === 'true' ? '1' : '9+');
 /** Typography is optional for every type and applies only while its switch is on. */
 export function isTypographyEnabled(fields: Record<string, string>): boolean {
   return fields['Typography Enabled'] === 'true';
@@ -633,7 +636,8 @@ export function makeMockupPrompt(
   fields: Record<string, string>,
   type: ImageType,
 ) {
-  if (isSingleImagePrompt(fields)) return makeImagePrompt(catalog, selection, fields, type, true);
+  const imageCount = promptImageCount(fields);
+  if (imageCount === '1') return makeImagePrompt(catalog, selection, fields, type, true);
   const custom = selectedCustomOptions(catalog, selection);
   const version = selectionVersion(selection);
   const photo = type === 'photo';
@@ -722,7 +726,8 @@ export function makeMockupPrompt(
   ]
     .filter(Boolean)
     .join(' · ');
-  const intro = `Generate a new image from scratch, with no reference image: a mockup of a ${words[type].site} with a white background, only a simple header and a masonry gallery of 9 to 12 ${media} in mixed aspect ratios.`;
+  const amount = imageCount === '9+' ? 'at least 9' : `exactly ${imageCount}`;
+  const intro = `Generate a new image from scratch, with no reference image: a mockup of a ${words[type].site} with a white background, only a simple header and a masonry gallery of ${amount} ${media} in mixed aspect ratios.`;
   if (isBriefPrompt(fields)) {
     const subject = fields.Subject?.trim();
     return [

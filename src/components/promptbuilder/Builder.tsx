@@ -18,7 +18,8 @@ import {
   activeColorOption,
   builderCategories,
   isBriefPrompt,
-  isSingleImagePrompt,
+  promptImageCount,
+  promptImageCounts,
   colorCategories,
   colorCount,
   colorIntensity,
@@ -158,8 +159,8 @@ export default function Builder(p: Props) {
   const mobile = useMediaQuery(mobileQuery);
   // The option lists after the type tabs follow a frame after the builder opens.
   const ready = useAfterFirstPaint();
-  const singleImage = isSingleImagePrompt(p.fields);
-  const [promptCollapsed, setPromptCollapsed] = useState(mobile && !singleImage);
+  const imageCount = promptImageCount(p.fields);
+  const [promptCollapsed, setPromptCollapsed] = useState(mobile && imageCount !== '1');
   const briefPrompt = isBriefPrompt(p.fields);
   const prompt = p.mockupPrompt;
   const types = [
@@ -542,15 +543,18 @@ export default function Builder(p: Props) {
                   <BuilderSelect
                     className="collection-sort"
                     label={t('Prompt output')}
-                    value={singleImage ? 'single' : 'masonry'}
+                    value={imageCount}
                     change={(value) => {
-                      flipField('Single Image', value === 'single');
+                      p.setFields({ ...p.fields, 'Image Count': value });
                       setPromptCollapsed(false);
                     }}
-                    options={[
-                      { value: 'single', label: t('One image') },
-                      { value: 'masonry', label: t('Masonry') },
-                    ]}
+                    options={promptImageCounts.map((value) => ({
+                      value,
+                      label:
+                        value === '9+'
+                          ? t('9 or more images')
+                          : t('{{count}} images', { count: Number(value) }),
+                    }))}
                   />
                   <span className="prompt-mode">
                     {t('Brief prompt')}

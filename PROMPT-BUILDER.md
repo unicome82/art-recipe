@@ -70,11 +70,11 @@
 - 모든 원본 MD는 Style ID 아래에 `- **Cue:** …` 한 줄을 둔다. 대표 스타일은 35단어·그 외 20단어 이내 긍정문으로 해당 카테고리 범위의 결정적 규칙·수치만 쓴다. 시안 프롬프트에는 대표 스타일(디자인은 Design Style의 Cue)과 Photo Technique만 `표시명 — Cue`로, 나머지 옵션은 표시명만 출력하고, 갤러리 상세 프롬프트에는 `카테고리: 표시명 — Cue`를 출력하고 나머지 본문은 보관만 한다. Depiction Cue는 시안의 `Subject Detail:` 줄에 쓴다(Balanced 포함). Depth Cue는 그 다음 `Depth:` 줄에, Background Cue는 커스텀 옵션 다음 `Image Background:` 줄에 쓴다.
 - 옵션 순서는 대표 스타일 → Technique·Graphic → Color → Tone(상세 프롬프트는 이어서 Texture)이다. 시안 본문에서는 Technique·Graphic 줄을 Tone 다음에 둔다. Photo Technique은 `Technique`, Design Graphic은 `Graphic`으로 표기한다. 선택하지 않은 항목과 현재 유형에서 숨겨진 항목은 제외한다.
 - **NEW 빌더:** 아래 형식에서 대표 스타일은 NEW Style(디자인도 Format을 붙이지 않음)이고, 스타일 줄 바로 다음에 `Format: 표시명 — Cue`(디자인만), `Technique: 표시명 — Cue`를 선택한 경우만 출력한다. 헤더는 스타일 · 형식 · 표현기법 · 색 개수 · 선명도 · 대비 · Tone · … 순서다. 시안의 컬러 옵션은 표시명과 Cue를 출력하며, 팔레트는 이름 없이 Cue만 적는다. NEW에서는 컬러 옵션을 선택했을 때 충돌하는 스타일·형식·표현기법·톤보다 컬러 설정을 우선하라고 시안과 상세 프롬프트에 지시한다. 상세 프롬프트는 같은 `카테고리: 표시명 — Cue` 규칙을 따른다.
-- 빌더 프롬프트 제목 옆에서 출력 형식을 고른다. 기본값인 **메이슨리**는 갤러리 시안을 출력한다. **1장**은 단독 이미지 프롬프트를 출력하며 웹사이트·헤더·갤러리 구성과 이미지 간 변주 지시를 제외한다. 형식을 선택하면 프롬프트 본문을 펼친다. 선택한 스타일과 표현기법, 피사체·배경 설정을 유지하고, 간략히를 켜면 적용한 피사체·배경 단계도 이름으로 표시한다. 비율 입력이 없으면 1장 프롬프트는 비율을 지정하지 않는다. 저장한 프롬프트는 선택한 출력 형식을 유지한다.
+- 빌더 프롬프트 제목 옆에서 출력 형식을 고른다. **2장·4장·6장·8장**은 지정한 장수의 메이슨리 시안을 출력하고, 기본값인 **9장 이상**은 최소 9장을 요청한다. **1장**은 단독 이미지 프롬프트를 출력하며 웹사이트·헤더·갤러리 구성과 이미지 간 변주 지시를 제외한다. 형식을 선택하면 프롬프트 본문을 펼친다. 선택한 스타일과 표현기법, 피사체·배경 설정을 유지하고, 간략히를 켜면 적용한 피사체·배경 단계도 이름으로 표시한다. 비율 입력이 없으면 1장 프롬프트는 비율을 지정하지 않는다. 저장한 프롬프트는 선택한 출력 형식을 유지한다.
 - **갤러리 시안:**
 
   ```text
-  Generate a new image from scratch, with no reference image: a mockup of a minimal {gallery | photography portfolio | design studio portfolio} website with a white background, only a simple header and a masonry gallery of 9 to 12 {illustrations | photographs | designs} in mixed aspect ratios.
+  Generate a new image from scratch, with no reference image: a mockup of a minimal {gallery | photography portfolio | design studio portfolio} website with a white background, only a simple header and a masonry gallery of {exactly 2 | exactly 4 | exactly 6 | exactly 8 | at least 9} {illustrations | photographs | designs} in mixed aspect ratios.
   The header shows the style and options as text: {대표 스타일} · {Technique | Graphic} · {Color} · {Tone} · {Depiction 표시명} Detail · {Background 표시명} Background · {Depth 표시명} · {구성 표시명}
 
   All {illustrations | photographs | designs} share one style: {대표 스타일 | Design Style + Design Format} — {대표 스타일 Cue | Design Style Cue}
