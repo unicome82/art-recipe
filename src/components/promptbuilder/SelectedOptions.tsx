@@ -87,6 +87,9 @@ export default function SelectedOptions({
       : []),
   ];
   if (!remove) {
+    if (mockup) {
+      options.sort((a, b) => Number(a.category === palette) - Number(b.category === palette));
+    }
     const tags = [
       ...fixedOptions,
       ...options.map((option) => ({
