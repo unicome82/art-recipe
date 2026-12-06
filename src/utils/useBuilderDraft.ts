@@ -1,5 +1,4 @@
 import { useRef, useState } from 'react';
-import oldCatalog from 'virtual:prompt-catalog';
 import { builderDefaults, carryBuilderSelection } from './builderOptions';
 import { pendingBuilderFilters, type FilterType } from './filters';
 import type { StylePreset } from './presets';
@@ -12,7 +11,6 @@ import {
   makeMockupPrompt,
   optionLimit,
   toggleOption,
-  type BuilderVersion,
   type ImageType,
   type Selection,
 } from './promptBuilder';
@@ -25,23 +23,18 @@ export type PresetSettings = Pick<
 
 const defaultFields: Record<string, string> = { Subject: '' };
 
-/** One Builder's draft; the OLD and NEW Builders each keep their own. */
-export function useBuilderDraft(
-  visibleCatalog: Option[],
-  version: BuilderVersion = 'old',
-  baseCatalog: Option[] = oldCatalog,
-) {
+export function useBuilderDraft(visibleCatalog: Option[], baseCatalog: Option[]) {
   const [builderType, setBuilderType] = useState<BuilderType>('illustration');
   const photo = builderType === 'photo';
   const design = builderType === 'design';
   const [illustrationSelection, setIllustrationSelection] = useState<Selection>(() =>
-    builderDefaults('illustration', visibleCatalog, version),
+    builderDefaults('illustration', visibleCatalog, 'new'),
   );
   const [photoSelection, setPhotoSelection] = useState<Selection>(() =>
-    builderDefaults('photo', visibleCatalog, version),
+    builderDefaults('photo', visibleCatalog, 'new'),
   );
   const [designSelection, setDesignSelection] = useState<Selection>(() =>
-    builderDefaults('design', visibleCatalog, version),
+    builderDefaults('design', visibleCatalog, 'new'),
   );
   const [fields, setFields] = useState<Record<string, string>>(defaultFields);
   const [pendingChoices, setPendingChoices] = useState<Selection>({});
@@ -71,7 +64,7 @@ export function useBuilderDraft(
       key === 'Typography Enabled' ? value === 'true' : Boolean(value),
     ) ||
     Object.entries(selections).some(([type, [values]]) => {
-      const defaults = builderDefaults(type as ImageType, visibleCatalog, version);
+      const defaults = builderDefaults(type as ImageType, visibleCatalog, 'new');
       return Object.entries(values).some(
         ([category, ids]) =>
           ids.length > 1 || (ids.length === 1 && ids[0] !== defaults[category]?.[0]),
@@ -80,9 +73,9 @@ export function useBuilderDraft(
     Object.keys(pendingChoices).length > 0;
   function reset(options = visibleCatalog) {
     setBuilderType('illustration');
-    setIllustrationSelection(builderDefaults('illustration', options, version));
-    setPhotoSelection(builderDefaults('photo', options, version));
-    setDesignSelection(builderDefaults('design', options, version));
+    setIllustrationSelection(builderDefaults('illustration', options, 'new'));
+    setPhotoSelection(builderDefaults('photo', options, 'new'));
+    setDesignSelection(builderDefaults('design', options, 'new'));
     setFields(defaultFields);
     setPendingChoices({});
     setPendingSelection({});
@@ -108,12 +101,12 @@ export function useBuilderDraft(
       const relevant = Object.fromEntries(
         Object.entries(effectiveFilters).filter(
           ([category, ids]) =>
-            builderCategories(composerPhoto, composerDesign, version).includes(category) &&
+            builderCategories(composerPhoto, composerDesign, 'new').includes(category) &&
             ids.length <= optionLimit(category),
         ),
       );
       setPendingChoices(
-        pendingBuilderFilters(effectiveFilters, composerPhoto, composerDesign, version),
+        pendingBuilderFilters(effectiveFilters, composerPhoto, composerDesign, 'new'),
       );
       setPendingSelection({});
       const composerType = imageType(composerPhoto, composerDesign);
@@ -142,7 +135,7 @@ export function useBuilderDraft(
       return;
     const resolved = Object.fromEntries(
       Object.entries(pendingSelection).filter(([category]) =>
-        builderCategories(photo, design, version).includes(category),
+        builderCategories(photo, design, 'new').includes(category),
       ),
     );
     setSelection((previous) => ({ ...previous, ...resolved }));
@@ -160,7 +153,7 @@ export function useBuilderDraft(
   function changeType(type: ImageType) {
     if (type === builderType) return;
     selections[type][1]((previous) =>
-      carryBuilderSelection(selection, previous, builderType, type, catalog, version),
+      carryBuilderSelection(selection, previous, builderType, type, catalog),
     );
     setBuilderType(type);
   }

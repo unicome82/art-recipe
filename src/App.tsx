@@ -3,7 +3,6 @@ import Toast from './components/Toast';
 import { useTranslation } from 'react-i18next';
 import Icon from './components/Icon';
 import { Suspense, useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from 'react';
-import catalog from 'virtual:prompt-catalog';
 import Header from './components/Header';
 import { LoadingMark } from './components/Logo';
 import Gallery from './components/Gallery';
@@ -20,7 +19,6 @@ import {
   leadCategory,
   makeImagePrompt,
   selectionVersion,
-  type BuilderVersion,
   type Option as CatalogOption,
   type Selection,
 } from './utils/promptBuilder';
@@ -56,7 +54,6 @@ import { useFavorites } from './utils/useFavorites';
 import { readViewState, writeViewState } from './utils/urlState';
 import { lazyChunk } from './utils/reloadOnStaleChunk';
 
-const builderVersionKey = 'my-studio-builder-version';
 // Screens opened on demand load separately, so the gallery's own code arrives first.
 const Builder = lazyChunk(() => import('./components/promptbuilder/Builder'));
 const UploadImage = lazyChunk(() => import('./components/UploadImage'));
@@ -305,44 +302,16 @@ export default function App({
   });
   const publicFiltersKey = JSON.stringify(effectiveFilters);
   useEffect(() => setPublicFilters(JSON.parse(publicFiltersKey)), [publicFiltersKey]);
-  const settingsKey = `my-studio-builder-options:${userId}`;
+  const settingsKey = `my-studio-builder-options-new:${userId}`;
   const [builderOptions, setBuilderOptions] = useState(() => readBuilderOptions(settingsKey));
-  // The NEW Builder keeps its own settings, apart from the OLD one's.
-  const newSettingsKey = `my-studio-builder-options-new:${userId}`;
-  const [newBuilderOptions, setNewBuilderOptions] = useState(() =>
-    readBuilderOptions(newSettingsKey),
-  );
-  function builderCatalog(options: BuilderOptions, base: CatalogOption[] = catalog) {
+  function builderCatalog(options: BuilderOptions) {
     return visibleBuilderOptions(
-      [...base, ...options.custom.filter((option) => paid || !option.groupLabel)],
+      [...newCatalog, ...options.custom.filter((option) => paid || !option.groupLabel)],
       options.hidden,
     );
   }
   const visibleCatalog = builderCatalog(builderOptions);
-  const newVisibleCatalog = builderCatalog(newBuilderOptions, newCatalog);
-  // The OLD Builder stays available beside the NEW one for now; each keeps its own draft.
-  const [builderVersion, setBuilderVersion] = useState<BuilderVersion>(() => {
-    try {
-      return localStorage.getItem(builderVersionKey) === 'old' ? 'old' : 'new';
-    } catch {
-      return 'new';
-    }
-  });
-  function chooseBuilderVersion(version: BuilderVersion) {
-    setBuilderVersion(version);
-    try {
-      localStorage.setItem(builderVersionKey, version);
-    } catch {
-      // The choice still holds for this visit.
-    }
-  }
-  const oldDraft = useBuilderDraft(visibleCatalog);
-  const newDraft = useBuilderDraft(newVisibleCatalog, 'new', newCatalog);
-  const draft = builderVersion === 'new' ? newDraft : oldDraft;
-  function endEdits() {
-    oldDraft.endEdit();
-    newDraft.endEdit();
-  }
+  const draft = useBuilderDraft(visibleCatalog, newCatalog);
   useEffect(() => {
     function restoreScreen() {
       const next = readViewState(window.location.search);
@@ -353,7 +322,7 @@ export default function App({
       setFilterClosing(false);
       setPresetOpen(view === 'prompts');
       setOnlySaved(view === 'favorites');
-      if (!composer) endEdits();
+      if (!composer) draft.endEdit();
       setComposerOpen(composer);
       setBuilder(!matchMedia(mobileQuery).matches && (next.panel ?? restored.defaultPanel));
       setSelectedId(null);
@@ -367,21 +336,15 @@ export default function App({
     }
     window.addEventListener('popstate', restoreScreen);
     return () => window.removeEventListener('popstate', restoreScreen);
-  }, [userId, restored.defaultPanel, oldDraft.endEdit, newDraft.endEdit, gallery.restore]);
+  }, [userId, restored.defaultPanel, draft.endEdit, gallery.restore]);
   function saveBuilderOptions(options: BuilderOptions) {
-    const isNew = builderVersion === 'new';
     try {
-      localStorage.setItem(isNew ? newSettingsKey : settingsKey, JSON.stringify(options));
+      localStorage.setItem(settingsKey, JSON.stringify(options));
     } catch {
       return false;
     }
-    if (isNew) {
-      setNewBuilderOptions(options);
-      newDraft.reset(builderCatalog(options, newCatalog));
-    } else {
-      setBuilderOptions(options);
-      oldDraft.reset(builderCatalog(options));
-    }
+    setBuilderOptions(options);
+    draft.reset(builderCatalog(options));
     // Toasts go inside the top open popup; wait for the settings popup to close first.
     window.setTimeout(() => showToast('Settings saved.', true));
     return true;
@@ -542,7 +505,7 @@ export default function App({
     return null;
   }
   function closeComposer() {
-    endEdits();
+    draft.endEdit();
     setComposerOpen(false);
   }
   const snapshot = settings?.type
@@ -739,8 +702,7 @@ export default function App({
                 upload={(promptId) => setUpload({ promptId })}
                 // Saved prompts always open in the NEW Builder; OLD choices it lacks drop out.
                 edit={(preset) => {
-                  setBuilderVersion('new');
-                  newDraft.startEdit(
+                  draft.startEdit(
                     selectionVersion(preset.selection) === 'new'
                       ? preset
                       : newBuilderSettings(preset, newCatalog),
@@ -892,10 +854,11 @@ export default function App({
                 snapshot && userId
                   ? () => {
                       setSelectedId(null);
-                      // An image's settings reopen in the Builder that made them.
-                      const version = selectionVersion(snapshot.selection);
-                      setBuilderVersion(version);
-                      (version === 'new' ? newDraft : oldDraft).restoreCopy(snapshot);
+                      draft.restoreCopy(
+                        selectionVersion(snapshot.selection) === 'new'
+                          ? snapshot
+                          : newBuilderSettings(snapshot, newCatalog),
+                      );
                       if (compact) setBuilder(false);
                       setComposerOpen(true);
                     }
@@ -1015,11 +978,9 @@ export default function App({
         <Suspense fallback={null}>
           <Builder
             catalog={draft.catalog}
-            visibleCatalog={builderVersion === 'new' ? newVisibleCatalog : visibleCatalog}
-            version={builderVersion}
-            setVersion={chooseBuilderVersion}
-            settings={builderVersion === 'new' ? newBuilderOptions : builderOptions}
-            settingsCatalog={builderVersion === 'new' ? newCatalog : catalog}
+            visibleCatalog={visibleCatalog}
+            settings={builderOptions}
+            settingsCatalog={newCatalog}
             paid={paid}
             saveSettings={saveBuilderOptions}
             hasDraft={draft.hasDraft}

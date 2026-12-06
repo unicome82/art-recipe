@@ -37,7 +37,7 @@ import {
   optionLimit,
   optionOrder,
 } from '../../utils/promptBuilder';
-import type { BuilderVersion, ImageType, Option, Selection } from '../../utils/promptBuilder';
+import type { ImageType, Option, Selection } from '../../utils/promptBuilder';
 interface Props {
   catalog: Option[];
   visibleCatalog: Option[];
@@ -66,8 +66,6 @@ interface Props {
   copy: (text: string) => void;
   editing: boolean;
   save: (stay?: boolean) => Promise<string | null>;
-  version: BuilderVersion;
-  setVersion: (version: BuilderVersion) => void;
 }
 // Option section titles; NEW categories drop the prefix and type, as in "Format".
 const sectionTitle = (category: string) =>
@@ -75,9 +73,7 @@ const sectionTitle = (category: string) =>
     ? category
     : category.startsWith('New ')
       ? (category.split(' ').at(-1) ?? category)
-      : ['Illustration Style', 'Photo Style'].includes(category)
-        ? 'Style'
-        : category;
+      : category;
 export default function Builder(p: Props) {
   const { t } = useTranslation();
   // Each opening suggests one of the gallery theme examples at random.
@@ -169,23 +165,15 @@ export default function Builder(p: Props) {
     { id: 'design', label: 'Design' },
   ] as const;
   // The subject is shared by every type and sits above the type tabs; lead styles follow the tabs.
-  const categories = builderCategories(p.photo, design, p.version);
-  const leadCategories = [
-    ...categories.filter(
-      (category) => category.startsWith('New ') && !colorCategories.includes(category),
-    ),
-    'Illustration Style',
-    'Photo Style',
-    'Photo Technique',
-    'Design Format',
-    'Design Style',
-    'Design Graphic',
-  ];
-  const lead = categories.filter((category) => leadCategories.includes(category));
-  // Composition sits under the subject it spreads across the gallery.
+  const categories = builderCategories(p.photo, design, 'new');
+  const lead = categories.filter(
+    (category) => category.startsWith('New ') && !colorCategories.includes(category),
+  );
   const rest = categories.filter(
     (category) =>
-      !leadCategories.includes(category) && category !== composition && category !== textHierarchy,
+      !lead.includes(category) &&
+      !colorCategories.includes(category) &&
+      ![composition, textHierarchy, 'Color'].includes(category),
   );
   const showColorDetails = activeColorOption(p.selection, colorCount, '');
   const counts = p.visibleCatalog.filter(
@@ -203,7 +191,6 @@ export default function Builder(p: Props) {
   const typography = isTypographyEnabled(p.fields);
   const subjectOn = hasSubject(p.fields);
   const backgroundOn = hasBackground(p.fields);
-  const isNew = p.version === 'new';
   // An on/off switch beside a title, shared by Subject Detail, Background and Typography.
   const toggleSwitch = (label: string, on: boolean, flip: () => void) => (
     <button
@@ -253,12 +240,7 @@ export default function Builder(p: Props) {
             (category !== palette ||
               !legacyPalettes.includes(o.id) ||
               p.selection[palette]?.includes(o.id)) &&
-            !(
-              isNew &&
-              category === 'Tone' &&
-              isLegacyContrast(o.id) &&
-              !p.selection.Tone?.includes(o.id)
-            ),
+            !(category === 'Tone' && isLegacyContrast(o.id) && !p.selection.Tone?.includes(o.id)),
         )
         .map((o) =>
           isCustomOption(o) ? o : { id: o.id, label: o.label.replace(' Modern', ''), category },
@@ -293,26 +275,10 @@ export default function Builder(p: Props) {
     >
       <div className="builder-viewport" ref={viewportRef}>
         <div className="builder-wrap builder-heading sticky-heading" ref={headingRef}>
-          <div className="builder-title-row">
-            <h2 className="builder-title">
-              {resolving ? t('Refine filter choices') : t('Which style should we make?')}
-            </h2>
-            {/* The OLD Builder stays as a backup; an edit in progress keeps its version. */}
-            <div className="builder-version" role="group" aria-label={t('Builder version')}>
-              {(['old', 'new'] as const).map((version) => (
-                <button
-                  key={version}
-                  aria-pressed={p.version === version}
-                  disabled={p.editing || saving}
-                  onClick={() => p.setVersion(version)}
-                >
-                  {version}
-                </button>
-              ))}
-            </div>
-          </div>
+          <h2 className="builder-title">
+            {resolving ? t('Refine filter choices') : t('Which style should we make?')}
+          </h2>
           <div className="builder-composer-close">
-            {/* OLD and NEW each keep their own Builder settings. */}
             <button
               className="icon-button"
               aria-label={t('Builder settings')}
@@ -383,8 +349,6 @@ export default function Builder(p: Props) {
                   />
                 </section>
                 {typeTabs(p.type, p.setType)}
-                {/* The NEW Builder sets the subject and background first, then the look. */}
-                {ready && p.version === 'old' && lead.map((category) => choices(category))}
                 {ready && (
                   <>
                     <section className="option-section">
@@ -395,15 +359,12 @@ export default function Builder(p: Props) {
                         choose={(id) => p.toggle('Depiction', id)}
                         helpCategory="Depiction"
                         summaryInHeading
-                        showOptions={!isNew || subjectOn}
-                        headerControl={
-                          isNew &&
-                          toggleSwitch('Depiction', subjectOn, () =>
-                            flipField('No Subject', subjectOn),
-                          )
-                        }
+                        showOptions={subjectOn}
+                        headerControl={toggleSwitch('Depiction', subjectOn, () =>
+                          flipField('No Subject', subjectOn),
+                        )}
                       />
-                      {(!isNew || subjectOn) &&
+                      {subjectOn &&
                         note('Subject Note', 'Subject description', 'Subject note placeholder')}
                     </section>
                     {/* The background level shares the subject's five levels; the NEW Builder requires one. */}
@@ -415,15 +376,12 @@ export default function Builder(p: Props) {
                         choose={(id) => p.toggle('Background', id)}
                         helpCategory="Background"
                         summaryInHeading
-                        showOptions={!isNew || backgroundOn}
-                        headerControl={
-                          isNew &&
-                          toggleSwitch('Background', backgroundOn, () =>
-                            flipField('No Background', backgroundOn),
-                          )
-                        }
+                        showOptions={backgroundOn}
+                        headerControl={toggleSwitch('Background', backgroundOn, () =>
+                          flipField('No Background', backgroundOn),
+                        )}
                       />
-                      {(!isNew || backgroundOn) &&
+                      {backgroundOn &&
                         note(
                           'Background Note',
                           'Background description',
@@ -431,87 +389,72 @@ export default function Builder(p: Props) {
                         )}
                     </section>
                     {/* Composition hides when the subject controls are switched off. */}
-                    {categories.includes(composition) && subjectOn && choices(composition)}
-                    {p.version === 'new' && lead.map((category) => choices(category))}
-                    {isNew && (
-                      <section className="option-section">
-                        <h3 className="option-heading">{t('Color controls')}</h3>
-                        <div className="color-row color-tone">
-                          {showColorDetails && (
-                            <>
-                              <div
-                                className="color-count"
-                                role="group"
-                                aria-label={t('New Color Count')}
-                              >
-                                <button
-                                  type="button"
-                                  className="option-choice"
-                                  aria-label={t('Decrease color count')}
-                                  disabled={!selectedCount}
-                                  onClick={() => changeCount(-1)}
-                                >
-                                  <Icon name="remove" size="16" />
-                                </button>
-                                <output aria-live="polite">
-                                  {count?.id === 'fourplus'
-                                    ? '4+'
-                                    : count
-                                      ? optionOrder[colorCount].indexOf(count.id) + 1
-                                      : t('Auto')}
-                                </output>
-                                <button
-                                  type="button"
-                                  className="option-choice"
-                                  aria-label={t('Increase color count')}
-                                  disabled={!nextCount}
-                                  onClick={() => changeCount(1)}
-                                >
-                                  <Icon name="add" size="16" />
-                                </button>
-                              </div>
-                              {p.visibleCatalog.some(
-                                (option) =>
-                                  option.category === colorCount && isCustomOption(option),
-                              ) && choiceRow(colorCount, undefined, false)}
-                            </>
-                          )}
-                          {choiceRow(contrast, undefined, false)}
-                        </div>
+                    {subjectOn && choices(composition)}
+                    {lead.map((category) => choices(category))}
+                    <section className="option-section">
+                      <h3 className="option-heading">{t('Color controls')}</h3>
+                      <div className="color-row color-tone">
                         {showColorDetails && (
-                          <div className="color-row">
-                            {choiceRow(colorIntensity, undefined, false)}
-                          </div>
+                          <>
+                            <div
+                              className="color-count"
+                              role="group"
+                              aria-label={t('New Color Count')}
+                            >
+                              <button
+                                type="button"
+                                className="option-choice"
+                                aria-label={t('Decrease color count')}
+                                disabled={!selectedCount}
+                                onClick={() => changeCount(-1)}
+                              >
+                                <Icon name="remove" size="16" />
+                              </button>
+                              <output aria-live="polite">
+                                {count?.id === 'fourplus'
+                                  ? '4+'
+                                  : count
+                                    ? optionOrder[colorCount].indexOf(count.id) + 1
+                                    : t('Auto')}
+                              </output>
+                              <button
+                                type="button"
+                                className="option-choice"
+                                aria-label={t('Increase color count')}
+                                disabled={!nextCount}
+                                onClick={() => changeCount(1)}
+                              >
+                                <Icon name="add" size="16" />
+                              </button>
+                            </div>
+                            {p.visibleCatalog.some(
+                              (option) => option.category === colorCount && isCustomOption(option),
+                            ) && choiceRow(colorCount, undefined, false)}
+                          </>
                         )}
-                        <div className="color-row">{choiceRow(palette, undefined, false)}</div>
-                      </section>
-                    )}
-                    {rest
-                      .filter(
-                        (category) =>
-                          !isNew || (category !== 'Color' && !colorCategories.includes(category)),
-                      )
-                      .map((category) => choices(category))}
+                        {choiceRow(contrast, undefined, false)}
+                      </div>
+                      {showColorDetails && (
+                        <div className="color-row">
+                          {choiceRow(colorIntensity, undefined, false)}
+                        </div>
+                      )}
+                      <div className="color-row">{choiceRow(palette, undefined, false)}</div>
+                    </section>
+                    {rest.map((category) => choices(category))}
                     {/* Typography only adds an optional text; each image picks its own typeface. */}
                     {/* The NEW Builder adds an optional text hierarchy row above the text. */}
                     <section className="option-section">
-                      {categories.includes(textHierarchy) ? (
-                        <OptionChoices
-                          title="Typography"
-                          options={p.visibleCatalog.filter((o) => o.category === textHierarchy)}
-                          selected={p.selection[textHierarchy] ?? []}
-                          choose={(id) => p.toggle(textHierarchy, id)}
-                          helpCategory={textHierarchy}
-                          summaryInHeading
-                          showOptions={typography}
-                          headerControl={typographySwitch}
-                        />
-                      ) : (
-                        <h3 className="option-heading">
-                          {t('Typography')}
-                          <span className="option-heading-actions">{typographySwitch}</span>
-                        </h3>
-                      )}
+                      <OptionChoices
+                        title="Typography"
+                        options={p.visibleCatalog.filter((o) => o.category === textHierarchy)}
+                        selected={p.selection[textHierarchy] ?? []}
+                        choose={(id) => p.toggle(textHierarchy, id)}
+                        helpCategory={textHierarchy}
+                        summaryInHeading
+                        showOptions={typography}
+                        headerControl={typographySwitch}
+                      />
                       {typography && note('Text', 'Typography text', 'Text (random if empty)')}
                     </section>
                     {[...customGroups].map(([category, label]) => choices(category, label))}
@@ -665,7 +608,6 @@ export default function Builder(p: Props) {
       {settingsType && (
         <BuilderSettings
           catalog={p.settingsCatalog}
-          version={p.version}
           options={p.settings}
           paid={p.paid}
           type={settingsType}

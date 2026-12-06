@@ -774,10 +774,7 @@ const translation: Record<string, string> = {
   'Do you really want to delete your account?': 'Do you really want to delete your account?',
   OK: 'OK',
   'Settings saved.': 'Settings saved.',
-  // NEW Builder: its version switch, update notice, sections, options and definitions.
-  'Builder version': 'Builder version',
-  'The Builder was updated. Outdated options will be removed. Edit this prompt?':
-    'The Builder was updated.\nOutdated options will be removed. Edit this prompt?',
+  // Builder sections, options, and definitions.
   Format: 'Format',
   Technique: 'Technique',
   'Color controls': 'Color',

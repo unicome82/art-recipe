@@ -742,9 +742,6 @@ const translation: Record<string, string> = {
   OK: '확인',
   'Settings saved.': '저장되었습니다.',
   // NEW Builder: its version switch, update notice, sections, options and definitions.
-  'Builder version': '빌더 버전',
-  'The Builder was updated. Outdated options will be removed. Edit this prompt?':
-    '빌더가 업데이트되었습니다.\n오래된 옵션은 사라집니다. 수정하시겠습니까?',
   Format: '형식',
   Technique: '표현기법',
   'Color controls': '컬러',

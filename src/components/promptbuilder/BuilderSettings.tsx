@@ -23,15 +23,12 @@ import {
   isCustomOption,
   legacyPalettes,
   palette,
-  type BuilderVersion,
   type ImageType,
   type Option,
 } from '../../utils/promptBuilder';
 
 interface Props {
-  /** The catalog of the Builder being set up; OLD and NEW keep separate settings. */
   catalog: Option[];
-  version: BuilderVersion;
   options: BuilderOptions;
   paid: boolean;
   type: ImageType;
@@ -42,7 +39,6 @@ interface Props {
 
 export default function BuilderSettings({
   catalog,
-  version,
   options,
   paid,
   type,
@@ -89,18 +85,16 @@ export default function BuilderSettings({
         ),
       )
     : new Map<string, string>();
-  const categories = settingsCategories(type, version);
+  const categories = settingsCategories(type);
   const groups = new Map([
     ...categories.map(
       (category) =>
         [
           category,
           t(
-            ['Illustration Style', 'Photo Style'].includes(category)
-              ? 'Style'
-              : category.startsWith('New ') && !colorCategories.includes(category)
-                ? (category.split(' ').at(-1) ?? category)
-                : category,
+            category.startsWith('New ') && !colorCategories.includes(category)
+              ? (category.split(' ').at(-1) ?? category)
+              : category,
           ),
         ] as const,
     ),

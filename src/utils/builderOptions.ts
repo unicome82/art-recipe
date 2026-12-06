@@ -27,17 +27,14 @@ export const builderGroups = [
   ]),
 ];
 /** The categories Builder settings lists, in the order the Builder shows them. */
-export function settingsCategories(type: ImageType, version: BuilderVersion = 'old'): string[] {
-  const categories = builderCategories(type === 'photo', type === 'design', version);
-  if (version === 'new')
-    return [
-      'Depiction',
-      'Background',
-      'Composition',
-      ...categories.filter((category) => category !== 'Composition' && category !== 'Color'),
-    ];
-  categories.splice(categories.indexOf('Depth'), 0, ...detailCategories);
-  return categories;
+export function settingsCategories(type: ImageType): string[] {
+  const categories = builderCategories(type === 'photo', type === 'design', 'new');
+  return [
+    'Depiction',
+    'Background',
+    'Composition',
+    ...categories.filter((category) => category !== 'Composition' && category !== 'Color'),
+  ];
 }
 
 export const optionKey = (option: Option) => JSON.stringify([option.category, option.id]);
@@ -129,15 +126,14 @@ export function carryBuilderSelection(
   from: ImageType,
   to: ImageType,
   catalog: Option[],
-  version: BuilderVersion,
 ): Selection {
   const customGroups = catalog
     .filter((option) => option.groupLabel)
     .map((option) => option.category);
   const categories = (type: ImageType) =>
-    new Set([...settingsCategories(type, version), ...customGroups, 'Color']);
+    new Set([...settingsCategories(type), ...customGroups, 'Color']);
   const typePrefix = (type: ImageType) =>
-    leadCategory(type === 'photo', type === 'design', version).replace(/\S+$/, '');
+    leadCategory(type === 'photo', type === 'design', 'new').replace(/\S+$/, '');
   const sourceCategories = categories(from);
   const fromPrefix = typePrefix(from);
   const toPrefix = typePrefix(to);
@@ -155,7 +151,7 @@ export function carryBuilderSelection(
     const ids = (source[sourceCategory] ?? []).filter((id) =>
       catalog.some((option) => option.category === category && option.id === id),
     );
-    if (ids.length || (shared && !isRequired(category, version))) next[category] = ids;
+    if (ids.length || (shared && !isRequired(category, 'new'))) next[category] = ids;
   }
   return next;
 }

@@ -39,16 +39,6 @@ export default function Presets(p: Props) {
   const [removing, setRemoving] = useState(false);
   const [collapsed, setCollapsed] = useState<string[]>([]);
   const detailId = useId();
-  // Prompts saved in the OLD Builder open in the NEW one only after the user agrees.
-  const [outdated, setOutdated] = useState<StylePreset | null>(null);
-  const outdatedRef = useRef<HTMLDialogElement>(null);
-  const dismissOutdated = () => closeSheet(outdatedRef.current, () => setOutdated(null));
-  useLayoutEffect(() => {
-    const dialog = outdatedRef.current;
-    if (!outdated || !dialog) return;
-    dialog.showModal();
-    return () => dialog.close();
-  }, [outdated]);
   useLayoutEffect(() => {
     const dialog = deleteRef.current;
     if (!deleting || !dialog) return;
@@ -68,11 +58,6 @@ export default function Presets(p: Props) {
     if (await p.remove(deleting.id)) closeSheet(deleteRef.current, () => setDeleting(null));
     else setDeleteFailed(true);
     setRemoving(false);
-  }
-
-  function edit(preset: StylePreset) {
-    if (selectionVersion(preset.selection) === 'new') p.edit(preset);
-    else setOutdated(preset);
   }
 
   // Rebuild from saved settings and the canonical catalog; never duplicate prompt bodies in storage.
@@ -143,7 +128,7 @@ export default function Presets(p: Props) {
                   aria-label={t('Edit {{name}} settings', { name: item.title })}
                   title={t('Edit')}
                   disabled={removing}
-                  onClick={() => edit(item.preset)}
+                  onClick={() => p.edit(item.preset)}
                 >
                   <Icon name="edit" size="16" />
                 </button>
@@ -251,54 +236,6 @@ export default function Presets(p: Props) {
               onClick={() => void confirmDelete()}
             >
               {t('Delete')}
-            </button>
-          </div>
-        </dialog>
-      )}
-      {outdated && (
-        <dialog
-          ref={outdatedRef}
-          className="modal builder-warning"
-          aria-labelledby={`${detailId}-outdated`}
-          data-own-cancel=""
-          onKeyDown={(event) => {
-            if (event.key !== 'Escape') return;
-            event.preventDefault();
-            event.stopPropagation();
-            dismissOutdated();
-          }}
-          onCancel={(event) => {
-            event.preventDefault();
-            event.stopPropagation();
-            dismissOutdated();
-          }}
-        >
-          <div className="builder-warning-heading">
-            <h3 id={`${detailId}-outdated`}>
-              {t('The Builder was updated. Outdated options will be removed. Edit this prompt?')}
-            </h3>
-            <button
-              className="icon-button close-button"
-              aria-label={t('Close dialog')}
-              autoFocus
-              onClick={dismissOutdated}
-            >
-              <Icon name="close" size="24" className="w200" />
-            </button>
-          </div>
-          <div className="prompt-actions builder-actions">
-            <button className="secondary action-button" onClick={dismissOutdated}>
-              {t('Cancel')}
-            </button>
-            <button
-              className="primary action-button"
-              onClick={() => {
-                const preset = outdated;
-                setOutdated(null);
-                p.edit(preset);
-              }}
-            >
-              {t('OK')}
             </button>
           </div>
         </dialog>

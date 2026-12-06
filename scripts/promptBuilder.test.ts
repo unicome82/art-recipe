@@ -1017,7 +1017,7 @@ test('the NEW Builder splits each type into style, technique and, for designs, f
   assert.ok(!typed('').includes('Headline'));
   // NEW Builder settings list its own categories, and custom options print their prompt inline.
   const { settingsCategories, readCustomOptions } = await import('../src/utils/builderOptions.ts');
-  assert.deepEqual(settingsCategories('photo', 'new'), [
+  assert.deepEqual(settingsCategories('photo'), [
     'Depiction',
     'Background',
     'Composition',
@@ -1216,7 +1216,7 @@ test('switching Builder types carries compatible choices and preserves type-spec
   );
   catalog.push({ category: 'New Photo Style', id: 'editorial', label: 'Editorial', prompt: '' });
 
-  const next = carryBuilderSelection(source, target, 'illustration', 'photo', catalog, 'new');
+  const next = carryBuilderSelection(source, target, 'illustration', 'photo', catalog);
   assert.deepEqual(next['New Photo Style'], ['editorial']);
   assert.deepEqual(next['New Photo Technique'], ['analog']);
   assert.deepEqual(next['New Palette'], ['cobalt-orange-ivory']);
