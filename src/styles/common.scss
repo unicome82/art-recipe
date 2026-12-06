@@ -1704,7 +1704,9 @@ textarea,
     color: $ink;
   }
   &:has(> .palette-swatch) {
-    border: 0;
+    .filter-panel & {
+      border: 0;
+    }
     &:hover:not(:disabled) {
       background: $gray-50;
     }
