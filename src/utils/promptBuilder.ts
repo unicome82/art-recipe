@@ -504,8 +504,26 @@ const colorCountLine = (option: Option, selection: Selection, chosenPalette?: Op
     ? `Color Count: Use ${amount} ${count === 1 ? 'color' : 'colors'} per image, randomly selected from the palette, with variations within each.`
     : optionLine(option);
 };
-const paletteLine = (option: Option) =>
-  `Palette: ${cueOf(option) || option.label}`.replace(/[.]?$/, '.');
+// Several choices in one category share one line, like the style line: "A + B — cue A; cue B".
+const joinCues = (options: Option[]) =>
+  options
+    .map(cueOf)
+    .filter(Boolean)
+    .map((cue) => cue!.replace(/[.]$/, ''))
+    .join('; ');
+const groupLine = (options: Option[]) => {
+  const cues = joinCues(options);
+  return `${promptCategory(options[0].category)}: ${options.map((o) => o.label).join(' + ')}${cues ? ` — ${cues}` : ''}`;
+};
+const paletteGroupLine = (options: Option[]) =>
+  `Palette: ${options.map((o) => (cueOf(o) || o.label).replace(/[.]$/, '')).join('; ')}.`;
+/** Groups options by category in order of first appearance; one line per group. */
+function byCategory(options: Option[]): Option[][] {
+  const groups = new Map<string, Option[]>();
+  for (const option of options)
+    groups.set(option.category, [...(groups.get(option.category) ?? []), option]);
+  return [...groups.values()];
+}
 
 function paletteBeforeCount(options: Option[], palettes: Option[]): Option[] {
   const countIndex = options.findIndex((option) => option.category === colorCount);
@@ -812,23 +830,27 @@ export function makeMockupPrompt(
     style
       ? `All ${media} share one style: ${style}${styleCue ? ` — ${styleCue}` : ''}`
       : `All ${media} share one consistent style.`,
-    ...axis.map(optionLine),
+    ...byCategory(axis).map((group) =>
+      group.length > 1 ? groupLine(group) : optionLine(group[0]),
+    ),
     mockupMood,
     ...(version === 'new' && type === 'illustration' ? [illustrationGuidance] : []),
     ...(version === 'new' && (colors.length || extras.some((option) => option.category === 'Color'))
       ? [colorPriorityLine]
       : []),
     ...guidance,
-    ...paletteBeforeCount(colors, palettes).map((option) =>
-      option.category === palette
-        ? paletteLine(option)
-        : option.category === colorCount
-          ? colorCountLine(
-              option,
-              selection,
-              palettes.find((option) => option.id !== 'grayscale'),
-            )
-          : optionLine(option),
+    ...byCategory(paletteBeforeCount(colors, palettes)).map((group) =>
+      group[0].category === palette
+        ? paletteGroupLine(group)
+        : group.length > 1
+          ? groupLine(group)
+          : group[0].category === colorCount
+            ? colorCountLine(
+                group[0],
+                selection,
+                palettes.find((option) => option.id !== 'grayscale'),
+              )
+            : optionLine(group[0]),
     ),
     ...(!palettes.length &&
     !custom.some(
@@ -934,15 +956,18 @@ export function makeImagePrompt(
     ...(fromBuilder && version === 'new' && type === 'illustration' ? [illustrationGuidance] : []),
     ...(hasColorSettings ? [colorPriorityLine] : []),
     ...optionChoiceGuidance(options),
-    ...paletteBeforeCount(options, palettes)
-      .filter(
+    ...byCategory(
+      paletteBeforeCount(options, palettes).filter(
         (option) =>
           // Composition shapes a whole gallery, not one standalone image.
           option.category !== composition && option.category !== textHierarchy,
-      )
-      .map((option) =>
-        option.category === palette
-          ? paletteLine(option)
+      ),
+    ).map((group) => {
+      const option = group[0];
+      return option.category === palette
+        ? paletteGroupLine(group)
+        : group.length > 1
+          ? groupLine(group)
           : isCustomOption(option)
             ? customLine(option)
             : option.category === colorCount
@@ -951,8 +976,8 @@ export function makeImagePrompt(
                   selection,
                   palettes.find((option) => option.id !== 'grayscale'),
                 )
-              : optionLine(option),
-      ),
+              : optionLine(option);
+    }),
     ...custom.map(customLine),
     ...(detail ? [`Subject Detail: ${detail}`] : []),
     ...(fromBuilder && version === 'new' && hasSubject(fields) && type !== 'design'

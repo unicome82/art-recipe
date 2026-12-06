@@ -610,15 +610,21 @@ test('style, format, technique and color categories keep up to three choices thr
   for (const category of categories.slice(0, 3)) {
     for (const id of selection[category]) {
       const option = catalog.find((option) => option.category === category && option.id === id);
-      assert.ok(option?.cue && prompt.includes(option.cue) && image.includes(option.cue));
+      const cue = option?.cue?.replace(/[.]$/, '');
+      assert.ok(cue && prompt.includes(cue) && image.includes(cue));
     }
   }
+  // Several choices in one category share one line: labels joined by " + ", cues by "; ".
   for (const output of [prompt, image]) {
     assert.match(output, /Color Variations: .*use one of those choices per image/);
-    assert.equal(output.match(/^Palette:/gm)?.length, 3);
+    assert.equal(output.match(/^Palette:/gm)?.length, 1);
     assert.equal(output.match(/^Color Count:/gm)?.length, 1);
-    assert.equal(output.match(/^Color Intensity:/gm)?.length, 3);
-    assert.equal(output.match(/^Contrast:/gm)?.length, 2);
+    assert.equal(output.match(/^Color Intensity:/gm)?.length, 1);
+    assert.equal(output.match(/^Contrast:/gm)?.length, 1);
+    assert.equal(output.match(/^Format:/gm)?.length, 1);
+    assert.equal(output.match(/^Technique:/gm)?.length, 1);
+    assert.match(output, /^Contrast: .+ \+ .+ — .+; .+$/m);
+    assert.match(output, /^Palette: [^.]+; [^.]+; [^.]+\.$/m);
   }
 });
 
@@ -884,9 +890,8 @@ test('NEW typography reserves image headlines for the Headline option', () => {
 });
 
 test('the NEW Builder splits each type into style, technique and, for designs, format', async () => {
-  const { composeNewCatalog, selectionVersion, leadCategory } = await import(
-    '../src/utils/promptBuilder.ts'
-  );
+  const { composeNewCatalog, selectionVersion, leadCategory } =
+    await import('../src/utils/promptBuilder.ts');
   const { builderDefaults, newBuilderSettings } = await import('../src/utils/builderOptions.ts');
   const oldCatalog = catalog.filter((o) => !o.path.startsWith(join('reference', 'v2')));
   const newCatalog = composeNewCatalog(
