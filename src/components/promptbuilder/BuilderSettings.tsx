@@ -210,9 +210,9 @@ export default function BuilderSettings({
           <Icon name="close" size="24" className="w200" />
         </button>
       </div>
+      {tabs}
       <div className="builder-settings-scroll">
         <div className="builder-settings">
-          {tabs}
           {[...groups].map(([category, title]) => {
             const groupOptions = available.filter((option) => option.category === category);
             const count = groupOptions.filter((option) => visible.has(optionKey(option))).length;

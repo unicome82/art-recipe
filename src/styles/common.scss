@@ -2287,10 +2287,12 @@ textarea,
     }
   }
   .save-style-actions {
-    flex-direction: column;
-    gap: 12px;
+    flex-wrap: wrap;
     button {
-      flex: none;
+      flex: 1;
+    }
+    [role='alert'] {
+      flex-basis: 100%;
     }
   }
   .account-leave-link {
@@ -3179,9 +3181,6 @@ textarea,
     p {
       color: $muted;
     }
-    .prompt-actions.type-column {
-      flex-direction: column;
-    }
   }
   &-settings {
     .add-category {
@@ -3273,6 +3272,11 @@ textarea,
       @media (max-width: $mobile) {
         height: calc(100dvh - 32px);
       }
+    }
+    &-dialog > .type-tabs {
+      position: static;
+      flex-shrink: 0;
+      margin-inline: 20px;
     }
     &-heading {
       @include flex-row($justify: space-between);

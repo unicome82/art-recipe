@@ -280,7 +280,7 @@ export default function Presets(p: Props) {
               <Icon name="close" size="24" className="w200" />
             </button>
           </div>
-          <div className="prompt-actions builder-actions type-column">
+          <div className="prompt-actions builder-actions">
             <button className="secondary action-button" onClick={dismissOutdated}>
               {t('Cancel')}
             </button>
