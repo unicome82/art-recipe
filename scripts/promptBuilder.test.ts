@@ -423,8 +423,27 @@ test('saved single-image output keeps the selected look without masonry instruct
   assert.match(masonry, /^The header shows .*Subjects$/m);
 });
 
+test('two-image output places the images side by side and retains the selected options', () => {
+  const selection = {
+    'New Photo Style': ['documentary'],
+    'New Photo Technique': ['flatlighting'],
+  };
+  for (const brief of ['', 'true']) {
+    const prompt = makeMockupPrompt(
+      catalog,
+      selection,
+      { 'Image Count': '2', 'Brief Prompt': brief, Subject: 'Street vendors' },
+      'photo',
+    );
+    assert.match(prompt, /^Create exactly two photographs .* side by side in two equal panels/);
+    assert.match(prompt, /Candid Lifestyle.*Flat Lighting/);
+    assert.match(prompt, /Street vendors/);
+    assert.doesNotMatch(prompt, /masonry|website|header/i);
+  }
+});
+
 test('masonry output requests the saved count in both prompt modes', () => {
-  for (const count of ['2', '4', '6', '8', '9+']) {
+  for (const count of ['4', '6', '8', '9+']) {
     const [saved] = parsePresets(
       JSON.stringify([
         { id: 'count', photo: true, selection: { __notes: { imageCount: count } }, fields: {} },

@@ -729,14 +729,21 @@ export function makeMockupPrompt(
   ]
     .filter(Boolean)
     .join(' · ');
+  const pair = imageCount === '2';
   const amount = imageCount === '9+' ? 'at least 9' : `exactly ${imageCount}`;
-  const intro = `Generate a new image from scratch, with no reference image: a mockup of a ${words[type].site} with a white background, only a simple header and a masonry gallery of ${amount} ${media} in mixed aspect ratios.`;
+  const intro = pair
+    ? `Create exactly two ${media} from scratch. Place them side by side in two equal panels on one canvas.`
+    : `Generate a new image from scratch, with no reference image: a mockup of a ${words[type].site} with a white background, only a simple header and a masonry gallery of ${amount} ${media} in mixed aspect ratios.`;
   if (isBriefPrompt(fields)) {
     const subject = fields.Subject?.trim();
     return [
       intro,
       ...(headerText
-        ? [`Apply these options to the images and show their names in the header: ${headerText}`]
+        ? [
+            pair
+              ? `Apply these options to both images: ${headerText}`
+              : `Apply these options to the images and show their names in the header: ${headerText}`,
+          ]
         : []),
       ...(chosenPalette ? [`Palette: ${chosenPalette.label}`] : []),
       ...briefInputLines(fields),
@@ -747,7 +754,11 @@ export function makeMockupPrompt(
   }
   return [
     intro,
-    `The header shows the style and options as text: ${headerText}`,
+    ...(pair
+      ? headerText
+        ? [`Options: ${headerText}`]
+        : []
+      : [`The header shows the style and options as text: ${headerText}`]),
     '',
     style
       ? `All ${media} share one style: ${style}${styleCue ? ` — ${styleCue}` : ''}`
