@@ -1704,14 +1704,14 @@ textarea,
     color: $ink;
   }
   &:has(> .palette-swatch) {
-    .filter-panel & {
-      border: 0;
-    }
-    &:hover:not(:disabled) {
+    &:hover:not(:disabled, [aria-pressed='true']) {
       background: $gray-50;
     }
-    &[aria-pressed='true'] {
-      background: $gray-200;
+    .filter-panel & {
+      border: 0;
+      &[aria-pressed='true'] {
+        background: $gray-200;
+      }
     }
   }
   @media (max-width: $mobile) {
