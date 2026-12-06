@@ -10,7 +10,7 @@ Art Recipe는 외부에서 생성한 AI 이미지를 프롬프트 설정과 함�
 4. 내 갤러리에서 옵션별로 필터링하고, 최신·오래된 순 또는 무작위로 탐색합니다.
 5. 이미지 상세에서 **이 설정으로 다시 만들기**를 선택해 업로드 당시 설정을 빌더에 불러옵니다.
 
-가입은 초대코드가 있는 계정만 할 수 있습니다. 간편 로그인은 Google만 제공합니다. 가입은 **유효한 초대 링크로 들어온 경우에만** 가입 화면이 보이고(링크를 여는 순간 코드를 확인해 만료·사용 완료·삭제된 코드면 안내와 함께 로그인 화면만 표시), 그 밖에는 로그인 화면만 보입니다. 서버에서도 Auth Hook(Before User Created, `hook_require_invite_on_signup`)이 유효한 초대코드 없는 이메일 가입을 거부합니다. 이메일 가입은 비밀번호(8자 이상)를 정하고 확인 메일을 한 번 열면 완료됩니다. 가입할 때 초대코드가 계정에 함께 저장되므로 확인 메일을 다른 브라우저에서 열어도 이메일·비밀번호로 로그인하면 자동으로 가입됩니다. 비밀번호를 잊으면 **비밀번호를 잊으셨나요?**로 재설정 링크(요청한 브라우저에서 열기)를 받아 새 비밀번호를 정합니다. 이메일 계정은 계정 메뉴의 **비밀번호 변경** 팝업에서 현재 비밀번호를 확인한 뒤 새 비밀번호로 바꿉니다(Google 계정은 비밀번호 없음). 관리자가 아닌 이용자는 계정 메뉴의 **회원 탈퇴**에서 이메일을 입력해 탈퇴하며, 이미지 파일·이미지·프롬프트·회원 기록이 모두 삭제됩니다. 탈퇴한 이용자가 쓴 코드는 초대 관리에 "탈퇴한 이용자"로 표시되며 삭제할 수 있습니다(탈퇴자 정보는 남기지 않음). 메일 링크는 보안 방식(PKCE) 때문에 요청한 브라우저에서만 로그인이 완료됩니다. Free 이미지 저장 용량(큰 이미지와 썸네일 합계)과 저장 프롬프트 한도는 [Free 설정](config/free-plan.ts)에서 관리합니다. 초대 링크로 들어온 로그인 화면에는 초대코드와 복사 버튼이 표시되어, 다른 브라우저나 앱에서 로그인을 마칠 때 코드를 입력할 수 있습니다. 계정 메뉴의 **요금제 변경하기**에서 Free·Pro·Studio 요금제를 미리 볼 수 있으며, 유료 요금제는 아직 판매하지 않습니다. 컬렉션과 링크 공유는 2단계, 결제·구독과 공개 프로필은 3단계에 계획합니다.
+가입은 초대코드가 있는 계정만 할 수 있습니다. 간편 로그인은 Google만 제공합니다. 가입은 **유효한 초대 링크로 들어온 경우에만** 가입 화면이 보이고(링크를 여는 순간 코드를 확인해 만료·사용 완료·삭제된 코드면 안내와 함께 로그인 화면만 표시), 그 밖에는 로그인 화면만 보입니다. 서버에서도 Auth Hook(Before User Created, `hook_require_invite_on_signup`)이 유효한 초대코드 없는 이메일 가입을 거부합니다. 이메일 가입은 비밀번호(8자 이상)를 정하고 확인 메일을 한 번 열면 완료됩니다. 가입할 때 초대코드가 계정에 함께 저장되므로 확인 메일을 다른 브라우저에서 열어도 이메일·비밀번호로 로그인하면 자동으로 가입됩니다. 비밀번호를 잊으면 **비밀번호를 잊으셨나요?**로 재설정 링크(요청한 브라우저에서 열기)를 받아 새 비밀번호를 정합니다. 이메일 계정은 계정 메뉴의 **비밀번호 변경** 팝업에서 현재 비밀번호를 확인한 뒤 새 비밀번호로 바꿉니다(Google 계정은 비밀번호 없음). 관리자가 아닌 이용자는 계정 메뉴의 **회원 탈퇴**에서 이메일을 입력해 탈퇴하며, 이미지 파일·이미지·프롬프트·회원 기록이 모두 삭제됩니다. 탈퇴한 이용자가 쓴 코드는 초대 관리에 "탈퇴한 이용자"로 표시되며 삭제할 수 있습니다(탈퇴자 정보는 남기지 않음). 메일 링크는 보안 방식(PKCE) 때문에 요청한 브라우저에서만 로그인이 완료됩니다. Free 한도는 이미지 저장 용량 40MB(큰 이미지와 썸네일 합계, 장수 제한 없음), 저장 프롬프트 100개입니다. 초대 링크로 들어온 로그인 화면에는 초대코드와 복사 버튼이 표시되어, 다른 브라우저나 앱에서 로그인을 마칠 때 코드를 입력할 수 있습니다. 계정 메뉴의 **요금제 변경하기**에서 Free·Pro·Studio 요금제를 미리 볼 수 있으며, 유료 요금제는 아직 판매하지 않습니다. 컬렉션과 링크 공유는 2단계, 결제·구독과 공개 프로필은 3단계에 계획합니다.
 
 ## 개발
 
@@ -44,26 +44,9 @@ npm run build
 
 ## 프롬프트 저장 설정
 
-Supabase 프로젝트에 프롬프트 테이블 마이그레이션을 순서대로 적용합니다. Free 한도는 [설정 파일](config/free-plan.ts)에서 관리하며, 운영 배포 시 Supabase에 동기화됩니다. 로그인한 계정에 프롬프트 옵션과 입력값을 저장하며, 같은 계정으로 다른 기기에서 목록을 불러올 수 있습니다.
+Supabase 프로젝트에 프롬프트 테이블 마이그레이션을 순서대로 적용합니다. 최신 한도는 [프롬프트 100개 한도](supabase/migrations/202612060001_raise_prompt_limit.sql)에서 설정합니다. 로그인한 계정에 프롬프트 옵션과 입력값을 저장하며, 같은 계정으로 다른 기기에서 목록을 불러올 수 있습니다. Free 한도는 계정당 100개입니다.
 
 이전 단계에서 같은 계정으로 브라우저에 저장한 항목이 있으면 저장함의 **이 브라우저의 프롬프트 가져오기**를 선택합니다. 전송된 항목부터 로컬 목록에서 정리하며, 한도에 도달하거나 네트워크 오류가 나면 남은 항목을 다시 가져올 수 있습니다.
-
-### Free 한도 자동 배포 설정
-
-[Supabase SQL Editor](https://supabase.com/dashboard/project/khnnhoyukvftflhwylqu/sql/new)에서 [한도 설정 마이그레이션](supabase/migrations/202612060002_configurable_free_plan.sql)을 실행합니다. 마이그레이션은 첫 동기화까지 현재 운영 한도를 유지합니다. 그다음 아래 SQL에서 비밀번호를 고유한 강한 값으로 바꿔 실행합니다. 비밀번호는 GitHub 시크릿에만 저장합니다.
-
-```sql
-create role artrecipe_quota_deploy login
-  password 'REPLACE_WITH_A_STRONG_PASSWORD'
-  in role artrecipe_quota_writer;
-```
-
-[GitHub Actions Secrets](https://github.com/unicome82/art-recipe/settings/secrets/actions)에서 다음 두 시크릿을 추가합니다.
-
-- `QUOTA_DATABASE_URL`에는 [Supabase Connect](https://supabase.com/dashboard/project/khnnhoyukvftflhwylqu?showConnect=true)의 **Session pooler** 연결 주소를 사용합니다. 사용자 이름을 `artrecipe_quota_deploy.khnnhoyukvftflhwylqu`로 교체하고, 그 역할의 비밀번호를 URL 인코딩해 넣습니다. 포트는 `5432`, DB 이름은 `postgres`이며, 주소 끝에 `?sslmode=require`를 붙입니다.
-- `PAGES_DEPLOY_HOOK`에는 [Cloudflare Pages 프로젝트](https://dash.cloudflare.com/?to=/0f473d734d87c69f47db6c81d4f8785b/pages/view/artrecipe)의 **Settings → Build → Deploy hooks**에서 `main` 대상으로 생성한 URL을 넣습니다.
-
-같은 Cloudflare 프로젝트의 **Settings → Build**에서 Production 자동 배포를 끄고, Production 빌드 환경 변수 `NODE_VERSION`을 `22`로 지정합니다. 빌드 명령을 `npm run build:production`으로 설정합니다. 이후 `main`에 푸시하면 GitHub Actions가 검증, Supabase 한도 반영, Pages 훅 요청 순으로 실행합니다. Cloudflare 빌드는 Supabase 값과 해당 커밋의 설정이 일치할 때만 진행합니다. 다음 변경부터는 `config/free-plan.ts`의 `prompts` 또는 `storageMiB` 값을 수정합니다. 한도를 낮춰도 기존 데이터는 보존됩니다.
 
 ## 이전 Cloudflare R2 업로드 설정
 

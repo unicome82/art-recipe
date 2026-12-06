@@ -1,5 +1,4 @@
 import { createPortal } from 'react-dom';
-import { freePlan } from './utils/plans';
 import Toast from './components/Toast';
 import { useTranslation } from 'react-i18next';
 import Icon from './components/Icon';
@@ -1078,11 +1077,7 @@ export default function App({
       )}
       {toast &&
         createPortal(
-          <Toast
-            key={toastVersion}
-            message={t(toast, { limit: freePlan.prompts })}
-            centered={toastCentered}
-          />,
+          <Toast key={toastVersion} message={t(toast)} centered={toastCentered} />,
           Array.from(document.querySelectorAll('dialog[open]:not([data-closing])')).at(-1) ??
             document.body,
         )}

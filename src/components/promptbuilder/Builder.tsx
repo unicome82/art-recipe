@@ -2,7 +2,6 @@ import { useId, useLayoutEffect, useRef, useState } from 'react';
 import { useTranslation } from 'react-i18next';
 import { closeSheet } from '../../utils/sheetDialogs';
 import Icon from '../Icon';
-import { freePlan } from '../../utils/plans';
 import OptionChoices from './OptionChoices';
 import SelectedOptions from './SelectedOptions';
 import Panel from '../Panel';
@@ -572,7 +571,7 @@ export default function Builder(p: Props) {
             </div>
             {saveError && (
               <p className="builder-save-error" role="alert">
-                {t(saveError, { limit: freePlan.prompts })}
+                {t(saveError)}
               </p>
             )}
             <div className="prompt-actions builder-actions">
@@ -624,7 +623,7 @@ export default function Builder(p: Props) {
               <Icon name="close" size="24" className="w200" />
             </button>
           </div>
-          {saveError && <p role="alert">{t(saveError, { limit: freePlan.prompts })}</p>}
+          {saveError && <p role="alert">{t(saveError)}</p>}
           <div className="prompt-actions builder-actions">
             <button className="secondary action-button" disabled={saving} onClick={confirmSettings}>
               {t('Reset and open settings')}

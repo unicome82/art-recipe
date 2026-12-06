@@ -1,28 +1,11 @@
-import { freePlanConfig } from '../../config/free-plan.ts';
-
 const megabyte = 1024 * 1024;
 
+// Free limits must match the latest Supabase quota migrations: image storage
+// (full image plus thumbnail) and the saved prompt slots.
 export const freePlan = {
-  storageBytes: freePlanConfig.storageMiB * megabyte,
-  prompts: freePlanConfig.prompts,
-};
-
-export function applyFreePlan(row: unknown) {
-  if (!row || typeof row !== 'object' || !('prompt_limit' in row) || !('storage_bytes' in row))
-    return;
-  const { prompt_limit: prompts, storage_bytes: storageBytes } = row;
-  if (
-    typeof prompts === 'number' &&
-    Number.isInteger(prompts) &&
-    prompts > 0 &&
-    prompts <= 32767 &&
-    typeof storageBytes === 'number' &&
-    Number.isSafeInteger(storageBytes) &&
-    storageBytes >= megabyte
-  ) {
-    Object.assign(freePlan, { prompts, storageBytes });
-  }
-}
+  storageBytes: 40 * megabyte,
+  prompts: 100,
+} as const;
 
 // Storage sizes as people read them, e.g. 12.3 MB or 2 GB.
 export function formatBytes(bytes: number, locale?: string) {
@@ -54,12 +37,8 @@ export const plans: Plan[] = [
     id: 'free',
     name: 'Free',
     monthlyPrice: 0,
-    get storage() {
-      return freePlan.storageBytes;
-    },
-    get prompts() {
-      return freePlan.prompts;
-    },
+    storage: freePlan.storageBytes,
+    prompts: freePlan.prompts,
     sharing: 'Private',
     quality: 'Compressed',
     customCategories: false,
