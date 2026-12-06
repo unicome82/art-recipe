@@ -560,12 +560,8 @@ function chosenOptions(categories: string[], catalog: Option[], selection: Selec
 }
 const illustrationGuidance =
   'Create depth through overlapping forms and subtle variations in edges and detail. Keep the focal area most defined. In colored areas, build up rich, full color in a way that suits the selected technique.';
-const peopleGuidance = {
-  illustration:
-    'When illustrated human characters appear, make each one distinct and vary their facial expressions, gaze directions, and head angles.',
-  photo:
-    'When people appear, depict different individuals with varied facial expressions, directions of gaze, and head angles.',
-};
+const peopleGuidance =
+  'When people appear, depict different individuals with varied facial expressions, directions of gaze, and head angles.';
 
 const words: Record<ImageType, { site: string; one: string }> = {
   illustration: { site: 'minimal gallery website', one: 'illustration' },
@@ -750,6 +746,7 @@ export function makeMockupPrompt(
   // Depth follows the detail level and spells out its cue, like the detail line.
   const depth = chosenOptions(['Depth'], catalog, selection)[0];
   const subjectOn = hasSubject(fields);
+  const showPeopleGuidance = version === 'new' && subjectOn && !design;
   const backgroundOn = hasBackground(fields);
   // Composition only applies while subject controls are enabled.
   const arrangement = subjectOn ? chosenOptions([composition], catalog, selection)[0] : undefined;
@@ -854,7 +851,7 @@ export function makeMockupPrompt(
       ),
     // Subject and background detail are set apart so each reaches its own part of the image.
     ...(subjectOn && detail ? [`Subject Detail: ${detail}`] : []),
-    ...(version === 'new' && subjectOn && type !== 'design' ? [peopleGuidance[type]] : []),
+    ...(showPeopleGuidance ? [peopleGuidance] : []),
     ...(depth?.cue ? [`Depth: ${depth.cue}`] : []),
     ...custom
       .filter(
@@ -960,7 +957,7 @@ export function makeImagePrompt(
     ...custom.map(customLine),
     ...(detail ? [`Subject Detail: ${detail}`] : []),
     ...(fromBuilder && version === 'new' && hasSubject(fields) && type !== 'design'
-      ? [peopleGuidance[type]]
+      ? [peopleGuidance]
       : []),
     ...(background ? [`Image Background: ${background}`] : []),
     ...typographyLines(catalog, selection, fields, false),
