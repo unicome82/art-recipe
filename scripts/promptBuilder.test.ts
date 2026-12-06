@@ -1028,3 +1028,28 @@ test('the NEW Builder splits each type into style, technique and, for designs, f
     assert.ok(!('Background Depth' in preset.selection));
   }
 });
+
+test('switching Builder types carries compatible choices and preserves type-specific choices', async () => {
+  const { carryBuilderSelection } = await import('../src/utils/builderOptions.ts');
+  const source = {
+    'New Illustration Style': ['editorial'],
+    'New Illustration Technique': ['watercolor'],
+    'New Palette': ['cobalt-orange-ivory'],
+  };
+  const target = {
+    'New Photo Style': ['surreal'],
+    'New Photo Technique': ['analog'],
+    'New Contrast': ['high'],
+  };
+  const catalog = [...Object.entries(source), ...Object.entries(target)].flatMap(
+    ([category, ids]) => ids.map((id) => ({ category, id, label: id, prompt: id })),
+  );
+  catalog.push({ category: 'New Photo Style', id: 'editorial', label: 'Editorial', prompt: '' });
+
+  const next = carryBuilderSelection(source, target, 'illustration', 'photo', catalog, 'new');
+  assert.deepEqual(next['New Photo Style'], ['editorial']);
+  assert.deepEqual(next['New Photo Technique'], ['analog']);
+  assert.deepEqual(next['New Palette'], ['cobalt-orange-ivory']);
+  assert.deepEqual(next['New Contrast'], []);
+  assert.deepEqual(target['New Photo Style'], ['surreal']);
+});

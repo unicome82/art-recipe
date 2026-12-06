@@ -122,6 +122,44 @@ export function builderDefaults(
   ]);
 }
 
+/** Carry compatible options to another image type while keeping its type-specific choices. */
+export function carryBuilderSelection(
+  source: Selection,
+  target: Selection,
+  from: ImageType,
+  to: ImageType,
+  catalog: Option[],
+  version: BuilderVersion,
+): Selection {
+  const customGroups = catalog
+    .filter((option) => option.groupLabel)
+    .map((option) => option.category);
+  const categories = (type: ImageType) =>
+    new Set([...settingsCategories(type, version), ...customGroups, 'Color']);
+  const typePrefix = (type: ImageType) =>
+    leadCategory(type === 'photo', type === 'design', version).replace(/\S+$/, '');
+  const sourceCategories = categories(from);
+  const fromPrefix = typePrefix(from);
+  const toPrefix = typePrefix(to);
+  const next = { ...target };
+
+  for (const category of categories(to)) {
+    const shared = sourceCategories.has(category);
+    const sourceCategory = shared
+      ? category
+      : category.startsWith(toPrefix)
+        ? fromPrefix + category.slice(toPrefix.length)
+        : '';
+    if (!sourceCategories.has(sourceCategory)) continue;
+
+    const ids = (source[sourceCategory] ?? []).filter((id) =>
+      catalog.some((option) => option.category === category && option.id === id),
+    );
+    if (ids.length || (shared && !isRequired(category, version))) next[category] = ids;
+  }
+  return next;
+}
+
 /** OLD settings opened in the NEW Builder keep only the shared choices; NEW defaults fill the rest. */
 export function newBuilderSettings<
   T extends { photo: boolean; design?: boolean; selection: Selection; customOptions?: Option[] },

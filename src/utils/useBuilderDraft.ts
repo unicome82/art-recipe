@@ -1,6 +1,6 @@
 import { useRef, useState } from 'react';
 import oldCatalog from 'virtual:prompt-catalog';
-import { builderDefaults } from './builderOptions';
+import { builderDefaults, carryBuilderSelection } from './builderOptions';
 import { pendingBuilderFilters, type FilterType } from './filters';
 import type { StylePreset } from './presets';
 import {
@@ -155,6 +155,13 @@ export function useBuilderDraft(
       [category]: (previous[category] ?? []).filter((value) => value !== id),
     }));
   }
+  function changeType(type: ImageType) {
+    if (type === builderType) return;
+    selections[type][1]((previous) =>
+      carryBuilderSelection(selection, previous, builderType, type, catalog, version),
+    );
+    setBuilderType(type);
+  }
   function changeFields(next: Record<string, string>) {
     setFields(next);
   }
@@ -212,7 +219,7 @@ export function useBuilderDraft(
     hasDraft,
     reset,
     type: builderType,
-    setType: setBuilderType,
+    setType: changeType,
     photo,
     selection,
     fields,
