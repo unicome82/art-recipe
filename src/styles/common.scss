@@ -3152,6 +3152,10 @@ textarea,
       .collection-sort {
         margin-inline-start: 0;
       }
+      .builder-select-trigger {
+        height: 20px;
+        padding-inline: 4px;
+      }
     }
     .prompt-mode {
       @include flex-row($gap: 4px);
