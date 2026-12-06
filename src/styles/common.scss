@@ -3144,6 +3144,10 @@ textarea,
   }
   &-fullscreen-prompt {
     @include flex-column;
+    .prompt-mode {
+      @include flex-row($gap: 4px);
+      margin-inline-end: auto;
+    }
     flex: 0 1 auto;
     min-height: 0;
     &.collapsed {

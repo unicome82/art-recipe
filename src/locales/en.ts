@@ -160,6 +160,7 @@ const translation: Record<string, string> = {
   Texture: 'Texture',
   'Photo Style': 'Photo Style',
   'Aspect ratio': 'Aspect ratio',
+  'Brief prompt': 'Brief',
   Prompt: 'Prompt',
   'Builder prompt': 'Builder prompt',
   Copy: 'Copy',

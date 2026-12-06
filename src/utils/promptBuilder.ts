@@ -614,6 +614,7 @@ export function makeMockupPrompt(
   selection: Selection,
   fields: Record<string, string>,
   type: ImageType,
+  brief = false,
 ) {
   const custom = selectedCustomOptions(catalog, selection);
   const version = selectionVersion(selection);
@@ -704,8 +705,29 @@ export function makeMockupPrompt(
   ]
     .filter(Boolean)
     .join(' · ');
+  const intro = `Generate a new image from scratch, with no reference image: a mockup of a ${words[type].site} with a white background, only a simple header and a masonry gallery of 9 to 12 ${media} in mixed aspect ratios.`;
+  if (brief) {
+    const subject = fields.Subject?.trim();
+    const subjectNote = subjectOn && fields['Subject Note']?.trim();
+    const backgroundNote = backgroundOn && fields['Background Note']?.trim();
+    const typographyOn = isTypographyEnabled(fields);
+    return [
+      intro,
+      ...(headerText
+        ? [`Apply these options to the images and show their names in the header: ${headerText}`]
+        : []),
+      ...(chosenPalette ? [`Palette: ${chosenPalette.label}`] : []),
+      ...(subjectNote ? [`Subject Detail: ${subjectNote}`] : []),
+      ...(backgroundNote ? [`Image Background: ${backgroundNote}`] : []),
+      ...(typographyOn ? ['Typography: On'] : []),
+      ...(typographyOn && fields.Text?.trim() ? [`Text: ${fields.Text}`] : []),
+      subject
+        ? `All images explore the same theme: ${subject}.`
+        : 'All images explore one shared theme of your choice.',
+    ].join('\n');
+  }
   return [
-    `Generate a new image from scratch, with no reference image: a mockup of a ${words[type].site} with a white background, only a simple header and a masonry gallery of 9 to 12 ${media} in mixed aspect ratios.`,
+    intro,
     `The header shows the style and options as text: ${headerText}`,
     '',
     style

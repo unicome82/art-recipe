@@ -362,6 +362,27 @@ test('the existing Subjects composition selection works with non-person themes',
   );
 });
 
+test('brief mockups keep option names and user text while omitting Cue and default guidance', () => {
+  const selection = {
+    'New Illustration Style': ['editorial'],
+    'New Illustration Technique': ['coloredpencil'],
+    'New Palette': ['grayscale'],
+    Composition: ['figures'],
+  };
+  const fields = { Subject: 'Flowers', 'Subject Note': 'fresh stems', 'No Background': 'true' };
+  const prompt = makeMockupPrompt(catalog, selection, fields, 'illustration', true);
+
+  assert.match(prompt, /header: Editorial · Colored Pencil · Balanced Detail · Subjects/);
+  assert.match(prompt, /^Palette: Grayscale$/m);
+  assert.match(prompt, /^Subject Detail: fresh stems$/m);
+  assert.match(prompt, /^All images explore the same theme: Flowers\.$/m);
+  assert.doesNotMatch(
+    prompt,
+    /burnish|Editorial illustration aesthetic|When people appear|Image Background:|Color Priority:/,
+  );
+  assert.match(makeMockupPrompt(catalog, selection, fields, 'illustration'), /burnish/);
+});
+
 test('NEW illustration mockups ask for depth and rich color even without a technique', () => {
   const guidance =
     /Create depth through overlapping forms.*In colored areas, build up rich, full color/;

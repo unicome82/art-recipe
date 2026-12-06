@@ -160,6 +160,7 @@ const translation: Record<string, string> = {
   Texture: '질감',
   'Photo Style': '사진 스타일',
   'Aspect ratio': '화면 비율',
+  'Brief prompt': '간략히',
   Prompt: '프롬프트',
   'Builder prompt': '빌더 프롬프트',
   Copy: '복사',
