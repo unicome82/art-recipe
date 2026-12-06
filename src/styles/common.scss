@@ -1204,6 +1204,9 @@ textarea,
 // Image detail and saved prompt tags.
 .option-tags > span {
   @include tag-pill;
+  > .palette-swatch {
+    vertical-align: middle;
+  }
 }
 
 // ImagePreview

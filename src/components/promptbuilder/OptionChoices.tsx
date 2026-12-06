@@ -3,6 +3,7 @@ import { optionLabelKey } from '../../utils/optionChoices';
 import Icon from '../Icon';
 import { isCustomOption, palette } from '../../utils/promptBuilder';
 import OptionSummary from './OptionSummary';
+import PaletteSwatch from './PaletteSwatch';
 import { useEffect, useLayoutEffect, useId, useRef, useState, type ReactNode } from 'react';
 interface Choice {
   id: string;
@@ -67,13 +68,7 @@ export default function OptionChoices({
           >
             {swatch ? (
               <>
-                <span className="palette-swatch" data-palette={option.id} aria-hidden="true">
-                  <span />
-                  <span />
-                  <span />
-                  <span />
-                  <span />
-                </span>
+                <PaletteSwatch id={option.id} />
                 <span className="palette-label" aria-hidden="true">
                   {name}
                 </span>

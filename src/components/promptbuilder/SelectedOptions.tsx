@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next';
 import Icon from '../Icon';
+import PaletteSwatch from './PaletteSwatch';
 import {
   depictionDefault,
   isCustomOption,
@@ -8,6 +9,7 @@ import {
   hasSubject,
   isRequired,
   composition,
+  palette,
   textHierarchy,
   selectionVersion,
   type Option,
@@ -90,7 +92,12 @@ export default function SelectedOptions({
       ...options.map((option) => ({
         key: `${option.category}:${option.id}`,
         title: `${categoryLabel(option)}: ${optionLabel(option)}`,
-        label: chipLabel(option),
+        label:
+          option.category === palette && !isCustomOption(option) ? (
+            <PaletteSwatch id={option.id} label={optionLabel(option)} />
+          ) : (
+            chipLabel(option)
+          ),
       })),
     ];
     return (
