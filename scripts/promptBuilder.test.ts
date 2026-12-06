@@ -348,18 +348,37 @@ test('saved mockups keep only offered categories and migrate removed styles', ()
   });
 });
 
-test('Flat Lighting uses the same technique cue for illustrations, photos, and designs', () => {
-  const techniques = ['Illustration', 'Photo', 'Design'] as const;
+test('Flat Lighting is a shared tone and migrates saved technique choices', () => {
+  const techniques = [
+    ['Illustration', 'illustration', 'watercolor'],
+    ['Photo', 'photo', 'flash'],
+    ['Design', 'design', 'halftone'],
+  ] as const;
   const cue =
     'Even, diffuse lighting with soft, faint shadows and low tonal contrast, keeping colors and shapes clearly defined.';
-  for (const technique of techniques) {
-    const type =
-      technique === 'Illustration' ? 'illustration' : technique === 'Photo' ? 'photo' : 'design';
-    const selection = { [`New ${technique} Technique`]: ['flatlighting'] };
-    const mockup = makeMockupPrompt(catalog, selection, {}, type);
-    const image = makeImagePrompt(catalog, selection, {}, type);
-    assert.ok(mockup.split('\n').includes(`Technique: Flat Lighting — ${cue}`));
-    assert.ok(image.split('\n').includes(`Technique: Flat Lighting — ${cue}`));
+  for (const [technique, type, other] of techniques) {
+    const category = `New ${technique} Technique`;
+    const [saved] = parsePresets(
+      JSON.stringify([
+        {
+          id: type,
+          photo: type === 'photo',
+          design: type === 'design',
+          selection: { [category]: ['flatlighting', other], Tone: ['highkey'] },
+          fields: {},
+        },
+      ]),
+      catalog,
+    );
+    assert.deepEqual(saved.selection[category], [other]);
+    assert.deepEqual(saved.selection.Tone, ['flatlighting']);
+    for (const prompt of [
+      makeMockupPrompt(catalog, saved.selection, saved.fields, type),
+      makeImagePrompt(catalog, saved.selection, saved.fields, type),
+    ]) {
+      assert.ok(prompt.split('\n').includes(`Tone: Flat Lighting — ${cue}`));
+      assert.doesNotMatch(prompt, /^Technique: Flat Lighting/m);
+    }
   }
 });
 
@@ -433,7 +452,7 @@ test('saved single-image output keeps the selected look without masonry instruct
 test('two-image output places the images side by side and retains the selected options', () => {
   const selection = {
     'New Photo Style': ['documentary'],
-    'New Photo Technique': ['flatlighting'],
+    Tone: ['flatlighting'],
   };
   for (const brief of ['', 'true']) {
     const prompt = makeMockupPrompt(

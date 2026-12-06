@@ -155,6 +155,17 @@ export function parsePresets(raw: string | null, catalog: Option[]): StylePreset
       for (const [category, id] of migrated)
         if (categories.includes(category) && exists(category, id) && !selection[category]?.length)
           selection = toggleOption(selection, category, id);
+      // Flat Lighting occupied an independent technique slot before becoming a tone.
+      if (
+        exists('Tone', 'flatlighting') &&
+        ['New Illustration Technique', 'New Photo Technique', 'New Design Technique'].some(
+          (category) =>
+            Array.isArray(savedSelection[category]) &&
+            savedSelection[category].includes('flatlighting'),
+        )
+      ) {
+        selection.Tone = ['flatlighting'];
+      }
       // OLD mockups keep their type's required lead style, so none is left untitled.
       for (const [category, ids] of Object.entries(defaultLeadOptions))
         if (categories.includes(category) && !selection[category]?.length)

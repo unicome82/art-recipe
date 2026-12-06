@@ -31,6 +31,7 @@ export const designFormatOrder = [
 export const toneOrder = [
   'highkey',
   'lowkey',
+  'flatlighting',
   'highcontrast',
   'lowcontrast',
   'faded',
@@ -212,7 +213,6 @@ export const newOptionOrder: Record<string, string[]> = {
     '3drender',
     'sandart',
     'isometric',
-    'flatlighting',
   ],
   'New Photo Style': [
     ...sharedStyleOrder,
@@ -239,7 +239,6 @@ export const newOptionOrder: Record<string, string[]> = {
     'doubleexposure',
     'longexposure',
     'tiltshift',
-    'flatlighting',
   ],
   'New Design Format': [
     'poster',
@@ -281,7 +280,6 @@ export const newOptionOrder: Record<string, string[]> = {
     'chrome',
     'glass',
     'generative',
-    'flatlighting',
   ],
 };
 export const optionOrder: Record<string, string[]> = {
@@ -844,10 +842,11 @@ export function makeMockupPrompt(
     ...extras
       .filter((o) => o.category !== 'Color' && !isCustomOption(o))
       .sort((a, b) => mockupLineOrder.indexOf(a.category) - mockupLineOrder.indexOf(b.category))
-      // A photo technique adds its cue so the capture look is spelled out, not just named.
-      .map(
-        (o) =>
-          `${promptCategory(o.category)}: ${o.label}${o.category === 'Photo Technique' && o.cue ? ` — ${o.cue}` : ''}`,
+      // Keep the rendering instruction for Flat Lighting after its move to Tone.
+      .map((o) =>
+        o.category === 'Photo Technique' || (o.category === 'Tone' && o.id === 'flatlighting')
+          ? optionLine(o)
+          : `${promptCategory(o.category)}: ${o.label}`,
       ),
     // Subject and background detail are set apart so each reaches its own part of the image.
     ...(subjectOn && detail ? [`Subject Detail: ${detail}`] : []),

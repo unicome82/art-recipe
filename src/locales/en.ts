@@ -726,6 +726,9 @@ const translation: Record<string, string> = {
   'Help Color primarycolors': 'Pure red, yellow and blue.',
   'Help Color vivid': 'Bright, fully saturated colors.',
   'Help Color warm': 'Reds, oranges and yellows.',
+  'Flat Lighting': 'Flat Lighting',
+  'Help Tone flatlighting':
+    'Even, diffuse lighting with soft, faint shadows and low tonal contrast, keeping colors and shapes clearly defined.',
   'Help Tone highkey': 'Bright overall, with light tones and few shadows.',
   'Help Tone lowkey': 'Dark overall, with only a small part lit.',
   'Help Tone highcontrast': 'A large gap between the bright and dark areas.',
@@ -886,7 +889,6 @@ const translation: Record<string, string> = {
   'New Risograph': 'Risograph',
   'New Pixel': 'Pixel',
   'New Glitter': 'Glitter',
-  'New Flat Lighting': 'Flat Lighting',
   'New Isometric': 'Isometric',
   'New Cinematic': 'Cinematic',
   'New Light & Airy': 'Light & Airy',
@@ -992,8 +994,6 @@ const translation: Record<string, string> = {
     'Fine glitter dusted across the surface, with tiny reflective particles that catch the light and create a delicate sparkle.',
   'Help New Illustration Technique isometric':
     'An angled top-down view with no perspective, like a miniature.',
-  'Help New Illustration Technique flatlighting':
-    'Even, diffuse lighting with soft, faint shadows and low tonal contrast, keeping colors and shapes clearly defined.',
   'Help New Photo Style experimental':
     'Unconventional framing with reflections, motion blur, or optical distortion.',
   'Help New Photo Style editorial': 'A planned, styled photo like a magazine spread.',
@@ -1024,8 +1024,6 @@ const translation: Record<string, string> = {
   'Help New Photo Technique doubleexposure': 'Two images layered semi-transparently.',
   'Help New Photo Technique longexposure': 'Movement left as soft blurred streaks.',
   'Help New Photo Technique tiltshift': 'A narrow focus band that makes the scene look miniature.',
-  'Help New Photo Technique flatlighting':
-    'Even, diffuse lighting with soft, faint shadows and low tonal contrast, keeping colors and shapes clearly defined.',
   'Help New Design Style experimental':
     'Broken grids, unconventional type placement, and unexpected visual hierarchy.',
   'Help New Design Style contemporary': 'Minimal design with white space and sans-serif type.',
@@ -1063,8 +1061,6 @@ const translation: Record<string, string> = {
   'Help New Design Technique chrome': 'Mirror-like liquid metal.',
   'Help New Design Technique glass': 'Frosted, see-through glass.',
   'Help New Design Technique generative': 'Precise repeating patterns made with code.',
-  'Help New Design Technique flatlighting':
-    'Even, diffuse lighting with soft, faint shadows and low tonal contrast, keeping colors and shapes clearly defined.',
   // NEW Builder composition: how the gallery's images vary across the theme.
   Composition: 'Composition',
   'Mixed Views': 'Mixed Views',
