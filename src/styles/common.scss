@@ -266,12 +266,12 @@ button.option-switch {
     padding-inline: 24px;
   }
   .prompt-textarea {
-    height: 352px;
+    max-height: 352px;
     margin: 16px 0 16px;
   }
   @media (max-width: $mobile) {
     .prompt-textarea {
-      height: 50dvh;
+      max-height: 50dvh;
     }
   }
 }
@@ -2974,10 +2974,6 @@ textarea,
     margin-bottom: 0;
   }
 }
-.preset-delete-note {
-  margin-top: 8px;
-  color: $muted;
-}
 .preset-name {
   min-width: 0;
   font-size: var(--text-title, 16px);
@@ -2996,14 +2992,9 @@ textarea,
   margin-top: 16px;
 }
 .preset-detail > .prompt-box {
-  @include flex-column;
-  flex: 1;
-  min-height: 160px;
-  max-height: 240px;
   margin-top: 12px;
   > .prompt-textarea {
-    flex: 1;
-    min-height: 0;
+    max-height: 240px;
   }
 }
 // Builder
@@ -3198,7 +3189,7 @@ textarea,
     p {
       color: $muted;
     }
-    .prompt-actions {
+    .prompt-actions.type-column {
       flex-direction: column;
     }
   }

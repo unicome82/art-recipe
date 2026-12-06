@@ -32,7 +32,9 @@ const typePrefix = { illustration: 'Illust', photo: 'Photo', design: 'Design' };
 
 export default function Presets(p: Props) {
   const { t } = useTranslation();
-  const [deleting, setDeleting] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState<{ id: string; title: string } | null>(null);
+  const [deleteFailed, setDeleteFailed] = useState(false);
+  const deleteRef = useRef<HTMLDialogElement>(null);
   const [removing, setRemoving] = useState(false);
   const [collapsed, setCollapsed] = useState<string[]>([]);
   const detailId = useId();
@@ -46,6 +48,27 @@ export default function Presets(p: Props) {
     dialog.showModal();
     return () => dialog.close();
   }, [outdated]);
+  useLayoutEffect(() => {
+    const dialog = deleteRef.current;
+    if (!deleting || !dialog) return;
+    dialog.showModal();
+    return () => dialog.close();
+  }, [deleting]);
+
+  function dismissDelete() {
+    if (removing) return;
+    closeSheet(deleteRef.current, () => setDeleting(null));
+  }
+
+  async function confirmDelete() {
+    if (!deleting || removing || deleteRef.current?.hasAttribute('data-closing')) return;
+    setRemoving(true);
+    setDeleteFailed(false);
+    if (await p.remove(deleting.id)) closeSheet(deleteRef.current, () => setDeleting(null));
+    else setDeleteFailed(true);
+    setRemoving(false);
+  }
+
   function edit(preset: StylePreset) {
     if (selectionVersion(preset.selection) === 'new') p.edit(preset);
     else setOutdated(preset);
@@ -104,61 +127,37 @@ export default function Presets(p: Props) {
                 {item.title}
               </h3>
               <div className="preset-item-actions">
-                {deleting === id ? (
-                  <>
-                    <button
-                      className="primary"
-                      aria-label={t('Confirm delete {{name}}', { name: item.title })}
-                      disabled={removing}
-                      onClick={async () => {
-                        if (removing) return;
-                        setRemoving(true);
-                        if (await p.remove(id)) setDeleting(null);
-                        setRemoving(false);
-                      }}
-                    >
-                      {t('Delete')}
-                    </button>
-                    <button
-                      className="secondary"
-                      disabled={removing}
-                      onClick={() => setDeleting(null)}
-                    >
-                      {t('Cancel')}
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <button
-                      type="button"
-                      className="icon-button"
-                      aria-label={t('Upload images for {{name}}', { name: item.title })}
-                      title={t('Upload images')}
-                      disabled={removing}
-                      onClick={() => p.upload(id)}
-                    >
-                      <Icon name="cloud_upload" size="16" />
-                    </button>
-                    <button
-                      className="icon-button"
-                      aria-label={t('Edit {{name}} settings', { name: item.title })}
-                      title={t('Edit')}
-                      disabled={removing}
-                      onClick={() => edit(item.preset)}
-                    >
-                      <Icon name="edit" size="16" />
-                    </button>
-                    <button
-                      className="icon-button"
-                      aria-label={t('Delete {{name}}', { name: item.title })}
-                      title={t('Delete')}
-                      disabled={removing}
-                      onClick={() => setDeleting(id)}
-                    >
-                      <Icon name="delete" size="16" />
-                    </button>
-                  </>
-                )}
+                <button
+                  type="button"
+                  className="icon-button"
+                  aria-label={t('Upload images for {{name}}', { name: item.title })}
+                  title={t('Upload images')}
+                  disabled={removing}
+                  onClick={() => p.upload(id)}
+                >
+                  <Icon name="cloud_upload" size="16" />
+                </button>
+                <button
+                  className="icon-button"
+                  aria-label={t('Edit {{name}} settings', { name: item.title })}
+                  title={t('Edit')}
+                  disabled={removing}
+                  onClick={() => edit(item.preset)}
+                >
+                  <Icon name="edit" size="16" />
+                </button>
+                <button
+                  className="icon-button"
+                  aria-label={t('Delete {{name}}', { name: item.title })}
+                  title={t('Delete')}
+                  disabled={removing}
+                  onClick={() => {
+                    setDeleteFailed(false);
+                    setDeleting({ id, title: item.title });
+                  }}
+                >
+                  <Icon name="delete" size="16" />
+                </button>
                 <button
                   className="choice-toggle"
                   aria-label={t(
@@ -177,11 +176,6 @@ export default function Presets(p: Props) {
                 </button>
               </div>
             </div>
-            {deleting === id && (
-              <p className="preset-delete-note" role="status">
-                {t('Linked images and their saved settings will stay in your gallery.')}
-              </p>
-            )}
             <div id={panelId} className="preset-detail" hidden={!isExpanded}>
               <div className="preset-selected">
                 <SelectedOptions
@@ -217,6 +211,44 @@ export default function Presets(p: Props) {
         );
       })}
       {p.loadState === 'ready' && p.gallery()}
+      {deleting && (
+        <dialog
+          ref={deleteRef}
+          className="modal builder-warning"
+          aria-labelledby={`${detailId}-delete`}
+          aria-describedby={`${detailId}-delete-note`}
+          data-own-cancel=""
+          onCancel={(event) => {
+            event.preventDefault();
+            dismissDelete();
+          }}
+        >
+          <h3 id={`${detailId}-delete`}>
+            {t('Confirm delete {{name}}', { name: deleting.title })}
+          </h3>
+          <p id={`${detailId}-delete-note`}>
+            {t('Linked images and their saved settings will stay in your gallery.')}
+          </p>
+          {deleteFailed && <p role="alert">{t('Could not delete the prompt. Try again.')}</p>}
+          <div className="prompt-actions builder-actions">
+            <button
+              className="secondary action-button"
+              autoFocus
+              disabled={removing}
+              onClick={dismissDelete}
+            >
+              {t('Cancel')}
+            </button>
+            <button
+              className="primary danger action-button"
+              disabled={removing}
+              onClick={() => void confirmDelete()}
+            >
+              {t('Delete')}
+            </button>
+          </div>
+        </dialog>
+      )}
       {outdated && (
         <dialog
           ref={outdatedRef}
@@ -248,7 +280,7 @@ export default function Presets(p: Props) {
               <Icon name="close" size="24" className="w200" />
             </button>
           </div>
-          <div className="prompt-actions builder-actions">
+          <div className="prompt-actions builder-actions type-column">
             <button className="secondary action-button" onClick={dismissOutdated}>
               {t('Cancel')}
             </button>
