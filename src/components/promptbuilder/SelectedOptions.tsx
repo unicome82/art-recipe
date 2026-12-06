@@ -3,6 +3,7 @@ import Icon from '../Icon';
 import PaletteSwatch from './PaletteSwatch';
 import {
   depictionDefault,
+  detailCategories,
   isCustomOption,
   isTypographyEnabled,
   hasBackground,
@@ -44,6 +45,7 @@ export default function SelectedOptions({
   // Disabled subject and background choices are hidden in every summary.
   const options = selectedBuilderOptions(catalog, selection, photo, design, !mockup).filter(
     (option) =>
+      (remove || !detailCategories.includes(option.category)) &&
       (subjectOn || !['Depiction', composition].includes(option.category)) &&
       (backgroundOn || option.category !== 'Background') &&
       (isTypographyEnabled(fields) || option.category !== textHierarchy),
@@ -60,9 +62,7 @@ export default function SelectedOptions({
   const chipLabel = (option: Option) =>
     option.category === 'Background'
       ? t('Background level {{label}}', { label: optionLabel(option) })
-      : option.category === composition
-        ? `${t(option.category)} ${optionLabel(option)}`
-        : optionLabel(option);
+      : optionLabel(option);
   const fixedOptions = [
     {
       key: 'type',
@@ -76,7 +76,7 @@ export default function SelectedOptions({
     ...(isTypographyEnabled(fields)
       ? [{ key: 'typography', title: t('Typography'), label: t('Typography') }]
       : []),
-    ...(mockup && depiction && subjectOn
+    ...(remove && mockup && depiction && subjectOn
       ? [
           {
             key: 'depiction',

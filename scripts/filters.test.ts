@@ -9,6 +9,7 @@ import {
   retainFilters,
   activeFilters,
   pendingBuilderFilters,
+  withoutDetailFilters,
 } from '../src/utils/filters.ts';
 
 test('selecting all options removes only that category constraint, including missing metadata', () => {
@@ -148,4 +149,16 @@ test('image types are multi-select filter buttons; one type unlocks its own opti
   const both = { Type: ['illustration', 'photo'] };
   assert.equal(matchesFilters(filterMetadata({}, true), both), true);
   assert.equal(matchesFilters(filterMetadata({}, false, true), both), false);
+});
+
+test('restored filters drop subject and background detail without affecting other filters', () => {
+  assert.deepEqual(
+    withoutDetailFilters({
+      Type: ['photo'],
+      Depiction: ['simple'],
+      Background: ['balanced'],
+      Color: ['vivid'],
+    }),
+    { Type: ['photo'], Color: ['vivid'] },
+  );
 });

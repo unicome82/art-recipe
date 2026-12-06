@@ -13,6 +13,7 @@ import {
   normalizeRatio,
   retainFilters,
   toggleFilter,
+  withoutDetailFilters,
 } from './filters';
 import type { Selection } from './promptBuilder';
 import type { GalleryTile } from '../types';
@@ -51,7 +52,7 @@ export function useGalleryFilters({
   initialQuery = '',
 }: Options) {
   const { t } = useTranslation();
-  const [selected, setFilters] = useState<Selection>(initialFilters);
+  const [selected, setFilters] = useState<Selection>(() => withoutDetailFilters(initialFilters));
   const imageOptions = useMemo(() => {
     const present = new Map<string, Set<string>>(
       Object.entries(extraOptions ?? {}).map(([category, ids]) => [category, new Set(ids)]),
@@ -161,7 +162,7 @@ export function useGalleryFilters({
       onChange();
     },
     restore(selection: Selection, search: string) {
-      setFilters(selection);
+      setFilters(withoutDetailFilters(selection));
       setQuery(search);
     },
     // Header navigation clears the query or the whole filter state without other side effects.

@@ -1,6 +1,7 @@
 import {
   aspectRatios,
   builderCategories,
+  detailCategories,
   optionLimit,
   type BuilderVersion,
   type ImageType,
@@ -33,6 +34,12 @@ export function filterTypeOf(filters: Selection): FilterType {
 export function filterCategories(filters: Selection): string[] {
   const types = filterTypes(filters);
   return ['Type', ...types.flatMap((type) => styleCategories[type]), 'Color', 'Tone', 'Texture'];
+}
+
+export function withoutDetailFilters(filters: Selection): Selection {
+  return Object.fromEntries(
+    Object.entries(filters).filter(([category]) => !detailCategories.includes(category)),
+  );
 }
 
 export function retainFilters(filters: Selection): Selection {
