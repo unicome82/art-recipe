@@ -32,3 +32,28 @@ jobs:
         run: npm test
       - name: Build
         run: npm run build
+
+  deploy:
+    if: github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+    needs: build
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v4
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Sync Free plan quotas to Supabase
+        env:
+          QUOTA_DATABASE_URL: ${{ secrets.QUOTA_DATABASE_URL }}
+          PAGES_DEPLOY_HOOK: ${{ secrets.PAGES_DEPLOY_HOOK }}
+        run: |
+          test -n "$PAGES_DEPLOY_HOOK"
+          node --experimental-strip-types scripts/free-plan-deploy.ts sync
+      - name: Start the Cloudflare Pages deployment
+        env:
+          PAGES_DEPLOY_HOOK: ${{ secrets.PAGES_DEPLOY_HOOK }}
+        run: |
+          test -n "$PAGES_DEPLOY_HOOK"
+          curl --fail --silent --show-error --max-time 20 --output /dev/null --request POST "$PAGES_DEPLOY_HOOK"

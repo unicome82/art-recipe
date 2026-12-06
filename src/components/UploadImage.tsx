@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { closeSheet } from '../utils/sheetDialogs';
 import Icon from './Icon';
 import ImagePromptField from './ImagePromptField';
-import { freePlan } from '../utils/plans';
+import { formatBytes, freePlan } from '../utils/plans';
 import { imageFormats, maxUploadBytes } from '../utils/uploadLimits';
 import { previewUrl, uploadImage } from '../utils/uploadImage';
 import { mobileQuery, useMediaQuery } from '../utils/useMediaQuery';
@@ -67,7 +67,7 @@ const uploadErrors: Record<string, string> = {
   'webp-encoding': 'This browser could not convert the image to WebP.',
   size: 'Choose an image no larger than 10 MB.',
   auth: 'Your session expired. Sign in again.',
-  limit: 'Your gallery has used its 40 MB of image storage.',
+  limit: 'Your gallery has used its {{limit}} of image storage.',
   prompt: 'The selected prompt is unavailable. Choose another prompt or continue without one.',
 };
 
@@ -100,7 +100,7 @@ export default function UploadImage({
   promptState,
   retryPrompts,
 }: Props) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const dialog = useRef<HTMLDialogElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   // Phones cannot drag files in, so they see no drag hint; the paste button reads the clipboard.
@@ -391,7 +391,9 @@ export default function UploadImage({
                     </span>
                     {errorMessage && (
                       <p id={nameId} role="alert">
-                        {t(errorMessage)}
+                        {t(errorMessage, {
+                          limit: formatBytes(freePlan.storageBytes, i18n.resolvedLanguage),
+                        })}
                       </p>
                     )}
                   </div>
@@ -422,7 +424,11 @@ export default function UploadImage({
           </button>
         )}
         {atLimit && <p role="status">{t('Delete an image to make room for another upload.')}</p>}
-        {error && <p role="alert">{t(error)}</p>}
+        {error && (
+          <p role="alert">
+            {t(error, { limit: formatBytes(freePlan.storageBytes, i18n.resolvedLanguage) })}
+          </p>
+        )}
         {progress && (
           <div className="upload-progress">
             <p role="status">{t('Uploading image {{current}} of {{total}}', { ...progress })}</p>

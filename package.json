@@ -8,8 +8,9 @@
     "build": "tsc -b && tsc -p worker/tsconfig.json && vite build",
     "preview": "vite preview --host 0.0.0.0",
     "test": "node --experimental-strip-types --test scripts/*.test.ts",
-    "format": "prettier --write \"src/**/*.{ts,tsx,scss}\" \"scripts/**/*.ts\" vite.config.ts package.json tsconfig.json .prettierrc.json \".github/workflows/*.yml\" index.html \"worker/**/*.{ts,json,jsonc}\" \"*.md\" \"src/assets/*.md\"",
-    "format:check": "prettier --check \"src/**/*.{ts,tsx,scss}\" \"scripts/**/*.ts\" vite.config.ts package.json tsconfig.json .prettierrc.json \".github/workflows/*.yml\" index.html \"worker/**/*.{ts,json,jsonc}\" \"*.md\" \"src/assets/*.md\""
+    "format": "prettier --write \"src/**/*.{ts,tsx,scss}\" \"scripts/**/*.ts\" \"config/**/*.ts\" vite.config.ts package.json tsconfig.json .prettierrc.json \".github/workflows/*.yml\" index.html \"worker/**/*.{ts,json,jsonc}\" \"*.md\" \"src/assets/*.md\"",
+    "format:check": "prettier --check \"src/**/*.{ts,tsx,scss}\" \"scripts/**/*.ts\" \"config/**/*.ts\" vite.config.ts package.json tsconfig.json .prettierrc.json \".github/workflows/*.yml\" index.html \"worker/**/*.{ts,json,jsonc}\" \"*.md\" \"src/assets/*.md\"",
+    "build:production": "node --experimental-strip-types scripts/free-plan-deploy.ts verify && npm run build"
   },
   "dependencies": {
     "@jsquash/webp": "1.5.0",
