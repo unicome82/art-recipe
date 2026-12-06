@@ -521,17 +521,19 @@ export default function Builder(p: Props) {
         {!resolving && (
           <div className="builder-fullscreen-output">
             <div className="builder-fullscreen-output-scroll">
-              <SelectionSummary label={t('Selected')}>
-                <SelectedOptions
-                  catalog={p.catalog}
-                  selection={p.selection}
-                  fields={p.fields}
-                  photo={p.photo}
-                  design={design}
-                  remove={p.removeOption}
-                  mockup
-                />
-              </SelectionSummary>
+              {!mobile && (
+                <SelectionSummary label={t('Selected')}>
+                  <SelectedOptions
+                    catalog={p.catalog}
+                    selection={p.selection}
+                    fields={p.fields}
+                    photo={p.photo}
+                    design={design}
+                    remove={p.removeOption}
+                    mockup
+                  />
+                </SelectionSummary>
+              )}
               <section
                 className={'builder-fullscreen-prompt' + (promptCollapsed ? ' collapsed' : '')}
               >
