@@ -505,6 +505,8 @@ function chosenOptions(categories: string[], catalog: Option[], selection: Selec
     ),
   );
 }
+const illustrationGuidance =
+  'Create depth through overlapping forms and subtle variations in edges and detail. Keep the focal area most defined. In colored areas, build up rich, full color in a way that suits the selected technique.';
 const peopleGuidance = 'When people appear, vary their facial features.';
 
 const words: Record<ImageType, { site: string; one: string }> = {
@@ -711,6 +713,7 @@ export function makeMockupPrompt(
       : `All ${media} share one consistent style.`,
     ...axis.map(optionLine),
     mockupMood,
+    ...(version === 'new' && type === 'illustration' ? [illustrationGuidance] : []),
     ...(version === 'new' && (colors.length || extras.some((option) => option.category === 'Color'))
       ? [colorPriorityLine]
       : []),

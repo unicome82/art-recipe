@@ -362,6 +362,21 @@ test('the existing Subjects composition selection works with non-person themes',
   );
 });
 
+test('NEW illustration mockups ask for depth and rich color even without a technique', () => {
+  const guidance =
+    /Create depth through overlapping forms.*In colored areas, build up rich, full color/;
+  assert.match(
+    makeMockupPrompt(catalog, { 'New Illustration Style': [] }, {}, 'illustration'),
+    guidance,
+  );
+  assert.doesNotMatch(makeMockupPrompt(catalog, {}, {}, 'illustration'), guidance);
+  assert.doesNotMatch(makeMockupPrompt(catalog, { 'New Photo Style': [] }, {}, 'photo'), guidance);
+  assert.doesNotMatch(
+    makeMockupPrompt(catalog, { 'New Design Style': [] }, {}, 'design'),
+    guidance,
+  );
+});
+
 test('NEW illustration and photo mockups ask for varied facial features after subject detail', () => {
   const illustration = { 'New Illustration Style': [] };
   const photo = { 'New Photo Style': [] };

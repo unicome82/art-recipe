@@ -78,6 +78,7 @@
 
   All {illustrations | photographs | designs} share one style: {대표 스타일 | Design Style + Design Format} — {대표 스타일 Cue | Design Style Cue}
   Mood: editorial and artistic, refined art-magazine feel
+  {Create depth through overlapping forms, … — NEW 일러스트에 기본으로 적용하는 깊이감·채색 지시}
   Color: {표시명}, with different colors for each image
   (Grayscale) Color: Grayscale, with a different grayscale tone for each image
   (Monochrome) Color: Monochrome, with a different hue for each image
