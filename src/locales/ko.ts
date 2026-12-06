@@ -560,7 +560,7 @@ const translation: Record<string, string> = {
   Generative: '생성형',
   Gradient: '그라디언트',
   'Typography text': '타이포그래피 문구',
-  'Text (random if empty)': '미입력시 랜덤문구',
+  'Text (random if empty)': '미입력시 랜덤 생성',
   'Bubble Lettering': '버블',
   Calligraphy: '캘리그래피',
   'Childlike Handwriting': '어린이',
